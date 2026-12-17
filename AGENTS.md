@@ -39,3 +39,13 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Git workflow
+
+- **Small commits:** one commit per working piece (one screen, one component, one fix). Stage only that piece's files with `git add <files>`; never `git add -A` or `git add .`.
+- **Build before every commit:** run `npx tsc --noEmit` and only commit if it passes.
+- **Message format:** `feat: …` for new features (e.g. `feat: add Today screen`), `fix: …` for bug fixes, `chore: …` for cleanup, config and dependencies, `docs: …` for documentation.
+- **Push regularly:** `git push origin main` after every 3–4 commits, and at the end of each task.
+- **No secrets:** never commit `.env` files, API keys, keystores (`*.jks`, `*.keystore`), `*.p8`/`*.p12`/`*.pem`, or Firebase/Google service-account JSON. Run `git status` before staging and check what is about to be committed.
+- **Never rewrite history:** no `git push --force`, no `git rebase` or `git commit --amend` on pushed commits, no `git reset --hard` on shared branches. Fix mistakes with a new commit.
+- **Report at the end of each task:** list the commits made (hash and message) and say whether they were pushed.
