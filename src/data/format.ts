@@ -1,0 +1,55 @@
+import type { WithFood } from './types';
+
+// Formatting is done by hand (not toLocale*) so server and browser render the same text on web.
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** "2026-03-04" -> "Mar 2026" */
+export function formatMonthYear(isoDate: string): string {
+  const [year, month] = isoDate.split('-').map(Number);
+  return `${MONTHS[month - 1]} ${year}`;
+}
+
+/** "2026-03-04" -> "4 Mar 2026" */
+export function formatDay(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+}
+
+/** Today's date, e.g. "Thursday, 17 Dec" */
+export function formatToday(date = new Date()): string {
+  return `${WEEKDAYS[date.getDay()]}, ${date.getDate()} ${MONTHS[date.getMonth()]}`;
+}
+
+/** "2026-12-17T20:30:00" -> "8:30 PM" */
+export function formatTime(isoDateTime: string): string {
+  const [hours, minutes] = isoDateTime.slice(11, 16).split(':').map(Number);
+  const suffix = hours < 12 ? 'AM' : 'PM';
+  const h12 = hours % 12 === 0 ? 12 : hours % 12;
+  return `${h12}:${String(minutes).padStart(2, '0')} ${suffix}`;
+}
+
+export type TimeOfDay = 'Morning' | 'Afternoon' | 'Night';
+export const TIMES_OF_DAY: TimeOfDay[] = ['Morning', 'Afternoon', 'Night'];
+
+/** Morning is before 12:00, Afternoon before 17:00, Night after that. */
+export function timeOfDay(isoDateTime: string): TimeOfDay {
+  const hours = Number(isoDateTime.slice(11, 13));
+  if (hours < 12) return 'Morning';
+  if (hours < 17) return 'Afternoon';
+  return 'Night';
+}
+
+export function withFoodLabel(withFood: WithFood): string {
+  switch (withFood) {
+    case 'before':
+      return 'Before food';
+    case 'after':
+      return 'After food';
+    case 'with':
+      return 'With food';
+    case 'any':
+      return 'Any time';
+  }
+}
