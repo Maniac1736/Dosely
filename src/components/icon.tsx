@@ -1,0 +1,34 @@
+import { SymbolView } from 'expo-symbols';
+import type { ColorValue } from 'react-native';
+
+/** Icons used in the app, mapped to SF Symbols (iOS) and Material Symbols (Android, web). */
+const ICONS = {
+  today: { ios: 'sun.max', android: 'today', web: 'today' },
+  family: { ios: 'person.3', android: 'family_restroom', web: 'family_restroom' },
+  history: { ios: 'clock.arrow.circlepath', android: 'history', web: 'history' },
+  profile: { ios: 'person.crop.circle', android: 'person', web: 'person' },
+  check: { ios: 'checkmark', android: 'check', web: 'check' },
+  checkCircle: { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' },
+  search: { ios: 'magnifyingglass', android: 'search', web: 'search' },
+  warning: { ios: 'exclamationmark.triangle.fill', android: 'warning', web: 'warning' },
+  pill: { ios: 'pills', android: 'medication', web: 'medication' },
+  doctor: { ios: 'stethoscope', android: 'stethoscope', web: 'stethoscope' },
+  morning: { ios: 'sunrise', android: 'wb_twilight', web: 'wb_twilight' },
+  afternoon: { ios: 'sun.max', android: 'light_mode', web: 'light_mode' },
+  night: { ios: 'moon', android: 'bedtime', web: 'bedtime' },
+  close: { ios: 'xmark', android: 'close', web: 'close' },
+} as const;
+
+export type IconName = keyof typeof ICONS;
+
+export function Icon({
+  name,
+  size = 24,
+  color,
+}: {
+  name: IconName;
+  size?: number;
+  color: ColorValue;
+}) {
+  return <SymbolView name={ICONS[name]} size={size} tintColor={color} />;
+}

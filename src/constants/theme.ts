@@ -1,6 +1,6 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
+ * Dosely colours. Teal is the main colour; text sizes and contrast are chosen to be
+ * easy to read for older users. Every colour exists in both light and dark mode.
  */
 
 import '@/global.css';
@@ -9,18 +9,34 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#10292B',
+    textSecondary: '#4A6163',
+    background: '#F3F8F7',
+    backgroundElement: '#FFFFFF',
+    backgroundSelected: '#DDF2EF',
+    border: '#D3E2E0',
+    tint: '#0F766E',
+    tintSoft: '#DDF2EF',
+    onTint: '#FFFFFF',
+    success: '#15803D',
+    successSoft: '#DCFCE7',
+    warning: '#B45309',
+    warningSoft: '#FEF3C7',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#EAF4F3',
+    textSecondary: '#A3BCBA',
+    background: '#0B1A1B',
+    backgroundElement: '#132729',
+    backgroundSelected: '#15403D',
+    border: '#24403F',
+    tint: '#2DD4BF',
+    tintSoft: '#15403D',
+    onTint: '#04201D',
+    success: '#4ADE80',
+    successSoft: '#143A24',
+    warning: '#FBBF24',
+    warningSoft: '#3F2E0A',
   },
 } as const;
 
@@ -62,4 +78,14 @@ export const Spacing = {
 } as const;
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const MaxContentWidth = 640;
+
+/** Minimum height for anything tappable. Larger than the usual 44-48 for older users. */
+export const MinTapTarget = 56;
+
+export const Radius = {
+  small: 12,
+  medium: 16,
+  large: 24,
+  pill: 999,
+} as const;
