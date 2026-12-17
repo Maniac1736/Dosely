@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { FirebaseTestButton } from '@/components/firebase-test-button';
 import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -74,6 +75,8 @@ export default function ProfileScreen() {
           ))
         )}
       </View>
+
+      <FirebaseTestButton />
     </Screen>
   );
 }
