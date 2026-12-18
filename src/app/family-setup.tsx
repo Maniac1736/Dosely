@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
@@ -8,7 +8,7 @@ import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import { createFamily, joinFamily } from '@/data/family-actions';
+import { checkHeldData, createFamily, joinFamily, type MoveProgress } from '@/data/family-actions';
 import { dataErrorMessage } from '@/data/firebase-errors';
 import { INVITE_CODE_LENGTH, normalizeInviteCode } from '@/data/invite-code';
 import { useSession } from '@/data/session';
@@ -24,25 +24,67 @@ export default function FamilySetupScreen() {
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  // Data kept from a family the user left, waiting to move into the next one.
+  const [heldFor, setHeldFor] = useState<string | null>(null);
+  const uid = user?.uid ?? null;
+
+  useEffect(() => {
+    if (!uid) return;
+    let current = true;
+    checkHeldData(uid)
+      .then((held) => {
+        if (current && held) setHeldFor(uid);
+      })
+      // Only for the note below; creating or joining checks again.
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [uid]);
+  const hasHeldData = heldFor !== null && heldFor === uid;
 
   const userName = profile?.name || user?.displayName || '';
   const firstName = userName.split(' ')[0];
 
-  const run = async (action: (uid: string) => Promise<void>) => {
+  const run = async (action: (uid: string, onProgress: MoveProgress) => Promise<void>) => {
     if (!user) return;
     setError(null);
+    setProgress(null);
     setBusy(true);
+    let moving = false;
     try {
       // On success the user's familyId is set and the root layout opens the tabs.
-      await action(user.uid);
+      await action(user.uid, (step) => {
+        moving = true;
+        setProgress(step);
+      });
     } catch (e) {
-      setError(dataErrorMessage(e));
+      setError(
+        moving
+          ? `${dataErrorMessage(e)} Your data is safe. Please try again to finish moving it.`
+          : dataErrorMessage(e)
+      );
       setBusy(false);
+      setProgress(null);
     }
   };
 
-  const create = () => run((uid) => createFamily(uid, userName, familyName));
-  const join = () => run((uid) => joinFamily(uid, userName, code));
+  const create = () => run((uid, onProgress) => createFamily(uid, userName, familyName, onProgress));
+  const join = () => run((uid, onProgress) => joinFamily(uid, userName, code, onProgress));
+
+  const heldNote = hasHeldData ? (
+    <ThemedText themeColor="textSecondary">
+      Your medicines and history from your last family are saved. They will move into the family
+      you create or join.
+    </ThemedText>
+  ) : null;
+
+  const movingNote = progress ? (
+    <ThemedText themeColor="textSecondary" accessibilityLiveRegion="polite">
+      Moving your data… {progress.total > 0 ? `${progress.done} of ${progress.total} done.` : ''}
+    </ThemedText>
+  ) : null;
 
   const goTo = (next: Mode) => {
     setError(null);
@@ -65,12 +107,14 @@ export default function FamilySetupScreen() {
           returnKeyType="done"
           onSubmitEditing={create}
         />
+        {heldNote}
         <FormError message={error} />
         <BigButton
           label="Create family"
           loading={busy}
           onPress={create}
         />
+        {movingNote}
       </Screen>
     );
   }
@@ -93,12 +137,14 @@ export default function FamilySetupScreen() {
           returnKeyType="done"
           onSubmitEditing={join}
         />
+        {heldNote}
         <FormError message={error} />
         <BigButton
           label="Join family"
           loading={busy}
           onPress={join}
         />
+        {movingNote}
       </Screen>
     );
   }
@@ -107,6 +153,7 @@ export default function FamilySetupScreen() {
     <Screen
       title={firstName ? `Welcome, ${firstName}!` : 'Welcome!'}
       subtitle="Dosely works best with your family. Choose one:">
+      {heldNote}
       <ChoiceCard
         icon="family"
         title="Create a family"
