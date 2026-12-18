@@ -204,10 +204,13 @@ function Line({
   if (hidden) return <View style={style} />;
   if (!dashed) return <View style={[style, styles.line, { backgroundColor: color }]} />;
   return (
-    <View style={[style, styles.dashes]}>
-      {Array.from({ length: fixed ? 2 : 24 }, (_, i) => (
-        <View key={i} style={[styles.dash, { backgroundColor: color }]} />
-      ))}
+    <View style={[style, styles.dashClip]}>
+      {/* Laid out absolutely, so the dashes never make the row taller. */}
+      <View style={styles.dashes}>
+        {Array.from({ length: fixed ? 2 : 24 }, (_, i) => (
+          <View key={i} style={[styles.dash, { backgroundColor: color }]} />
+        ))}
+      </View>
     </View>
   );
 }
@@ -238,8 +241,13 @@ const styles = StyleSheet.create({
   line: {
     borderRadius: 1,
   },
-  dashes: {
+  dashClip: {
     overflow: 'hidden',
+  },
+  dashes: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
     gap: 4,
     paddingTop: 3,
   },
