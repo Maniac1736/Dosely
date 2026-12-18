@@ -5,6 +5,19 @@ import type { WithFood } from './types';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** Date -> "2026-12-18" in local time. */
+export function toLocalIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Date -> "2026-12-18T09:05:00" in local time (no time zone suffix). */
+export function toLocalIsoDateTime(date: Date): string {
+  const time = `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  return `${toLocalIsoDate(date)}T${time}`;
+}
+
 /** "2026-03-04" -> "Mar 2026" */
 export function formatMonthYear(isoDate: string): string {
   const [year, month] = isoDate.split('-').map(Number);

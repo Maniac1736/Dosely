@@ -50,6 +50,8 @@ export type DoseLog = {
   /** ISO date-time the dose is due. */
   scheduledAt: string;
   status: DoseStatus;
+  /** Local ISO date-time the dose was marked taken. Only set when status is 'taken'. */
+  takenAt?: string;
 };
 
 /** A medicine that caused a problem for a member and should be avoided. */
