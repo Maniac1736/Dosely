@@ -23,6 +23,8 @@ const SECTION_ICONS: Record<TimeOfDay, IconName> = {
 type DoseSectionsProps = {
   doses: Dose[];
   now: number;
+  /** The grace period of the person these doses belong to. */
+  graceMinutes: number;
   /** Shown when there are no doses. */
   emptyText?: string;
 };
@@ -31,7 +33,12 @@ type DoseSectionsProps = {
  * Doses grouped into Morning / Afternoon / Night. Buttons appear only on doses the
  * current user owns; everyone else's doses are view-only.
  */
-export function DoseSections({ doses, now, emptyText = 'No doses today.' }: DoseSectionsProps) {
+export function DoseSections({
+  doses,
+  now,
+  graceMinutes,
+  emptyText = 'No doses today.',
+}: DoseSectionsProps) {
   const theme = useTheme();
   const me = useCurrentUser();
   const { setDoseStatus } = useFamilyData();
@@ -62,6 +69,7 @@ export function DoseSections({ doses, now, emptyText = 'No doses today.' }: Dose
                 key={dose.id}
                 dose={dose}
                 now={now}
+                graceMinutes={graceMinutes}
                 canEdit={dose.medicine.ownerUid === me.uid}
                 onChangeStatus={(status) => {
                   setError(null);

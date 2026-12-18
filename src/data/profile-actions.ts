@@ -2,6 +2,7 @@ import { deleteField, doc, updateDoc } from 'firebase/firestore';
 
 import { db } from '@/lib/firebase';
 
+import type { GraceMinutes } from './dose-status';
 import type { FlaggedMedicineNote } from './types';
 
 export type ProfileEdits = {
@@ -22,6 +23,11 @@ export async function saveProfile(uid: string, edits: ProfileEdits) {
     // No longer used; removed from older profiles because the rules do not allow it.
     relation: deleteField(),
   });
+}
+
+/** Saves the user's own grace period (15, 30 or 60 minutes). */
+export async function saveGraceMinutes(uid: string, graceMinutes: GraceMinutes) {
+  await updateDoc(doc(db, 'users', uid), { graceMinutes });
 }
 
 /** True if the list already has this text, ignoring case and extra spaces. */

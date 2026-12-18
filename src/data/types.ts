@@ -17,6 +17,11 @@ export type UserProfile = {
   familyId: string | null;
   allergies: string[];
   flaggedMedicines: FlaggedMedicineNote[];
+  /**
+   * Minutes after a dose's time before it counts as missed: 15, 30 or 60. Set in
+   * Settings; 30 if never set.
+   */
+  graceMinutes: number;
 };
 
 /** Firestore families/{familyId}. */

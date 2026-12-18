@@ -2,10 +2,17 @@ import { formatTime } from './format';
 import type { Dose } from './types';
 
 /**
- * A dose that is still not taken this many minutes after its scheduled time counts as
- * missed, and turns its owner's name red. Change it here only.
+ * The grace period: a dose still not taken this many minutes after its scheduled time
+ * counts as missed, and turns its owner's name red. Each person picks theirs in Settings
+ * (saved on users/{uid} as graceMinutes), and it applies to their own doses.
  */
-export const MISSED_AFTER_MINUTES = 30;
+export const GRACE_OPTIONS = [15, 30, 60] as const;
+export type GraceMinutes = (typeof GRACE_OPTIONS)[number];
+export const DEFAULT_GRACE_MINUTES: GraceMinutes = 30;
+
+export function isGraceMinutes(value: unknown): value is GraceMinutes {
+  return GRACE_OPTIONS.some((option) => option === value);
+}
 
 /** What a single dose card shows. */
 export type DoseDisplayStatus = 'taken' | 'skipped' | 'missed' | 'pending';
@@ -18,27 +25,35 @@ export type DoseDisplayStatus = 'taken' | 'skipped' | 'missed' | 'pending';
  */
 export type MemberDoseStatus = 'missed' | 'done' | 'none';
 
-function deadline(dose: Dose): number {
+function deadline(dose: Dose, graceMinutes: number): number {
   // scheduledAt has no time zone, so it is read as local time.
-  return new Date(dose.scheduledAt).getTime() + MISSED_AFTER_MINUTES * 60_000;
+  return new Date(dose.scheduledAt).getTime() + graceMinutes * 60_000;
 }
 
-export function isPastDeadline(dose: Dose, now: number): boolean {
-  return now >= deadline(dose);
+export function isPastDeadline(dose: Dose, now: number, graceMinutes: number): boolean {
+  return now >= deadline(dose, graceMinutes);
 }
 
-export function doseDisplayStatus(dose: Dose, now: number): DoseDisplayStatus {
+export function doseDisplayStatus(
+  dose: Dose,
+  now: number,
+  graceMinutes: number
+): DoseDisplayStatus {
   if (dose.status === 'taken') return 'taken';
   if (dose.status === 'skipped') return 'skipped';
-  return isPastDeadline(dose, now) ? 'missed' : 'pending';
+  return isPastDeadline(dose, now, graceMinutes) ? 'missed' : 'pending';
 }
 
 /**
  * A skipped dose counts as "not taken", so it also turns the name red once its deadline
  * passes. A dose taken early counts as done straight away.
  */
-export function memberDoseStatus(doses: Dose[], now: number): MemberDoseStatus {
-  const due = doses.filter((d) => isPastDeadline(d, now));
+export function memberDoseStatus(
+  doses: Dose[],
+  now: number,
+  graceMinutes: number
+): MemberDoseStatus {
+  const due = doses.filter((d) => isPastDeadline(d, now, graceMinutes));
   if (due.some((d) => d.status !== 'taken')) return 'missed';
   if (due.length > 0 || doses.some((d) => d.status === 'taken')) return 'done';
   return 'none';
@@ -53,13 +68,18 @@ export type MemberDaySummary = {
   overdue: Dose[];
 };
 
-export function summarizeMemberDay(doses: Dose[], now: number): MemberDaySummary {
+/** `graceMinutes` is the member's own grace period (UserProfile.graceMinutes). */
+export function summarizeMemberDay(
+  doses: Dose[],
+  now: number,
+  graceMinutes: number
+): MemberDaySummary {
   return {
-    status: memberDoseStatus(doses, now),
+    status: memberDoseStatus(doses, now, graceMinutes),
     taken: doses.filter((d) => d.status === 'taken').length,
     total: doses.length,
     overdue: doses
-      .filter((d) => d.status !== 'taken' && isPastDeadline(d, now))
+      .filter((d) => d.status !== 'taken' && isPastDeadline(d, now, graceMinutes))
       .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt)),
   };
 }

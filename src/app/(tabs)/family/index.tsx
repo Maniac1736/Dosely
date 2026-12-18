@@ -59,7 +59,11 @@ export default function FamilyScreen() {
       }>
       {error ? <ThemedText themeColor="dangerText">{error}</ThemedText> : null}
       {ordered.map((member) => {
-        const summary = summarizeMemberDay(memberDosesOn(medicines, logs, member.uid, today), now);
+        const summary = summarizeMemberDay(
+          memberDosesOn(medicines, logs, member.uid, today),
+          now,
+          member.graceMinutes
+        );
         const ui = MEMBER_STATUS_UI[summary.status];
         const isMe = member.uid === me.uid;
         const label = memberLabel(member, nicknames);

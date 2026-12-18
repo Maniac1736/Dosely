@@ -75,7 +75,12 @@ export default function TodayScreen() {
     <Screen title="Today" subtitle={subtitle}>
       <BigButton label="+ Add prescription" onPress={addPrescription} />
 
-      <DoseSections doses={myDoses} now={now} emptyText="No doses due today." />
+      <DoseSections
+        doses={myDoses}
+        now={now}
+        graceMinutes={me.graceMinutes}
+        emptyText="No doses due today."
+      />
 
       {current.length > 0 ? (
         <View style={styles.section}>

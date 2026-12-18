@@ -13,16 +13,18 @@ type DoseCardProps = {
   dose: Dose;
   /** Current time in ms, used to tell Pending from Missed. */
   now: number;
+  /** The owner's grace period in minutes. */
+  graceMinutes: number;
   /** False for someone else's dose: no buttons, status only. */
   canEdit: boolean;
   onChangeStatus: (status: DoseStatus) => void;
 };
 
-export function DoseCard({ dose, now, canEdit, onChangeStatus }: DoseCardProps) {
+export function DoseCard({ dose, now, graceMinutes, canEdit, onChangeStatus }: DoseCardProps) {
   const theme = useTheme();
   const shadows = useShadows();
   const { medicine } = dose;
-  const display = doseDisplayStatus(dose, now);
+  const display = doseDisplayStatus(dose, now, graceMinutes);
   const details = `${medicine.strength} · ${withFoodLabel(medicine.withFood)} · ${formatTime(dose.scheduledAt)}`;
   const showButtons = canEdit && dose.status === 'pending';
 

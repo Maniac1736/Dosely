@@ -46,7 +46,7 @@ export default function MemberDayScreen() {
 
   const memberDoses = memberDosesOn(medicines, logs, member.uid, isoDateOf(now));
   const label = memberLabel(member, nicknames);
-  const summary = summarizeMemberDay(memberDoses, now);
+  const summary = summarizeMemberDay(memberDoses, now, member.graceMinutes);
   const ui = MEMBER_STATUS_UI[summary.status];
   const isSelf = member.uid === me.uid;
 
@@ -80,7 +80,12 @@ export default function MemberDayScreen() {
         </View>
       ) : null}
 
-      <DoseSections doses={memberDoses} now={now} emptyText="No doses due today." />
+      <DoseSections
+        doses={memberDoses}
+        now={now}
+        graceMinutes={member.graceMinutes}
+        emptyText="No doses due today."
+      />
 
       <View style={styles.health}>
         <HealthInfo allergies={member.allergies} flaggedMedicines={member.flaggedMedicines} />

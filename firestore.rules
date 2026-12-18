@@ -37,10 +37,12 @@ service cloud.firestore {
     function validProfile(uid) {
       let d = request.resource.data;
       let fid = d.get('familyId', null);
-      return d.keys().hasOnly(['name', 'familyId', 'allergies', 'flaggedMedicines'])
+      return d.keys().hasOnly(['name', 'familyId', 'allergies', 'flaggedMedicines', 'graceMinutes'])
         && d.get('name', '') is string && d.get('name', '').size() <= 80
         && d.get('allergies', []) is list && d.get('allergies', []).size() <= 30
         && d.get('flaggedMedicines', []) is list && d.get('flaggedMedicines', []).size() <= 30
+        // Minutes before a dose counts as missed. Chosen in Settings.
+        && d.get('graceMinutes', 30) in [15, 30, 60]
         && (fid == null || uid in getAfter(familyPath(fid)).data.memberUids);
     }
 
@@ -148,7 +150,7 @@ service cloud.firestore {
         && d.time in medicine.times;
     }
 
-    // users/{uid}: name, familyId, allergies, flaggedMedicines
+    // users/{uid}: name, familyId, allergies, flaggedMedicines, graceMinutes
     match /users/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || inMyFamily());
       // Only queries for "users where familyId == my family" pass this.

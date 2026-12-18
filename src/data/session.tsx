@@ -128,7 +128,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const signUp = async (name: string, email: string, password: string) => {
     const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
     await updateProfile(credential.user, { displayName: name });
-    const newProfile: Omit<UserProfile, 'uid'> = {
+    const newProfile: Omit<UserProfile, 'uid' | 'graceMinutes'> = {
       name,
       familyId: null,
       allergies: [],

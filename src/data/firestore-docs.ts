@@ -1,5 +1,6 @@
 import { Timestamp, type DocumentSnapshot, type QueryDocumentSnapshot } from 'firebase/firestore';
 
+import { DEFAULT_GRACE_MINUTES, isGraceMinutes } from './dose-status';
 import { DATE_PATTERN, TIME_PATTERN } from './schedule';
 import type {
   DoseLogEntry,
@@ -39,6 +40,7 @@ export function toUserProfile(snap: DocumentSnapshot): UserProfile | null {
     familyId: typeof data.familyId === 'string' && data.familyId ? data.familyId : null,
     allergies: strings(data.allergies),
     flaggedMedicines: flaggedNotes(data.flaggedMedicines),
+    graceMinutes: isGraceMinutes(data.graceMinutes) ? data.graceMinutes : DEFAULT_GRACE_MINUTES,
   };
 }
 
