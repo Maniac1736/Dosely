@@ -52,6 +52,9 @@ function RootNavigator() {
       <Stack.Protected guard={inFamily}>
         <Stack.Screen name="(tabs)" />
       </Stack.Protected>
+      <Stack.Protected guard={loggedIn && !inFamily}>
+        <Stack.Screen name="family-setup" />
+      </Stack.Protected>
       <Stack.Protected guard={!loggedIn}>
         <Stack.Screen name="sign-in" />
         <Stack.Screen name="sign-up" />
