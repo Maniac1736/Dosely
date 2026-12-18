@@ -1,14 +1,17 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { InviteCodeCard } from '@/components/invite-code-card';
 import { Screen } from '@/components/screen';
 import { MEMBER_STATUS_UI, StatusMark } from '@/components/status-mark';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
+import { useCurrentUser } from '@/data/current-user';
 import { useDoses } from '@/data/dose-store';
 import { memberDayLine, summarizeMemberDay, type MemberDoseStatus } from '@/data/dose-status';
 import { dosesForMember } from '@/data/queries';
-import { members } from '@/data/sample-data';
+import { sampleMemberIdFor } from '@/data/sample-slots';
+import { useSession } from '@/data/session';
 import { useNow } from '@/hooks/use-now';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -18,11 +21,18 @@ export default function FamilyScreen() {
   const theme = useTheme();
   const now = useNow();
   const { doses } = useDoses();
+  const { family, members } = useSession();
+  const me = useCurrentUser();
+  const memberUids = family?.memberUids ?? [];
+
+  // Me first, then everyone else in the order they joined. Updates live from Firestore.
+  const ordered = [...members].sort((a, b) => Number(b.uid === me.uid) - Number(a.uid === me.uid));
+  const count = `${members.length} ${members.length === 1 ? 'member' : 'members'}`;
 
   return (
     <Screen
-      title="Family"
-      subtitle="Tap a name to see their doses today"
+      title={family?.name || 'Family'}
+      subtitle={`${count} · Tap a name to see their doses today`}
       header={
         <View style={styles.legend}>
           {LEGEND.map((status) => (
@@ -35,18 +45,22 @@ export default function FamilyScreen() {
           ))}
         </View>
       }>
-      {members.map((member) => {
-        const summary = summarizeMemberDay(dosesForMember(doses, member.id), now);
+      {ordered.map((member) => {
+        // Doses are still sample data for now; see sample-slots.ts.
+        const sampleId = sampleMemberIdFor(member.uid, memberUids);
+        const summary = summarizeMemberDay(sampleId ? dosesForMember(doses, sampleId) : [], now);
         const ui = MEMBER_STATUS_UI[summary.status];
-        const line = memberDayLine(summary);
+        const isMe = member.uid === me.uid;
+        const name = member.name || 'No name yet';
+        const line = isMe ? `You · ${memberDayLine(summary)}` : memberDayLine(summary);
 
         return (
           <Pressable
-            key={member.id}
+            key={member.uid}
             accessibilityRole="button"
-            accessibilityLabel={`${member.name}: ${ui.label}. ${line}.`}
+            accessibilityLabel={`${name}: ${ui.label}. ${line}.`}
             accessibilityHint="Opens their doses for today"
-            onPress={() => router.push(`/family/${member.id}`)}
+            onPress={() => router.push(`/family/${member.uid}`)}
             style={({ pressed }) => [
               styles.card,
               {
@@ -58,7 +72,7 @@ export default function FamilyScreen() {
             <StatusMark status={summary.status} size={44} />
             <View style={styles.info}>
               <ThemedText type="title" themeColor={ui.color} style={styles.name}>
-                {member.name}
+                {name}
               </ThemedText>
               <ThemedText themeColor={summary.status === 'missed' ? 'danger' : 'textSecondary'}>
                 {line}
@@ -70,6 +84,8 @@ export default function FamilyScreen() {
           </Pressable>
         );
       })}
+
+      {family?.inviteCode ? <InviteCodeCard code={family.inviteCode} /> : null}
     </Screen>
   );
 }
