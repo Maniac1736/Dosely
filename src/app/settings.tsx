@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
 import { ChoiceButtons } from '@/components/choice-buttons';
+import { FamilySettings } from '@/components/family-settings';
 import { FormError } from '@/components/form-error';
 import { Icon, type IconName } from '@/components/icon';
 import { Screen } from '@/components/screen';
@@ -35,7 +36,10 @@ const GRACE_CHOICES = GRACE_OPTIONS.map((minutes) => ({
   label: `${minutes} min`,
 }));
 
-/** Theme and text size (this device), grace period (my account), intro and log out. */
+/**
+ * Family (switch or leave), theme and text size (this device), grace period (my account),
+ * intro and log out.
+ */
 export default function SettingsScreen() {
   const me = useCurrentUser();
   const { signOut } = useSession();
@@ -101,6 +105,10 @@ export default function SettingsScreen() {
 
   return (
     <Screen title="Settings" back={{ label: 'Profile', fallbackHref: '/profile' }}>
+      <Section icon="family" title="Family">
+        <FamilySettings />
+      </Section>
+
       <Section icon="palette" title="Theme">
         <ChoiceButtons
           label="Colours"
