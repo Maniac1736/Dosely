@@ -1,0 +1,99 @@
+import { useState } from 'react';
+import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+
+import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+
+import { ThemedText } from './themed-text';
+
+type TextFieldProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
+  label: string;
+  /** Short help shown under the label, e.g. "At least 6 characters". */
+  hint?: string;
+  /** Hides the text, with a Show / Hide button. For passwords. */
+  secret?: boolean;
+};
+
+/** A large labelled text box. */
+export function TextField({ label, hint, secret = false, ...inputProps }: TextFieldProps) {
+  const theme = useTheme();
+  const [revealed, setRevealed] = useState(false);
+  const [focused, setFocused] = useState(false);
+
+  return (
+    <View style={styles.field}>
+      <ThemedText type="defaultBold">{label}</ThemedText>
+      {hint ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {hint}
+        </ThemedText>
+      ) : null}
+      <View
+        style={[
+          styles.box,
+          {
+            backgroundColor: theme.backgroundElement,
+            borderColor: focused ? theme.tint : theme.border,
+          },
+        ]}>
+        <TextInput
+          {...inputProps}
+          accessibilityLabel={inputProps.accessibilityLabel ?? label}
+          accessibilityHint={inputProps.accessibilityHint ?? hint}
+          secureTextEntry={secret && !revealed}
+          placeholderTextColor={theme.textSecondary}
+          onFocus={(e) => {
+            setFocused(true);
+            inputProps.onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            inputProps.onBlur?.(e);
+          }}
+          style={[styles.input, { color: theme.text }]}
+        />
+        {secret ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={revealed ? 'Hide password' : 'Show password'}
+            onPress={() => setRevealed((r) => !r)}
+            style={({ pressed }) => [styles.reveal, pressed && styles.pressed]}>
+            <ThemedText type="smallBold" themeColor="tint">
+              {revealed ? 'Hide' : 'Show'}
+            </ThemedText>
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  field: {
+    gap: Spacing.one,
+  },
+  box: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: MinTapTarget + 8,
+    borderRadius: Radius.medium,
+    borderWidth: 2,
+    marginTop: Spacing.one,
+  },
+  input: {
+    flex: 1,
+    alignSelf: 'stretch',
+    paddingHorizontal: Spacing.three,
+    fontSize: 22,
+  },
+  reveal: {
+    minWidth: MinTapTarget + 16,
+    minHeight: MinTapTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.two,
+  },
+  pressed: {
+    opacity: 0.6,
+  },
+});
