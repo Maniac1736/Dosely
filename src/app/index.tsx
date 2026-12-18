@@ -4,12 +4,16 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { DoseCard } from '@/components/dose-card';
 import { Icon, type IconName } from '@/components/icon';
 import { Screen } from '@/components/screen';
+import { MEMBER_STATUS_UI, StatusMark } from '@/components/status-mark';
 import { ThemedText } from '@/components/themed-text';
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { useCurrentUser } from '@/data/current-user';
 import { useDoses } from '@/data/dose-store';
+import { memberDoseStatus } from '@/data/dose-status';
 import { formatToday, TIMES_OF_DAY, timeOfDay, type TimeOfDay } from '@/data/format';
-import { getMedicine, getMember } from '@/data/queries';
+import { dosesForMember, getMedicine } from '@/data/queries';
 import { members } from '@/data/sample-data';
+import { useNow } from '@/hooks/use-now';
 import { useTheme } from '@/hooks/use-theme';
 
 const SECTION_ICONS: Record<TimeOfDay, IconName> = {
@@ -20,57 +24,69 @@ const SECTION_ICONS: Record<TimeOfDay, IconName> = {
 
 export default function TodayScreen() {
   const theme = useTheme();
-  const { doses, setDoseStatus } = useDoses();
-  // null shows everyone's doses.
-  const [memberFilter, setMemberFilter] = useState<string | null>(null);
+  const now = useNow();
+  const { currentUser } = useCurrentUser();
+  const { doses, canUpdateDose, setDoseStatus } = useDoses();
+  // null until a chip is tapped, so the view follows the current user (e.g. after login).
+  const [pickedMemberId, setPickedMemberId] = useState<string | null>(null);
+  const viewedMemberId = pickedMemberId ?? currentUser.id;
+  const viewedMember = members.find((m) => m.id === viewedMemberId) ?? currentUser;
+  const isOwnView = viewedMember.id === currentUser.id;
 
-  const rows = doses
+  const rows = dosesForMember(doses, viewedMember.id)
     .map((dose) => {
       const medicine = getMedicine(dose.medicineId);
-      const member = medicine && getMember(medicine.memberId);
-      return medicine && member ? { dose, medicine, member } : null;
+      return medicine ? { dose, medicine } : null;
     })
     .filter((row) => row !== null)
-    .filter((row) => memberFilter === null || row.member.id === memberFilter)
     .sort((a, b) => a.dose.scheduledAt.localeCompare(b.dose.scheduledAt));
 
   const takenCount = rows.filter((r) => r.dose.status === 'taken').length;
-
-  const filterOptions: { id: string | null; label: string }[] = [
-    { id: null, label: 'Everyone' },
-    ...members.map((m) => ({ id: m.id, label: m.name })),
-  ];
 
   return (
     <Screen
       title="Today"
       subtitle={`${formatToday()} · ${takenCount} of ${rows.length} taken`}
       header={
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {filterOptions.map((option) => {
-            const selected = option.id === memberFilter;
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chips}>
+          {members.map((member) => {
+            const selected = member.id === viewedMember.id;
+            const status = memberDoseStatus(dosesForMember(doses, member.id), now);
+            const ui = MEMBER_STATUS_UI[status];
             return (
               <Pressable
-                key={option.label}
+                key={member.id}
                 accessibilityRole="button"
+                accessibilityLabel={`${member.name}: ${ui.label}`}
                 accessibilityState={{ selected }}
-                onPress={() => setMemberFilter(option.id)}
+                onPress={() => setPickedMemberId(member.id)}
                 style={({ pressed }) => [
                   styles.chip,
-                  {
-                    backgroundColor: selected ? theme.tint : theme.backgroundElement,
-                    borderColor: selected ? theme.tint : theme.border,
-                  },
+                  selected
+                    ? { backgroundColor: theme.tintSoft, borderColor: theme.tint, borderWidth: 3 }
+                    : { backgroundColor: theme.backgroundElement, borderColor: theme.border },
                   pressed && styles.pressed,
                 ]}>
-                <ThemedText type="defaultBold" themeColor={selected ? 'onTint' : 'text'}>
-                  {option.label}
+                <StatusMark status={status} size={22} />
+                <ThemedText type="defaultBold" themeColor={ui.color}>
+                  {member.name}
                 </ThemedText>
               </Pressable>
             );
           })}
         </ScrollView>
       }>
+      {!isOwnView ? (
+        <View style={[styles.viewOnly, { backgroundColor: theme.backgroundSelected }]}>
+          <ThemedText type="smallBold">
+            Viewing {viewedMember.name}&apos;s doses. Only {viewedMember.name} can mark them.
+          </ThemedText>
+        </View>
+      ) : null}
+
       {rows.length === 0 ? (
         <ThemedText themeColor="textSecondary">No medicines today.</ThemedText>
       ) : null}
@@ -86,12 +102,13 @@ export default function TodayScreen() {
                 {section}
               </ThemedText>
             </View>
-            {sectionRows.map(({ dose, medicine, member }) => (
+            {sectionRows.map(({ dose, medicine }) => (
               <DoseCard
                 key={dose.id}
                 dose={dose}
                 medicine={medicine}
-                member={member}
+                now={now}
+                canEdit={canUpdateDose(dose)}
                 onChangeStatus={(status) => setDoseStatus(dose.id, status)}
               />
             ))}
@@ -108,11 +125,17 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.two,
   },
   chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
     minHeight: MinTapTarget - 4,
-    paddingHorizontal: Spacing.four,
+    paddingHorizontal: Spacing.three,
     borderRadius: Radius.pill,
     borderWidth: 1.5,
-    justifyContent: 'center',
+  },
+  viewOnly: {
+    padding: Spacing.three,
+    borderRadius: Radius.medium,
   },
   section: {
     gap: Spacing.three,
