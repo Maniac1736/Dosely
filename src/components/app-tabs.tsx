@@ -1,6 +1,6 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
-import { FontSizes } from '@/constants/theme';
+import { FontFamilies, FontSizes } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 /** Native bottom tabs for iOS and Android. Web uses app-tabs.web.tsx. */
@@ -15,7 +15,7 @@ export default function AppTabs() {
       indicatorColor={theme.tintSoft}
       labelStyle={{
         fontSize: FontSizes.tabLabel.fontSize,
-        fontWeight: '600',
+        fontFamily: FontFamilies.body700,
         color: theme.textSecondary,
       }}
       labelVisibilityMode="labeled">

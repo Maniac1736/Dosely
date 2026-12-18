@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { FontFamilies, FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { ThemedText } from './themed-text';
@@ -51,7 +51,14 @@ export function TextField({ label, hint, secret = false, ...inputProps }: TextFi
             setFocused(false);
             inputProps.onBlur?.(e);
           }}
-          style={[styles.input, { color: theme.text, fontSize: FontSizes.input.fontSize * scale }]}
+          style={[
+            styles.input,
+            {
+              color: theme.text,
+              fontSize: FontSizes.input.fontSize * scale,
+              fontFamily: FontFamilies.body500,
+            },
+          ]}
         />
         {secret ? (
           <Pressable

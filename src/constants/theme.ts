@@ -2,10 +2,11 @@
  * Dosely design tokens: every colour, size, radius and shadow lives here. Screens use
  * these through useTheme() and never hard-code colours.
  *
- * Warm & homely: cream and charcoal backgrounds, warm brown text and a peach-orange brand
- * colour. Text and backgrounds are chosen to read well for older users (WCAG AA, 4.5:1 or
- * better for body text). Status colours (green taken, red missed, warm grey nothing due)
- * are clearly different from the brand colour and always come with a symbol (✓ ! –).
+ * "Dawai ka dabba": the family's steel medicine box. Steel-grey backgrounds, paper-white
+ * cards, chemist-bottle indigo (Neel) as the brand colour and a turmeric (Haldi) lid band as
+ * the signature accent. Text and backgrounds meet WCAG AA (4.5:1 or better for text) in both
+ * modes. Status colours (green taken, red missed, grey nothing due or skipped) are clearly
+ * different from the brand colour and always come with a symbol (✓ ! –).
  */
 
 import '@/global.css';
@@ -14,56 +15,75 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#2B2320',
-    textSecondary: '#6E5D53',
-    background: '#FFF8F1',
+    /** Syahi (ink). */
+    text: '#22212B',
+    textSecondary: '#55546A',
+    /** Steel: the screen behind everything. */
+    background: '#EEF0F3',
+    /** Kagaz (paper): cards, sheets and fields. */
     backgroundElement: '#FFFFFF',
-    backgroundSelected: '#FCEBDF',
-    border: '#E8DCD2',
-    /** Brand peach-orange for main buttons and the active tab indicator. */
-    primary: '#E07B4F',
-    /** Text and icons on `primary`. Dark brown: white on peach is too faint to read. */
-    onPrimary: '#2B2320',
-    /** Brand colour for text, icons and outlines on light backgrounds (deeper, readable). */
-    tint: '#A9481E',
-    tintSoft: '#FCE6D7',
-    /** Taken. Fills, marks and borders. */
-    success: '#2E9E6B',
-    /** Taken, as text on light backgrounds. */
-    successText: '#1E7A50',
-    successSoft: '#E2F4EA',
-    warning: '#B7791F',
-    warningSoft: '#FCF0D9',
-    /** Missed. Fills, marks and borders. */
-    danger: '#D64545',
-    /** Missed and errors, as text on light backgrounds. */
-    dangerText: '#B33030',
-    dangerSoft: '#FBE5E3',
+    backgroundSelected: '#E3E6F2',
+    border: '#C9CEDA',
+    /** Neel (indigo): main buttons and the active tab. */
+    primary: '#33408F',
+    /** Text and icons on `primary`. */
+    onPrimary: '#FFFFFF',
+    /** Brand colour for text, icons and outlines. */
+    tint: '#33408F',
+    tintSoft: '#E4E7F6',
+    /** Haldi (turmeric): the dabba lid band and today's highlight. Never used for text. */
+    haldi: '#E8A317',
+    /** Text on `haldi`. */
+    onHaldi: '#22212B',
+    /** Taken. Edges, marks and fills. */
+    success: '#1E7A4C',
+    /** Taken, as text. */
+    successText: '#1A6E44',
+    /** Taken, as a row or compartment tint. */
+    successSoft: '#E2F3E9',
+    /** Allergy and reaction warnings (saffron). Icons and edges. */
+    warning: '#B85A00',
+    warningText: '#9A4B00',
+    warningSoft: '#FCEBD6',
+    /** Missed. Edges, marks and fills. */
+    danger: '#C0392B',
+    /** Missed and errors, as text. */
+    dangerText: '#B03226',
+    dangerSoft: '#FBE3E0',
+    /** Pending, nothing due and skipped: marks and edges. */
+    neutral: '#646876',
+    /** Skipped, as a row or compartment tint. */
+    neutralSoft: '#E2E4EA',
     /** Dims the screen behind a sheet or popup. */
-    scrim: 'rgba(43, 35, 32, 0.5)',
+    scrim: 'rgba(20, 22, 31, 0.5)',
     /** Full-screen photo viewer: always dark, so photos look true. */
     photoBackground: '#000000',
     onPhoto: '#FFFFFF',
   },
   dark: {
-    text: '#F5EDE6',
-    textSecondary: '#C2B3A8',
-    background: '#1C1714',
-    backgroundElement: '#26201C',
-    backgroundSelected: '#3A2C24',
-    border: '#3D332D',
-    primary: '#F0956C',
-    onPrimary: '#1C1714',
-    tint: '#F0956C',
-    tintSoft: '#3D2A20',
+    text: '#ECEBF3',
+    textSecondary: '#AEB0C4',
+    background: '#14161F',
+    backgroundElement: '#1D2030',
+    backgroundSelected: '#2A2E47',
+    border: '#3A3F58',
+    primary: '#8C98EA',
+    onPrimary: '#14161F',
+    tint: '#9AA6F0',
+    tintSoft: '#262B4A',
+    haldi: '#F2B53A',
+    onHaldi: '#14161F',
     success: '#4CC38A',
     successText: '#5FD39A',
-    successSoft: '#1C3328',
-    warning: '#E9B45A',
-    warningSoft: '#3A2E17',
-    danger: '#F07272',
-    dangerText: '#F48A8A',
-    dangerSoft: '#3E1F1D',
+    successSoft: '#17301F',
+    warning: '#F0A040',
+    warningText: '#F0A040',
+    warningSoft: '#3A2A14',
+    danger: '#F07A6E',
+    dangerText: '#F48A80',
+    dangerSoft: '#3B1F23',
+    neutral: '#9A9EAD',
+    neutralSoft: '#262938',
     scrim: 'rgba(0, 0, 0, 0.6)',
     photoBackground: '#000000',
     onPhoto: '#FFFFFF',
@@ -72,35 +92,41 @@ export const Colors = {
 
 /** Soft card shadows in light mode only; dark mode uses borders instead. */
 export const Shadows = {
-  light: { card: '0px 2px 10px rgba(43, 35, 32, 0.08)' },
+  light: { card: '0px 1px 2px rgba(20, 22, 31, 0.06), 0px 4px 14px rgba(20, 22, 31, 0.06)' },
   dark: { card: 'none' },
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
+/**
+ * Typefaces, loaded in the root layout with @expo-google-fonts. Both have Devanagari, so
+ * Hindi text looks right too.
+ * - Baloo 2 (display): screen titles, names, the dabba answer. Warm and rounded.
+ * - Mukta (body): everything else. Large x-height and open shapes, easy on weak eyes.
+ * Each weight is its own font file, so pick the family by weight (see fontFor) instead of
+ * setting fontWeight.
+ */
+export const FontFamilies = {
+  display600: 'Baloo2_600SemiBold',
+  display700: 'Baloo2_700Bold',
+  body400: 'Mukta_400Regular',
+  body500: 'Mukta_500Medium',
+  body700: 'Mukta_700Bold',
+} as const;
+
+/** The font file for a role and weight. */
+export function fontFor(role: 'display' | 'body', weight: number): string {
+  if (role === 'display') return weight >= 700 ? FontFamilies.display700 : FontFamilies.display600;
+  if (weight >= 600) return FontFamilies.body700;
+  if (weight >= 500) return FontFamilies.body500;
+  return FontFamilies.body400;
+}
+
+/** Kept for monospace text (none today). */
 export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
+  ios: { mono: 'ui-monospace' },
+  default: { mono: 'monospace' },
+  web: { mono: 'var(--font-mono)' },
 });
 
 export const Spacing = {
@@ -123,9 +149,14 @@ export const Radius = {
   small: 10,
   medium: 14,
   /** Cards. */
-  large: 16,
+  large: 18,
+  /** The dabba. */
+  box: 22,
   pill: 999,
 } as const;
+
+/** Width of a status edge on the left of a dose or member row. */
+export const StatusEdge = 6;
 
 /**
  * Text sizes before the user's text size setting is applied (see TextScale). Large on
@@ -136,10 +167,12 @@ export const FontSizes = {
   default: { fontSize: 20, lineHeight: 28 },
   button: { fontSize: 22, lineHeight: 28 },
   input: { fontSize: 22, lineHeight: 28 },
-  subtitle: { fontSize: 24, lineHeight: 30 },
+  subtitle: { fontSize: 24, lineHeight: 32 },
+  /** The one-line answer under the dabba, e.g. "You missed 1 dose this afternoon." */
+  answer: { fontSize: 28, lineHeight: 36 },
   /** A family member's name on the Family tab. */
-  name: { fontSize: 30, lineHeight: 36 },
-  title: { fontSize: 34, lineHeight: 40 },
+  name: { fontSize: 26, lineHeight: 34 },
+  title: { fontSize: 34, lineHeight: 44 },
   /** The invite code. */
   display: { fontSize: 36, lineHeight: 44 },
   /** Tab bar labels (native tabs keep their own size limits). */

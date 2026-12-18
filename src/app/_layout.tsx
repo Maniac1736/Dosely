@@ -1,5 +1,10 @@
+import { Baloo2_600SemiBold, Baloo2_700Bold } from '@expo-google-fonts/baloo-2';
+import { Mukta_400Regular, Mukta_500Medium, Mukta_700Bold } from '@expo-google-fonts/mukta';
+import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -10,7 +15,27 @@ import { PreferencesProvider, usePreferences } from '@/data/preferences';
 import { SessionProvider, useSession } from '@/data/session';
 import { useResolvedScheme } from '@/hooks/use-theme';
 
+// Keep the splash screen up until the fonts are ready, so text never jumps.
+SplashScreen.preventAutoHideAsync();
+
 export default function RootLayout() {
+  // Baloo 2 and Mukta, both with Devanagari (see FontFamilies in constants/theme).
+  const [fontsLoaded, fontError] = useFonts({
+    Baloo2_600SemiBold,
+    Baloo2_700Bold,
+    Mukta_400Regular,
+    Mukta_500Medium,
+    Mukta_700Bold,
+  });
+  const fontsReady = fontsLoaded || fontError !== null;
+
+  useEffect(() => {
+    if (fontsReady) SplashScreen.hideAsync();
+  }, [fontsReady]);
+
+  // If a font fails to load, the app still opens with the system font.
+  if (!fontsReady) return null;
+
   return (
     <PreferencesProvider>
       <ThemedRoot />
