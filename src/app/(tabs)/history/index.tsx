@@ -2,12 +2,15 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { Card } from '@/components/card';
+import { Chip } from '@/components/chip';
+import { EmptyState } from '@/components/empty-state';
 import { EpisodeStateBadge } from '@/components/episode-state-badge';
 import { Icon } from '@/components/icon';
 import { OutcomeBadge } from '@/components/outcome';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { FontFamilies, FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { ButtonHeight, FontFamilies, FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { episodeState, groupIntoEpisodes } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
@@ -47,15 +50,11 @@ export default function HistoryScreen() {
         ) : !loaded ? (
           <ThemedText themeColor="textSecondary">Loading…</ThemedText>
         ) : (
-          <View
-            style={[styles.empty, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
-            <Icon name="history" size={40} color={theme.tint} />
-            <ThemedText type="subtitle">No past treatments yet.</ThemedText>
-            <ThemedText themeColor="textSecondary">
-              Each prescription you add on Today is kept here, grouped by what it was for, so
-              you can see what worked last time.
-            </ThemedText>
-          </View>
+          <EmptyState
+            icon="history"
+            title="No past treatments yet"
+            body="Each prescription you add on Today is kept here, grouped by what it was for, so you can see what worked last time."
+          />
         )}
       </Screen>
     );
@@ -64,18 +63,19 @@ export default function HistoryScreen() {
   return (
     <Screen
       title="Past treatments"
-      header={
+      sticky={
         <View
           style={[
             styles.searchBox,
-            { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+            { backgroundColor: theme.backgroundElement, borderColor: theme.borderStrong },
           ]}>
-          <Icon name="search" size={26} color={theme.textSecondary} />
+          <Icon name="search" size={22} color={theme.textSecondary} />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder="Search problem, medicine or doctor"
             placeholderTextColor={theme.textSecondary}
+            selectionColor={theme.tint}
             accessibilityLabel="Search history by problem, medicine or doctor"
             autoCorrect={false}
             returnKeyType="search"
@@ -84,7 +84,7 @@ export default function HistoryScreen() {
               {
                 color: theme.text,
                 fontFamily: FontFamilies.medium,
-                fontSize: FontSizes.body.fontSize * scale,
+                fontSize: FontSizes.input.fontSize * scale,
               },
             ]}
           />
@@ -94,7 +94,7 @@ export default function HistoryScreen() {
               accessibilityLabel="Clear search"
               onPress={() => setQuery('')}
               style={styles.clearButton}>
-              <Icon name="close" size={24} color={theme.textSecondary} />
+              <Icon name="close" size={22} color={theme.textSecondary} />
             </Pressable>
           ) : null}
         </View>
@@ -103,40 +103,31 @@ export default function HistoryScreen() {
         <ThemedText themeColor="textSecondary">Nothing found for “{query.trim()}”.</ThemedText>
       ) : null}
 
-      {results.length > 0 ? (
-      <View style={[styles.list, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
-      {results.map((episode, i) => (
-        <Pressable
+      {results.map((episode) => (
+        <Card
           key={episode.id}
-          accessibilityRole="button"
           accessibilityHint="Opens the episode details"
           onPress={() => router.push(`/history/${episode.id}`)}
-          style={({ pressed }) => [
-            styles.card,
-            i > 0 && { borderTopWidth: 1, borderTopColor: theme.border },
-            pressed && { backgroundColor: theme.backgroundSelected },
-          ]}>
+          style={styles.card}>
           <View style={styles.titleRow}>
-            <ThemedText type="subtitle" style={styles.flex}>
+            <ThemedText type="cardName" style={styles.flex}>
               {episode.title}
             </ThemedText>
-            <ThemedText type="subtitle" themeColor="textSecondary">
-              ›
-            </ThemedText>
+            <Icon name="chevron" size={22} color={theme.textSecondary} />
           </View>
-          <ThemedText themeColor="textSecondary">
+          <ThemedText type="small" themeColor="textSecondary">
             {formatEpisodeDates(episode.startDate, episode.endDate)}
           </ThemedText>
 
           {episode.prescription?.doctor ? (
             <View style={styles.row}>
-              <Icon name="doctor" size={24} color={theme.tint} />
-              <ThemedText>{episode.prescription.doctor}</ThemedText>
+              <Icon name="doctor" size={20} color={theme.textSecondary} />
+              <ThemedText style={styles.flex}>{episode.prescription.doctor}</ThemedText>
             </View>
           ) : null}
 
           <View style={styles.row}>
-            <Icon name="pill" size={24} color={theme.tint} />
+            <Icon name="pill" size={20} color={theme.textSecondary} />
             <View style={styles.flex}>
               {episode.medicines.length === 0 ? (
                 <ThemedText themeColor="textSecondary">No medicines</ThemedText>
@@ -154,45 +145,23 @@ export default function HistoryScreen() {
             {episode.prescription?.outcome ? (
               <OutcomeBadge outcome={episode.prescription.outcome} />
             ) : null}
-            {episode.prescription?.photoId ? (
-              <View style={styles.photoMark}>
-                <Icon name="photo" size={22} color={theme.textSecondary} />
-                <ThemedText type="small" themeColor="textSecondary">
-                  Photo
-                </ThemedText>
-              </View>
-            ) : null}
+            {episode.prescription?.photoId ? <Chip label="Photo" icon="photo" /> : null}
           </View>
-        </Pressable>
+        </Card>
       ))}
-      </View>
-      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  empty: {
-    alignItems: 'flex-start',
-    gap: Spacing.two,
-    padding: Spacing.four,
-    borderRadius: Radius.large,
-    borderWidth: 1,
-  },
-  list: {
-    borderRadius: Radius.medium,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    minHeight: MinTapTarget + 4,
+    minHeight: ButtonHeight,
     paddingLeft: Spacing.three,
     borderRadius: Radius.medium,
-    borderWidth: 1,
-    marginTop: Spacing.two,
+    borderWidth: 1.5,
   },
   searchInput: {
     flex: 1,
@@ -205,8 +174,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   card: {
-    padding: Spacing.three,
     gap: Spacing.two,
+    padding: Spacing.gutter,
   },
   titleRow: {
     flexDirection: 'row',
@@ -225,11 +194,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: Spacing.three,
-  },
-  photoMark: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
+    gap: Spacing.two,
+    marginTop: Spacing.one,
   },
 });

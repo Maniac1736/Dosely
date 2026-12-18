@@ -28,6 +28,7 @@ const ICONS = {
   timer: { ios: 'timer', android: 'timer', web: 'timer' },
   palette: { ios: 'paintpalette', android: 'palette', web: 'palette' },
   add: { ios: 'plus', android: 'add', web: 'add' },
+  chevron: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
 } as const;
 
 export type IconName = keyof typeof ICONS;
