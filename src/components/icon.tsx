@@ -17,6 +17,7 @@ const ICONS = {
   afternoon: { ios: 'sun.max', android: 'light_mode', web: 'light_mode' },
   night: { ios: 'moon', android: 'bedtime', web: 'bedtime' },
   close: { ios: 'xmark', android: 'close', web: 'close' },
+  copy: { ios: 'doc.on.doc', android: 'content_copy', web: 'content_copy' },
 } as const;
 
 export type IconName = keyof typeof ICONS;
