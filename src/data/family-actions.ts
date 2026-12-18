@@ -1,12 +1,16 @@
-import { arrayUnion, collection, doc, getDoc, writeBatch } from 'firebase/firestore';
+import { arrayUnion, collection, deleteField, doc, getDoc, writeBatch } from 'firebase/firestore';
 
 import { db } from '@/lib/firebase';
 
 import { generateInviteCode, isValidInviteCode, normalizeInviteCode } from './invite-code';
 
-/** The user's own fields written when they create or join a family. */
+/**
+ * The user's own fields written when they create or join a family. "relation" is no longer
+ * used; it is removed from older profiles because the rules no longer allow it.
+ */
 function userFields(userName: string, familyId: string) {
-  return userName ? { name: userName, familyId } : { familyId };
+  const fields = { familyId, relation: deleteField() };
+  return userName ? { ...fields, name: userName } : fields;
 }
 
 /** Picks a code nobody uses yet. A clash is very unlikely (32^6 ≈ 1 billion codes). */

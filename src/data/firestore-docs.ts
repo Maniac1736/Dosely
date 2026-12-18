@@ -27,7 +27,6 @@ export function toUserProfile(snap: DocumentSnapshot): UserProfile | null {
   return {
     uid: snap.id,
     name: str(data.name),
-    relation: str(data.relation),
     familyId: typeof data.familyId === 'string' && data.familyId ? data.familyId : null,
     allergies: strings(data.allergies),
     flaggedMedicines: flaggedNotes(data.flaggedMedicines),

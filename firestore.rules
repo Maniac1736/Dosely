@@ -37,9 +37,8 @@ service cloud.firestore {
     function validProfile(uid) {
       let d = request.resource.data;
       let fid = d.get('familyId', null);
-      return d.keys().hasOnly(['name', 'relation', 'familyId', 'allergies', 'flaggedMedicines'])
+      return d.keys().hasOnly(['name', 'familyId', 'allergies', 'flaggedMedicines'])
         && d.get('name', '') is string && d.get('name', '').size() <= 80
-        && d.get('relation', '') is string && d.get('relation', '').size() <= 40
         && d.get('allergies', []) is list
         && d.get('flaggedMedicines', []) is list
         && (fid == null || uid in getAfter(familyPath(fid)).data.memberUids);
@@ -49,7 +48,7 @@ service cloud.firestore {
       return name is string && name.size() >= 1 && name.size() <= 60;
     }
 
-    // users/{uid}: name, relation, familyId, allergies, flaggedMedicines
+    // users/{uid}: name, familyId, allergies, flaggedMedicines
     match /users/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || inMyFamily());
       // Only queries for "users where familyId == my family" pass this.

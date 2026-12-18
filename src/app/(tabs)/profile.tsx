@@ -44,9 +44,6 @@ export default function ProfileScreen() {
         </View>
         <View style={styles.flex}>
           <ThemedText type="subtitle">{member.name || 'No name yet'}</ThemedText>
-          {member.relation ? (
-            <ThemedText themeColor="textSecondary">{member.relation}</ThemedText>
-          ) : null}
           {family ? <ThemedText themeColor="textSecondary">{family.name}</ThemedText> : null}
         </View>
       </View>

@@ -130,7 +130,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
     await updateProfile(credential.user, { displayName: name });
     const newProfile: Omit<UserProfile, 'uid'> = {
       name,
-      relation: '',
       familyId: null,
       allergies: [],
       flaggedMedicines: [],

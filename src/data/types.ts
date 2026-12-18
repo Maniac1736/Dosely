@@ -2,8 +2,6 @@
 export type Member = {
   id: string;
   name: string;
-  /** How this person relates to the account owner, e.g. "Mother", "Self". */
-  relation: string;
   /** Known allergies, e.g. "Penicillin". Empty if none. */
   allergies: string[];
 };
@@ -83,7 +81,6 @@ export type FlaggedMedicineNote = {
 export type UserProfile = {
   uid: string;
   name: string;
-  relation: string;
   /** Null until the user creates or joins a family. */
   familyId: string | null;
   allergies: string[];

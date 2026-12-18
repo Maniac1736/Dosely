@@ -6,7 +6,6 @@ export type CurrentUser = {
   uid: string;
   name: string;
   email: string;
-  relation: string;
   allergies: string[];
   flaggedMedicines: FlaggedMedicineNote[];
   /** Which sample member's medicines this user uses for now. See sample-slots.ts. */
@@ -23,7 +22,6 @@ export function useCurrentUser(): CurrentUser {
     uid: user?.uid ?? '',
     name: profile?.name || user?.displayName || '',
     email: user?.email ?? '',
-    relation: profile?.relation ?? '',
     allergies: profile?.allergies ?? [],
     flaggedMedicines: profile?.flaggedMedicines ?? [],
     sampleMemberId: user && family ? sampleMemberIdFor(user.uid, family.memberUids) : null,

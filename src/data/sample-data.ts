@@ -3,10 +3,10 @@ import type { DoseLog, Episode, FlaggedMedicine, Medicine, Member } from './type
 
 /** In this order on the Family screen. */
 export const members: Member[] = [
-  { id: 'me', name: 'Me', relation: 'Self', allergies: ['Sulfa drugs', 'Peanuts'] },
-  { id: 'mom', name: 'Mom', relation: 'Mother', allergies: ['Penicillin'] },
-  { id: 'dad', name: 'Dad', relation: 'Father', allergies: [] },
-  { id: 'brother', name: 'Brother', relation: 'Brother', allergies: ['Dust mites'] },
+  { id: 'me', name: 'Me', allergies: ['Sulfa drugs', 'Peanuts'] },
+  { id: 'mom', name: 'Mom', allergies: ['Penicillin'] },
+  { id: 'dad', name: 'Dad', allergies: [] },
+  { id: 'brother', name: 'Brother', allergies: ['Dust mites'] },
 ];
 
 /** ISO date (YYYY-MM-DD) for today plus `offsetDays`, in local time. */
