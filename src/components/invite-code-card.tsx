@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { Fonts, MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -8,11 +8,23 @@ import { useTheme } from '@/hooks/use-theme';
 import { Icon } from './icon';
 import { ThemedText } from './themed-text';
 
-/** The family's invite code, large and easy to read out, with a Copy button. */
-export function InviteCodeCard({ code }: { code: string }) {
+/** The message sent with the Share button, e.g. to WhatsApp. */
+export function inviteMessage(code: string): string {
+  return `Join our family on Dosely with code ${code}`;
+}
+
+type InviteCodeCardProps = {
+  code: string;
+  /** False inside the Invite popup, which has its own border. */
+  bordered?: boolean;
+};
+
+/** The family's invite code, large and easy to read out, with Copy and Share buttons. */
+export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
   const theme = useTheme();
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
+  const [shareNote, setShareNote] = useState<string | null>(null);
 
   // "Copied" goes back to "Copy" after a few seconds.
   useEffect(() => {
@@ -31,9 +43,29 @@ export function InviteCodeCard({ code }: { code: string }) {
     }
   };
 
+  // Opens the system share sheet (WhatsApp, SMS, email...).
+  const share = async () => {
+    setShareNote(null);
+    try {
+      await Share.share({ message: inviteMessage(code) });
+    } catch {
+      // Some browsers cannot share. Copy the message instead so it can be pasted.
+      try {
+        await Clipboard.setStringAsync(inviteMessage(code));
+        setShareNote('Sharing is not available here, so the invite message was copied. Paste it into WhatsApp or a text message.');
+      } catch {
+        setShareNote('Could not share. Please read the code out or write it down.');
+      }
+    }
+  };
+
   return (
     <View
-      style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.tint }]}>
+      style={[
+        styles.card,
+        { backgroundColor: theme.backgroundElement, borderColor: theme.tint },
+        !bordered && styles.unbordered,
+      ]}>
       <ThemedText type="subtitle" accessibilityRole="header">
         Invite your family
       </ThemedText>
@@ -64,6 +96,28 @@ export function InviteCodeCard({ code }: { code: string }) {
         </Pressable>
       </View>
 
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Share invite code"
+        accessibilityHint="Opens the share sheet, for example to send it on WhatsApp"
+        onPress={share}
+        style={({ pressed }) => [
+          styles.shareButton,
+          { borderColor: theme.tint },
+          pressed && styles.pressed,
+        ]}>
+        <Icon name="share" size={26} color={theme.tint} />
+        <ThemedText type="button" themeColor="tint">
+          Share invite
+        </ThemedText>
+      </Pressable>
+
+      {shareNote ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {shareNote}
+        </ThemedText>
+      ) : null}
+
       {copyFailed ? (
         <ThemedText type="small" themeColor="danger">
           Could not copy. Please read the code out or write it down.
@@ -79,6 +133,21 @@ const styles = StyleSheet.create({
     borderRadius: Radius.large,
     borderWidth: 2,
     gap: Spacing.two,
+  },
+  unbordered: {
+    borderWidth: 0,
+    padding: 0,
+  },
+  shareButton: {
+    minHeight: MinTapTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.four,
+    borderRadius: Radius.medium,
+    borderWidth: 2,
+    marginTop: Spacing.one,
   },
   codeRow: {
     flexDirection: 'row',

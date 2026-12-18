@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { InviteCodeCard } from '@/components/invite-code-card';
+import { InviteButton } from '@/components/invite-sheet';
 import { Screen } from '@/components/screen';
 import { MEMBER_STATUS_UI, StatusMark } from '@/components/status-mark';
 import { ThemedText } from '@/components/themed-text';
@@ -28,11 +30,19 @@ export default function FamilyScreen() {
   // Me first, then everyone else in the order they joined. Updates live from Firestore.
   const ordered = [...members].sort((a, b) => Number(b.uid === me.uid) - Number(a.uid === me.uid));
   const count = `${members.length} ${members.length === 1 ? 'member' : 'members'}`;
+  // Just you: show the invite card. Once others have joined: a small Invite button instead.
+  const alone = members.length <= 1;
+  const [inviteOpen, setInviteOpen] = useState(false);
 
   return (
     <Screen
       title={family?.name || 'Family'}
       subtitle={`${count} · Tap a name to see their doses today`}
+      headerRight={
+        family?.inviteCode && !alone ? (
+          <InviteButton code={family.inviteCode} open={inviteOpen} onOpenChange={setInviteOpen} />
+        ) : null
+      }
       header={
         <View style={styles.legend}>
           {LEGEND.map((status) => (
@@ -89,7 +99,7 @@ export default function FamilyScreen() {
         );
       })}
 
-      {family?.inviteCode ? <InviteCodeCard code={family.inviteCode} /> : null}
+      {family?.inviteCode && alone ? <InviteCodeCard code={family.inviteCode} /> : null}
     </Screen>
   );
 }

@@ -22,10 +22,20 @@ type ScreenProps = PropsWithChildren<{
    * `fallbackHref` if there is no history.
    */
   back?: { label: string; fallbackHref?: Href; onPress?: () => void };
+  /** A small action at the top right, next to the title, e.g. an Invite button. */
+  headerRight?: ReactNode;
 }>;
 
 /** Page layout shared by every screen: a large title and a scrolling, centred column. */
-export function Screen({ title, titleNode, subtitle, header, back, children }: ScreenProps) {
+export function Screen({
+  title,
+  titleNode,
+  subtitle,
+  header,
+  back,
+  headerRight,
+  children,
+}: ScreenProps) {
   const theme = useTheme();
 
   const goBack = () => {
@@ -51,11 +61,16 @@ export function Screen({ title, titleNode, subtitle, header, back, children }: S
               </ThemedText>
             </Pressable>
           ) : null}
-          {titleNode ?? (
-            <ThemedText type="title" accessibilityRole="header">
-              {title}
-            </ThemedText>
-          )}
+          <View style={styles.titleRow}>
+            <View style={styles.titleText}>
+              {titleNode ?? (
+                <ThemedText type="title" accessibilityRole="header">
+                  {title}
+                </ThemedText>
+              )}
+            </View>
+            {headerRight}
+          </View>
           {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}
           {header}
         </View>
@@ -85,6 +100,14 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.four,
     paddingBottom: Spacing.three,
     gap: Spacing.two,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  titleText: {
+    flex: 1,
   },
   headerWithBack: {
     paddingTop: Spacing.two,

@@ -18,6 +18,10 @@ const ICONS = {
   night: { ios: 'moon', android: 'bedtime', web: 'bedtime' },
   close: { ios: 'xmark', android: 'close', web: 'close' },
   copy: { ios: 'doc.on.doc', android: 'content_copy', web: 'content_copy' },
+  share: { ios: 'square.and.arrow.up', android: 'share', web: 'share' },
+  camera: { ios: 'camera', android: 'photo_camera', web: 'photo_camera' },
+  photo: { ios: 'photo', android: 'image', web: 'image' },
+  personAdd: { ios: 'person.badge.plus', android: 'person_add', web: 'person_add' },
 } as const;
 
 export type IconName = keyof typeof ICONS;
