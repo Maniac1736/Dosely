@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormError } from '@/components/form-error';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
@@ -20,6 +21,7 @@ import { INVITE_CODE_LENGTH, normalizeInviteCode } from '@/data/invite-code';
 import { memberLabel } from '@/data/member-names';
 import { useSession } from '@/data/session';
 import type { Family } from '@/data/types';
+import { useTheme } from '@/hooks/use-theme';
 
 type Step =
   | { kind: 'idle' }
@@ -33,6 +35,7 @@ type Step =
  * another with a code, taking your data along) and "Leave family".
  */
 export function FamilySettings() {
+  const theme = useTheme();
   const me = useCurrentUser();
   const { family, members } = useSession();
   const { nicknames } = useFamilyData();
@@ -114,7 +117,7 @@ export function FamilySettings() {
   if (step.kind === 'moving') {
     return (
       <View style={styles.moving} accessibilityLiveRegion="polite">
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color={theme.tint} />
         <ThemedText type="defaultBold">Moving your data…</ThemedText>
         <ThemedText themeColor="textSecondary">
           {step.total > 0 ? `${step.done} of ${step.total} done. ` : ''}Keep Dosely open until
@@ -154,31 +157,28 @@ export function FamilySettings() {
   if (step.kind === 'confirmSwitch') {
     const toName = step.to.name || 'the new family';
     return (
-      <>
-        <ThemedText type="defaultBold">
-          Join {toName}? Your medicines, prescriptions and history will move with you. You&apos;ll
-          leave {familyName}.
-        </ThemedText>
-        {familyNote ? <ThemedText themeColor="textSecondary">{familyNote}</ThemedText> : null}
+      <ConfirmDialog
+        question={`Join ${toName}? Your medicines, prescriptions and history will move with you. You'll leave ${familyName}.`}
+        detail={familyNote ?? undefined}
+        confirmLabel={`Yes, switch to ${toName}`}
+        onConfirm={() => runSwitch(step.to)}
+        onCancel={() => go({ kind: 'idle' })}>
         <FormError message={error} />
-        <BigButton label={`Yes, switch to ${toName}`} onPress={() => runSwitch(step.to)} />
-        <BigButton label="Cancel" variant="secondary" onPress={() => go({ kind: 'idle' })} />
-      </>
+      </ConfirmDialog>
     );
   }
 
   if (step.kind === 'confirmLeave') {
     return (
-      <>
-        <ThemedText type="defaultBold">
-          Leave {familyName}? Your medicines and history stay with you and will move to the next
-          family you create or join.
-        </ThemedText>
-        {familyNote ? <ThemedText themeColor="textSecondary">{familyNote}</ThemedText> : null}
+      <ConfirmDialog
+        question={`Leave ${familyName}? Your medicines and history stay with you and will move to the next family you create or join.`}
+        detail={familyNote ?? undefined}
+        confirmLabel="Yes, leave family"
+        tone="danger"
+        onConfirm={runLeave}
+        onCancel={() => go({ kind: 'idle' })}>
         <FormError message={error} />
-        <BigButton label="Yes, leave family" variant="danger" onPress={runLeave} />
-        <BigButton label="Cancel" variant="secondary" onPress={() => go({ kind: 'idle' })} />
-      </>
+      </ConfirmDialog>
     );
   }
 
@@ -217,7 +217,7 @@ function CurrentFamily({ name, memberCount }: { name: string; memberCount: numbe
       <ThemedText type="small" themeColor="textSecondary">
         You are in
       </ThemedText>
-      <ThemedText type="defaultBold">{name}</ThemedText>
+      <ThemedText type="cardName">{name}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         {memberCount === 1 ? 'Just you so far' : `${memberCount} members`}
       </ThemedText>

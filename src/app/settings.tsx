@@ -4,7 +4,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
+import { Card } from '@/components/card';
 import { ChoiceButtons } from '@/components/choice-buttons';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FamilySettings } from '@/components/family-settings';
 import { FormError } from '@/components/form-error';
 import { Icon, type IconName } from '@/components/icon';
@@ -156,16 +158,14 @@ export default function SettingsScreen() {
       <Section icon="profile" title="Account">
         <ThemedText themeColor="textSecondary">Logged in as {me.email}</ThemedText>
         {confirmingLogOut ? (
-          <>
-            <ThemedText type="defaultBold">Log out of Dosely on this device?</ThemedText>
-            <BigButton label="Yes, log out" variant="danger" loading={loggingOut} onPress={logOut} />
-            <BigButton
-              label="Cancel"
-              variant="secondary"
-              disabled={loggingOut}
-              onPress={() => setConfirmingLogOut(false)}
-            />
-          </>
+          <ConfirmDialog
+            question="Log out of Dosely on this device?"
+            confirmLabel="Yes, log out"
+            tone="danger"
+            loading={loggingOut}
+            onConfirm={logOut}
+            onCancel={() => setConfirmingLogOut(false)}
+          />
         ) : (
           <BigButton label="Log out" variant="danger" onPress={() => setConfirmingLogOut(true)} />
         )}
@@ -179,33 +179,41 @@ export default function SettingsScreen() {
   );
 }
 
-/** A flat section: a hairline above, an icon and a heading. */
+/** A card section: an icon in a marigold circle and a heading. */
 function Section({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
   const theme = useTheme();
 
   return (
-    <View style={[styles.card, { borderTopColor: theme.border }]}>
+    <Card style={styles.card}>
       <View style={styles.sectionTitle}>
-        <Icon name={icon} size={26} color={theme.tint} />
-        <ThemedText type="subtitle" accessibilityRole="header" style={styles.flex}>
+        <View style={[styles.iconCircle, { backgroundColor: theme.tintSoft }]}>
+          <Icon name={icon} size={20} color={theme.onTintSoft} />
+        </View>
+        <ThemedText type="section" accessibilityRole="header" style={styles.flex}>
           {title}
         </ThemedText>
       </View>
       {children}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    paddingTop: Spacing.four,
-    borderTopWidth: 1,
+    padding: Spacing.gutter,
     gap: Spacing.three,
   },
   sectionTitle: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.two,
+    gap: Spacing.twoHalf,
+  },
+  iconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   flex: {
     flex: 1,
