@@ -1,38 +1,49 @@
+import { Children, type ReactNode } from 'react';
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
-import { FontSizes, fontFor, type ThemeColor } from '@/constants/theme';
+import { DEVANAGARI, FontSizes, fontFor, type ThemeColor } from '@/constants/theme';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextType =
+  | 'title'
+  | 'hero'
+  | 'cardName'
+  | 'section'
+  | 'item'
   | 'default'
   | 'defaultBold'
-  | 'title'
-  | 'subtitle'
-  | 'name'
-  | 'answer'
   | 'small'
   | 'smallBold'
-  | 'button';
+  | 'button'
+  | 'tabLabel'
+  // Older names, kept while screens move to the new scale.
+  | 'subtitle'
+  | 'name'
+  | 'answer';
 
 export type ThemedTextProps = TextProps & {
   type?: ThemedTextType;
   themeColor?: ThemeColor;
 };
 
-/** Size, typeface role (Baloo 2 display or Mukta body) and weight for each text type. */
-const TYPES: Record<
-  ThemedTextType,
-  { size: { fontSize: number; lineHeight: number }; role: 'display' | 'body'; weight: number }
-> = {
-  small: { size: FontSizes.small, role: 'body', weight: 500 },
-  smallBold: { size: FontSizes.small, role: 'body', weight: 700 },
-  default: { size: FontSizes.default, role: 'body', weight: 400 },
-  defaultBold: { size: FontSizes.default, role: 'body', weight: 700 },
-  button: { size: FontSizes.button, role: 'body', weight: 700 },
-  subtitle: { size: FontSizes.subtitle, role: 'display', weight: 600 },
-  name: { size: FontSizes.name, role: 'display', weight: 600 },
-  answer: { size: FontSizes.answer, role: 'display', weight: 700 },
-  title: { size: FontSizes.title, role: 'display', weight: 700 },
+type Spec = { size: { fontSize: number; lineHeight: number }; weight: number };
+
+/** Size and weight of each text type (see FontSizes). */
+const TYPES: Record<ThemedTextType, Spec> = {
+  title: { size: FontSizes.title, weight: 800 },
+  hero: { size: FontSizes.hero, weight: 800 },
+  cardName: { size: FontSizes.cardName, weight: 800 },
+  section: { size: FontSizes.section, weight: 800 },
+  item: { size: FontSizes.item, weight: 700 },
+  default: { size: FontSizes.body, weight: 500 },
+  defaultBold: { size: FontSizes.body, weight: 700 },
+  small: { size: FontSizes.small, weight: 500 },
+  smallBold: { size: FontSizes.small, weight: 700 },
+  button: { size: FontSizes.button, weight: 700 },
+  tabLabel: { size: FontSizes.tabLabel, weight: 600 },
+  subtitle: { size: FontSizes.section, weight: 800 },
+  name: { size: FontSizes.cardName, weight: 800 },
+  answer: { size: FontSizes.hero, weight: 800 },
 };
 
 function weightOf(value: unknown, fallback: number): number {
@@ -42,16 +53,29 @@ function weightOf(value: unknown, fallback: number): number {
   return fallback;
 }
 
+/** True when the text (or any plain string inside it) has Devanagari letters. */
+function hasDevanagari(children: ReactNode): boolean {
+  return Children.toArray(children).some(
+    (child) => (typeof child === 'string' || typeof child === 'number') && DEVANAGARI.test(String(child))
+  );
+}
+
 /**
- * Text in the theme's colours, typefaces and sizes, enlarged by the Text size setting.
- * A fontWeight in `style` picks the matching font file instead of faking bold.
+ * Text in the theme's colours, Figtree weights and sizes, enlarged by the Text size
+ * setting. A fontWeight in `style` picks the matching font file instead of faking bold.
+ * Hindi (Devanagari) text uses the system font, since Figtree has no Devanagari.
  */
-export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
+export function ThemedText({ style, type = 'default', themeColor, children, ...rest }: ThemedTextProps) {
   const theme = useTheme();
   const scale = useFontScale();
   const spec = TYPES[type];
   const flat = StyleSheet.flatten(style) ?? {};
-  const fontFamily = fontFor(spec.role, weightOf(flat.fontWeight, spec.weight));
+  const weight = weightOf(flat.fontWeight, spec.weight);
+  const font = hasDevanagari(children)
+    ? // The system font, at a real weight (it has bold files of its own).
+      { fontFamily: undefined, fontWeight: String(Math.min(weight, 700)) as '400' }
+    : // Each weight is its own font file; a fontWeight on top would fake bold on Android.
+      { fontFamily: fontFor(weight), fontWeight: 'normal' as const };
 
   return (
     <Text
@@ -62,10 +86,10 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
           lineHeight: spec.size.lineHeight * scale,
         },
         style,
-        // Each weight is its own font file; a fontWeight on top would fake bold on Android.
-        { fontFamily, fontWeight: 'normal' },
+        font,
       ]}
-      {...rest}
-    />
+      {...rest}>
+      {children}
+    </Text>
   );
 }

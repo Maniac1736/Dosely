@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   symbol: {
-    fontFamily: FontFamilies.body700,
+    fontFamily: FontFamilies.bold,
     fontWeight: 'normal',
     textAlign: 'center',
   },

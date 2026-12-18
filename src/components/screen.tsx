@@ -3,7 +3,7 @@ import type { PropsWithChildren, ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BottomTabInset, MaxContentWidth, MinTapTarget, Spacing } from '@/constants/theme';
+import { MaxContentWidth, MinTapTarget, Spacing, TabBarHeight, TabBarMargin } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { ThemedText } from './themed-text';
@@ -125,6 +125,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: BottomTabInset + Spacing.five,
+    paddingBottom: TabBarHeight + TabBarMargin + Spacing.five,
   },
 });

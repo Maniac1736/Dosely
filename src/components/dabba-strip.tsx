@@ -82,13 +82,13 @@ export function DabbaStrip({ doses, now, graceMinutes, lid }: DabbaStripProps) {
         styles.box,
         { backgroundColor: theme.backgroundElement, borderColor: theme.border, boxShadow: shadows.object },
       ]}>
-      <View style={[styles.lid, { backgroundColor: theme.haldi }]}>
+      <View style={[styles.lid, { backgroundColor: theme.primary }]}>
         {lid ? (
-          <ThemedText type="smallBold" themeColor="onHaldi" numberOfLines={1}>
+          <ThemedText type="smallBold" themeColor="onPrimary" numberOfLines={1}>
             {lid}
           </ThemedText>
         ) : null}
-        <View style={[styles.clasp, { backgroundColor: theme.onHaldi }]} />
+        <View style={[styles.clasp, { backgroundColor: theme.onPrimary }]} />
       </View>
       <View style={[styles.compartments, stacked && styles.compartmentsStacked]}>
         {compartments.map((c) =>
@@ -170,7 +170,7 @@ export function DabbaMini({ doses, now, graceMinutes }: Omit<DabbaStripProps, 'l
     <View
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
-      style={[styles.mini, { borderColor: theme.border, borderTopColor: theme.haldi }]}>
+      style={[styles.mini, { borderColor: theme.border, borderTopColor: theme.primary }]}>
       {compartments.map((c, i) => (
         <MiniCell key={c.section} compartment={c} first={i === 0} iconsOnly={iconsOnly} />
       ))}

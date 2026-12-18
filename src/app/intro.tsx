@@ -153,7 +153,7 @@ function Illustration({ icon, badge }: { icon: IconName; badge: IconName }) {
   return (
     <View style={styles.illustration} importantForAccessibility="no-hide-descendants">
       <View style={[styles.box, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
-        <View style={[styles.lid, { backgroundColor: theme.haldi }]} />
+        <View style={[styles.lid, { backgroundColor: theme.primary }]} />
         <View style={[styles.well, { backgroundColor: theme.tintSoft }]}>
           <Icon name={icon} size={96} color={theme.tint} />
         </View>

@@ -15,7 +15,7 @@ export default function AppTabs() {
       indicatorColor={theme.tintSoft}
       labelStyle={{
         fontSize: FontSizes.tabLabel.fontSize,
-        fontFamily: FontFamilies.body700,
+        fontFamily: FontFamilies.bold,
         color: theme.textSecondary,
       }}
       labelVisibilityMode="labeled">

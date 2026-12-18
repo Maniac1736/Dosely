@@ -56,7 +56,7 @@ export function TextField({ label, hint, secret = false, ...inputProps }: TextFi
             {
               color: theme.text,
               fontSize: FontSizes.input.fontSize * scale,
-              fontFamily: FontFamilies.body500,
+              fontFamily: FontFamilies.medium,
             },
           ]}
         />
