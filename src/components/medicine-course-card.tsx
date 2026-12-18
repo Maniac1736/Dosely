@@ -8,7 +8,7 @@ import { courseEndDate } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { skippedLabel } from '@/data/skip-reasons';
 import type { Dose, Medicine } from '@/data/types';
-import { useShadows, useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { BigButton } from './big-button';
 import { MedicineWarningBadge } from './health-warning';
@@ -26,7 +26,6 @@ type MedicineCourseCardProps = {
 /** Name, strength, timing, food, course length, notes and how regularly it was taken. */
 export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCourseCardProps) {
   const theme = useTheme();
-  const shadows = useShadows();
   const { members } = useSession();
   const start = medicine.startDate;
   const end = courseEndDate(medicine);
@@ -43,7 +42,7 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
   const shownSkips = skipped.slice(0, MAX_SKIPS_SHOWN);
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border, boxShadow: shadows.card }]}>
+    <View style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
       <ThemedText type="subtitle">
         {medicine.name} <ThemedText type="default" themeColor="textSecondary">{medicine.strength}</ThemedText>
       </ThemedText>
@@ -85,7 +84,7 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
           {shownSkips.map((d) => (
             <ThemedText key={d.id} type="small">
               <ThemedText type="small" themeColor="textSecondary">
-                {formatDay(d.date)}, {formatTime(d.scheduledAt)} ·{' '}
+                {formatDay(d.date)} at {formatTime(d.scheduledAt)}:{' '}
               </ThemedText>
               {skippedLabel(d.skipReason, d.skipNote)}
             </ThemedText>
@@ -119,8 +118,8 @@ function Fact({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   card: {
     padding: Spacing.three,
-    borderRadius: Radius.large,
-    borderWidth: 1.5,
+    borderRadius: Radius.medium,
+    borderWidth: 1,
     gap: Spacing.three,
   },
   facts: {

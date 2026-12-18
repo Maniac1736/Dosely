@@ -234,9 +234,11 @@ function PrescriptionPhotoSection({
   );
 }
 
+/** A flat section: a hairline above and a heading, no card around it. */
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  const theme = useTheme();
   return (
-    <View style={styles.section}>
+    <View style={[styles.section, { borderTopColor: theme.border }]}>
       <ThemedText type="subtitle" accessibilityRole="header">
         {title}
       </ThemedText>
@@ -256,7 +258,9 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: Spacing.three,
-    marginTop: Spacing.three,
+    marginTop: Spacing.two,
+    paddingTop: Spacing.four,
+    borderTopWidth: 1,
   },
   safety: {
     marginTop: Spacing.four,

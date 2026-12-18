@@ -8,15 +8,16 @@ import { ThemedText } from './themed-text';
 
 const STATE_UI: Record<
   EpisodeState,
-  { label: string; symbol: string; color: ThemeColor; background: ThemeColor }
+  { label: string; symbol: string; color: ThemeColor; background: ThemeColor; edge: ThemeColor }
 > = {
-  ongoing: { label: 'Ongoing', symbol: '●', color: 'tint', background: 'tintSoft' },
-  upcoming: { label: 'Starts soon', symbol: '○', color: 'tint', background: 'tintSoft' },
+  ongoing: { label: 'Ongoing', symbol: '●', color: 'tint', background: 'tintSoft', edge: 'tint' },
+  upcoming: { label: 'Starts soon', symbol: '○', color: 'tint', background: 'tintSoft', edge: 'tint' },
   finished: {
     label: 'Finished',
     symbol: '✓',
-    color: 'textSecondary',
-    background: 'backgroundSelected',
+    color: 'text',
+    background: 'neutralSoft',
+    edge: 'neutral',
   },
 };
 
@@ -26,7 +27,8 @@ export function EpisodeStateBadge({ state }: { state: EpisodeState }) {
   const ui = STATE_UI[state];
 
   return (
-    <View style={[styles.badge, { backgroundColor: theme[ui.background] }]}>
+    <View
+      style={[styles.badge, { backgroundColor: theme[ui.background], borderLeftColor: theme[ui.edge] }]}>
       <ThemedText type="smallBold" themeColor={ui.color}>
         {ui.symbol} {ui.label}
       </ThemedText>
@@ -37,8 +39,9 @@ export function EpisodeStateBadge({ state }: { state: EpisodeState }) {
 const styles = StyleSheet.create({
   badge: {
     alignSelf: 'flex-start',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.one,
-    borderRadius: Radius.pill,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.half,
+    borderRadius: Radius.small,
+    borderLeftWidth: 4,
   },
 });

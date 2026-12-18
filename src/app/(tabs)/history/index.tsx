@@ -7,19 +7,18 @@ import { Icon } from '@/components/icon';
 import { OutcomeBadge } from '@/components/outcome';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { FontFamilies, FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { episodeState, groupIntoEpisodes } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
 import { formatEpisodeDates } from '@/data/format';
 import { isoDateOf } from '@/data/schedule';
 import { useNow } from '@/hooks/use-now';
-import { useFontScale, useShadows, useTheme } from '@/hooks/use-theme';
+import { useFontScale, useTheme } from '@/hooks/use-theme';
 
-/** The current user's medicines, grouped by what they were for, newest first. */
+/** Past treatments: the current user's medicines, grouped by what they were for, newest first. */
 export default function HistoryScreen() {
   const theme = useTheme();
-  const shadows = useShadows();
   const scale = useFontScale();
   const now = useNow();
   const me = useCurrentUser();
@@ -42,17 +41,19 @@ export default function HistoryScreen() {
 
   if (episodes.length === 0) {
     return (
-      <Screen title="History">
+      <Screen title="Past treatments">
         {error ? (
           <ThemedText themeColor="dangerText">{error}</ThemedText>
         ) : !loaded ? (
           <ThemedText themeColor="textSecondary">Loading…</ThemedText>
         ) : (
-          <View style={[styles.empty, { backgroundColor: theme.backgroundElement, boxShadow: shadows.card }]}>
+          <View
+            style={[styles.empty, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
             <Icon name="history" size={40} color={theme.tint} />
-            <ThemedText type="subtitle">No history yet.</ThemedText>
+            <ThemedText type="subtitle">No past treatments yet.</ThemedText>
             <ThemedText themeColor="textSecondary">
-              Medicines you add on the Today tab show up here, grouped by what they are for.
+              Each prescription you add on Today is kept here, grouped by what it was for, so
+              you can see what worked last time.
             </ThemedText>
           </View>
         )}
@@ -62,7 +63,7 @@ export default function HistoryScreen() {
 
   return (
     <Screen
-      title="History"
+      title="Past treatments"
       header={
         <View
           style={[
@@ -80,7 +81,11 @@ export default function HistoryScreen() {
             returnKeyType="search"
             style={[
               styles.searchInput,
-              { color: theme.text, fontSize: FontSizes.default.fontSize * scale },
+              {
+                color: theme.text,
+                fontFamily: FontFamilies.body500,
+                fontSize: FontSizes.default.fontSize * scale,
+              },
             ]}
           />
           {query ? (
@@ -98,7 +103,9 @@ export default function HistoryScreen() {
         <ThemedText themeColor="textSecondary">Nothing found for “{query.trim()}”.</ThemedText>
       ) : null}
 
-      {results.map((episode) => (
+      {results.length > 0 ? (
+      <View style={[styles.list, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
+      {results.map((episode, i) => (
         <Pressable
           key={episode.id}
           accessibilityRole="button"
@@ -106,8 +113,8 @@ export default function HistoryScreen() {
           onPress={() => router.push(`/history/${episode.id}`)}
           style={({ pressed }) => [
             styles.card,
-            { backgroundColor: theme.backgroundElement, borderColor: theme.border, boxShadow: shadows.card },
-            pressed && styles.pressed,
+            i > 0 && { borderTopWidth: 1, borderTopColor: theme.border },
+            pressed && { backgroundColor: theme.backgroundSelected },
           ]}>
           <View style={styles.titleRow}>
             <ThemedText type="subtitle" style={styles.flex}>
@@ -158,6 +165,8 @@ export default function HistoryScreen() {
           </View>
         </Pressable>
       ))}
+      </View>
+      ) : null}
     </Screen>
   );
 }
@@ -168,6 +177,12 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     padding: Spacing.four,
     borderRadius: Radius.large,
+    borderWidth: 1,
+  },
+  list: {
+    borderRadius: Radius.medium,
+    borderWidth: 1,
+    overflow: 'hidden',
   },
   searchBox: {
     flexDirection: 'row',
@@ -176,7 +191,7 @@ const styles = StyleSheet.create({
     minHeight: MinTapTarget + 4,
     paddingLeft: Spacing.three,
     borderRadius: Radius.medium,
-    borderWidth: 1.5,
+    borderWidth: 1,
     marginTop: Spacing.two,
   },
   searchInput: {
@@ -191,12 +206,7 @@ const styles = StyleSheet.create({
   },
   card: {
     padding: Spacing.three,
-    borderRadius: Radius.large,
-    borderWidth: 1.5,
     gap: Spacing.two,
-  },
-  pressed: {
-    opacity: 0.7,
   },
   titleRow: {
     flexDirection: 'row',

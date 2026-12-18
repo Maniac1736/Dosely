@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import type { Episode } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
@@ -11,7 +11,7 @@ import { namesMatch } from '@/data/health-warnings';
 import { MAX_OUTCOME_NOTE, OUTCOME_UI, OUTCOMES } from '@/data/outcomes';
 import { MAX_HEALTH_ITEMS } from '@/data/profile-actions';
 import type { FlaggedMedicineNote, Outcome, Prescription } from '@/data/types';
-import { useShadows, useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { BigButton } from './big-button';
 import { ChoiceButtons } from './choice-buttons';
@@ -26,13 +26,23 @@ const YES_NO = [
   { value: 'no', label: 'No' },
 ] as const;
 
+/** The status edge of each outcome tag: the same colours as dose status. */
+const OUTCOME_EDGE: Record<Outcome, { edge: ThemeColor; fill: ThemeColor }> = {
+  recovered: { edge: 'success', fill: 'successSoft' },
+  partly: { edge: 'warning', fill: 'warningSoft' },
+  noChange: { edge: 'neutral', fill: 'neutralSoft' },
+  reaction: { edge: 'danger', fill: 'dangerSoft' },
+};
+
 /** "✓ Recovered", "! Had a reaction" and so on: symbol and words, not only colour. */
 export function OutcomeBadge({ outcome }: { outcome: Outcome }) {
   const theme = useTheme();
   const ui = OUTCOME_UI[outcome];
+  const tag = OUTCOME_EDGE[outcome];
 
   return (
-    <View style={[styles.badge, { backgroundColor: theme[ui.background] }]}>
+    <View
+      style={[styles.badge, { backgroundColor: theme[tag.fill], borderLeftColor: theme[tag.edge] }]}>
       <ThemedText type="smallBold" themeColor={ui.color}>
         {ui.symbol} {ui.label}
       </ThemedText>
@@ -56,7 +66,6 @@ type OutcomeFormProps = {
  */
 export function OutcomeForm({ episode, card = false, onDone, onCancel }: OutcomeFormProps) {
   const theme = useTheme();
-  const shadows = useShadows();
   const me = useCurrentUser();
   const { saveOutcome } = useFamilyData();
   const { prescription } = episode;
@@ -132,7 +141,7 @@ export function OutcomeForm({ episode, card = false, onDone, onCancel }: Outcome
         styles.form,
         card && [
           styles.card,
-          { backgroundColor: theme.backgroundElement, borderColor: theme.tint, boxShadow: shadows.card },
+          { backgroundColor: theme.backgroundElement, borderColor: theme.tint },
         ],
       ]}>
       <ThemedText type="subtitle" accessibilityRole="header">
@@ -204,16 +213,18 @@ export function OutcomeForm({ episode, card = false, onDone, onCancel }: Outcome
 const styles = StyleSheet.create({
   badge: {
     alignSelf: 'flex-start',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.one,
-    borderRadius: Radius.pill,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.half,
+    borderRadius: Radius.small,
+    borderLeftWidth: 4,
   },
   form: {
     gap: Spacing.three,
   },
   card: {
     padding: Spacing.three,
-    borderRadius: Radius.large,
-    borderWidth: 2,
+    borderRadius: Radius.medium,
+    borderWidth: 1,
+    borderLeftWidth: 6,
   },
 });
