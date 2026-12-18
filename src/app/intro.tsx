@@ -16,7 +16,7 @@ import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { usePreferences } from '@/data/preferences';
-import { useShadows, useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/hooks/use-theme';
 
 type Page = { icon: IconName; badge: IconName; title: string; line: string };
 
@@ -122,14 +122,16 @@ export default function IntroScreen() {
               accessibilityRole="button"
               accessibilityLabel={`Go to page ${i + 1}`}
               onPress={() => goTo(i)}
-              hitSlop={10}
-              style={[
-                styles.dot,
-                i === index
-                  ? [styles.dotActive, { backgroundColor: theme.primary }]
-                  : { backgroundColor: theme.border },
-              ]}
-            />
+              style={styles.dotTarget}>
+              <View
+                style={[
+                  styles.dot,
+                  i === index
+                    ? [styles.dotActive, { backgroundColor: theme.primary }]
+                    : { backgroundColor: theme.border },
+                ]}
+              />
+            </Pressable>
           ))}
         </View>
         <BigButton
@@ -141,15 +143,20 @@ export default function IntroScreen() {
   );
 }
 
-/** A large icon on a soft round background, with a small second icon as a badge. */
+/**
+ * A small medicine box: a haldi lid over one compartment holding the page's icon, with a
+ * second icon as a badge. The same box as the dabba on Today.
+ */
 function Illustration({ icon, badge }: { icon: IconName; badge: IconName }) {
   const theme = useTheme();
-  const shadows = useShadows();
 
   return (
     <View style={styles.illustration} importantForAccessibility="no-hide-descendants">
-      <View style={[styles.circle, { backgroundColor: theme.tintSoft }]}>
-        <Icon name={icon} size={104} color={theme.tint} />
+      <View style={[styles.box, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
+        <View style={[styles.lid, { backgroundColor: theme.haldi }]} />
+        <View style={[styles.well, { backgroundColor: theme.tintSoft }]}>
+          <Icon name={icon} size={96} color={theme.tint} />
+        </View>
       </View>
       <View
         style={[
@@ -157,7 +164,6 @@ function Illustration({ icon, badge }: { icon: IconName; badge: IconName }) {
           {
             backgroundColor: theme.primary,
             borderColor: theme.background,
-            boxShadow: shadows.card,
           },
         ]}>
         <Icon name={badge} size={36} color={theme.onPrimary} />
@@ -203,17 +209,27 @@ const styles = StyleSheet.create({
     height: 220,
     marginBottom: Spacing.four,
   },
-  circle: {
+  box: {
     width: 220,
     height: 220,
-    borderRadius: 110,
+    borderRadius: Radius.box,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  lid: {
+    height: 28,
+  },
+  well: {
+    flex: 1,
+    margin: Spacing.two,
+    borderRadius: Radius.medium,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badge: {
     position: 'absolute',
-    right: 8,
-    bottom: 8,
+    right: -12,
+    bottom: -12,
     width: 72,
     height: 72,
     borderRadius: 36,
@@ -231,7 +247,12 @@ const styles = StyleSheet.create({
   dots: {
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: Spacing.two,
+  },
+  dotTarget: {
+    minWidth: MinTapTarget - 8,
+    minHeight: MinTapTarget - 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   dot: {
     width: 12,

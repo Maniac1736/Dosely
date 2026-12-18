@@ -222,8 +222,8 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     minHeight: 120,
     padding: Spacing.three,
-    borderRadius: Radius.large,
-    borderWidth: 2,
+    borderRadius: Radius.medium,
+    borderWidth: 1.5,
   },
   cardIcon: {
     width: 64,
