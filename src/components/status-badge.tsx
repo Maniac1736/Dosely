@@ -1,0 +1,139 @@
+import { StyleSheet, Text, View } from 'react-native';
+
+import { FontFamilies, Radius, Spacing, type ThemeColor } from '@/constants/theme';
+import { useFontScale, useTheme } from '@/hooks/use-theme';
+
+import { ThemedText } from './themed-text';
+
+/** taken ✓, missed !, due now !, skipped –, pending (upcoming or nothing due) –. */
+export type BadgeStatus = 'taken' | 'missed' | 'due' | 'skipped' | 'pending';
+
+export const STATUS_UI: Record<
+  BadgeStatus,
+  {
+    /** Fill of a mark or pill. */
+    color: ThemeColor;
+    /** The symbol on that fill. */
+    onColor: ThemeColor;
+    /** The status as text on a plain card. */
+    textColor: ThemeColor;
+    symbol: string;
+    label: string;
+  }
+> = {
+  taken: { color: 'success', onColor: 'onStatus', textColor: 'successText', symbol: '✓', label: 'Taken' },
+  missed: { color: 'danger', onColor: 'onStatus', textColor: 'dangerText', symbol: '!', label: 'Missed' },
+  due: { color: 'primary', onColor: 'onPrimary', textColor: 'text', symbol: '!', label: 'Due now' },
+  skipped: { color: 'neutral', onColor: 'onStatus', textColor: 'textSecondary', symbol: '–', label: 'Skipped' },
+  pending: { color: 'neutral', onColor: 'onStatus', textColor: 'textSecondary', symbol: '–', label: 'Pending' },
+};
+
+type StatusBadgeProps = {
+  status: BadgeStatus;
+  /**
+   * mark: a filled circle with the symbol. pill: a filled pill with symbol and words, e.g.
+   * on the "needs action" card. inline: symbol and words in the status colour.
+   */
+  variant?: 'mark' | 'pill' | 'inline';
+  /** Words in place of the default, e.g. "Tonight" or "Skipped: forgot". */
+  label?: string;
+  /** Diameter of a mark. */
+  size?: number;
+  accessibilityLabel?: string;
+};
+
+/** A status shown with its symbol as well as its colour, never colour alone. */
+export function StatusBadge({
+  status,
+  variant = 'inline',
+  label,
+  size = 24,
+  accessibilityLabel,
+}: StatusBadgeProps) {
+  const theme = useTheme();
+  const scale = useFontScale();
+  const ui = STATUS_UI[status];
+  const words = label ?? ui.label;
+
+  if (variant === 'mark') {
+    return (
+      <View
+        accessible
+        accessibilityLabel={accessibilityLabel ?? words}
+        style={[
+          styles.mark,
+          { width: size, height: size, borderRadius: size / 2, backgroundColor: theme[ui.color] },
+        ]}>
+        <Text
+          style={[
+            styles.symbol,
+            { color: theme[ui.onColor], fontSize: size * 0.6, lineHeight: size * 0.8 },
+          ]}>
+          {ui.symbol}
+        </Text>
+      </View>
+    );
+  }
+
+  if (variant === 'pill') {
+    return (
+      <View
+        accessible
+        accessibilityLabel={accessibilityLabel ?? words}
+        style={[styles.pill, { backgroundColor: theme[ui.color] }]}>
+        <ThemedText type="smallBold" style={{ color: theme[ui.onColor] }}>
+          {ui.symbol} {words}
+        </ThemedText>
+      </View>
+    );
+  }
+
+  const mark = 16 * scale;
+  return (
+    <View accessible accessibilityLabel={accessibilityLabel ?? words} style={styles.inline}>
+      <View
+        style={[
+          styles.mark,
+          { width: mark, height: mark, borderRadius: mark / 2, backgroundColor: theme[ui.color] },
+        ]}>
+        <Text
+          style={[
+            styles.symbol,
+            { color: theme[ui.onColor], fontSize: mark * 0.66, lineHeight: mark * 0.85 },
+          ]}>
+          {ui.symbol}
+        </Text>
+      </View>
+      <ThemedText type="smallBold" themeColor={ui.textColor} style={styles.shrink}>
+        {words}
+      </ThemedText>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  mark: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  symbol: {
+    fontFamily: FontFamilies.extraBold,
+    fontWeight: 'normal',
+    textAlign: 'center',
+  },
+  pill: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: Spacing.twoHalf,
+    paddingVertical: Spacing.one,
+    borderRadius: Radius.small,
+  },
+  inline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one + 2,
+    flexShrink: 1,
+  },
+  shrink: {
+    flexShrink: 1,
+  },
+});
