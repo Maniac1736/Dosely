@@ -1,11 +1,12 @@
-import { StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { MEMBER_STATUS_UI, StatusMark } from '@/components/status-mark';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useDoses } from '@/data/dose-store';
-import { memberDoseStatus, type MemberDoseStatus } from '@/data/dose-status';
+import { memberDayLine, summarizeMemberDay, type MemberDoseStatus } from '@/data/dose-status';
 import { dosesForMember } from '@/data/queries';
 import { members } from '@/data/sample-data';
 import { useNow } from '@/hooks/use-now';
@@ -21,7 +22,7 @@ export default function FamilyScreen() {
   return (
     <Screen
       title="Family"
-      subtitle="Today's medicines for everyone"
+      subtitle="Tap a name to see their doses today"
       header={
         <View style={styles.legend}>
           {LEGEND.map((status) => (
@@ -35,54 +36,38 @@ export default function FamilyScreen() {
         </View>
       }>
       {members.map((member) => {
-        const memberDoses = dosesForMember(doses, member.id);
-        const total = memberDoses.length;
-        const taken = memberDoses.filter((d) => d.status === 'taken').length;
-        const status = memberDoseStatus(memberDoses, now);
-        const ui = MEMBER_STATUS_UI[status];
-        const progress = total === 0 ? 0 : taken / total;
-        const countText = total === 0 ? 'No medicines today' : `${taken} of ${total} taken`;
+        const summary = summarizeMemberDay(dosesForMember(doses, member.id), now);
+        const ui = MEMBER_STATUS_UI[summary.status];
+        const line = memberDayLine(summary);
 
         return (
-          <View
+          <Pressable
             key={member.id}
-            accessible
-            accessibilityLabel={`${member.name}: ${ui.label}. ${countText}.`}
-            style={[
+            accessibilityRole="button"
+            accessibilityLabel={`${member.name}: ${ui.label}. ${line}.`}
+            accessibilityHint="Opens their doses for today"
+            onPress={() => router.push(`/family/${member.id}`)}
+            style={({ pressed }) => [
               styles.card,
               {
                 backgroundColor: theme.backgroundElement,
-                borderColor: status === 'missed' ? theme.danger : theme.border,
+                borderColor: summary.status === 'missed' ? theme.danger : theme.border,
               },
+              pressed && styles.pressed,
             ]}>
-            <View style={[styles.avatar, { backgroundColor: theme.tintSoft }]}>
-              <ThemedText type="subtitle" themeColor="tint">
-                {member.name.charAt(0)}
-              </ThemedText>
-            </View>
-
+            <StatusMark status={summary.status} size={44} />
             <View style={styles.info}>
-              <View style={styles.nameRow}>
-                <ThemedText type="subtitle" themeColor={ui.color}>
-                  {member.name}
-                </ThemedText>
-                <StatusMark status={status} size={26} />
-              </View>
-              <ThemedText themeColor="textSecondary">
-                {countText} · {ui.label}
+              <ThemedText type="title" themeColor={ui.color} style={styles.name}>
+                {member.name}
               </ThemedText>
-              {total > 0 ? (
-                <View style={[styles.track, { backgroundColor: theme.border }]}>
-                  <View
-                    style={[
-                      styles.fill,
-                      { width: `${progress * 100}%`, backgroundColor: theme[ui.color] },
-                    ]}
-                  />
-                </View>
-              ) : null}
+              <ThemedText themeColor={summary.status === 'missed' ? 'danger' : 'textSecondary'}>
+                {line}
+              </ThemedText>
             </View>
-          </View>
+            <ThemedText type="title" themeColor="textSecondary">
+              ›
+            </ThemedText>
+          </Pressable>
         );
       })}
     </Screen>
@@ -105,34 +90,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
+    minHeight: 112,
     padding: Spacing.three,
     borderRadius: Radius.large,
-    borderWidth: 1.5,
+    borderWidth: 2,
   },
-  avatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
+  pressed: {
+    opacity: 0.7,
   },
   info: {
     flex: 1,
     gap: Spacing.one,
   },
-  nameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
-  track: {
-    height: 10,
-    borderRadius: Radius.pill,
-    overflow: 'hidden',
-    marginTop: Spacing.one,
-  },
-  fill: {
-    height: '100%',
-    borderRadius: Radius.pill,
+  name: {
+    fontSize: 30,
+    lineHeight: 36,
   },
 });
