@@ -15,7 +15,6 @@ import { db } from '@/lib/firebase';
 
 import { hasHeldData, moveMyData, type MoveProgress } from './data-move';
 import { toFamily } from './firestore-docs';
-import { logStep } from './move-log';
 import { generateInviteCode, isValidInviteCode, normalizeInviteCode } from './invite-code';
 import type { Family } from './types';
 
@@ -79,17 +78,11 @@ export async function findFamilyByCode(typedCode: string): Promise<Family> {
   if (!isValidInviteCode(code)) {
     throw new Error('Invite codes have 6 letters and numbers, like K7P2QX. Please check it.');
   }
-  const invite = await logStep('look up invite code', [`get inviteCodes/${code}`], () =>
-    getDoc(doc(db, 'inviteCodes', code))
-  );
+  const invite = await getDoc(doc(db, 'inviteCodes', code));
   const familyId = invite.exists() ? invite.data().familyId : null;
   const family =
     typeof familyId === 'string' && familyId
-      ? toFamily(
-          await logStep('read the new family (before joining)', [`get families/${familyId}`], () =>
-            getDoc(doc(db, 'families', familyId))
-          )
-        )
+      ? toFamily(await getDoc(doc(db, 'families', familyId)))
       : null;
   if (!family) {
     throw new Error(`No family uses the code ${code}. Please check it and try again.`);
@@ -122,15 +115,9 @@ export async function joinFamily(
     return;
   }
 
-  if (!alreadyMember) {
-    await logStep('join: add my uid to memberUids', [`update ${familyRef.path}`], () =>
-      updateDoc(familyRef, { memberUids: arrayUnion(uid) })
-    );
-  }
+  if (!alreadyMember) await updateDoc(familyRef, { memberUids: arrayUnion(uid) });
   await moveMyData(db, uid, 'held', { familyId: family.id }, onProgress);
-  await logStep('set my familyId', [`update users/${uid}`], () =>
-    updateDoc(doc(db, 'users', uid), userFields(userName, family.id))
-  );
+  await updateDoc(doc(db, 'users', uid), userFields(userName, family.id));
 }
 
 /** Who looks after the family once its creator leaves: whoever joined next. */
@@ -142,18 +129,10 @@ export function nextCreator(family: Family, leavingUid: string): string | null {
  * Adds "take me out of this family" to a batch. The last member deletes the family and its
  * invite code instead; a leaving creator hands the family to the next member.
  */
-async function addLeaveWrites(
-  batch: WriteBatch,
-  uid: string,
-  familyId: string
-): Promise<string[]> {
+async function addLeaveWrites(batch: WriteBatch, uid: string, familyId: string) {
   // Read again now: someone else may have joined or left while the data was moving.
-  const family = toFamily(
-    await logStep('re-read the old family', [`get families/${familyId}`], () =>
-      getDocFromServer(doc(db, 'families', familyId))
-    )
-  );
-  if (!family || !family.memberUids.includes(uid)) return [];
+  const family = toFamily(await getDocFromServer(doc(db, 'families', familyId)));
+  if (!family || !family.memberUids.includes(uid)) return;
   const familyRef = doc(db, 'families', familyId);
 
   const next = nextCreator(family, uid);
@@ -162,23 +141,14 @@ async function addLeaveWrites(
     // Delete the code only if it is really there and belongs to this family: deleting a
     // missing document is refused by the rules and would fail the whole batch.
     const inviteRef = family.inviteCode ? doc(db, 'inviteCodes', family.inviteCode) : null;
-    const invite = inviteRef
-      ? await logStep('check the invite code', [`get ${inviteRef.path}`], () =>
-          getDocFromServer(inviteRef)
-        )
-      : null;
-    const ownInvite = invite?.exists() === true && invite.data().familyId === familyId;
-    if (inviteRef && ownInvite) batch.delete(inviteRef);
-    return [
-      `delete ${familyRef.path} (last member)`,
-      ownInvite && inviteRef ? `delete ${inviteRef.path}` : '(no invite code doc to delete)',
-    ];
+    const invite = inviteRef ? await getDocFromServer(inviteRef) : null;
+    if (inviteRef && invite?.exists() && invite.data().familyId === familyId) {
+      batch.delete(inviteRef);
+    }
   } else if (family.createdBy === uid) {
     batch.update(familyRef, { memberUids: arrayRemove(uid), createdBy: next });
-    return [`update ${familyRef.path}: remove my uid, createdBy → ${next}`];
   } else {
     batch.update(familyRef, { memberUids: arrayRemove(uid) });
-    return [`update ${familyRef.path}: remove my uid`];
   }
 }
 
@@ -197,20 +167,14 @@ export async function switchFamily(
 ) {
   if (to.id === fromFamilyId) throw new Error('You are already in this family.');
   if (!to.memberUids.includes(uid)) {
-    await logStep('a. join: add my uid to the new memberUids', [`update families/${to.id}`], () =>
-      updateDoc(doc(db, 'families', to.id), { memberUids: arrayUnion(uid) })
-    );
+    await updateDoc(doc(db, 'families', to.id), { memberUids: arrayUnion(uid) });
   }
   await moveMyData(db, uid, { familyId: fromFamilyId }, { familyId: to.id }, onProgress);
 
   const batch = writeBatch(db);
   batch.update(doc(db, 'users', uid), userFields('', to.id));
-  const leaveWrites = await addLeaveWrites(batch, uid, fromFamilyId);
-  await logStep(
-    'd–f. set my familyId to the new family and leave the old one',
-    [`update users/${uid}: familyId → ${to.id}`, ...leaveWrites],
-    () => batch.commit()
-  );
+  await addLeaveWrites(batch, uid, fromFamilyId);
+  await batch.commit();
 }
 
 /**
@@ -223,12 +187,8 @@ export async function leaveFamily(uid: string, familyId: string, onProgress?: Mo
 
   const batch = writeBatch(db);
   batch.update(doc(db, 'users', uid), userFields('', null));
-  const leaveWrites = await addLeaveWrites(batch, uid, familyId);
-  await logStep(
-    'clear my familyId and leave the family',
-    [`update users/${uid}: familyId → null`, ...leaveWrites],
-    () => batch.commit()
-  );
+  await addLeaveWrites(batch, uid, familyId);
+  await batch.commit();
 }
 
 /** For the Create / Join screen: does the user have data waiting from a family they left? */

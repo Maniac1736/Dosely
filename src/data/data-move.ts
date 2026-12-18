@@ -10,8 +10,6 @@ import {
   type Firestore,
 } from 'firebase/firestore';
 
-import { logStep } from './move-log';
-
 /**
  * Moves one user's own data (ownerUid == uid) between two places, keeping every document id
  * so the links between them (prescriptionId, photoId, medicineId and dose log ids) stay right:
@@ -61,9 +59,8 @@ function collectionFor(db: Firestore, uid: string, place: DataPlace, kind: Moved
 /** Reads all of the user's own documents in a place, from the server (fails when offline). */
 export async function readMyData(db: Firestore, uid: string, place: DataPlace): Promise<MyData> {
   const read = async (kind: MovedKind) => {
-    const ref = collectionFor(db, uid, place, kind);
-    const snap = await logStep(`read my ${kind} (ownerUid == ${uid})`, [ref.path], () =>
-      getDocsFromServer(query(ref, where('ownerUid', '==', uid)))
+    const snap = await getDocsFromServer(
+      query(collectionFor(db, uid, place, kind), where('ownerUid', '==', uid))
     );
     return snap.docs.map((d) => ({ id: d.id, data: d.data() }));
   };
@@ -76,12 +73,9 @@ export async function readMyData(db: Firestore, uid: string, place: DataPlace): 
 /** True if the user left a family and their data is waiting to move into the next one. */
 export async function hasHeldData(db: Firestore, uid: string): Promise<boolean> {
   const found = await Promise.all(
-    MOVED_KINDS.map((kind) => {
-      const ref = collectionFor(db, uid, 'held', kind);
-      return logStep(`check held ${kind}`, [ref.path], () =>
-        getDocsFromServer(query(ref, limit(1)))
-      );
-    })
+    MOVED_KINDS.map((kind) =>
+      getDocsFromServer(query(collectionFor(db, uid, 'held', kind), limit(1)))
+    )
   );
   return found.some((snap) => !snap.empty);
 }
@@ -211,15 +205,10 @@ export async function moveMyData(
   let done = 0;
   onProgress?.({ done, total });
 
-  for (const [index, writes] of batches.entries()) {
+  for (const writes of batches) {
     const batch = writeBatch(db);
-    const paths: string[] = [];
-    for (const w of writes) {
-      const ref = doc(collectionFor(db, uid, to, w.kind), w.id);
-      batch.set(ref, w.data);
-      paths.push(`set ${ref.path}`);
-    }
-    await logStep(`copy batch ${index + 1} of ${batches.length}`, paths, () => batch.commit());
+    for (const w of writes) batch.set(doc(collectionFor(db, uid, to, w.kind), w.id), w.data);
+    await batch.commit();
     done += writes.length;
     onProgress?.({ done, total });
   }
@@ -233,11 +222,7 @@ export async function moveMyData(
     const batch = writeBatch(db);
     const part = refs.slice(i, i + MAX_WRITES);
     part.forEach((ref) => batch.delete(ref));
-    await logStep(
-      `delete old docs ${i + 1}–${i + part.length} of ${refs.length}`,
-      part.map((ref) => `delete ${ref.path}`),
-      () => batch.commit()
-    );
+    await batch.commit();
     done += part.length;
     onProgress?.({ done, total });
   }
