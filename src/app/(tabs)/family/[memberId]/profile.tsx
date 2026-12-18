@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormError } from '@/components/form-error';
 import { HealthInfo } from '@/components/health-info';
 import { Screen } from '@/components/screen';
@@ -49,9 +50,11 @@ export default function MemberProfileScreen() {
       back={back}
       titleNode={
         <View style={styles.titleBlock} accessible accessibilityRole="header">
-          <ThemedText type="title">{label.title}</ThemedText>
+          <ThemedText type="title" themeColor="headerAccent">
+            {label.title}
+          </ThemedText>
           {label.realName ? (
-            <ThemedText type="defaultBold" themeColor="textSecondary">
+            <ThemedText type="defaultBold" themeColor="onHeaderMuted">
               {label.realName}
             </ThemedText>
           ) : null}
@@ -120,30 +123,22 @@ function NicknameEditor({ member, nickname }: { member: UserProfile; nickname: s
   if (editing && confirming) {
     const trimmed = text.trim();
     return (
-      <View style={styles.editor} accessibilityLiveRegion="polite">
-        <ThemedText type="defaultBold">
-          {trimmed
-            ? `Change the nickname "${nickname}" to "${trimmed}"?`
-            : `Remove the nickname "${nickname}"?`}
-        </ThemedText>
-        {!trimmed ? (
-          <ThemedText themeColor="textSecondary">
-            You will see {member.name || 'their name'} instead.
-          </ThemedText>
-        ) : null}
-        <FormError message={error} />
-        <BigButton
-          label={trimmed ? 'Save nickname' : 'Remove nickname'}
-          variant={trimmed ? 'primary' : 'danger'}
+      <View style={styles.editor}>
+        <ConfirmDialog
+          question={
+            trimmed
+              ? `Change the nickname "${nickname}" to "${trimmed}"?`
+              : `Remove the nickname "${nickname}"?`
+          }
+          detail={!trimmed ? `You will see ${member.name || 'their name'} instead.` : undefined}
+          confirmLabel={trimmed ? 'Save nickname' : 'Remove nickname'}
+          cancelLabel="Go back"
+          tone={trimmed ? 'default' : 'danger'}
           loading={saving}
-          onPress={write}
-        />
-        <BigButton
-          label="Go back"
-          variant="secondary"
-          disabled={saving}
-          onPress={() => setConfirming(false)}
-        />
+          onConfirm={write}
+          onCancel={() => setConfirming(false)}>
+          <FormError message={error} />
+        </ConfirmDialog>
       </View>
     );
   }
@@ -195,6 +190,6 @@ const styles = StyleSheet.create({
     gap: Spacing.half,
   },
   editor: {
-    gap: Spacing.two,
+    gap: Spacing.twoHalf,
   },
 });
