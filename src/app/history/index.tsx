@@ -1,7 +1,9 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
+import { OutcomeBadge } from '@/components/outcome-badge';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
@@ -65,26 +67,27 @@ export default function HistoryScreen() {
       {results.map(({ episode, member, medicines }) => {
         const ongoing = episode.endDate === null;
         return (
-          <View
+          <Pressable
             key={episode.id}
-            style={[
+            accessibilityRole="button"
+            accessibilityHint="Opens the episode details"
+            onPress={() => router.push(`/history/${episode.id}`)}
+            style={({ pressed }) => [
               styles.card,
               { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+              pressed && styles.pressed,
             ]}>
             <View style={styles.titleRow}>
               <ThemedText type="subtitle" style={styles.flex}>
                 {episode.title}
               </ThemedText>
-              {ongoing ? (
-                <View style={[styles.badge, { backgroundColor: theme.tintSoft }]}>
-                  <ThemedText type="smallBold" themeColor="tint">
-                    Ongoing
-                  </ThemedText>
-                </View>
-              ) : null}
+              <ThemedText type="subtitle" themeColor="textSecondary">
+                ›
+              </ThemedText>
             </View>
             <ThemedText themeColor="textSecondary">
-              {member?.name} · {ongoing ? `Since ${formatDay(episode.startDate)}` : formatMonthYear(episode.startDate)}
+              {member?.name} ·{' '}
+              {ongoing ? `Since ${formatDay(episode.startDate)}` : formatMonthYear(episode.startDate)}
             </ThemedText>
 
             <View style={styles.row}>
@@ -94,7 +97,7 @@ export default function HistoryScreen() {
 
             <View style={styles.row}>
               <Icon name="pill" size={24} color={theme.tint} />
-              <View style={styles.medicineList}>
+              <View style={styles.flex}>
                 {medicines.map((m) => (
                   <ThemedText key={m.id}>
                     {m.name} <ThemedText themeColor="textSecondary">{m.strength}</ThemedText>
@@ -103,15 +106,8 @@ export default function HistoryScreen() {
               </View>
             </View>
 
-            {episode.outcome ? (
-              <View style={[styles.outcome, { backgroundColor: theme.background }]}>
-                <ThemedText type="smallBold" themeColor="textSecondary">
-                  Outcome
-                </ThemedText>
-                <ThemedText>{episode.outcome}</ThemedText>
-              </View>
-            ) : null}
-          </View>
+            <OutcomeBadge outcome={episode.outcome} />
+          </Pressable>
         );
       })}
     </Screen>
@@ -146,6 +142,9 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     gap: Spacing.two,
   },
+  pressed: {
+    opacity: 0.7,
+  },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -154,23 +153,9 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
-  badge: {
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.one,
-    borderRadius: Radius.pill,
-  },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: Spacing.two,
-  },
-  medicineList: {
-    flex: 1,
-  },
-  outcome: {
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    gap: Spacing.half,
-    marginTop: Spacing.one,
   },
 });
