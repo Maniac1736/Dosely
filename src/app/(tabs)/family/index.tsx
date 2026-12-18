@@ -9,6 +9,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { memberDayLine, summarizeMemberDay, type MemberDoseStatus } from '@/data/dose-status';
 import { useFamilyData } from '@/data/family-data';
+import { memberLabel } from '@/data/member-names';
 import { isoDateOf, memberDosesOn } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { useNow } from '@/hooks/use-now';
@@ -19,7 +20,7 @@ const LEGEND: MemberDoseStatus[] = ['done', 'missed', 'none'];
 export default function FamilyScreen() {
   const theme = useTheme();
   const now = useNow();
-  const { medicines, logs, error } = useFamilyData();
+  const { medicines, logs, nicknames, error } = useFamilyData();
   const { family, members } = useSession();
   const me = useCurrentUser();
   const today = isoDateOf(now);
@@ -49,14 +50,14 @@ export default function FamilyScreen() {
         const summary = summarizeMemberDay(memberDosesOn(medicines, logs, member.uid, today), now);
         const ui = MEMBER_STATUS_UI[summary.status];
         const isMe = member.uid === me.uid;
-        const name = member.name || 'No name yet';
+        const label = memberLabel(member, nicknames);
         const line = isMe ? `You · ${memberDayLine(summary)}` : memberDayLine(summary);
 
         return (
           <Pressable
             key={member.uid}
             accessibilityRole="button"
-            accessibilityLabel={`${name}: ${ui.label}. ${line}.`}
+            accessibilityLabel={`${label.title}${label.realName ? ` (${label.realName})` : ''}: ${ui.label}. ${line}.`}
             accessibilityHint="Opens their doses for today"
             onPress={() => router.push(`/family/${member.uid}`)}
             style={({ pressed }) => [
@@ -70,8 +71,13 @@ export default function FamilyScreen() {
             <StatusMark status={summary.status} size={44} />
             <View style={styles.info}>
               <ThemedText type="title" themeColor={ui.color} style={styles.name}>
-                {name}
+                {label.title}
               </ThemedText>
+              {label.realName ? (
+                <ThemedText type="smallBold" themeColor="textSecondary">
+                  {label.realName}
+                </ThemedText>
+              ) : null}
               <ThemedText themeColor={summary.status === 'missed' ? 'danger' : 'textSecondary'}>
                 {line}
               </ThemedText>
