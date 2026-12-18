@@ -22,7 +22,7 @@ if (missing.length > 0) {
 }
 
 // Reuse the existing app on fast refresh instead of initialising twice.
-const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+export const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
 /** Firestore database. Analytics is intentionally not set up. */
 export const db = getFirestore(app);
