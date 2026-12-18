@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import type { Episode } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
@@ -11,10 +11,11 @@ import { namesMatch } from '@/data/health-warnings';
 import { MAX_OUTCOME_NOTE, OUTCOME_UI, OUTCOMES } from '@/data/outcomes';
 import { MAX_HEALTH_ITEMS } from '@/data/profile-actions';
 import type { FlaggedMedicineNote, Outcome, Prescription } from '@/data/types';
-import { useTheme } from '@/hooks/use-theme';
 
-import { BigButton } from './big-button';
+import { Button } from './button';
+import { Card } from './card';
 import { ChoiceButtons } from './choice-buttons';
+import { Chip, type ChipTone } from './chip';
 import { FormError } from './form-error';
 import { TextField } from './text-field';
 import { ThemedText } from './themed-text';
@@ -26,28 +27,18 @@ const YES_NO = [
   { value: 'no', label: 'No' },
 ] as const;
 
-/** The status edge of each outcome tag: the same colours as dose status. */
-const OUTCOME_EDGE: Record<Outcome, { edge: ThemeColor; fill: ThemeColor }> = {
-  recovered: { edge: 'success', fill: 'successSoft' },
-  partly: { edge: 'warning', fill: 'warningSoft' },
-  noChange: { edge: 'neutral', fill: 'neutralSoft' },
-  reaction: { edge: 'danger', fill: 'dangerSoft' },
+/** The colour of each outcome tag: the same colours as dose status. */
+const OUTCOME_TONE: Record<Outcome, ChipTone> = {
+  recovered: 'success',
+  partly: 'warning',
+  noChange: 'neutral',
+  reaction: 'danger',
 };
 
 /** "✓ Recovered", "! Had a reaction" and so on: symbol and words, not only colour. */
 export function OutcomeBadge({ outcome }: { outcome: Outcome }) {
-  const theme = useTheme();
   const ui = OUTCOME_UI[outcome];
-  const tag = OUTCOME_EDGE[outcome];
-
-  return (
-    <View
-      style={[styles.badge, { backgroundColor: theme[tag.fill], borderLeftColor: theme[tag.edge] }]}>
-      <ThemedText type="smallBold" themeColor={ui.color}>
-        {ui.symbol} {ui.label}
-      </ThemedText>
-    </View>
-  );
+  return <Chip label={ui.label} symbol={ui.symbol} tone={OUTCOME_TONE[outcome]} />;
 }
 
 type OutcomeFormProps = {
@@ -65,7 +56,6 @@ type OutcomeFormProps = {
  * add it to the user's flagged medicines with the note.
  */
 export function OutcomeForm({ episode, card = false, onDone, onCancel }: OutcomeFormProps) {
-  const theme = useTheme();
   const me = useCurrentUser();
   const { saveOutcome } = useFamilyData();
   const { prescription } = episode;
@@ -135,16 +125,9 @@ export function OutcomeForm({ episode, card = false, onDone, onCancel }: Outcome
     }
   };
 
-  return (
-    <View
-      style={[
-        styles.form,
-        card && [
-          styles.card,
-          { backgroundColor: theme.backgroundElement, borderColor: theme.tint },
-        ],
-      ]}>
-      <ThemedText type="subtitle" accessibilityRole="header">
+  const form = (
+    <>
+      <ThemedText type="section" accessibilityRole="header">
         How did your {episode.problem} treatment go?
       </ThemedText>
       {card ? (
@@ -202,29 +185,29 @@ export function OutcomeForm({ episode, card = false, onDone, onCancel }: Outcome
       />
 
       <FormError message={error} />
-      <BigButton label="Save" loading={saving} onPress={save} />
+      <Button label="Save" loading={saving} onPress={save} />
       {onCancel ? (
-        <BigButton label="Cancel" variant="secondary" disabled={saving} onPress={onCancel} />
+        <Button label="Cancel" variant="secondary" disabled={saving} onPress={onCancel} />
       ) : null}
-    </View>
+    </>
   );
+
+  if (card) {
+    return (
+      <Card tone="soft" style={styles.card}>
+        {form}
+      </Card>
+    );
+  }
+  return <View style={styles.form}>{form}</View>;
 }
 
 const styles = StyleSheet.create({
-  badge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.half,
-    borderRadius: Radius.small,
-    borderLeftWidth: 4,
-  },
   form: {
     gap: Spacing.three,
   },
   card: {
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    borderWidth: 1,
-    borderLeftWidth: 6,
+    gap: Spacing.three,
+    padding: Spacing.gutter,
   },
 });
