@@ -159,8 +159,20 @@ async function addLeaveWrites(
   const next = nextCreator(family, uid);
   if (!next) {
     batch.delete(familyRef);
-    if (family.inviteCode) batch.delete(doc(db, 'inviteCodes', family.inviteCode));
-    return [`delete ${familyRef.path} (last member)`, `delete inviteCodes/${family.inviteCode}`];
+    // Delete the code only if it is really there and belongs to this family: deleting a
+    // missing document is refused by the rules and would fail the whole batch.
+    const inviteRef = family.inviteCode ? doc(db, 'inviteCodes', family.inviteCode) : null;
+    const invite = inviteRef
+      ? await logStep('check the invite code', [`get ${inviteRef.path}`], () =>
+          getDocFromServer(inviteRef)
+        )
+      : null;
+    const ownInvite = invite?.exists() === true && invite.data().familyId === familyId;
+    if (inviteRef && ownInvite) batch.delete(inviteRef);
+    return [
+      `delete ${familyRef.path} (last member)`,
+      ownInvite && inviteRef ? `delete ${inviteRef.path}` : '(no invite code doc to delete)',
+    ];
   } else if (family.createdBy === uid) {
     batch.update(familyRef, { memberUids: arrayRemove(uid), createdBy: next });
     return [`update ${familyRef.path}: remove my uid, createdBy → ${next}`];
