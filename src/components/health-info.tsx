@@ -1,9 +1,11 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import type { FlaggedMedicineNote } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 
+import { Card } from './card';
+import { Chip } from './chip';
 import { Icon } from './icon';
 import { ThemedText } from './themed-text';
 
@@ -14,17 +16,15 @@ type HealthInfoProps = {
 
 /**
  * Allergies and medicines that caused a problem. Shown to the whole family for emergencies.
- * Flat sections with a hairline above; each allergy and flagged medicine carries the
- * saffron warning edge.
+ * Allergies are saffron chips; each flagged medicine is a saffron card with its reason.
  */
 export function HealthInfo({ allergies, flaggedMedicines }: HealthInfoProps) {
   const theme = useTheme();
-  const cardStyle = [styles.card, { borderTopColor: theme.border }];
 
   return (
     <>
-      <View style={cardStyle}>
-        <ThemedText type="subtitle" accessibilityRole="header">
+      <View style={styles.section}>
+        <ThemedText type="section" accessibilityRole="header">
           Allergies
         </ThemedText>
         {allergies.length === 0 ? (
@@ -32,19 +32,20 @@ export function HealthInfo({ allergies, flaggedMedicines }: HealthInfoProps) {
         ) : (
           <View style={styles.chips}>
             {allergies.map((allergy) => (
-              <View
+              <Chip
                 key={allergy}
-                style={[styles.chip, { backgroundColor: theme.warningSoft, borderLeftColor: theme.warning }]}>
-                <Icon name="warning" size={22} color={theme.warning} />
-                <ThemedText type="defaultBold">{allergy}</ThemedText>
-              </View>
+                label={allergy}
+                icon="warning"
+                tone="warning"
+                accessibilityLabel={`Allergy: ${allergy}`}
+              />
             ))}
           </View>
         )}
       </View>
 
-      <View style={cardStyle}>
-        <ThemedText type="subtitle" accessibilityRole="header">
+      <View style={styles.section}>
+        <ThemedText type="section" accessibilityRole="header">
           Flagged medicines
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
@@ -54,18 +55,13 @@ export function HealthInfo({ allergies, flaggedMedicines }: HealthInfoProps) {
           <ThemedText themeColor="textSecondary">None</ThemedText>
         ) : (
           flaggedMedicines.map((f, index) => (
-            <View
-              key={`${f.name}-${index}`}
-              style={[
-                styles.flagged,
-                { backgroundColor: theme.warningSoft, borderColor: theme.warning, borderLeftColor: theme.warning },
-              ]}>
-              <Icon name="warning" size={28} color={theme.warning} />
+            <Card key={`${f.name}-${index}`} tone="warning" style={styles.flagged}>
+              <Icon name="warning" size={24} color={theme.warning} />
               <View style={styles.flex}>
-                <ThemedText type="defaultBold">{f.name}</ThemedText>
+                <ThemedText type="item">{f.name}</ThemedText>
                 {f.reason ? <ThemedText>{f.reason}</ThemedText> : null}
               </View>
-            </View>
+            </Card>
           ))
         )}
       </View>
@@ -74,35 +70,22 @@ export function HealthInfo({ allergies, flaggedMedicines }: HealthInfoProps) {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    paddingTop: Spacing.four,
-    borderTopWidth: 1,
+  section: {
     gap: Spacing.two,
+    marginTop: Spacing.two,
   },
   chips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.two,
   },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    borderRadius: Radius.small,
-    borderLeftWidth: 4,
-  },
   flagged: {
     flexDirection: 'row',
-    gap: Spacing.three,
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    borderWidth: 1,
-    borderLeftWidth: 6,
     alignItems: 'flex-start',
+    gap: Spacing.twoHalf,
   },
   flex: {
     flex: 1,
+    gap: Spacing.half,
   },
 });
