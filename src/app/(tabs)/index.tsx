@@ -15,7 +15,7 @@ import type { Medicine } from '@/data/types';
 import { useNow } from '@/hooks/use-now';
 import { useTheme } from '@/hooks/use-theme';
 
-const addMedicine = () => router.push('/medicine-form');
+const addPrescription = () => router.push('/prescription-new');
 const editMedicine = (id: string) => router.push({ pathname: '/medicine-form', params: { id } });
 
 /** The current user's own doses for today, with Taken / Skip / Undo, and their medicines. */
@@ -59,10 +59,11 @@ export default function TodayScreen() {
           <Icon name="pill" size={40} color={theme.tint} />
           <ThemedText type="subtitle">No medicines yet.</ThemedText>
           <ThemedText themeColor="textSecondary">
-            Add your first medicine and its times. Your doses for each day will show up here.
+            Add your first medicine: start with its prescription, then add each medicine and
+            its times. Your doses for each day will show up here.
           </ThemedText>
           <View style={styles.emptyButton}>
-            <BigButton label="Add your first medicine" onPress={addMedicine} />
+            <BigButton label="Add prescription" onPress={addPrescription} />
           </View>
         </View>
       </Screen>
@@ -71,7 +72,7 @@ export default function TodayScreen() {
 
   return (
     <Screen title="Today" subtitle={subtitle}>
-      <BigButton label="+ Add medicine" onPress={addMedicine} />
+      <BigButton label="+ Add prescription" onPress={addPrescription} />
 
       <DoseSections doses={myDoses} now={now} emptyText="No doses due today." />
 

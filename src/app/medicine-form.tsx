@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -20,20 +20,21 @@ function close() {
   else router.replace('/');
 }
 
-/** Edit or delete one of your own medicines (?id=...). New medicines come with a prescription. */
+/** Edit or delete one of your own medicines (?id=...). New ones come with a prescription. */
 export default function MedicineFormScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const me = useCurrentUser();
   const { medicines, loaded } = useFamilyData();
 
-  const medicine = id ? medicines.find((m) => m.id === id) : undefined;
+  // New medicines are added with a prescription.
+  if (!id) return <Redirect href="/prescription-new" />;
+
+  const medicine = medicines.find((m) => m.id === id);
   if (!medicine || medicine.ownerUid !== me.uid) {
     return (
       <Screen title="Edit medicine">
         <ThemedText themeColor="textSecondary">
-          {!id
-            ? 'To add medicines, use Add prescription on the Today tab.'
-            : !loaded
+          {!loaded
               ? 'Loading…'
               : medicine
                 ? 'You can only change your own medicines.'

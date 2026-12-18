@@ -21,8 +21,15 @@ import { ThemedText } from './themed-text';
 const MAX_ZOOM = 5;
 const DOUBLE_TAP_ZOOM = 2.5;
 
-/** A row of prescription thumbnails. Tapping one opens it full screen with zoom. */
-export function PrescriptionPhotos({ photos }: { photos: string[] }) {
+type PrescriptionPhotosProps = {
+  /** Image URLs (including data: URIs) or "bundled:<name>" sample images. */
+  photos: string[];
+  /** One big preview the full width of the screen, instead of small thumbnails. */
+  large?: boolean;
+};
+
+/** Prescription thumbnails. Tapping one opens it full screen with zoom. */
+export function PrescriptionPhotos({ photos, large = false }: PrescriptionPhotosProps) {
   const theme = useTheme();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
@@ -30,24 +37,41 @@ export function PrescriptionPhotos({ photos }: { photos: string[] }) {
     return <ThemedText themeColor="textSecondary">No photos added.</ThemedText>;
   }
 
+  const renderThumb = (ref: string, index: number) => (
+    <Pressable
+      key={`${ref}-${index}`}
+      accessibilityRole="imagebutton"
+      accessibilityLabel={
+        photos.length > 1
+          ? `Prescription photo ${index + 1} of ${photos.length}. Open full screen.`
+          : 'Prescription photo. Open full screen to zoom.'
+      }
+      onPress={() => setOpenIndex(index)}
+      style={({ pressed }) => [
+        large ? styles.large : styles.thumb,
+        { borderColor: theme.border, backgroundColor: theme.backgroundElement },
+        pressed && styles.pressed,
+      ]}>
+      <Image
+        source={photoSource(ref)}
+        contentFit={large ? 'contain' : 'cover'}
+        style={styles.thumbImage}
+      />
+    </Pressable>
+  );
+
   return (
     <>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-        {photos.map((ref, index) => (
-          <Pressable
-            key={`${ref}-${index}`}
-            accessibilityRole="imagebutton"
-            accessibilityLabel={`Prescription photo ${index + 1} of ${photos.length}. Open full screen.`}
-            onPress={() => setOpenIndex(index)}
-            style={({ pressed }) => [
-              styles.thumb,
-              { borderColor: theme.border, backgroundColor: theme.backgroundElement },
-              pressed && styles.pressed,
-            ]}>
-            <Image source={photoSource(ref)} contentFit="cover" style={styles.thumbImage} />
-          </Pressable>
-        ))}
-      </ScrollView>
+      {large ? (
+        <View>{photos.map(renderThumb)}</View>
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.row}>
+          {photos.map(renderThumb)}
+        </ScrollView>
+      )}
 
       <Modal
         visible={openIndex !== null}
@@ -215,6 +239,13 @@ function ZoomableImage({ source }: { source: ImageSource | number }) {
 const styles = StyleSheet.create({
   row: {
     gap: Spacing.three,
+  },
+  large: {
+    width: '100%',
+    height: 360,
+    borderRadius: Radius.medium,
+    borderWidth: 1.5,
+    overflow: 'hidden',
   },
   thumb: {
     width: 132,
