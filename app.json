@@ -26,6 +26,13 @@
     "plugins": [
       "expo-router",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Dosely opens your photos so you can add a picture of a prescription.",
+          "cameraPermission": "Dosely uses the camera so you can take a picture of a prescription."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",
