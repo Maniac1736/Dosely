@@ -1,6 +1,5 @@
 import { formatTime } from './format';
-import { getMedicine } from './queries';
-import type { DoseLog } from './sample-data';
+import type { Dose } from './types';
 
 /**
  * A dose that is still not taken this many minutes after its scheduled time counts as
@@ -19,16 +18,16 @@ export type DoseDisplayStatus = 'taken' | 'skipped' | 'missed' | 'pending';
  */
 export type MemberDoseStatus = 'missed' | 'done' | 'none';
 
-function deadline(dose: DoseLog): number {
+function deadline(dose: Dose): number {
   // scheduledAt has no time zone, so it is read as local time.
   return new Date(dose.scheduledAt).getTime() + MISSED_AFTER_MINUTES * 60_000;
 }
 
-export function isPastDeadline(dose: DoseLog, now: number): boolean {
+export function isPastDeadline(dose: Dose, now: number): boolean {
   return now >= deadline(dose);
 }
 
-export function doseDisplayStatus(dose: DoseLog, now: number): DoseDisplayStatus {
+export function doseDisplayStatus(dose: Dose, now: number): DoseDisplayStatus {
   if (dose.status === 'taken') return 'taken';
   if (dose.status === 'skipped') return 'skipped';
   return isPastDeadline(dose, now) ? 'missed' : 'pending';
@@ -38,7 +37,7 @@ export function doseDisplayStatus(dose: DoseLog, now: number): DoseDisplayStatus
  * A skipped dose counts as "not taken", so it also turns the name red once its deadline
  * passes. A dose taken early counts as done straight away.
  */
-export function memberDoseStatus(doses: DoseLog[], now: number): MemberDoseStatus {
+export function memberDoseStatus(doses: Dose[], now: number): MemberDoseStatus {
   const due = doses.filter((d) => isPastDeadline(d, now));
   if (due.some((d) => d.status !== 'taken')) return 'missed';
   if (due.length > 0 || doses.some((d) => d.status === 'taken')) return 'done';
@@ -51,10 +50,10 @@ export type MemberDaySummary = {
   taken: number;
   total: number;
   /** Doses past their deadline and not taken, earliest first. */
-  overdue: DoseLog[];
+  overdue: Dose[];
 };
 
-export function summarizeMemberDay(doses: DoseLog[], now: number): MemberDaySummary {
+export function summarizeMemberDay(doses: Dose[], now: number): MemberDaySummary {
   return {
     status: memberDoseStatus(doses, now),
     taken: doses.filter((d) => d.status === 'taken').length,
@@ -72,7 +71,7 @@ export function summarizeMemberDay(doses: DoseLog[], now: number): MemberDaySumm
 export function memberDayLine(summary: MemberDaySummary): string {
   const [first, ...rest] = summary.overdue;
   if (first) {
-    const name = getMedicine(first.medicineId)?.name ?? 'A dose';
+    const name = first.medicine.name;
     const what = first.status === 'skipped' ? 'skipped' : 'missed';
     const more = rest.length > 0 ? ` (+${rest.length} more)` : '';
     return `${name} ${formatTime(first.scheduledAt)} ${what}${more}`;
@@ -86,7 +85,7 @@ export function memberDayLine(summary: MemberDaySummary): string {
  * time has passed) or already taken. Future doses are not counted against it.
  */
 export function courseProgress(
-  doses: Pick<DoseLog, 'scheduledAt' | 'status'>[],
+  doses: Dose[],
   now: number
 ): { taken: number; due: number } {
   const counted = doses.filter(

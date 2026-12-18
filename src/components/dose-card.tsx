@@ -3,16 +3,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { MinTapTarget, Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { doseDisplayStatus, type DoseDisplayStatus } from '@/data/dose-status';
 import { formatTime, withFoodLabel } from '@/data/format';
-import type { DoseLog, Medicine } from '@/data/sample-data';
-import type { DoseStatus } from '@/data/types';
+import type { Dose, DoseStatus } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Icon } from './icon';
 import { ThemedText } from './themed-text';
 
 type DoseCardProps = {
-  dose: DoseLog;
-  medicine: Medicine;
+  dose: Dose;
   /** Current time in ms, used to tell Pending from Missed. */
   now: number;
   /** False for someone else's dose: no buttons, status only. */
@@ -20,8 +18,9 @@ type DoseCardProps = {
   onChangeStatus: (status: DoseStatus) => void;
 };
 
-export function DoseCard({ dose, medicine, now, canEdit, onChangeStatus }: DoseCardProps) {
+export function DoseCard({ dose, now, canEdit, onChangeStatus }: DoseCardProps) {
   const theme = useTheme();
+  const { medicine } = dose;
   const display = doseDisplayStatus(dose, now);
   const details = `${medicine.strength} · ${withFoodLabel(medicine.withFood)} · ${formatTime(dose.scheduledAt)}`;
   const showButtons = canEdit && dose.status === 'pending';
@@ -107,7 +106,7 @@ const DISPLAY_UI: Record<DoseDisplayStatus, { color: ThemeColor; symbol: string 
 };
 
 /** "✓ Taken at 9:05 AM", "– Skipped", "! Missed" or "○ Pending": symbol and words, not just colour. */
-function StatusLabel({ dose, display }: { dose: DoseLog; display: DoseDisplayStatus }) {
+function StatusLabel({ dose, display }: { dose: Dose; display: DoseDisplayStatus }) {
   const ui = DISPLAY_UI[display];
   const text =
     display === 'taken'

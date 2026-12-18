@@ -58,6 +58,20 @@ export function dosesOn(medicines: Medicine[], logs: LogIndex, date: string): Do
     .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
 }
 
+/** One person's doses on one day: only medicines they own count. */
+export function memberDosesOn(
+  medicines: Medicine[],
+  logs: LogIndex,
+  ownerUid: string,
+  date: string
+): Dose[] {
+  return dosesOn(
+    medicines.filter((m) => m.ownerUid === ownerUid),
+    logs,
+    date
+  );
+}
+
 /** Every dose of a course from its first day up to and including `untilDate`. */
 export function courseDoses(medicine: Medicine, logs: LogIndex, untilDate: string): Dose[] {
   const end = courseEndDate(medicine);

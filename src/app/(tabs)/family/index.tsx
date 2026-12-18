@@ -7,10 +7,9 @@ import { MEMBER_STATUS_UI, StatusMark } from '@/components/status-mark';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
-import { useDoses } from '@/data/dose-store';
 import { memberDayLine, summarizeMemberDay, type MemberDoseStatus } from '@/data/dose-status';
-import { dosesForMember } from '@/data/queries';
-import { sampleMemberIdFor } from '@/data/sample-slots';
+import { useFamilyData } from '@/data/family-data';
+import { isoDateOf, memberDosesOn } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { useNow } from '@/hooks/use-now';
 import { useTheme } from '@/hooks/use-theme';
@@ -20,10 +19,10 @@ const LEGEND: MemberDoseStatus[] = ['done', 'missed', 'none'];
 export default function FamilyScreen() {
   const theme = useTheme();
   const now = useNow();
-  const { doses } = useDoses();
+  const { medicines, logs, error } = useFamilyData();
   const { family, members } = useSession();
   const me = useCurrentUser();
-  const memberUids = family?.memberUids ?? [];
+  const today = isoDateOf(now);
 
   // Me first, then everyone else in the order they joined. Updates live from Firestore.
   const ordered = [...members].sort((a, b) => Number(b.uid === me.uid) - Number(a.uid === me.uid));
@@ -45,10 +44,9 @@ export default function FamilyScreen() {
           ))}
         </View>
       }>
+      {error ? <ThemedText themeColor="danger">{error}</ThemedText> : null}
       {ordered.map((member) => {
-        // Doses are still sample data for now; see sample-slots.ts.
-        const sampleId = sampleMemberIdFor(member.uid, memberUids);
-        const summary = summarizeMemberDay(sampleId ? dosesForMember(doses, sampleId) : [], now);
+        const summary = summarizeMemberDay(memberDosesOn(medicines, logs, member.uid, today), now);
         const ui = MEMBER_STATUS_UI[summary.status];
         const isMe = member.uid === me.uid;
         const name = member.name || 'No name yet';

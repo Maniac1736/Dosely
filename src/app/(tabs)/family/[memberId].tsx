@@ -7,11 +7,10 @@ import { MEMBER_STATUS_UI, StatusMark } from '@/components/status-mark';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
-import { useDoses } from '@/data/dose-store';
 import { memberDayLine, summarizeMemberDay } from '@/data/dose-status';
+import { useFamilyData } from '@/data/family-data';
 import { formatToday } from '@/data/format';
-import { dosesForMember } from '@/data/queries';
-import { sampleMemberIdFor } from '@/data/sample-slots';
+import { isoDateOf, memberDosesOn } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { useNow } from '@/hooks/use-now';
 import { useTheme } from '@/hooks/use-theme';
@@ -23,8 +22,8 @@ export default function MemberDayScreen() {
   const theme = useTheme();
   const now = useNow();
   const me = useCurrentUser();
-  const { doses } = useDoses();
-  const { family, members } = useSession();
+  const { medicines, logs } = useFamilyData();
+  const { members } = useSession();
   // memberId is the member's Firebase user id.
   const { memberId } = useLocalSearchParams<{ memberId: string }>();
   const member = members.find((m) => m.uid === memberId);
@@ -37,9 +36,7 @@ export default function MemberDayScreen() {
     );
   }
 
-  // Doses are still sample data for now; see sample-slots.ts.
-  const sampleId = sampleMemberIdFor(member.uid, family?.memberUids ?? []);
-  const memberDoses = sampleId ? dosesForMember(doses, sampleId) : [];
+  const memberDoses = memberDosesOn(medicines, logs, member.uid, isoDateOf(now));
   const name = member.name || 'No name yet';
   const summary = summarizeMemberDay(memberDoses, now);
   const ui = MEMBER_STATUS_UI[summary.status];

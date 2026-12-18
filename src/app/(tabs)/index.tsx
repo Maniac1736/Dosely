@@ -1,23 +1,166 @@
-import { DoseSections } from '@/components/dose-sections';
-import { Screen } from '@/components/screen';
-import { useCurrentUser } from '@/data/current-user';
-import { useDoses } from '@/data/dose-store';
-import { formatToday } from '@/data/format';
-import { dosesForMember } from '@/data/queries';
-import { useNow } from '@/hooks/use-now';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-/** The current user's own doses for today, with Taken / Skip / Undo. */
+import { BigButton } from '@/components/big-button';
+import { DoseSections } from '@/components/dose-sections';
+import { Icon } from '@/components/icon';
+import { Screen } from '@/components/screen';
+import { ThemedText } from '@/components/themed-text';
+import { Radius, Spacing } from '@/constants/theme';
+import { useCurrentUser } from '@/data/current-user';
+import { useFamilyData } from '@/data/family-data';
+import { formatDay, formatTime, formatToday, withFoodLabel } from '@/data/format';
+import { courseEndDate, isoDateOf, memberDosesOn } from '@/data/schedule';
+import type { Medicine } from '@/data/types';
+import { useNow } from '@/hooks/use-now';
+import { useTheme } from '@/hooks/use-theme';
+
+const addMedicine = () => router.push('/medicine-form');
+const editMedicine = (id: string) => router.push({ pathname: '/medicine-form', params: { id } });
+
+/** The current user's own doses for today, with Taken / Skip / Undo, and their medicines. */
 export default function TodayScreen() {
+  const theme = useTheme();
   const now = useNow();
   const me = useCurrentUser();
-  const { doses } = useDoses();
+  const { medicines, logs, loaded, error } = useFamilyData();
 
-  const myDoses = me.sampleMemberId ? dosesForMember(doses, me.sampleMemberId) : [];
+  const today = isoDateOf(now);
+  const myDoses = memberDosesOn(medicines, logs, me.uid, today);
   const takenCount = myDoses.filter((d) => d.status === 'taken').length;
+  // Medicines still being taken or not started yet; finished ones are in History.
+  const current = medicines
+    .filter((m) => m.ownerUid === me.uid)
+    .filter((m) => {
+      const end = courseEndDate(m);
+      return end === null || end >= today;
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const subtitle =
+    myDoses.length > 0
+      ? `${formatToday(new Date(now))} · ${takenCount} of ${myDoses.length} taken`
+      : formatToday(new Date(now));
+
+  if (error || !loaded) {
+    return (
+      <Screen title="Today" subtitle={subtitle}>
+        <ThemedText themeColor={error ? 'danger' : 'textSecondary'}>
+          {error ?? 'Loading your medicines…'}
+        </ThemedText>
+      </Screen>
+    );
+  }
+
+  if (current.length === 0 && myDoses.length === 0) {
+    return (
+      <Screen title="Today" subtitle={subtitle}>
+        <View style={[styles.empty, { backgroundColor: theme.backgroundElement }]}>
+          <Icon name="pill" size={40} color={theme.tint} />
+          <ThemedText type="subtitle">No medicines yet.</ThemedText>
+          <ThemedText themeColor="textSecondary">
+            Add your first medicine and its times. Your doses for each day will show up here.
+          </ThemedText>
+          <View style={styles.emptyButton}>
+            <BigButton label="Add your first medicine" onPress={addMedicine} />
+          </View>
+        </View>
+      </Screen>
+    );
+  }
 
   return (
-    <Screen title="Today" subtitle={`${formatToday()} · ${takenCount} of ${myDoses.length} taken`}>
-      <DoseSections doses={myDoses} now={now} />
+    <Screen title="Today" subtitle={subtitle}>
+      <BigButton label="+ Add medicine" onPress={addMedicine} />
+
+      <DoseSections doses={myDoses} now={now} emptyText="No doses due today." />
+
+      {current.length > 0 ? (
+        <View style={styles.section}>
+          <ThemedText type="subtitle" accessibilityRole="header">
+            My medicines
+          </ThemedText>
+          {current.map((medicine) => (
+            <MedicineRow key={medicine.id} medicine={medicine} today={today} />
+          ))}
+        </View>
+      ) : null}
     </Screen>
   );
 }
+
+/** One of my medicines, with its times. Tap to edit or delete it. */
+function MedicineRow({ medicine, today }: { medicine: Medicine; today: string }) {
+  const theme = useTheme();
+  const times = medicine.times.map((t) => formatTime(`0000-00-00T${t}`)).join(', ');
+  const end = courseEndDate(medicine);
+  const when =
+    medicine.startDate > today
+      ? `Starts ${formatDay(medicine.startDate)}`
+      : end === null
+        ? 'Ongoing'
+        : `Until ${formatDay(end)}`;
+  const details = [medicine.strength, times, withFoodLabel(medicine.withFood), when]
+    .filter(Boolean)
+    .join(' · ');
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${medicine.name}. ${details}`}
+      accessibilityHint="Opens it to edit or delete"
+      onPress={() => editMedicine(medicine.id)}
+      style={({ pressed }) => [
+        styles.row,
+        { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+        pressed && styles.pressed,
+      ]}>
+      <View style={styles.rowText}>
+        <ThemedText type="defaultBold">{medicine.name}</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {details}
+        </ThemedText>
+        {medicine.problem ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            For: {medicine.problem}
+          </ThemedText>
+        ) : null}
+      </View>
+      <ThemedText type="smallBold" themeColor="tint">
+        Edit ›
+      </ThemedText>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  empty: {
+    alignItems: 'flex-start',
+    gap: Spacing.two,
+    padding: Spacing.four,
+    borderRadius: Radius.large,
+  },
+  emptyButton: {
+    alignSelf: 'stretch',
+    marginTop: Spacing.two,
+  },
+  section: {
+    gap: Spacing.two,
+    marginTop: Spacing.three,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    padding: Spacing.three,
+    borderRadius: Radius.medium,
+    borderWidth: 1.5,
+  },
+  rowText: {
+    flex: 1,
+    gap: Spacing.half,
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+});
