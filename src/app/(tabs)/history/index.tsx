@@ -20,16 +20,20 @@ export default function HistoryScreen() {
   const theme = useTheme();
   const now = useNow();
   const me = useCurrentUser();
-  const { medicines, loaded, error } = useFamilyData();
+  const { medicines, prescriptions, loaded, error } = useFamilyData();
   const [query, setQuery] = useState('');
 
   const today = isoDateOf(now);
-  const episodes = groupIntoEpisodes(medicines.filter((m) => m.ownerUid === me.uid));
+  const episodes = groupIntoEpisodes(
+    medicines.filter((m) => m.ownerUid === me.uid),
+    prescriptions.filter((p) => p.ownerUid === me.uid)
+  );
   const q = query.trim().toLowerCase();
   const results = episodes.filter(
     (episode) =>
       q === '' ||
       episode.problem.toLowerCase().includes(q) ||
+      (episode.prescription?.doctor.toLowerCase().includes(q) ?? false) ||
       episode.medicines.some((m) => m.name.toLowerCase().includes(q))
   );
 
@@ -66,9 +70,9 @@ export default function HistoryScreen() {
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Search problem or medicine"
+            placeholder="Search problem, medicine or doctor"
             placeholderTextColor={theme.textSecondary}
-            accessibilityLabel="Search history by problem or medicine"
+            accessibilityLabel="Search history by problem, medicine or doctor"
             autoCorrect={false}
             returnKeyType="search"
             style={[styles.searchInput, { color: theme.text }]}
@@ -111,9 +115,19 @@ export default function HistoryScreen() {
             {formatEpisodeDates(episode.startDate, episode.endDate)}
           </ThemedText>
 
+          {episode.prescription?.doctor ? (
+            <View style={styles.row}>
+              <Icon name="doctor" size={24} color={theme.tint} />
+              <ThemedText>{episode.prescription.doctor}</ThemedText>
+            </View>
+          ) : null}
+
           <View style={styles.row}>
             <Icon name="pill" size={24} color={theme.tint} />
             <View style={styles.flex}>
+              {episode.medicines.length === 0 ? (
+                <ThemedText themeColor="textSecondary">No medicines</ThemedText>
+              ) : null}
               {episode.medicines.map((m) => (
                 <ThemedText key={m.id}>
                   {m.name} <ThemedText themeColor="textSecondary">{m.strength}</ThemedText>
@@ -122,7 +136,17 @@ export default function HistoryScreen() {
             </View>
           </View>
 
-          <EpisodeStateBadge state={episodeState(episode, today)} />
+          <View style={styles.badges}>
+            <EpisodeStateBadge state={episodeState(episode, today)} />
+            {episode.prescription?.photoId ? (
+              <View style={styles.photoMark}>
+                <Icon name="photo" size={22} color={theme.textSecondary} />
+                <ThemedText type="small" themeColor="textSecondary">
+                  Photo
+                </ThemedText>
+              </View>
+            ) : null}
+          </View>
         </Pressable>
       ))}
     </Screen>
@@ -178,5 +202,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: Spacing.two,
+  },
+  badges: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
+  photoMark: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
   },
 });

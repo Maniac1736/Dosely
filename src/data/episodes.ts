@@ -1,6 +1,6 @@
 import { addDays, formatMonthYear } from './format';
 import { courseEndDate } from './schedule';
-import type { Medicine } from './types';
+import type { Medicine, Prescription } from './types';
 
 /**
  * Medicines for the same problem that start within this many days of the last one
@@ -8,10 +8,15 @@ import type { Medicine } from './types';
  */
 const SAME_EPISODE_GAP_DAYS = 14;
 
-/** One illness or health problem, made of the medicines taken for it. */
+/**
+ * One illness or health problem: a prescription and its medicines, or (for medicines
+ * added before prescriptions existed) medicines grouped by what they were for.
+ */
 export type Episode = {
-  /** The id of its first medicine, so the link stays the same while it grows. */
+  /** The prescription's id, or for older medicines the id of the first one. */
   id: string;
+  /** Null for older medicines that were added without a prescription. */
+  prescription: Prescription | null;
   /** What the medicines were for, e.g. "Fever". */
   problem: string;
   /** e.g. "Fever – Dec 2026". */
@@ -27,15 +32,52 @@ export type EpisodeState = 'upcoming' | 'ongoing' | 'finished';
 
 const NO_PROBLEM = 'Other medicines';
 
-/** Groups medicines by their "What is it for?" answer into episodes, newest first. */
-export function groupIntoEpisodes(medicines: Medicine[]): Episode[] {
+/** Last day of the last course, or null if any is ongoing. */
+function lastDay(medicines: Medicine[], fallback: string): string | null {
+  let last = fallback;
+  for (const medicine of medicines) {
+    const end = courseEndDate(medicine);
+    if (end === null) return null;
+    if (end > last) last = end;
+  }
+  return last;
+}
+
+/**
+ * One episode per prescription, plus older medicines (without a prescription) grouped by
+ * their "What is it for?" answer. Newest first.
+ */
+export function groupIntoEpisodes(
+  medicines: Medicine[],
+  prescriptions: Prescription[] = []
+): Episode[] {
+  const prescriptionIds = new Set(prescriptions.map((p) => p.id));
+  const episodes: Episode[] = prescriptions.map((prescription) => {
+    const own = medicines
+      .filter((m) => m.prescriptionId === prescription.id)
+      .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.name.localeCompare(b.name));
+    const firstStart = own[0]?.startDate;
+    const startDate =
+      firstStart && firstStart < prescription.date ? firstStart : prescription.date;
+    const problem = prescription.problem || 'Prescription';
+    return {
+      id: prescription.id,
+      prescription,
+      problem,
+      title: `${problem} – ${formatMonthYear(prescription.date)}`,
+      startDate,
+      endDate: lastDay(own, prescription.date),
+      medicines: own,
+    };
+  });
+
   const byProblem = new Map<string, Medicine[]>();
   for (const medicine of medicines) {
+    if (prescriptionIds.has(medicine.prescriptionId)) continue;
     const key = medicine.problem.trim().toLowerCase();
     byProblem.set(key, [...(byProblem.get(key) ?? []), medicine]);
   }
 
-  const episodes: Episode[] = [];
   for (const group of byProblem.values()) {
     const sorted = [...group].sort(
       (a, b) => a.startDate.localeCompare(b.startDate) || a.id.localeCompare(b.id)
@@ -59,6 +101,7 @@ export function groupIntoEpisodes(medicines: Medicine[]): Episode[] {
         const problem = medicine.problem.trim() || NO_PROBLEM;
         current = {
           id: medicine.id,
+          prescription: null,
           problem,
           title: `${problem} – ${formatMonthYear(medicine.startDate)}`,
           startDate: medicine.startDate,
