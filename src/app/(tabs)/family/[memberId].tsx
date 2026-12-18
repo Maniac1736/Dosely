@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { BigButton } from '@/components/big-button';
 import { DoseSections } from '@/components/dose-sections';
 import { FormError } from '@/components/form-error';
+import { HealthInfo } from '@/components/health-info';
 import { Screen } from '@/components/screen';
 import { MEMBER_STATUS_UI, StatusMark } from '@/components/status-mark';
 import { TextField } from '@/components/text-field';
@@ -80,6 +81,10 @@ export default function MemberDayScreen() {
       ) : null}
 
       <DoseSections doses={memberDoses} now={now} emptyText="No doses due today." />
+
+      <View style={styles.health}>
+        <HealthInfo allergies={member.allergies} flaggedMedicines={member.flaggedMedicines} />
+      </View>
     </Screen>
   );
 }
@@ -166,5 +171,9 @@ const styles = StyleSheet.create({
   },
   editor: {
     gap: Spacing.two,
+  },
+  health: {
+    gap: Spacing.three,
+    marginTop: Spacing.three,
   },
 });

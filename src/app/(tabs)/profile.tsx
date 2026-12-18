@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
 import { FormError } from '@/components/form-error';
-import { Icon } from '@/components/icon';
+import { HealthInfo } from '@/components/health-info';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
@@ -16,7 +16,6 @@ export default function ProfileScreen() {
   const theme = useTheme();
   const member = useCurrentUser();
   const { family, signOut } = useSession();
-  const flagged = member.flaggedMedicines;
 
   const [confirmingLogOut, setConfirmingLogOut] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -48,49 +47,7 @@ export default function ProfileScreen() {
         </View>
       </View>
 
-      <View
-        style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
-        <ThemedText type="subtitle" accessibilityRole="header">
-          Allergies
-        </ThemedText>
-        {member.allergies.length === 0 ? (
-          <ThemedText themeColor="textSecondary">No known allergies</ThemedText>
-        ) : (
-          <View style={styles.chips}>
-            {member.allergies.map((allergy) => (
-              <View key={allergy} style={[styles.chip, { backgroundColor: theme.warningSoft }]}>
-                <Icon name="warning" size={22} color={theme.warning} />
-                <ThemedText type="defaultBold">{allergy}</ThemedText>
-              </View>
-            ))}
-          </View>
-        )}
-      </View>
-
-      <View
-        style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
-        <ThemedText type="subtitle" accessibilityRole="header">
-          Flagged medicines
-        </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          Medicines that caused a problem before. Tell the doctor.
-        </ThemedText>
-        {flagged.length === 0 ? (
-          <ThemedText themeColor="textSecondary">None</ThemedText>
-        ) : (
-          flagged.map((f) => (
-            <View
-              key={f.name}
-              style={[styles.flagged, { backgroundColor: theme.warningSoft, borderColor: theme.warning }]}>
-              <Icon name="warning" size={28} color={theme.warning} />
-              <View style={styles.flex}>
-                <ThemedText type="defaultBold">{f.name}</ThemedText>
-                <ThemedText>{f.reason}</ThemedText>
-              </View>
-            </View>
-          ))
-        )}
-      </View>
+      <HealthInfo allergies={member.allergies} flaggedMedicines={member.flaggedMedicines} />
 
       <View
         style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
@@ -136,27 +93,6 @@ const styles = StyleSheet.create({
     borderRadius: Radius.large,
     borderWidth: 1.5,
     gap: Spacing.two,
-  },
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-  },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    borderRadius: Radius.pill,
-  },
-  flagged: {
-    flexDirection: 'row',
-    gap: Spacing.three,
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    borderWidth: 1.5,
-    alignItems: 'flex-start',
   },
   flex: {
     flex: 1,
