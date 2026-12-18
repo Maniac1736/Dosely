@@ -12,10 +12,12 @@ type TextFieldProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
   hint?: string;
   /** Hides the text, with a Show / Hide button. For passwords. */
   secret?: boolean;
+  /** On the dark "needs action" card: light label and hint. */
+  onInk?: boolean;
 };
 
 /** A labelled text box, as tall as a button. The outline turns ink (marigold in dark) on focus. */
-export function TextField({ label, hint, secret = false, ...inputProps }: TextFieldProps) {
+export function TextField({ label, hint, secret = false, onInk = false, ...inputProps }: TextFieldProps) {
   const theme = useTheme();
   const scale = useFontScale();
   const [revealed, setRevealed] = useState(false);
@@ -23,9 +25,11 @@ export function TextField({ label, hint, secret = false, ...inputProps }: TextFi
 
   return (
     <View style={styles.field}>
-      <ThemedText type="defaultBold">{label}</ThemedText>
+      <ThemedText type="defaultBold" themeColor={onInk ? 'onHero' : 'text'}>
+        {label}
+      </ThemedText>
       {hint ? (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="small" themeColor={onInk ? 'onHeroMuted' : 'textSecondary'}>
           {hint}
         </ThemedText>
       ) : null}

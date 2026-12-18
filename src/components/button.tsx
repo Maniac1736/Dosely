@@ -6,15 +6,22 @@ import { useTheme } from '@/hooks/use-theme';
 import { Icon, type IconName } from './icon';
 import { ThemedText } from './themed-text';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'text' | 'danger' | 'onInk' | 'ink';
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'text'
+  | 'textOnInk'
+  | 'danger'
+  | 'onInk'
+  | 'ink';
 
 type ButtonProps = {
   label: string;
   onPress: () => void;
   /**
-   * primary: marigold with ink text. secondary: outlined. text: no box. danger: red, for
-   * Log out and Delete. onInk: outlined, for use on the dark "needs action" card. ink: a
-   * filled ink button, for use on the marigold header.
+   * primary: marigold with ink text. secondary: outlined. text: no box (textOnInk: the
+   * same on an ink card). danger: red, for Log out and Delete. onInk: outlined, for use on
+   * the dark "needs action" card. ink: a filled ink button, for the marigold header.
    */
   variant?: ButtonVariant;
   /** compact: a short pill that fits its label, e.g. Invite in a header. */
@@ -35,6 +42,7 @@ const VARIANTS: Record<
   primary: { fill: 'primary', border: null, text: 'onPrimary' },
   secondary: { fill: 'backgroundElement', border: 'borderStrong', text: 'text' },
   text: { fill: null, border: null, text: 'tint' },
+  textOnInk: { fill: null, border: null, text: 'primary' },
   danger: { fill: 'dangerSoft', border: 'danger', text: 'dangerText' },
   onInk: { fill: null, border: 'heroBorder', text: 'onHero' },
   ink: { fill: 'headerButton', border: null, text: 'onHeaderButton', icon: 'headerButtonIcon' },
@@ -69,7 +77,7 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         size === 'compact' ? styles.compact : styles.large,
-        variant === 'text' && styles.textButton,
+        (variant === 'text' || variant === 'textOnInk') && styles.textButton,
         ui.fill ? { backgroundColor: theme[ui.fill] } : null,
         ui.border ? { borderColor: theme[ui.border], borderWidth: 1.5 } : null,
         pressed && styles.pressed,
