@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-import { Icon } from './icon';
+import { StatusBadge } from './status-badge';
 import { ThemedText } from './themed-text';
 
 /** A clear error box under a form. Renders nothing when there is no message. */
@@ -16,8 +16,8 @@ export function FormError({ message }: { message: string | null }) {
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
       style={[styles.box, { backgroundColor: theme.dangerSoft, borderColor: theme.danger }]}>
-      <Icon name="warning" size={26} color={theme.danger} />
-      <ThemedText type="defaultBold" style={[styles.text, { color: theme.dangerText }]}>
+      <StatusBadge status="missed" variant="mark" size={22} label="Error" />
+      <ThemedText type="defaultBold" themeColor="dangerText" style={styles.text}>
         {message}
       </ThemedText>
     </View>
@@ -28,11 +28,10 @@ const styles = StyleSheet.create({
   box: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: Spacing.two,
+    gap: Spacing.twoHalf,
     padding: Spacing.three,
     borderRadius: Radius.medium,
-    borderWidth: 1,
-    borderLeftWidth: 6,
+    borderWidth: 1.5,
   },
   text: {
     flex: 1,

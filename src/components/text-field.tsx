@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { FontFamilies, FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { ButtonHeight, FontFamilies, FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { ThemedText } from './themed-text';
@@ -14,7 +14,7 @@ type TextFieldProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
   secret?: boolean;
 };
 
-/** A large labelled text box. */
+/** A labelled text box, as tall as a button. The outline turns ink (marigold in dark) on focus. */
 export function TextField({ label, hint, secret = false, ...inputProps }: TextFieldProps) {
   const theme = useTheme();
   const scale = useFontScale();
@@ -34,8 +34,9 @@ export function TextField({ label, hint, secret = false, ...inputProps }: TextFi
           styles.box,
           {
             backgroundColor: theme.backgroundElement,
-            borderColor: focused ? theme.tint : theme.border,
+            borderColor: focused ? theme.tint : theme.borderStrong,
           },
+          focused && styles.focused,
         ]}>
         <TextInput
           {...inputProps}
@@ -43,6 +44,7 @@ export function TextField({ label, hint, secret = false, ...inputProps }: TextFi
           accessibilityHint={inputProps.accessibilityHint ?? hint}
           secureTextEntry={secret && !revealed}
           placeholderTextColor={theme.textSecondary}
+          selectionColor={theme.tint}
           onFocus={(e) => {
             setFocused(true);
             inputProps.onFocus?.(e);
@@ -53,6 +55,7 @@ export function TextField({ label, hint, secret = false, ...inputProps }: TextFi
           }}
           style={[
             styles.input,
+            inputProps.multiline && styles.multiline,
             {
               color: theme.text,
               fontSize: FontSizes.input.fontSize * scale,
@@ -83,15 +86,23 @@ const styles = StyleSheet.create({
   box: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: MinTapTarget + 8,
+    minHeight: ButtonHeight,
     borderRadius: Radius.medium,
-    borderWidth: 2,
+    borderWidth: 1.5,
     marginTop: Spacing.one,
+  },
+  focused: {
+    borderWidth: 2,
   },
   input: {
     flex: 1,
     alignSelf: 'stretch',
     paddingHorizontal: Spacing.three,
+  },
+  multiline: {
+    minHeight: 96,
+    paddingVertical: Spacing.twoHalf,
+    textAlignVertical: 'top',
   },
   reveal: {
     minWidth: MinTapTarget + 16,
