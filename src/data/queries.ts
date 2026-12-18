@@ -1,5 +1,5 @@
 import { episodes, flaggedMedicines, medicines, members, pastDoseLogs } from './sample-data';
-import type { DoseLog, Episode, Medicine, Member } from './types';
+import type { DoseLog, Episode, Medicine, Member } from './sample-data';
 
 const memberMap = new Map(members.map((m) => [m.id, m]));
 const medicineMap = new Map(medicines.map((m) => [m.id, m]));

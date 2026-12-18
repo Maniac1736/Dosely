@@ -4,7 +4,7 @@ import { Spacing } from '@/constants/theme';
 import { useDoses } from '@/data/dose-store';
 import { TIMES_OF_DAY, timeOfDay, type TimeOfDay } from '@/data/format';
 import { getMedicine } from '@/data/queries';
-import type { DoseLog } from '@/data/types';
+import type { DoseLog } from '@/data/sample-data';
 import { useTheme } from '@/hooks/use-theme';
 
 import { DoseCard } from './dose-card';

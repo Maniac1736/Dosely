@@ -4,7 +4,8 @@ import { useCurrentUser } from './current-user';
 import { toLocalIsoDateTime } from './format';
 import { getMedicine } from './queries';
 import { buildTodaysDoses } from './sample-data';
-import type { DoseLog, DoseStatus } from './types';
+import type { DoseLog } from './sample-data';
+import type { DoseStatus } from './types';
 
 type DoseStore = {
   doses: DoseLog[];

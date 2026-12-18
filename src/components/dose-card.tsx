@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { MinTapTarget, Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { doseDisplayStatus, type DoseDisplayStatus } from '@/data/dose-status';
 import { formatTime, withFoodLabel } from '@/data/format';
-import type { DoseLog, DoseStatus, Medicine } from '@/data/types';
+import type { DoseLog, Medicine } from '@/data/sample-data';
+import type { DoseStatus } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Icon } from './icon';

@@ -1,6 +1,6 @@
 import { formatTime } from './format';
 import { getMedicine } from './queries';
-import type { DoseLog } from './types';
+import type { DoseLog } from './sample-data';
 
 /**
  * A dose that is still not taken this many minutes after its scheduled time counts as

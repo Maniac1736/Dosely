@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
-import type { EpisodeOutcome } from '@/data/types';
+import type { EpisodeOutcome } from '@/data/sample-data';
 import { useTheme } from '@/hooks/use-theme';
 
 import { ThemedText } from './themed-text';

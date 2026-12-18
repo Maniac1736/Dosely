@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Radius, Spacing } from '@/constants/theme';
 import { courseProgress } from '@/data/dose-status';
 import { addDays, formatCourseRange, formatDay, formatTime, withFoodLabel } from '@/data/format';
-import type { DoseLog, Medicine } from '@/data/types';
+import type { DoseLog, Medicine } from '@/data/sample-data';
 import { useTheme } from '@/hooks/use-theme';
 
 import { ThemedText } from './themed-text';
