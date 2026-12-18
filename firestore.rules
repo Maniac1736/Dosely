@@ -1,0 +1,114 @@
+rules_version = '2';
+
+// Dosely Firestore security rules.
+// Paste this whole file into Firebase console → Firestore Database → Rules, then Publish.
+// Anything not matched below (including the old temporary "test" collection) is denied.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function familyPath(familyId) {
+      return /databases/$(database)/documents/families/$(familyId);
+    }
+
+    // The familyId on the signed-in user's own profile, or null.
+    function myFamilyId() {
+      return get(userPath(request.auth.uid)).data.get('familyId', null);
+    }
+
+    // True if the user document being read is in the signed-in user's family, and the
+    // signed-in user really is listed in that family (not only claiming it on their profile).
+    function inMyFamily() {
+      let fid = myFamilyId();
+      return fid != null
+        && resource.data.familyId == fid
+        && request.auth.uid in get(familyPath(fid)).data.memberUids;
+    }
+
+    // A user may only point their profile at a family that lists them as a member.
+    function validProfile(uid) {
+      let d = request.resource.data;
+      let fid = d.get('familyId', null);
+      return d.keys().hasOnly(['name', 'relation', 'familyId', 'allergies', 'flaggedMedicines'])
+        && d.get('name', '') is string && d.get('name', '').size() <= 80
+        && d.get('relation', '') is string && d.get('relation', '').size() <= 40
+        && d.get('allergies', []) is list
+        && d.get('flaggedMedicines', []) is list
+        && (fid == null || uid in getAfter(familyPath(fid)).data.memberUids);
+    }
+
+    function validFamilyName(name) {
+      return name is string && name.size() >= 1 && name.size() <= 60;
+    }
+
+    // users/{uid}: name, relation, familyId, allergies, flaggedMedicines
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || inMyFamily());
+      // Only queries for "users where familyId == my family" pass this.
+      allow list: if signedIn() && inMyFamily();
+      allow create, update: if signedIn() && request.auth.uid == uid && validProfile(uid);
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // families/{familyId}: name, inviteCode, memberUids, createdBy
+    match /families/{familyId} {
+      allow get: if signedIn() && request.auth.uid in resource.data.memberUids;
+      allow list: if false;
+
+      // The creator starts as the only member, and the invite code must be reserved
+      // for this family in the same batch.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'inviteCode', 'memberUids', 'createdBy'])
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.memberUids == [request.auth.uid]
+        && validFamilyName(request.resource.data.name)
+        && request.resource.data.inviteCode is string
+        && request.resource.data.inviteCode.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && getAfter(/databases/$(database)/documents/inviteCodes/$(request.resource.data.inviteCode)).data.familyId == familyId;
+
+      allow update: if signedIn() && (creatorEdit() || joinWithOwnUid());
+
+      allow delete: if signedIn() && resource.data.createdBy == request.auth.uid;
+
+      // The creator may rename the family or change the member list, but not hand the
+      // family to someone else, change its invite code, or remove themselves.
+      function creatorEdit() {
+        return resource.data.createdBy == request.auth.uid
+          && request.resource.data.keys().hasOnly(['name', 'inviteCode', 'memberUids', 'createdBy'])
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.inviteCode == resource.data.inviteCode
+          && request.auth.uid in request.resource.data.memberUids
+          && validFamilyName(request.resource.data.name);
+      }
+
+      // Anyone else may only add their OWN uid to the end of memberUids. Nothing else changes.
+      function joinWithOwnUid() {
+        return !(request.auth.uid in resource.data.memberUids)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids'])
+          && request.resource.data.memberUids == resource.data.memberUids.concat([request.auth.uid]);
+      }
+    }
+
+    // inviteCodes/{code}: familyId. Used only to join by code.
+    match /inviteCodes/{code} {
+      // Look up one code you were given, but never list them all.
+      allow get: if signedIn();
+      allow list: if false;
+      // Only the family's creator can reserve its code, and only once.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['familyId'])
+        && request.resource.data.familyId is string
+        && getAfter(familyPath(request.resource.data.familyId)).data.createdBy == request.auth.uid
+        && getAfter(familyPath(request.resource.data.familyId)).data.inviteCode == code;
+      allow update, delete: if false;
+    }
+  }
+}
