@@ -73,25 +73,31 @@ export default function MemberProfileScreen() {
   );
 }
 
-/** "Edit nickname": a private name for this member that only you see. Empty removes it. */
+/**
+ * "Edit nickname": a private name for this member that only you see. Empty removes it.
+ * Changing or removing an existing nickname asks first.
+ */
 function NicknameEditor({ member, nickname }: { member: UserProfile; nickname: string }) {
   const { setNickname } = useFamilyData();
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(nickname);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
   const start = () => {
     setText(nickname);
     setError(null);
+    setConfirming(false);
     setEditing(true);
   };
 
-  const save = async () => {
+  const write = async () => {
     setError(null);
     setSaving(true);
     try {
       await setNickname(member.uid, text);
+      setConfirming(false);
       setEditing(false);
     } catch (e) {
       setError(dataErrorMessage(e));
@@ -99,6 +105,48 @@ function NicknameEditor({ member, nickname }: { member: UserProfile; nickname: s
       setSaving(false);
     }
   };
+
+  const save = () => {
+    const trimmed = text.trim();
+    if (trimmed === nickname) {
+      setEditing(false);
+      return;
+    }
+    // A first nickname is saved straight away; changing or clearing one asks first.
+    if (!nickname) void write();
+    else setConfirming(true);
+  };
+
+  if (editing && confirming) {
+    const trimmed = text.trim();
+    return (
+      <View style={styles.editor} accessibilityLiveRegion="polite">
+        <ThemedText type="defaultBold">
+          {trimmed
+            ? `Change the nickname "${nickname}" to "${trimmed}"?`
+            : `Remove the nickname "${nickname}"?`}
+        </ThemedText>
+        {!trimmed ? (
+          <ThemedText themeColor="textSecondary">
+            You will see {member.name || 'their name'} instead.
+          </ThemedText>
+        ) : null}
+        <FormError message={error} />
+        <BigButton
+          label={trimmed ? 'Save nickname' : 'Remove nickname'}
+          variant={trimmed ? 'primary' : 'danger'}
+          loading={saving}
+          onPress={write}
+        />
+        <BigButton
+          label="Go back"
+          variant="secondary"
+          disabled={saving}
+          onPress={() => setConfirming(false)}
+        />
+      </View>
+    );
+  }
 
   if (!editing) {
     return (
