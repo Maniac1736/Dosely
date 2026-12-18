@@ -16,6 +16,7 @@ import { db } from '@/lib/firebase';
 import { dataErrorMessage } from './firebase-errors';
 import { toDoseLogEntry, toMedicine, toNickname, toPrescription } from './firestore-docs';
 import { doseLogId, indexLogs, type LogIndex } from './schedule';
+import { MAX_SKIP_NOTE, type SkipDetails } from './skip-reasons';
 import { useSession } from './session';
 import type {
   Dose,
@@ -53,8 +54,11 @@ type FamilyData = {
   addPrescriptionPhoto: (prescriptionId: string, photo: PrescriptionPhoto) => Promise<void>;
   /** Deletes one of the current user's medicines and its dose logs. */
   deleteMedicine: (id: string) => Promise<void>;
-  /** Taken / Skip writes a dose log; back to pending (Undo) deletes it. Owner only. */
-  setDoseStatus: (dose: Dose, status: DoseStatus) => Promise<void>;
+  /**
+   * Taken / Skip writes a dose log (a skip can say why); back to pending (Undo) deletes it.
+   * Owner only.
+   */
+  setDoseStatus: (dose: Dose, status: DoseStatus, skip?: SkipDetails | null) => Promise<void>;
   /** Saves a private nickname for a member. An empty nickname removes it. */
   setNickname: (memberUid: string, nickname: string) => Promise<void>;
 };
@@ -221,7 +225,7 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
     }
   };
 
-  const setDoseStatus = async (dose: Dose, status: DoseStatus) => {
+  const setDoseStatus = async (dose: Dose, status: DoseStatus, skip?: SkipDetails | null) => {
     const { uid, familyId } = requireFamily();
     // The rules enforce this too; checking here gives a clear message.
     if (dose.medicine.ownerUid !== uid) {
@@ -238,6 +242,11 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
       await deleteDoc(ref);
       return;
     }
+    const reason =
+      status === 'skipped' && skip
+        ? { skipReason: skip.reason, skipNote: skip.note.trim().slice(0, MAX_SKIP_NOTE) }
+        : {};
+    // Replaces any earlier log for this dose, so an old reason never stays behind.
     await setDoc(ref, {
       ownerUid: uid,
       medicineId: dose.medicine.id,
@@ -245,6 +254,7 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
       time: dose.time,
       status,
       confirmedAt: serverTimestamp(),
+      ...reason,
     });
   };
 

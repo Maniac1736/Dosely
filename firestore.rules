@@ -135,10 +135,14 @@ service cloud.firestore {
 
     // A dose log is for one of the writer's OWN medicines, at one of its times, and its id
     // is "{medicineId}_{date}_{time}" so there is only ever one log per dose.
+    // A skipped dose may say why (skipReason) and, for "other", a short note (skipNote).
     function validDoseLog(familyId, logId, d) {
       let fields = ['ownerUid', 'medicineId', 'date', 'time', 'status', 'confirmedAt'];
       let medicine = get(/databases/$(database)/documents/families/$(familyId)/medicines/$(d.medicineId)).data;
-      return d.keys().hasAll(fields) && d.keys().hasOnly(fields)
+      return d.keys().hasAll(fields) && d.keys().hasOnly(fields.concat(['skipReason', 'skipNote']))
+        && (d.status == 'skipped' || !d.keys().hasAny(['skipReason', 'skipNote']))
+        && d.get('skipReason', 'forgot') in ['forgot', 'feltBetter', 'sideEffect', 'ranOut', 'other']
+        && d.get('skipNote', '') is string && d.get('skipNote', '').size() <= 200
         && d.ownerUid == request.auth.uid
         && d.status in ['taken', 'skipped']
         && validDate(d.date)
@@ -253,7 +257,8 @@ service cloud.firestore {
           && resource.data.ownerUid == request.auth.uid;
       }
 
-      // families/{familyId}/doseLogs/{medicineId}_{date}_{time}
+      // families/{familyId}/doseLogs/{medicineId}_{date}_{time}: ownerUid, medicineId, date,
+      // time, status, confirmedAt, and for skips optionally skipReason and skipNote.
       // Everyone in the family can read; only the owner can mark (or undo) their own doses.
       match /doseLogs/{logId} {
         allow read: if signedIn() && isFamilyMember(familyId);

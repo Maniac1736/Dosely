@@ -1,4 +1,5 @@
 import { formatTime } from './format';
+import { skipReasonText } from './skip-reasons';
 import type { Dose } from './types';
 
 /**
@@ -92,7 +93,12 @@ export function memberDayLine(summary: MemberDaySummary): string {
   const [first, ...rest] = summary.overdue;
   if (first) {
     const name = first.medicine.name;
-    const what = first.status === 'skipped' ? 'skipped' : 'missed';
+    const what =
+      first.status !== 'skipped'
+        ? 'missed'
+        : first.skipReason
+          ? `skipped (${skipReasonText(first.skipReason, first.skipNote)})`
+          : 'skipped';
     const more = rest.length > 0 ? ` (+${rest.length} more)` : '';
     return `${name} ${formatTime(first.scheduledAt)} ${what}${more}`;
   }

@@ -47,6 +47,10 @@ function toDose(medicine: Medicine, date: string, time: string, logs: LogIndex):
   if (valid?.status === 'taken' && valid.confirmedAt !== null) {
     dose.takenAt = toLocalIsoDateTime(new Date(valid.confirmedAt));
   }
+  if (valid?.status === 'skipped' && valid.skipReason) {
+    dose.skipReason = valid.skipReason;
+    dose.skipNote = valid.skipNote;
+  }
   return dose;
 }
 

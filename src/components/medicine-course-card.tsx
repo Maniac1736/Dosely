@@ -6,6 +6,7 @@ import { formatCourseRange, formatDay, formatTime, withFoodLabel } from '@/data/
 import { medicineWarnings } from '@/data/health-warnings';
 import { courseEndDate } from '@/data/schedule';
 import { useSession } from '@/data/session';
+import { skippedLabel } from '@/data/skip-reasons';
 import type { Dose, Medicine } from '@/data/types';
 import { useShadows, useTheme } from '@/hooks/use-theme';
 
@@ -37,6 +38,9 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
   const times = medicine.times.map((t) => formatTime(`0000-00-00T${t}`)).join(', ');
   const { taken, due } = courseProgress(doses, now);
   const ratio = due === 0 ? 0 : taken / due;
+  // Newest first; long ongoing courses show only the latest few.
+  const skipped = doses.filter((d) => d.status === 'skipped').reverse();
+  const shownSkips = skipped.slice(0, MAX_SKIPS_SHOWN);
 
   return (
     <View style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border, boxShadow: shadows.card }]}>
@@ -73,10 +77,33 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
         ) : null}
       </View>
 
+      {skipped.length > 0 ? (
+        <View style={styles.skips}>
+          <ThemedText type="defaultBold">
+            Skipped {skipped.length} {skipped.length === 1 ? 'dose' : 'doses'}
+          </ThemedText>
+          {shownSkips.map((d) => (
+            <ThemedText key={d.id} type="small">
+              <ThemedText type="small" themeColor="textSecondary">
+                {formatDay(d.date)}, {formatTime(d.scheduledAt)} ·{' '}
+              </ThemedText>
+              {skippedLabel(d.skipReason, d.skipNote)}
+            </ThemedText>
+          ))}
+          {skipped.length > shownSkips.length ? (
+            <ThemedText type="small" themeColor="textSecondary">
+              and {skipped.length - shownSkips.length} more
+            </ThemedText>
+          ) : null}
+        </View>
+      ) : null}
+
       {onEdit ? <BigButton label="Edit medicine" variant="secondary" onPress={onEdit} /> : null}
     </View>
   );
 }
+
+const MAX_SKIPS_SHOWN = 5;
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
@@ -112,6 +139,9 @@ const styles = StyleSheet.create({
   },
   progress: {
     gap: Spacing.two,
+  },
+  skips: {
+    gap: Spacing.half,
   },
   track: {
     height: 10,

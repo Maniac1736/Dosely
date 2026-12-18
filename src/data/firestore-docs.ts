@@ -2,6 +2,7 @@ import { Timestamp, type DocumentSnapshot, type QueryDocumentSnapshot } from 'fi
 
 import { DEFAULT_GRACE_MINUTES, isGraceMinutes } from './dose-status';
 import { DATE_PATTERN, TIME_PATTERN } from './schedule';
+import { isSkipReason } from './skip-reasons';
 import type {
   DoseLogEntry,
   Family,
@@ -103,6 +104,8 @@ export function toDoseLogEntry(snap: QueryDocumentSnapshot): DoseLogEntry | null
     time: str(data.time),
     status,
     confirmedAt: millis(data.confirmedAt),
+    skipReason: status === 'skipped' && isSkipReason(data.skipReason) ? data.skipReason : null,
+    skipNote: status === 'skipped' ? str(data.skipNote) : '',
   };
 }
 

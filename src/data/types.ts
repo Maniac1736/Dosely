@@ -1,3 +1,5 @@
+import type { SkipReason } from './skip-reasons';
+
 /** When to take a medicine relative to meals. */
 export type WithFood = 'before' | 'after' | 'with' | 'any';
 
@@ -75,6 +77,10 @@ export type DoseLogEntry = {
   status: 'taken' | 'skipped';
   /** Milliseconds since 1970 when the owner tapped the button. */
   confirmedAt: number | null;
+  /** Why it was skipped, if a reason was picked. Only on skipped doses. */
+  skipReason: SkipReason | null;
+  /** Typed text for the "Other" reason. Empty otherwise. */
+  skipNote: string;
 };
 
 /** One scheduled dose: a medicine's time on a given day, plus its log if there is one. */
@@ -89,6 +95,9 @@ export type Dose = {
   status: DoseStatus;
   /** Local ISO date-time it was marked taken. Only set when status is 'taken'. */
   takenAt?: string;
+  /** Only set when status is 'skipped' and a reason was picked. */
+  skipReason?: SkipReason;
+  skipNote?: string;
 };
 
 /**

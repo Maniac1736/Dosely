@@ -71,10 +71,10 @@ export function DoseSections({
                 now={now}
                 graceMinutes={graceMinutes}
                 canEdit={dose.medicine.ownerUid === me.uid}
-                onChangeStatus={(status) => {
+                onChangeStatus={(status, skip) => {
                   setError(null);
                   // The screen updates straight away; the change syncs in the background.
-                  setDoseStatus(dose, status).catch((e) => setError(dataErrorMessage(e)));
+                  setDoseStatus(dose, status, skip).catch((e) => setError(dataErrorMessage(e)));
                 }}
               />
             ))}
