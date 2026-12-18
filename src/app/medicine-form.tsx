@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   group: {
     gap: Spacing.two,
     padding: Spacing.three,
-    borderRadius: Radius.large,
-    borderWidth: 1.5,
+    borderRadius: Radius.medium,
+    borderWidth: 1,
   },
 });

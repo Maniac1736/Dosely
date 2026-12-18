@@ -169,7 +169,7 @@ export default function NewPrescriptionScreen() {
   return (
     <Screen
       title="Add prescription"
-      subtitle={`Step ${step} of 3 · ${STEP_TITLES[step]}`}
+      subtitle={`Step ${step} of 3: ${STEP_TITLES[step]}`}
       back={{
         label: BACK_LABELS[step],
         onPress: step === 1 ? close : () => goTo(step === 3 ? 2 : 1),
@@ -367,8 +367,8 @@ const styles = StyleSheet.create({
   card: {
     gap: Spacing.three,
     padding: Spacing.three,
-    borderRadius: Radius.large,
-    borderWidth: 2,
+    borderRadius: Radius.medium,
+    borderWidth: 1.5,
   },
   cardHeader: {
     flexDirection: 'row',

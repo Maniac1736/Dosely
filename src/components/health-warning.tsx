@@ -71,8 +71,9 @@ const styles = StyleSheet.create({
   panel: {
     gap: Spacing.three,
     padding: Spacing.three,
-    borderRadius: Radius.large,
-    borderWidth: 2,
+    borderRadius: Radius.medium,
+    borderWidth: 1,
+    borderLeftWidth: 6,
   },
   titleRow: {
     flexDirection: 'row',
@@ -92,7 +93,8 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.half,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.small,
     borderWidth: 1,
+    borderLeftWidth: 4,
   },
 });

@@ -31,7 +31,8 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     padding: Spacing.three,
     borderRadius: Radius.medium,
-    borderWidth: 2,
+    borderWidth: 1,
+    borderLeftWidth: 6,
   },
   text: {
     flex: 1,

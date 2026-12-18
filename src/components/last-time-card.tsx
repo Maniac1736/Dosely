@@ -8,7 +8,7 @@ import { useFamilyData } from '@/data/family-data';
 import { findPastEpisodes, pastEpisodeSentences } from '@/data/past-episodes';
 import { isoDateOf } from '@/data/schedule';
 import { useNow } from '@/hooks/use-now';
-import { useShadows, useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { Icon } from './icon';
 import { ThemedText } from './themed-text';
@@ -20,7 +20,6 @@ import { ThemedText } from './themed-text';
  */
 export function LastTimeCard({ problem }: { problem: string }) {
   const theme = useTheme();
-  const shadows = useShadows();
   const now = useNow();
   const me = useCurrentUser();
   const { medicines, prescriptions } = useFamilyData();
@@ -43,7 +42,7 @@ export function LastTimeCard({ problem }: { problem: string }) {
       }
       style={({ pressed }) => [
         styles.card,
-        { backgroundColor: theme.backgroundElement, borderColor: theme.border, boxShadow: shadows.card },
+        { backgroundColor: theme.backgroundElement, borderColor: theme.border, borderLeftColor: theme.tint },
         pressed && styles.pressed,
       ]}>
       <View style={styles.titleRow}>
@@ -52,7 +51,7 @@ export function LastTimeCard({ problem }: { problem: string }) {
           Last time you had this
         </ThemedText>
         <ThemedText type="smallBold" themeColor="tint">
-          Open ›
+          Open
         </ThemedText>
       </View>
       {sentences.map((sentence) => (
@@ -75,8 +74,9 @@ const styles = StyleSheet.create({
   card: {
     gap: Spacing.two,
     padding: Spacing.three,
-    borderRadius: Radius.large,
-    borderWidth: 1.5,
+    borderRadius: Radius.medium,
+    borderWidth: 1,
+    borderLeftWidth: 6,
   },
   titleRow: {
     flexDirection: 'row',
