@@ -60,6 +60,18 @@ service cloud.firestore {
       return request.auth.uid in get(familyPath(familyId)).data.memberUids;
     }
 
+    // True while the user is moving their own data into this family (Switch family, or
+    // joining after Leave family): they are already a member, but it is not their current
+    // family yet. Copies may keep their original times then; otherwise times must be "now".
+    function movingInto(familyId) {
+      return myFamilyId() != familyId;
+    }
+
+    // A creation time: "now", or the original time when the document is being moved here.
+    function validCreatedAt(familyId, t) {
+      return t == request.time || (t is timestamp && movingInto(familyId));
+    }
+
     function validDate(d) {
       return d is string && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
     }
@@ -137,7 +149,7 @@ service cloud.firestore {
         && d.ownerUid == request.auth.uid
         && d.prescriptionId is string
         && d.imageBase64 is string && d.imageBase64.size() >= 1 && d.imageBase64.size() <= 1000000
-        && d.createdAt == request.time
+        && validCreatedAt(familyId, d.createdAt)
         && prescription.ownerUid == request.auth.uid
         && prescription.photoId == photoId;
     }
@@ -158,7 +170,7 @@ service cloud.firestore {
         && validTime(d.time)
         && d.medicineId is string
         && logId == d.medicineId + '_' + d.date + '_' + d.time
-        && d.confirmedAt == request.time
+        && validCreatedAt(familyId, d.confirmedAt)
         && medicine.ownerUid == request.auth.uid
         && d.time in medicine.times;
     }
@@ -180,11 +192,25 @@ service cloud.firestore {
           && request.resource.data.nickname.size() >= 1
           && request.resource.data.nickname.size() <= 40;
       }
+
+      // users/{uid}/heldPrescriptions, heldPrescriptionPhotos, heldMedicines, heldDoseLogs:
+      // the user's own data while they are between families (after Leave family), copied
+      // as it was. Private: only the owner reads or writes. The family rules check it again
+      // when it moves into the next family they create or join.
+      match /{held}/{docId} {
+        allow read, delete: if signedIn() && request.auth.uid == uid
+          && held in ['heldPrescriptions', 'heldPrescriptionPhotos', 'heldMedicines', 'heldDoseLogs'];
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && held in ['heldPrescriptions', 'heldPrescriptionPhotos', 'heldMedicines', 'heldDoseLogs']
+          && request.resource.data.ownerUid == uid;
+      }
     }
 
     // families/{familyId}: name, inviteCode, memberUids, createdBy
     match /families/{familyId} {
-      allow get: if signedIn() && request.auth.uid in resource.data.memberUids;
+      // Members, and anyone who looked up its invite code (the only way to learn a family's
+      // id), so "Switch family" can show its name before joining. Never listed.
+      allow get: if signedIn();
       allow list: if false;
 
       // The creator starts as the only member, and the invite code must be reserved
@@ -198,18 +224,18 @@ service cloud.firestore {
         && request.resource.data.inviteCode.matches('^[A-HJ-NP-Z2-9]{6}$')
         && getAfter(/databases/$(database)/documents/inviteCodes/$(request.resource.data.inviteCode)).data.familyId == familyId;
 
-      allow update: if signedIn() && (creatorEdit() || joinWithOwnUid());
+      allow update: if signedIn() && (creatorEdit() || joinWithOwnUid() || leaveWithOwnUid());
 
-      allow delete: if signedIn() && resource.data.createdBy == request.auth.uid;
+      // Only the last member, when they leave, and together with its invite code.
+      allow delete: if signedIn()
+        && resource.data.memberUids == [request.auth.uid]
+        && !existsAfter(/databases/$(database)/documents/inviteCodes/$(resource.data.inviteCode));
 
-      // The creator may rename the family or change the member list, but not hand the
-      // family to someone else, change its invite code, or remove themselves.
+      // The creator may rename the family. Nothing else: members leave by themselves.
       function creatorEdit() {
         return resource.data.createdBy == request.auth.uid
-          && request.resource.data.keys().hasOnly(['name', 'inviteCode', 'memberUids', 'createdBy'])
-          && request.resource.data.createdBy == resource.data.createdBy
-          && request.resource.data.inviteCode == resource.data.inviteCode
-          && request.auth.uid in request.resource.data.memberUids
+          && request.auth.uid in resource.data.memberUids
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
           && validFamilyName(request.resource.data.name);
       }
 
@@ -220,13 +246,29 @@ service cloud.firestore {
           && request.resource.data.memberUids == resource.data.memberUids.concat([request.auth.uid]);
       }
 
+      // A member may take only their OWN uid out of memberUids, if someone stays (the last
+      // member deletes the family instead). createdBy changes only when the creator leaves,
+      // and then must go to someone who stays.
+      function leaveWithOwnUid() {
+        let before = resource.data;
+        let after = request.resource.data;
+        let changed = after.diff(before).affectedKeys();
+        return request.auth.uid in before.memberUids
+          && after.memberUids == before.memberUids.removeAll([request.auth.uid])
+          && after.memberUids.size() > 0
+          && ((before.createdBy != request.auth.uid && changed.hasOnly(['memberUids']))
+              || (before.createdBy == request.auth.uid
+                  && changed.hasOnly(['memberUids', 'createdBy'])
+                  && after.createdBy in after.memberUids));
+      }
+
       // families/{familyId}/medicines/{medicineId}
       // Everyone in the family can read; only the owner can add, change or delete theirs.
       match /medicines/{medicineId} {
         allow read: if signedIn() && isFamilyMember(familyId);
         allow create: if signedIn() && isFamilyMember(familyId)
           && request.resource.data.ownerUid == request.auth.uid
-          && request.resource.data.createdAt == request.time
+          && validCreatedAt(familyId, request.resource.data.createdAt)
           && validMedicine(familyId, request.resource.data);
         allow update: if signedIn() && isFamilyMember(familyId)
           && resource.data.ownerUid == request.auth.uid
@@ -243,7 +285,7 @@ service cloud.firestore {
       match /prescriptions/{prescriptionId} {
         allow read: if signedIn() && isFamilyMember(familyId);
         allow create: if signedIn() && isFamilyMember(familyId)
-          && request.resource.data.createdAt == request.time
+          && validCreatedAt(familyId, request.resource.data.createdAt)
           && validPrescription(familyId, prescriptionId, request.resource.data);
         allow update: if signedIn() && isFamilyMember(familyId)
           && resource.data.ownerUid == request.auth.uid
@@ -293,7 +335,11 @@ service cloud.firestore {
         && request.resource.data.familyId is string
         && getAfter(familyPath(request.resource.data.familyId)).data.createdBy == request.auth.uid
         && getAfter(familyPath(request.resource.data.familyId)).data.inviteCode == code;
-      allow update, delete: if false;
+      allow update: if false;
+      // Only together with its family, by the family's last member.
+      allow delete: if signedIn()
+        && get(familyPath(resource.data.familyId)).data.memberUids == [request.auth.uid]
+        && !existsAfter(familyPath(resource.data.familyId));
     }
   }
 }
