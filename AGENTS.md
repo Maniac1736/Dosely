@@ -45,6 +45,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - **Small commits:** one commit per working piece (one screen, one component, one fix). Stage only that piece's files with `git add <files>`; never `git add -A` or `git add .`.
 - **Build before every commit:** run `npx tsc --noEmit` and only commit if it passes.
 - **Message format:** `feat: …` for new features (e.g. `feat: add Today screen`), `fix: …` for bug fixes, `chore: …` for cleanup, config and dependencies, `docs: …` for documentation.
+- **No AI trailers:** Never add Co-Authored-By or 'Generated with' lines to commit messages.
 - **Push regularly:** `git push origin main` after every 3–4 commits, and at the end of each task.
 - **No secrets:** never commit `.env` files, API keys, keystores (`*.jks`, `*.keystore`), `*.p8`/`*.p12`/`*.pem`, or Firebase/Google service-account JSON. Run `git status` before staging and check what is about to be committed.
 - **Never rewrite history:** no `git push --force`, no `git rebase` or `git commit --amend` on pushed commits, no `git reset --hard` on shared branches. Fix mistakes with a new commit.
