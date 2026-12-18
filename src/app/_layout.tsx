@@ -3,6 +3,7 @@ import { useColorScheme } from 'react-native';
 
 import AppTabs from '@/components/app-tabs';
 import { Colors } from '@/constants/theme';
+import { CurrentUserProvider } from '@/data/current-user';
 import { DoseProvider } from '@/data/dose-store';
 
 export default function RootLayout() {
@@ -23,9 +24,11 @@ export default function RootLayout() {
           border: colors.border,
         },
       }}>
-      <DoseProvider>
-        <AppTabs />
-      </DoseProvider>
+      <CurrentUserProvider>
+        <DoseProvider>
+          <AppTabs />
+        </DoseProvider>
+      </CurrentUserProvider>
     </ThemeProvider>
   );
 }

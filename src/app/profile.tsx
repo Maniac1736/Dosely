@@ -5,18 +5,14 @@ import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
-import { flaggedMedicinesFor, getMember } from '@/data/queries';
-import { CURRENT_MEMBER_ID } from '@/data/sample-data';
+import { useCurrentUser } from '@/data/current-user';
+import { flaggedMedicinesFor } from '@/data/queries';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function ProfileScreen() {
   const theme = useTheme();
-  const member = getMember(CURRENT_MEMBER_ID);
-  const flagged = flaggedMedicinesFor(CURRENT_MEMBER_ID);
-
-  if (!member) {
-    return <Screen title="Profile" subtitle="No profile found." />;
-  }
+  const { currentUser: member } = useCurrentUser();
+  const flagged = flaggedMedicinesFor(member.id);
 
   return (
     <Screen title="Profile">
