@@ -3,9 +3,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { MinTapTarget, Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { doseDisplayStatus, type DoseDisplayStatus } from '@/data/dose-status';
 import { formatTime, withFoodLabel } from '@/data/format';
+import { medicineWarnings } from '@/data/health-warnings';
+import { useSession } from '@/data/session';
 import type { Dose, DoseStatus } from '@/data/types';
 import { useShadows, useTheme } from '@/hooks/use-theme';
 
+import { MedicineWarningBadge } from './health-warning';
 import { Icon } from './icon';
 import { ThemedText } from './themed-text';
 
@@ -23,6 +26,7 @@ type DoseCardProps = {
 export function DoseCard({ dose, now, graceMinutes, canEdit, onChangeStatus }: DoseCardProps) {
   const theme = useTheme();
   const shadows = useShadows();
+  const { members } = useSession();
   const { medicine } = dose;
   const display = doseDisplayStatus(dose, now, graceMinutes);
   const details = `${medicine.strength} · ${withFoodLabel(medicine.withFood)} · ${formatTime(dose.scheduledAt)}`;
@@ -47,6 +51,7 @@ export function DoseCard({ dose, now, graceMinutes, canEdit, onChangeStatus }: D
       <View style={styles.info}>
         <ThemedText type="subtitle">{medicine.name}</ThemedText>
         <ThemedText themeColor="textSecondary">{details}</ThemedText>
+        <MedicineWarningBadge matches={medicineWarnings(medicine, members)} />
       </View>
 
       {showButtons ? (

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
 import { DoseSections } from '@/components/dose-sections';
+import { MedicineWarningBadge } from '@/components/health-warning';
 import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -10,7 +11,9 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { useFamilyData } from '@/data/family-data';
 import { formatDay, formatTime, formatToday, withFoodLabel } from '@/data/format';
+import { medicineWarnings } from '@/data/health-warnings';
 import { courseEndDate, isoDateOf, memberDosesOn } from '@/data/schedule';
+import { useSession } from '@/data/session';
 import type { Medicine } from '@/data/types';
 import { useNow } from '@/hooks/use-now';
 import { useShadows, useTheme } from '@/hooks/use-theme';
@@ -100,6 +103,8 @@ export default function TodayScreen() {
 function MedicineRow({ medicine, today }: { medicine: Medicine; today: string }) {
   const theme = useTheme();
   const shadows = useShadows();
+  const { members } = useSession();
+  const warnings = medicineWarnings(medicine, members);
   const times = medicine.times.map((t) => formatTime(`0000-00-00T${t}`)).join(', ');
   const end = courseEndDate(medicine);
   const when =
@@ -115,7 +120,7 @@ function MedicineRow({ medicine, today }: { medicine: Medicine; today: string })
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${medicine.name}. ${details}`}
+      accessibilityLabel={`${medicine.name}. ${details}${warnings.length > 0 ? '. Warning: matches your allergies or flagged medicines' : ''}`}
       accessibilityHint="Opens it to edit or delete"
       onPress={() => editMedicine(medicine.id)}
       style={({ pressed }) => [
@@ -128,6 +133,7 @@ function MedicineRow({ medicine, today }: { medicine: Medicine; today: string })
         <ThemedText type="small" themeColor="textSecondary">
           {details}
         </ThemedText>
+        <MedicineWarningBadge matches={warnings} />
         {medicine.problem ? (
           <ThemedText type="small" themeColor="textSecondary">
             For: {medicine.problem}

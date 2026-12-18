@@ -3,11 +3,14 @@ import { StyleSheet, View } from 'react-native';
 import { Radius, Spacing } from '@/constants/theme';
 import { courseProgress } from '@/data/dose-status';
 import { formatCourseRange, formatDay, formatTime, withFoodLabel } from '@/data/format';
+import { medicineWarnings } from '@/data/health-warnings';
 import { courseEndDate } from '@/data/schedule';
+import { useSession } from '@/data/session';
 import type { Dose, Medicine } from '@/data/types';
 import { useShadows, useTheme } from '@/hooks/use-theme';
 
 import { BigButton } from './big-button';
+import { MedicineWarningBadge } from './health-warning';
 import { ThemedText } from './themed-text';
 
 type MedicineCourseCardProps = {
@@ -23,6 +26,7 @@ type MedicineCourseCardProps = {
 export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCourseCardProps) {
   const theme = useTheme();
   const shadows = useShadows();
+  const { members } = useSession();
   const start = medicine.startDate;
   const end = courseEndDate(medicine);
   const days = medicine.durationDays;
@@ -39,6 +43,7 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
       <ThemedText type="subtitle">
         {medicine.name} <ThemedText type="default" themeColor="textSecondary">{medicine.strength}</ThemedText>
       </ThemedText>
+      <MedicineWarningBadge matches={medicineWarnings(medicine, members)} />
 
       <View style={styles.facts}>
         <Fact label="When" value={times} />

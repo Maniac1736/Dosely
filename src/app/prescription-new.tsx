@@ -4,6 +4,7 @@ import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
 import { FormError } from '@/components/form-error';
+import { HealthWarningPanel, type MedicineWarning } from '@/components/health-warning';
 import { MedicineFields } from '@/components/medicine-fields';
 import { PhotoChoiceButtons, PreparingPhoto } from '@/components/photo-choice-buttons';
 import { PrescriptionPhotos } from '@/components/prescription-photos';
@@ -11,8 +12,10 @@ import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { useCurrentUser } from '@/data/current-user';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
+import { findHealthMatches } from '@/data/health-warnings';
 import { toLocalIsoDate } from '@/data/format';
 import {
   newMedicineDraft,
@@ -49,6 +52,7 @@ function close() {
  * `photo.base64` when moving to step 3 and fill in the medicine drafts.
  */
 export default function NewPrescriptionScreen() {
+  const me = useCurrentUser();
   const { createPrescription } = useFamilyData();
   const [step, setStep] = useState<Step>(1);
 
@@ -64,13 +68,20 @@ export default function NewPrescriptionScreen() {
   const [detailsDate, setDetailsDate] = useState<string | null>(null);
 
   // Step 3
-  const [drafts, setDrafts] = useState<MedicineDraft[]>([]);
+  const [drafts, setDraftsState] = useState<MedicineDraft[]>([]);
+  // Set when a medicine matches an allergy or flagged medicine; saving then needs a second tap.
+  const [warnings, setWarnings] = useState<MedicineWarning[] | null>(null);
+  const setDrafts = (next: MedicineDraft[]) => {
+    setDraftsState(next);
+    setWarnings(null);
+  };
 
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const goTo = (next: Step) => {
     setError(null);
+    setWarnings(null);
     setStep(next);
   };
 
@@ -79,6 +90,7 @@ export default function NewPrescriptionScreen() {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (step === 1 || saving) return false;
       setError(null);
+      setWarnings(null);
       setStep((s) => (s === 3 ? 2 : 1));
       return true;
     });
@@ -114,7 +126,7 @@ export default function NewPrescriptionScreen() {
     goTo(3);
   };
 
-  const save = async () => {
+  const save = async (confirmed: boolean) => {
     const medicines: MedicineInput[] = [];
     for (const draft of drafts) {
       const result = validateMedicineDraft(draft);
@@ -129,6 +141,16 @@ export default function NewPrescriptionScreen() {
       return;
     }
     setError(null);
+    const found = medicines
+      .map((m) => ({
+        medicineName: m.name,
+        matches: findHealthMatches(m.name, me.allergies, me.flaggedMedicines),
+      }))
+      .filter((w) => w.matches.length > 0);
+    if (found.length > 0 && !confirmed) {
+      setWarnings(found);
+      return;
+    }
     setSaving(true);
     try {
       await createPrescription(
@@ -261,12 +283,27 @@ export default function NewPrescriptionScreen() {
           />
 
           <FormError message={error} />
-          <BigButton
-            label={drafts.length > 1 ? `Save prescription and ${drafts.length} medicines` : 'Save prescription'}
-            loading={saving}
-            onPress={save}
-          />
-          <BigButton label="Cancel" variant="secondary" disabled={saving} onPress={close} />
+          {warnings ? (
+            <HealthWarningPanel
+              warnings={warnings}
+              saving={saving}
+              onGoBack={() => setWarnings(null)}
+              onSaveAnyway={() => save(true)}
+            />
+          ) : (
+            <>
+              <BigButton
+                label={
+                  drafts.length > 1
+                    ? `Save prescription and ${drafts.length} medicines`
+                    : 'Save prescription'
+                }
+                loading={saving}
+                onPress={() => save(false)}
+              />
+              <BigButton label="Cancel" variant="secondary" disabled={saving} onPress={close} />
+            </>
+          )}
         </>
       ) : null}
     </Screen>

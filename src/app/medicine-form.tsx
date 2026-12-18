@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
 import { FormError } from '@/components/form-error';
+import { HealthWarningPanel, type MedicineWarning } from '@/components/health-warning';
 import { MedicineFields } from '@/components/medicine-fields';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -11,6 +12,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
+import { findHealthMatches } from '@/data/health-warnings';
 import { draftFromMedicine, validateMedicineDraft } from '@/data/medicine-draft';
 import type { Medicine } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -50,20 +52,33 @@ export default function MedicineFormScreen() {
 
 function EditMedicineForm({ medicine }: { medicine: Medicine }) {
   const theme = useTheme();
+  const me = useCurrentUser();
   const { saveMedicine, deleteMedicine } = useFamilyData();
   const [draft, setDraft] = useState(() => draftFromMedicine(medicine));
   const [error, setError] = useState<string | null>(null);
+  // Set when the name matches an allergy or flagged medicine; saving then needs a second tap.
+  const [warnings, setWarnings] = useState<MedicineWarning[] | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const save = async () => {
+  const changeDraft = (next: typeof draft) => {
+    setDraft(next);
+    setWarnings(null);
+  };
+
+  const save = async (confirmed: boolean) => {
     const result = validateMedicineDraft(draft);
     if (typeof result === 'string') {
       setError(result);
       return;
     }
     setError(null);
+    const matches = findHealthMatches(result.name, me.allergies, me.flaggedMedicines);
+    if (matches.length > 0 && !confirmed) {
+      setWarnings([{ medicineName: result.name, matches }]);
+      return;
+    }
     setSaving(true);
     try {
       await saveMedicine(result, medicine.id);
@@ -91,11 +106,27 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
   return (
     <Screen title="Edit medicine">
       {/* Medicines from a prescription take "what it is for" from the prescription. */}
-      <MedicineFields draft={draft} onChange={setDraft} showProblem={!medicine.prescriptionId} />
+      <MedicineFields draft={draft} onChange={changeDraft} showProblem={!medicine.prescriptionId} />
 
       <FormError message={error} />
-      <BigButton label="Save changes" loading={saving} disabled={deleting} onPress={save} />
-      <BigButton label="Cancel" variant="secondary" disabled={busy} onPress={close} />
+      {warnings ? (
+        <HealthWarningPanel
+          warnings={warnings}
+          saving={saving}
+          onGoBack={() => setWarnings(null)}
+          onSaveAnyway={() => save(true)}
+        />
+      ) : (
+        <>
+          <BigButton
+            label="Save changes"
+            loading={saving}
+            disabled={deleting}
+            onPress={() => save(false)}
+          />
+          <BigButton label="Cancel" variant="secondary" disabled={busy} onPress={close} />
+        </>
+      )}
 
       <View style={[styles.group, { borderColor: theme.border }]}>
         {confirmingDelete ? (
