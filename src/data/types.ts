@@ -8,6 +8,9 @@ export type Member = {
   allergies: string[];
 };
 
+/** How an episode ended. Shown as a badge. */
+export type EpisodeOutcome = 'recovered' | 'partly-better' | 'no-change' | 'reaction';
+
 /** One illness or health problem, and the doctor visit that treated it. */
 export type Episode = {
   id: string;
@@ -19,9 +22,15 @@ export type Episode = {
   /** ISO date, or null while the episode is still ongoing. */
   endDate: string | null;
   doctor: string;
-  /** How it turned out, e.g. "Recovered in 5 days". Empty while ongoing. */
-  outcome: string;
+  /** How it turned out. Null while the episode is ongoing. */
+  outcome: EpisodeOutcome | null;
+  /** Doctor's or patient's notes. Empty if none. */
   notes: string;
+  /**
+   * Prescription photo references: an image URL (real uploads, later) or a
+   * "bundled:<name>" key for images shipped with the app (sample data).
+   */
+  prescriptionPhotos: string[];
 };
 
 /** When to take a medicine relative to meals. */
@@ -39,6 +48,8 @@ export type Medicine = {
   times: string[];
   withFood: WithFood;
   durationDays: number;
+  /** ISO date the course started, if different from the episode's start date. */
+  startDate?: string;
 };
 
 export type DoseStatus = 'taken' | 'skipped' | 'pending';

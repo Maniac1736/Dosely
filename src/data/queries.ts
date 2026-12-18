@@ -1,8 +1,18 @@
-import { episodes, flaggedMedicines, medicines, members } from './sample-data';
+import { episodes, flaggedMedicines, medicines, members, pastDoseLogs } from './sample-data';
 import type { DoseLog, Episode, Medicine, Member } from './types';
 
 const memberMap = new Map(members.map((m) => [m.id, m]));
 const medicineMap = new Map(medicines.map((m) => [m.id, m]));
+const episodeMap = new Map(episodes.map((e) => [e.id, e]));
+
+export function getEpisode(id: string): Episode | undefined {
+  return episodeMap.get(id);
+}
+
+/** Logged doses from finished courses for one medicine, oldest first. */
+export function pastDosesForMedicine(medicineId: string): DoseLog[] {
+  return pastDoseLogs.filter((d) => d.medicineId === medicineId);
+}
 
 export function getMember(id: string): Member | undefined {
   return memberMap.get(id);

@@ -1,7 +1,7 @@
-import { toLocalIsoDate, toLocalIsoDateTime } from './format';
+import { addDays, toLocalIsoDate, toLocalIsoDateTime } from './format';
 import type { DoseLog, Episode, FlaggedMedicine, Medicine, Member } from './types';
 
-/** In this order on the member chips. */
+/** In this order on the Family screen. */
 export const members: Member[] = [
   { id: 'me', name: 'Me', relation: 'Self', allergies: ['Sulfa drugs', 'Peanuts'] },
   { id: 'mom', name: 'Mom', relation: 'Mother', allergies: ['Penicillin'] },
@@ -16,6 +16,10 @@ function localIsoDate(offsetDays = 0): string {
   return toLocalIsoDate(d);
 }
 
+/** Placeholder prescription images shipped with the app (see src/data/photos.ts). */
+const RX_1 = 'bundled:rx-sample-1';
+const RX_2 = 'bundled:rx-sample-2';
+
 export const episodes: Episode[] = [
   // Ongoing episodes: these drive today's doses.
   {
@@ -25,8 +29,9 @@ export const episodes: Episode[] = [
     startDate: localIsoDate(-2),
     endDate: null,
     doctor: 'Dr. Kavya Iyer',
-    outcome: '',
+    outcome: null,
     notes: 'Warm salt-water gargles twice a day.',
+    prescriptionPhotos: [RX_1],
   },
   {
     id: 'ep-mom-bp',
@@ -35,8 +40,9 @@ export const episodes: Episode[] = [
     startDate: '2025-11-10',
     endDate: null,
     doctor: 'Dr. Meera Rao',
-    outcome: '',
+    outcome: null,
     notes: 'Long-term medicine. Check BP every Sunday.',
+    prescriptionPhotos: [RX_2],
   },
   {
     id: 'ep-mom-sugar',
@@ -45,8 +51,9 @@ export const episodes: Episode[] = [
     startDate: '2024-06-02',
     endDate: null,
     doctor: 'Dr. Meera Rao',
-    outcome: '',
+    outcome: null,
     notes: 'HbA1c test every 3 months.',
+    prescriptionPhotos: [],
   },
   {
     id: 'ep-dad-chol',
@@ -55,8 +62,9 @@ export const episodes: Episode[] = [
     startDate: '2025-08-21',
     endDate: null,
     doctor: 'Dr. Arjun Shah',
-    outcome: '',
+    outcome: null,
     notes: '',
+    prescriptionPhotos: [],
   },
   {
     id: 'ep-dad-acidity',
@@ -65,8 +73,9 @@ export const episodes: Episode[] = [
     startDate: localIsoDate(-5),
     endDate: null,
     doctor: 'Dr. Arjun Shah',
-    outcome: '',
+    outcome: null,
     notes: 'Avoid spicy food and late dinners.',
+    prescriptionPhotos: [RX_1],
   },
   {
     id: 'ep-brother-ankle',
@@ -75,8 +84,9 @@ export const episodes: Episode[] = [
     startDate: localIsoDate(-3),
     endDate: null,
     doctor: 'Dr. Arjun Shah',
-    outcome: '',
+    outcome: null,
     notes: 'Ice and rest. Keep the foot raised.',
+    prescriptionPhotos: [RX_2],
   },
   {
     id: 'ep-brother-allergy',
@@ -85,11 +95,12 @@ export const episodes: Episode[] = [
     startDate: localIsoDate(-10),
     endDate: null,
     doctor: 'Dr. Kavya Iyer',
-    outcome: '',
+    outcome: null,
     notes: '',
+    prescriptionPhotos: [],
   },
 
-  // Past episodes.
+  // Past episodes: 1–2 per member, each with medicines, dose logs and a photo.
   {
     id: 'ep-brother-stomach',
     memberId: 'brother',
@@ -97,18 +108,42 @@ export const episodes: Episode[] = [
     startDate: '2026-09-14',
     endDate: '2026-09-17',
     doctor: 'Dr. Kavya Iyer',
-    outcome: 'Recovered in 3 days',
-    notes: 'Plenty of fluids.',
+    outcome: 'recovered',
+    notes: 'Recovered in 3 days. Plenty of fluids; avoid street food for a week.',
+    prescriptionPhotos: [RX_1],
+  },
+  {
+    id: 'ep-mom-knee',
+    memberId: 'mom',
+    title: 'Knee pain',
+    startDate: '2026-08-04',
+    endDate: '2026-08-14',
+    doctor: 'Dr. Arjun Shah',
+    outcome: 'partly-better',
+    notes: 'Pain less on walking, still stiff in the morning. Physiotherapy suggested.',
+    prescriptionPhotos: [RX_2],
+  },
+  {
+    id: 'ep-brother-acne',
+    memberId: 'brother',
+    title: 'Acne',
+    startDate: '2026-05-02',
+    endDate: '2026-05-12',
+    doctor: 'Dr. Kavya Iyer',
+    outcome: 'no-change',
+    notes: 'No clear change after 10 days. Referred to a skin specialist.',
+    prescriptionPhotos: [RX_1],
   },
   {
     id: 'ep-me-fever',
     memberId: 'me',
     title: 'Fever and cough',
-    startDate: '2026-03-04',
-    endDate: '2026-03-09',
+    startDate: '2026-03-03',
+    endDate: '2026-03-08',
     doctor: 'Dr. Kavya Iyer',
-    outcome: 'Recovered in 5 days',
-    notes: 'Viral fever. Rest and fluids.',
+    outcome: 'recovered',
+    notes: 'Viral fever. Rest and fluids. Fever gone by day 3, cough by day 5.',
+    prescriptionPhotos: [RX_1, RX_2],
   },
   {
     id: 'ep-mom-uti',
@@ -117,8 +152,9 @@ export const episodes: Episode[] = [
     startDate: '2026-01-12',
     endDate: '2026-01-19',
     doctor: 'Dr. Meera Rao',
-    outcome: 'Cleared after a full course',
-    notes: '',
+    outcome: 'recovered',
+    notes: 'Cleared after a full course. Drink more water.',
+    prescriptionPhotos: [RX_1],
   },
   {
     id: 'ep-dad-back',
@@ -127,8 +163,9 @@ export const episodes: Episode[] = [
     startDate: '2025-10-02',
     endDate: '2025-10-16',
     doctor: 'Dr. Arjun Shah',
-    outcome: 'Better with physiotherapy',
-    notes: 'Avoid lifting heavy things.',
+    outcome: 'partly-better',
+    notes: 'Better with physiotherapy. Avoid lifting heavy things.',
+    prescriptionPhotos: [RX_2],
   },
   {
     id: 'ep-me-rash',
@@ -137,8 +174,10 @@ export const episodes: Episode[] = [
     startDate: '2025-07-15',
     endDate: '2025-07-22',
     doctor: 'Dr. Kavya Iyer',
-    outcome: 'Allergic rash from the antibiotic. Switched medicine.',
-    notes: 'Do not give sulfa antibiotics again.',
+    outcome: 'reaction',
+    notes:
+      'Itchy rash on day 2 from Co-trimoxazole (a sulfa drug). Stopped it and switched to Cephalexin.',
+    prescriptionPhotos: [RX_2, RX_1],
   },
 ];
 
@@ -250,6 +289,36 @@ export const medicines: Medicine[] = [
     durationDays: 2,
   },
   {
+    id: 'med-aceclofenac',
+    episodeId: 'ep-mom-knee',
+    memberId: 'mom',
+    name: 'Aceclofenac',
+    strength: '100 mg',
+    times: ['09:00', '21:00'],
+    withFood: 'after',
+    durationDays: 10,
+  },
+  {
+    id: 'med-calcium',
+    episodeId: 'ep-mom-knee',
+    memberId: 'mom',
+    name: 'Calcium + Vitamin D3',
+    strength: '500 mg',
+    times: ['14:00'],
+    withFood: 'after',
+    durationDays: 10,
+  },
+  {
+    id: 'med-doxycycline',
+    episodeId: 'ep-brother-acne',
+    memberId: 'brother',
+    name: 'Doxycycline',
+    strength: '100 mg',
+    times: ['09:00'],
+    withFood: 'after',
+    durationDays: 10,
+  },
+  {
     id: 'med-paracetamol-fever',
     episodeId: 'ep-me-fever',
     memberId: 'me',
@@ -318,6 +387,7 @@ export const medicines: Medicine[] = [
     times: ['08:00', '14:00', '20:00'],
     withFood: 'any',
     durationDays: 5,
+    startDate: '2025-07-17',
   },
 ];
 
@@ -371,3 +441,53 @@ export function buildTodaysDoses(now: Date = new Date()): DoseLog[] {
       })
     );
 }
+
+/**
+ * Doses in past courses that were not taken, by position in the course (0 = first dose).
+ * Odd positions are logged as skipped, even ones as never marked (missed).
+ */
+const pastGaps: Record<string, number[]> = {
+  'med-paracetamol-fever': [8, 13],
+  'med-cough-syrup': [3],
+  'med-nitrofurantoin': [11],
+  'med-ibuprofen': [6, 13],
+  'med-ors': [5, 10],
+  'med-aceclofenac': [4, 15, 19],
+  'med-calcium': [7],
+  'med-doxycycline': [6],
+  'med-cephalexin': [12],
+};
+
+/** Every dose of every medicine in a finished episode, as it was logged at the time. */
+function buildPastDoseLogs(): DoseLog[] {
+  const finished = new Map(episodes.filter((e) => e.endDate !== null).map((e) => [e.id, e]));
+  const logs: DoseLog[] = [];
+
+  for (const m of medicines) {
+    const episode = finished.get(m.episodeId);
+    if (!episode) continue;
+    const start = m.startDate ?? episode.startDate;
+    const gaps = pastGaps[m.id] ?? [];
+    let index = 0;
+    for (let day = 0; day < m.durationDays; day++) {
+      const date = addDays(start, day);
+      for (const time of m.times) {
+        const scheduledAt = `${date}T${time}:00`;
+        const id = `${m.id}@${date}T${time}`;
+        if (gaps.includes(index)) {
+          logs.push({ id, medicineId: m.id, scheduledAt, status: index % 2 ? 'skipped' : 'pending' });
+        } else {
+          // Taken a few minutes after the scheduled time.
+          const minutes = Number(time.slice(3)) + (index % 3) * 4;
+          const takenAt = `${date}T${time.slice(0, 3)}${String(minutes).padStart(2, '0')}:00`;
+          logs.push({ id, medicineId: m.id, scheduledAt, status: 'taken', takenAt });
+        }
+        index++;
+      }
+    }
+  }
+  return logs;
+}
+
+/** Dose history for finished episodes. Today's doses live in the dose store instead. */
+export const pastDoseLogs: DoseLog[] = buildPastDoseLogs();

@@ -66,3 +66,35 @@ export function withFoodLabel(withFood: WithFood): string {
       return 'Any time';
   }
 }
+
+/** "2026-03-03" plus 4 days -> "2026-03-07". */
+export function addDays(isoDate: string, days: number): string {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return toLocalIsoDate(new Date(year, month - 1, day + days));
+}
+
+function parts(isoDate: string) {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return { year, month: MONTHS[month - 1], day };
+}
+
+/**
+ * Episode dates: "3 Mar – 8 Mar 2026", "28 Dec 2025 – 3 Jan 2026", or "Since 16 Dec 2026"
+ * while ongoing.
+ */
+export function formatEpisodeDates(startDate: string, endDate: string | null): string {
+  if (endDate === null) return `Since ${formatDay(startDate)}`;
+  const a = parts(startDate);
+  const b = parts(endDate);
+  if (a.year !== b.year) return `${formatDay(startDate)} – ${formatDay(endDate)}`;
+  return `${a.day} ${a.month} – ${b.day} ${b.month} ${b.year}`;
+}
+
+/** Short course range: "3–7 Mar", "30 Mar – 3 Apr", or "28 Dec 2025 – 3 Jan 2026". */
+export function formatCourseRange(startDate: string, endDate: string): string {
+  const a = parts(startDate);
+  const b = parts(endDate);
+  if (a.year !== b.year) return `${formatDay(startDate)} – ${formatDay(endDate)}`;
+  if (a.month !== b.month) return `${a.day} ${a.month} – ${b.day} ${b.month}`;
+  return `${a.day}–${b.day} ${b.month}`;
+}
