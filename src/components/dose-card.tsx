@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { MinTapTarget, Radius, Spacing, type ThemeColor } from '@/constants/theme';
+import { MinTapTarget, Radius, Spacing, StatusEdge, type ThemeColor } from '@/constants/theme';
 import { doseDisplayStatus, type DoseDisplayStatus } from '@/data/dose-status';
 import { formatTime, withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
@@ -14,7 +14,7 @@ import {
   type SkipReason,
 } from '@/data/skip-reasons';
 import type { Dose, DoseStatus } from '@/data/types';
-import { useShadows, useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { MedicineWarningBadge } from './health-warning';
 import { Icon } from './icon';
@@ -35,11 +35,13 @@ type DoseCardProps = {
 
 export function DoseCard({ dose, now, graceMinutes, canEdit, onChangeStatus }: DoseCardProps) {
   const theme = useTheme();
-  const shadows = useShadows();
   const { members } = useSession();
   const { medicine } = dose;
   const display = doseDisplayStatus(dose, now, graceMinutes);
-  const details = `${medicine.strength} · ${withFoodLabel(medicine.withFood)} · ${formatTime(dose.scheduledAt)}`;
+  const details = [medicine.strength, withFoodLabel(medicine.withFood).toLowerCase()]
+    .filter(Boolean)
+    .join(', ');
+  const edge = DISPLAY_UI[display].edge;
   const showButtons = canEdit && dose.status === 'pending';
   // Tapping Skip first asks why; one more tap saves.
   const [choosingReason, setChoosingReason] = useState(false);
@@ -49,20 +51,19 @@ export function DoseCard({ dose, now, graceMinutes, canEdit, onChangeStatus }: D
       style={[
         styles.card,
         {
-          boxShadow: shadows.card,
-          backgroundColor:
-            display === 'taken'
-              ? theme.successSoft
-              : display === 'missed'
-                ? theme.dangerSoft
-                : theme.backgroundElement,
-          borderColor:
-            display === 'taken' ? theme.success : display === 'missed' ? theme.danger : theme.border,
+          backgroundColor: theme[DISPLAY_UI[display].fill],
+          borderColor: edge ? theme[edge] : theme.border,
+          borderLeftColor: edge ? theme[edge] : theme.border,
+          borderLeftWidth: edge ? StatusEdge : 1,
+          paddingLeft: edge ? Spacing.three : Spacing.three + StatusEdge - 1,
         },
       ]}>
       <View style={styles.info}>
+        <ThemedText type="smallBold" themeColor="textSecondary">
+          {formatTime(dose.scheduledAt)}
+        </ThemedText>
         <ThemedText type="subtitle">{medicine.name}</ThemedText>
-        <ThemedText themeColor="textSecondary">{details}</ThemedText>
+        {details ? <ThemedText themeColor="textSecondary">{details}</ThemedText> : null}
         <MedicineWarningBadge matches={medicineWarnings(medicine, members)} />
       </View>
 
@@ -100,7 +101,7 @@ export function DoseCard({ dose, now, graceMinutes, canEdit, onChangeStatus }: D
               onPress={() => setChoosingReason(true)}
               style={({ pressed }) => [
                 styles.skipButton,
-                { borderColor: theme.border },
+                { borderColor: theme.border, backgroundColor: theme.backgroundElement },
                 pressed && styles.pressed,
               ]}>
               <ThemedText type="defaultBold" themeColor="textSecondary">
@@ -240,14 +241,18 @@ function ChoiceButton({
   );
 }
 
-const DISPLAY_UI: Record<DoseDisplayStatus, { color: ThemeColor; symbol: string }> = {
-  taken: { color: 'successText', symbol: '✓' },
-  skipped: { color: 'textSecondary', symbol: '–' },
-  missed: { color: 'dangerText', symbol: '!' },
-  pending: { color: 'textSecondary', symbol: '○' },
+/** Status symbol and colours. Pending rows are plain: no edge, no tint. */
+const DISPLAY_UI: Record<
+  DoseDisplayStatus,
+  { color: ThemeColor; symbol: string; edge: ThemeColor | null; fill: ThemeColor }
+> = {
+  taken: { color: 'successText', symbol: '✓', edge: 'success', fill: 'successSoft' },
+  skipped: { color: 'text', symbol: '–', edge: 'neutral', fill: 'neutralSoft' },
+  missed: { color: 'dangerText', symbol: '!', edge: 'danger', fill: 'dangerSoft' },
+  pending: { color: 'textSecondary', symbol: '–', edge: null, fill: 'backgroundElement' },
 };
 
-/** "✓ Taken", "– Skipped: forgot", "! Missed" or "○ Pending": symbol and words, not just colour. */
+/** "✓ Taken", "– Skipped: forgot", "! Missed" or "– Pending": symbol and words, not just colour. */
 function StatusLabel({ dose, display }: { dose: Dose; display: DoseDisplayStatus }) {
   const ui = DISPLAY_UI[display];
   const text =
@@ -268,13 +273,13 @@ function StatusLabel({ dose, display }: { dose: Dose; display: DoseDisplayStatus
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: Radius.large,
-    borderWidth: 1.5,
+    borderRadius: Radius.medium,
+    borderWidth: 1,
     padding: Spacing.three,
     gap: Spacing.three,
   },
   info: {
-    gap: Spacing.one,
+    gap: Spacing.half,
   },
   buttonsBlock: {
     gap: Spacing.two,
