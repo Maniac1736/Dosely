@@ -20,7 +20,7 @@ const BACK = { label: 'Family', fallbackHref: '/family' } as const;
 export default function MemberDayScreen() {
   const theme = useTheme();
   const now = useNow();
-  const { currentUser } = useCurrentUser();
+  const me = useCurrentUser();
   const { doses } = useDoses();
   const { memberId } = useLocalSearchParams<{ memberId: string }>();
   const member = getMember(memberId);
@@ -36,7 +36,7 @@ export default function MemberDayScreen() {
   const memberDoses = dosesForMember(doses, member.id);
   const summary = summarizeMemberDay(memberDoses, now);
   const ui = MEMBER_STATUS_UI[summary.status];
-  const isSelf = member.id === currentUser.id;
+  const isSelf = member.id === me.sampleMemberId;
 
   return (
     <Screen

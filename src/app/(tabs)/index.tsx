@@ -9,10 +9,10 @@ import { useNow } from '@/hooks/use-now';
 /** The current user's own doses for today, with Taken / Skip / Undo. */
 export default function TodayScreen() {
   const now = useNow();
-  const { currentUser } = useCurrentUser();
+  const me = useCurrentUser();
   const { doses } = useDoses();
 
-  const myDoses = dosesForMember(doses, currentUser.id);
+  const myDoses = me.sampleMemberId ? dosesForMember(doses, me.sampleMemberId) : [];
   const takenCount = myDoses.filter((d) => d.status === 'taken').length;
 
   return (

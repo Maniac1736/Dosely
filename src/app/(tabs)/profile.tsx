@@ -11,8 +11,8 @@ import { useTheme } from '@/hooks/use-theme';
 
 export default function ProfileScreen() {
   const theme = useTheme();
-  const { currentUser: member } = useCurrentUser();
-  const flagged = flaggedMedicinesFor(member.id);
+  const member = useCurrentUser();
+  const flagged = flaggedMedicinesFor(member.sampleMemberId ?? '');
 
   return (
     <Screen title="Profile">
