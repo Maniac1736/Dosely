@@ -7,6 +7,7 @@ import { Screen } from '@/components/screen';
 import { MEMBER_STATUS_UI, StatusMark } from '@/components/status-mark';
 import { ThemedText } from '@/components/themed-text';
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { useCurrentUser } from '@/data/current-user';
 import { memberDayLine, summarizeMemberDay } from '@/data/dose-status';
 import { useFamilyData } from '@/data/family-data';
 import { formatToday } from '@/data/format';
@@ -20,11 +21,12 @@ const BACK = { label: 'Family', fallbackHref: '/family' } as const;
 
 /**
  * One member's day: their name, status and today's doses. View-only unless it is the
- * current user's own list. Allergies, flagged medicines and the nickname are on their
- * profile ("View profile").
+ * current user's own list. For others, allergies, flagged medicines and the nickname are on
+ * their profile ("View profile"); your own profile is in the Profile tab.
  */
 export default function MemberDayScreen() {
   const now = useNow();
+  const me = useCurrentUser();
   const { medicines, logs, nicknames } = useFamilyData();
   const { members } = useSession();
   // memberId is the member's Firebase user id.
@@ -63,7 +65,27 @@ export default function MemberDayScreen() {
           ) : null}
         </View>
       }
-      headerRight={<ViewProfileButton memberId={member.uid} name={label.title} />}
+      headerRight={
+        member.uid === me.uid ? (
+          <HeaderLink
+            label="Edit in Profile tab"
+            accessibilityLabel="Edit your profile in the Profile tab"
+            onPress={() => router.navigate('/profile')}
+          />
+        ) : (
+          <HeaderLink
+            label="View profile"
+            accessibilityLabel={`View profile of ${label.title}`}
+            accessibilityHint="Allergies, flagged medicines and nickname"
+            onPress={() =>
+              router.push({
+                pathname: '/family/[memberId]/profile',
+                params: { memberId: member.uid },
+              })
+            }
+          />
+        )
+      }
       subtitle={`${formatToday(new Date(now))} · ${memberDayLine(summary)}`}>
       <DoseSections
         doses={memberDoses}
@@ -75,17 +97,25 @@ export default function MemberDayScreen() {
   );
 }
 
-/** A small "Profile" button next to the name that opens the member's profile. */
-function ViewProfileButton({ memberId, name }: { memberId: string; name: string }) {
+/** A small pill button next to the name, e.g. "View profile". */
+function HeaderLink({
+  label,
+  accessibilityLabel,
+  accessibilityHint,
+  onPress,
+}: {
+  label: string;
+  accessibilityLabel: string;
+  accessibilityHint?: string;
+  onPress: () => void;
+}) {
   const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`View profile of ${name}`}
-      accessibilityHint="Allergies, flagged medicines and nickname"
-      onPress={() =>
-        router.push({ pathname: '/family/[memberId]/profile', params: { memberId } })
-      }
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
+      onPress={onPress}
       style={({ pressed }) => [
         styles.profileButton,
         { backgroundColor: theme.tintSoft },
@@ -93,7 +123,7 @@ function ViewProfileButton({ memberId, name }: { memberId: string; name: string 
       ]}>
       <Icon name="profile" size={22} color={theme.tint} />
       <ThemedText type="smallBold" themeColor="tint">
-        View profile
+        {label}
       </ThemedText>
     </Pressable>
   );
