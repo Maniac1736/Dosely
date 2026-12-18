@@ -1,11 +1,12 @@
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
-import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { Share, StyleSheet, View } from 'react-native';
 
-import { FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { FontSizes, Radius, Spacing } from '@/constants/theme';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
-import { Icon } from './icon';
+import { Button } from './button';
+import { Card } from './card';
 import { ThemedText } from './themed-text';
 
 /** The message sent with the Share button, e.g. to WhatsApp. */
@@ -15,7 +16,7 @@ export function inviteMessage(code: string): string {
 
 type InviteCodeCardProps = {
   code: string;
-  /** False inside the Invite popup, which has its own border. */
+  /** False inside the Invite sheet, which is its own surface. */
   bordered?: boolean;
 };
 
@@ -60,21 +61,16 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
     }
   };
 
-  return (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: theme.backgroundElement, borderColor: theme.tint },
-        !bordered && styles.unbordered,
-      ]}>
-      <ThemedText type="subtitle" accessibilityRole="header">
+  const body = (
+    <>
+      <ThemedText type="section" accessibilityRole="header">
         Invite your family
       </ThemedText>
       <ThemedText themeColor="textSecondary">
         They sign up in Dosely, choose “Join a family” and type this code:
       </ThemedText>
 
-      <View style={styles.codeRow}>
+      <View style={[styles.codeBox, { backgroundColor: theme.tintSoft }]}>
         <ThemedText
           type="title"
           selectable
@@ -82,45 +78,34 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
           style={[
             styles.code,
             {
-              color: theme.text,
-              backgroundColor: theme.tintSoft,
               fontSize: FontSizes.display.fontSize * scale,
               lineHeight: FontSizes.display.lineHeight * scale,
             },
           ]}>
           {code}
         </ThemedText>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={copied ? 'Invite code copied' : 'Copy invite code'}
-          onPress={copy}
-          style={({ pressed }) => [
-            styles.copyButton,
-            { backgroundColor: copied ? theme.success : theme.primary },
-            pressed && styles.pressed,
-          ]}>
-          <Icon name={copied ? 'check' : 'copy'} size={26} color={theme.onPrimary} />
-          <ThemedText type="button" themeColor="onPrimary">
-            {copied ? 'Copied' : 'Copy'}
-          </ThemedText>
-        </Pressable>
       </View>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Share invite code"
-        accessibilityHint="Opens the share sheet, for example to send it on WhatsApp"
-        onPress={share}
-        style={({ pressed }) => [
-          styles.shareButton,
-          { borderColor: theme.tint },
-          pressed && styles.pressed,
-        ]}>
-        <Icon name="share" size={26} color={theme.tint} />
-        <ThemedText type="button" themeColor="tint">
-          Share invite
-        </ThemedText>
-      </Pressable>
+      <View style={styles.buttons}>
+        <View style={styles.flex}>
+          <Button
+            label={copied ? 'Copied' : 'Copy'}
+            icon={copied ? 'check' : 'copy'}
+            accessibilityLabel={copied ? 'Invite code copied' : 'Copy invite code'}
+            onPress={copy}
+          />
+        </View>
+        <View style={styles.flex}>
+          <Button
+            label="Share"
+            icon="share"
+            variant="secondary"
+            accessibilityLabel="Share invite code"
+            accessibilityHint="Opens the share sheet, for example to send it on WhatsApp"
+            onPress={share}
+          />
+        </View>
+      </View>
 
       {shareNote ? (
         <ThemedText type="small" themeColor="textSecondary">
@@ -133,57 +118,35 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
           Could not copy. Please read the code out or write it down.
         </ThemedText>
       ) : null}
-    </View>
+    </>
   );
+
+  if (!bordered) return <View style={styles.plain}>{body}</View>;
+  return <Card style={styles.card}>{body}</Card>;
 }
 
 const styles = StyleSheet.create({
   card: {
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    borderWidth: 1,
-    borderLeftWidth: 6,
-    gap: Spacing.two,
+    padding: Spacing.gutter,
+    gap: Spacing.twoHalf,
   },
-  unbordered: {
-    borderWidth: 0,
-    borderLeftWidth: 0,
-    padding: 0,
+  plain: {
+    gap: Spacing.twoHalf,
   },
-  shareButton: {
-    minHeight: MinTapTarget,
-    flexDirection: 'row',
+  codeBox: {
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.two,
-    paddingHorizontal: Spacing.four,
+    paddingVertical: Spacing.three,
     borderRadius: Radius.medium,
-    borderWidth: 2,
-    marginTop: Spacing.one,
-  },
-  codeRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: Spacing.three,
     marginTop: Spacing.one,
   },
   code: {
-    letterSpacing: 6,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    borderRadius: Radius.medium,
-    overflow: 'hidden',
+    letterSpacing: 8,
   },
-  copyButton: {
-    minHeight: MinTapTarget,
+  buttons: {
     flexDirection: 'row',
-    alignItems: 'center',
     gap: Spacing.two,
-    paddingHorizontal: Spacing.four,
-    borderRadius: Radius.medium,
   },
-  pressed: {
-    opacity: 0.7,
+  flex: {
+    flex: 1,
   },
 });

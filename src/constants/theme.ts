@@ -36,8 +36,6 @@ export const Colors = {
     tint: '#1B1F3B',
     /** Soft marigold: upcoming items, selected choices, avatars. */
     tintSoft: '#FFF8E1',
-    /** A stronger soft marigold, e.g. an avatar circle. */
-    tintMuted: '#FFE29A',
     /** Text on `tintSoft`. */
     onTintSoft: '#6B5200',
 
@@ -59,6 +57,14 @@ export const Colors = {
     ringTrack: '#FFE7A0',
     ringFill: '#1B1F3B',
     ringInner: '#FFF1C4',
+    /** A white strip on the header, e.g. "2 people have a missed dose". */
+    headerStrip: '#FFFFFF',
+
+    /** Avatars: your own (ink), and everyone else's (marigold). */
+    avatarMe: '#1B1F3B',
+    onAvatarMe: '#FFC42E',
+    avatar: '#FFE29A',
+    onAvatar: '#1B1F3B',
 
     /** The dark "needs action" card. */
     hero: '#1B1F3B',
@@ -118,7 +124,6 @@ export const Colors = {
     onPrimary: '#1B1F3B',
     tint: '#FFC42E',
     tintSoft: '#272315',
-    tintMuted: '#3D3519',
     onTintSoft: '#FFD467',
 
     header: '#1C1F2E',
@@ -132,6 +137,12 @@ export const Colors = {
     ringTrack: '#2C3045',
     ringFill: '#FFC42E',
     ringInner: '#1C1F2E',
+    headerStrip: '#262A3D',
+
+    avatarMe: '#FFC42E',
+    onAvatarMe: '#1B1F3B',
+    avatar: '#3D3519',
+    onAvatar: '#FFD467',
 
     hero: '#242840',
     onHero: '#F3F4F8',

@@ -1,38 +1,33 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { DabbaMini } from '@/components/dabba-strip';
 import { InviteCodeCard } from '@/components/invite-code-card';
 import { InviteButton } from '@/components/invite-sheet';
+import { MemberTile, memberTileLine } from '@/components/member-tile';
 import { Screen } from '@/components/screen';
-import { MEMBER_STATUS_UI, StatusMark } from '@/components/status-mark';
+import { StatusBadge } from '@/components/status-badge';
+import { MEMBER_STATUS_UI } from '@/components/status-mark';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing, StatusEdge, type ThemeColor } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
-import { memberDayLine, summarizeMemberDay, type MemberDoseStatus } from '@/data/dose-status';
+import { memberDayLine, summarizeMemberDay } from '@/data/dose-status';
 import { useFamilyData } from '@/data/family-data';
 import { memberLabel } from '@/data/member-names';
 import { isoDateOf, memberDosesOn } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { useNow } from '@/hooks/use-now';
-import { useTheme } from '@/hooks/use-theme';
-
-const LEGEND: MemberDoseStatus[] = ['done', 'missed', 'none'];
-
-/** Edge and tint of a member's row. Nothing due yet: a plain row. */
-const ROW_COLORS: Record<MemberDoseStatus, { edge: ThemeColor; fill: ThemeColor } | null> = {
-  missed: { edge: 'danger', fill: 'dangerSoft' },
-  done: { edge: 'success', fill: 'successSoft' },
-  none: null,
-};
+import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 /**
- * Everyone's day at a glance, answering "Has Mom taken hers?": one row per member with
- * a status edge and tint, their mark, name, a small dabba and one line.
+ * Everyone's day at a glance, answering "Has Mom taken hers?": a tile per member with
+ * their status mark and one line, in two columns. Missed tiles are red, and the header
+ * says how many people have a missed dose.
  */
 export default function FamilyScreen() {
   const theme = useTheme();
+  const scale = useFontScale();
+  const { width } = useWindowDimensions();
   const now = useNow();
   const { medicines, logs, nicknames, error } = useFamilyData();
   const { family, members } = useSession();
@@ -45,80 +40,63 @@ export default function FamilyScreen() {
   const alone = members.length <= 1;
   const [inviteOpen, setInviteOpen] = useState(false);
 
+  const days = ordered.map((member) => {
+    const doses = memberDosesOn(medicines, logs, member.uid, today);
+    return { member, doses, summary: summarizeMemberDay(doses, now, member.graceMinutes) };
+  });
+  const missedCount = days.filter((d) => d.summary.status === 'missed').length;
+
+  // Two columns, or one when the text is large on a narrow phone.
+  const column = Math.min(width, MaxContentWidth) - 2 * Spacing.gutter;
+  const twoUp = (column - Spacing.twoHalf) / 2 >= 150 * scale;
+  const tileWidth = twoUp ? (column - Spacing.twoHalf) / 2 : ('100%' as const);
+
   return (
     <Screen
       title={family?.name || 'Family'}
-      subtitle="Everyone's medicines today. Tap a name to see their doses."
+      subtitle={members.length === 1 ? '1 person' : `${members.length} people`}
       headerRight={
         family?.inviteCode && !alone ? (
           <InviteButton code={family.inviteCode} open={inviteOpen} onOpenChange={setInviteOpen} />
         ) : null
       }
       header={
-        <View style={styles.legend}>
-          {LEGEND.map((status) => (
-            <View key={status} style={styles.legendItem}>
-              <StatusMark status={status} size={20} />
-              <ThemedText type="small" themeColor="textSecondary">
-                {MEMBER_STATUS_UI[status].label}
-              </ThemedText>
-            </View>
-          ))}
-        </View>
+        missedCount > 0 ? (
+          <View
+            accessibilityLiveRegion="polite"
+            style={[styles.alert, { backgroundColor: theme.headerStrip }]}>
+            <StatusBadge status="missed" variant="mark" size={26} label="Missed" />
+            <ThemedText type="defaultBold" style={styles.flex}>
+              {missedCount === 1 ? '1 person has' : `${missedCount} people have`} a missed dose
+            </ThemedText>
+          </View>
+        ) : null
       }>
       {error ? <ThemedText themeColor="dangerText">{error}</ThemedText> : null}
-      <View style={[styles.list, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
-        {ordered.map((member, i) => {
-          const doses = memberDosesOn(medicines, logs, member.uid, today);
-          const summary = summarizeMemberDay(doses, now, member.graceMinutes);
-          const ui = MEMBER_STATUS_UI[summary.status];
-          const row = ROW_COLORS[summary.status];
+
+      <View style={styles.grid}>
+        {days.map(({ member, doses, summary }) => {
           const isMe = member.uid === me.uid;
           const label = memberLabel(member, nicknames);
-          const line = memberDayLine(summary);
-          // Under the name: the real name when a nickname is shown, or "You" on your own row.
-          const second = [label.realName, isMe ? 'You' : null].filter(Boolean).join(', ');
+          const line = memberTileLine(summary, doses, now);
+          const count = summary.total > 0 ? `${summary.taken} of ${summary.total} taken` : '';
+          const title = isMe ? 'You' : label.title;
+          const detail = (isMe ? null : label.realName) ?? count;
+          const name = isMe ? member.name || label.title : label.title;
 
           return (
-            <Pressable
+            <MemberTile
               key={member.uid}
-              accessibilityRole="button"
-              accessibilityLabel={`${label.title}${second ? ` (${second})` : ''}: ${ui.label}. ${line}.`}
-              accessibilityHint="Opens their doses for today"
+              title={title}
+              detail={detail}
+              initial={(name.trim().charAt(0) || '?').toUpperCase()}
+              isMe={isMe}
+              summary={summary}
+              line={line}
+              width={tileWidth}
+              accessibilityLabel={`${label.title}${label.realName ? ` (${label.realName})` : ''}${isMe ? ', you' : ''}: ${MEMBER_STATUS_UI[summary.status].label}. ${memberDayLine(summary)}.`}
               onPress={() => router.push(`/family/${member.uid}`)}
-              style={({ pressed }) => [
-                styles.row,
-                {
-                  backgroundColor: row ? theme[row.fill] : theme.backgroundElement,
-                  borderLeftColor: row ? theme[row.edge] : theme.backgroundElement,
-                  borderTopColor: theme.border,
-                  borderTopWidth: i === 0 ? 0 : 1,
-                },
-                pressed && styles.pressed,
-              ]}>
-              <View style={styles.rowTop}>
-                <StatusMark status={summary.status} size={36} />
-                <View style={styles.info}>
-                  <ThemedText type="name" themeColor={ui.textColor}>
-                    {label.title}
-                  </ThemedText>
-                  {second ? (
-                    <ThemedText type="small" themeColor="textSecondary">
-                      {second}
-                    </ThemedText>
-                  ) : null}
-                </View>
-                <ThemedText type="name" themeColor="textSecondary">
-                  ›
-                </ThemedText>
-              </View>
-              <DabbaMini doses={doses} now={now} graceMinutes={member.graceMinutes} />
-              <ThemedText
-                type={summary.status === 'missed' ? 'defaultBold' : 'default'}
-                themeColor={summary.status === 'missed' ? 'dangerText' : 'textSecondary'}>
-                {line}
-              </ThemedText>
-            </Pressable>
+            />
           );
         })}
       </View>
@@ -129,37 +107,21 @@ export default function FamilyScreen() {
 }
 
 const styles = StyleSheet.create({
-  legend: {
+  alert: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.twoHalf,
+    marginTop: Spacing.three,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.twoHalf,
+    borderRadius: Radius.medium,
+  },
+  flex: {
+    flex: 1,
+  },
+  grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    columnGap: Spacing.three,
-    rowGap: Spacing.one,
-  },
-  legendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
-  },
-  list: {
-    borderRadius: Radius.medium,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  row: {
-    gap: Spacing.two,
-    padding: Spacing.three,
-    borderLeftWidth: StatusEdge,
-  },
-  rowTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-  },
-  pressed: {
-    opacity: 0.75,
-  },
-  info: {
-    flex: 1,
-    gap: Spacing.half,
+    gap: Spacing.twoHalf,
   },
 });
