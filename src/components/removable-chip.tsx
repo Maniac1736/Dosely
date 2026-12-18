@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-import { BigButton } from './big-button';
+import { ConfirmDialog } from './confirm-dialog';
 import { Icon } from './icon';
 import { ThemedText } from './themed-text';
 
@@ -27,33 +27,25 @@ export function RemovableChip({ label, detail, onRemove, confirmQuestion }: Remo
 
   if (confirming && confirmQuestion) {
     return (
-      <View
-        style={[styles.confirm, { backgroundColor: theme.dangerSoft, borderColor: theme.danger }]}
-        accessibilityLiveRegion="polite">
-        <ThemedText type="defaultBold">{confirmQuestion}</ThemedText>
-        <View style={styles.confirmButtons}>
-          <View style={styles.flex}>
-            <BigButton
-              label="Remove"
-              variant="danger"
-              onPress={() => {
-                setConfirming(false);
-                onRemove();
-              }}
-            />
-          </View>
-          <View style={styles.flex}>
-            <BigButton label="Keep" variant="secondary" onPress={() => setConfirming(false)} />
-          </View>
-        </View>
-      </View>
+      <ConfirmDialog
+        question={confirmQuestion}
+        confirmLabel="Remove"
+        cancelLabel="Keep"
+        tone="danger"
+        inline
+        onConfirm={() => {
+          setConfirming(false);
+          onRemove();
+        }}
+        onCancel={() => setConfirming(false)}
+      />
     );
   }
 
   return (
     <View style={[styles.chip, { backgroundColor: theme.backgroundSelected }]}>
       <View style={styles.text}>
-        <ThemedText type="defaultBold">{label}</ThemedText>
+        <ThemedText type="item">{label}</ThemedText>
         {detail ? (
           <ThemedText type="small" themeColor="textSecondary">
             {detail}
@@ -66,7 +58,7 @@ export function RemovableChip({ label, detail, onRemove, confirmQuestion }: Remo
         onPress={() => (confirmQuestion ? setConfirming(true) : onRemove())}
         hitSlop={4}
         style={({ pressed }) => [styles.remove, pressed && styles.pressed]}>
-        <Icon name="close" size={26} color={theme.danger} />
+        <Icon name="close" size={22} color={theme.dangerText} />
       </Pressable>
     </View>
   );
@@ -79,32 +71,19 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     paddingLeft: Spacing.three,
     borderRadius: Radius.medium,
-    minHeight: MinTapTarget,
+    minHeight: MinTapTarget + 4,
   },
   text: {
     flex: 1,
     paddingVertical: Spacing.two,
   },
   remove: {
-    width: MinTapTarget,
-    height: MinTapTarget,
+    width: MinTapTarget + 4,
+    height: MinTapTarget + 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pressed: {
     opacity: 0.6,
-  },
-  confirm: {
-    gap: Spacing.two,
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    borderWidth: 1.5,
-  },
-  confirmButtons: {
-    flexDirection: 'row',
-    gap: Spacing.two,
-  },
-  flex: {
-    flex: 1,
   },
 });
