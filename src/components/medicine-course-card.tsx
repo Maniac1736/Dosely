@@ -10,7 +10,8 @@ import { skippedLabel } from '@/data/skip-reasons';
 import type { Dose, Medicine } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 
-import { BigButton } from './big-button';
+import { Button } from './button';
+import { Card } from './card';
 import { MedicineWarningBadge } from './health-warning';
 import { ThemedText } from './themed-text';
 
@@ -42,8 +43,8 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
   const shownSkips = skipped.slice(0, MAX_SKIPS_SHOWN);
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
-      <ThemedText type="subtitle">
+    <Card style={styles.card}>
+      <ThemedText type="cardName">
         {medicine.name} <ThemedText type="default" themeColor="textSecondary">{medicine.strength}</ThemedText>
       </ThemedText>
       <MedicineWarningBadge matches={medicineWarnings(medicine, members)} />
@@ -56,12 +57,12 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
       </View>
 
       <View style={styles.progress}>
-        <ThemedText type="defaultBold">
+        <ThemedText type="item">
           {due === 0 ? 'No doses due yet' : `${taken} of ${due} doses taken`}
         </ThemedText>
         {due > 0 ? (
           <View
-            style={[styles.track, { backgroundColor: theme.border }]}
+            style={[styles.track, { backgroundColor: theme.neutralSoft }]}
             accessibilityLabel={`${Math.round(ratio * 100)} percent of doses taken`}>
             <View
               style={[
@@ -97,8 +98,8 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
         </View>
       ) : null}
 
-      {onEdit ? <BigButton label="Edit medicine" variant="secondary" onPress={onEdit} /> : null}
-    </View>
+      {onEdit ? <Button label="Edit medicine" variant="secondary" onPress={onEdit} /> : null}
+    </Card>
   );
 }
 
@@ -117,9 +118,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   card: {
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    borderWidth: 1,
+    padding: Spacing.gutter,
     gap: Spacing.three,
   },
   facts: {

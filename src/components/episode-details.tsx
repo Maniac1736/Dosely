@@ -17,7 +17,7 @@ import { useNow } from '@/hooks/use-now';
 import { usePhotoPicker } from '@/hooks/use-photo-picker';
 import { useTheme } from '@/hooks/use-theme';
 
-import { BigButton } from './big-button';
+import { Button } from './button';
 import { EpisodeStateBadge } from './episode-state-badge';
 import { FormError } from './form-error';
 import { Icon } from './icon';
@@ -59,25 +59,27 @@ export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: B
   const { prescription } = episode;
 
   return (
-    <Screen title={episode.title} back={back}>
-      <View style={styles.headerFacts}>
-        {prescription ? (
-          <View style={styles.row}>
-            <Icon name="today" size={24} color={theme.tint} />
-            <ThemedText>Prescribed {formatDay(prescription.date)}</ThemedText>
-          </View>
-        ) : null}
-        {prescription?.doctor ? (
-          <View style={styles.row}>
-            <Icon name="doctor" size={24} color={theme.tint} />
-            <ThemedText>{prescription.doctor}</ThemedText>
-          </View>
-        ) : null}
-        <ThemedText themeColor="textSecondary">
-          Course: {formatEpisodeDates(episode.startDate, episode.endDate)}
-        </ThemedText>
-        <EpisodeStateBadge state={episodeState(episode, today)} />
-      </View>
+    <Screen
+      title={episode.title}
+      back={back}
+      subtitle={`Course: ${formatEpisodeDates(episode.startDate, episode.endDate)}`}
+      header={
+        <View style={styles.headerFacts}>
+          {prescription ? (
+            <View style={styles.row}>
+              <Icon name="today" size={20} color={theme.onHeaderMuted} />
+              <ThemedText themeColor="onHeader">Prescribed {formatDay(prescription.date)}</ThemedText>
+            </View>
+          ) : null}
+          {prescription?.doctor ? (
+            <View style={styles.row}>
+              <Icon name="doctor" size={20} color={theme.onHeaderMuted} />
+              <ThemedText themeColor="onHeader">{prescription.doctor}</ThemedText>
+            </View>
+          ) : null}
+          <EpisodeStateBadge state={episodeState(episode, today)} />
+        </View>
+      }>
 
       {prescription ? (
         <OutcomeSection
@@ -165,7 +167,7 @@ function OutcomeSection({
       <ThemedText type="defaultBold">{outcomeSummary(prescription, episode)}</ThemedText>
       {prescription.outcomeNote ? <ThemedText>“{prescription.outcomeNote}”</ThemedText> : null}
       {isOwner ? (
-        <BigButton label="Change outcome" variant="secondary" onPress={() => setChanging(true)} />
+        <Button label="Change outcome" variant="secondary" onPress={() => setChanging(true)} />
       ) : null}
     </Section>
   );
@@ -234,12 +236,11 @@ function PrescriptionPhotoSection({
   );
 }
 
-/** A flat section: a hairline above and a heading, no card around it. */
+/** A section: a heading and its content, no card around it. */
 function Section({ title, children }: { title: string; children: ReactNode }) {
-  const theme = useTheme();
   return (
-    <View style={[styles.section, { borderTopColor: theme.border }]}>
-      <ThemedText type="subtitle" accessibilityRole="header">
+    <View style={styles.section}>
+      <ThemedText type="section" accessibilityRole="header">
         {title}
       </ThemedText>
       {children}
@@ -249,7 +250,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 const styles = StyleSheet.create({
   headerFacts: {
-    gap: Spacing.two,
+    gap: Spacing.one,
+    marginTop: Spacing.two,
   },
   row: {
     flexDirection: 'row',
@@ -257,10 +259,8 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   section: {
-    gap: Spacing.three,
+    gap: Spacing.twoHalf,
     marginTop: Spacing.two,
-    paddingTop: Spacing.four,
-    borderTopWidth: 1,
   },
   safety: {
     marginTop: Spacing.four,
