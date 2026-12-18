@@ -17,8 +17,11 @@ type ScreenProps = PropsWithChildren<{
   subtitle?: string;
   /** Content shown under the title that should not scroll away, e.g. a search box. */
   header?: ReactNode;
-  /** Shows a large back button. Goes back, or to `fallbackHref` if there is no history. */
-  back?: { label: string; fallbackHref: Href };
+  /**
+   * Shows a large back button. Calls `onPress` if given; otherwise goes back, or to
+   * `fallbackHref` if there is no history.
+   */
+  back?: { label: string; fallbackHref?: Href; onPress?: () => void };
 }>;
 
 /** Page layout shared by every screen: a large title and a scrolling, centred column. */
@@ -27,8 +30,9 @@ export function Screen({ title, titleNode, subtitle, header, back, children }: S
 
   const goBack = () => {
     if (!back) return;
-    if (router.canGoBack()) router.back();
-    else router.replace(back.fallbackHref);
+    if (back.onPress) back.onPress();
+    else if (router.canGoBack()) router.back();
+    else if (back.fallbackHref) router.replace(back.fallbackHref);
   };
 
   return (
