@@ -2,8 +2,10 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StyleSheet, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { SessionOverlay } from '@/components/session-overlay';
 import { Colors } from '@/constants/theme';
 import { CurrentUserProvider } from '@/data/current-user';
+import { SessionProvider, useSession } from '@/data/session';
 
 export default function RootLayout() {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
@@ -24,13 +26,37 @@ export default function RootLayout() {
         },
       }}>
       <GestureHandlerRootView style={styles.root}>
-        <CurrentUserProvider>
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="(tabs)" />
-          </Stack>
-        </CurrentUserProvider>
+        <SessionProvider>
+          <CurrentUserProvider>
+            <RootNavigator />
+          </CurrentUserProvider>
+          <SessionOverlay />
+        </SessionProvider>
       </GestureHandlerRootView>
     </ThemeProvider>
+  );
+}
+
+/**
+ * Shows only the screens that fit the login state (protected routes):
+ * logged out → Log in / Sign up; logged in without a family → Create or Join;
+ * logged in with a family → the tabs. While loading, the overlay covers everything.
+ */
+function RootNavigator() {
+  const { user, profile, status } = useSession();
+  const loggedIn = user !== null;
+  const inFamily = loggedIn && Boolean(profile?.familyId) && status !== 'needsFamily';
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={inFamily}>
+        <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
+      <Stack.Protected guard={!loggedIn}>
+        <Stack.Screen name="sign-in" />
+        <Stack.Screen name="sign-up" />
+      </Stack.Protected>
+    </Stack>
   );
 }
 
