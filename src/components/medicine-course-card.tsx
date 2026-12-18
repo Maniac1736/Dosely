@@ -2,33 +2,33 @@ import { StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { courseProgress } from '@/data/dose-status';
-import { addDays, formatCourseRange, formatDay, formatTime, withFoodLabel } from '@/data/format';
-import type { DoseLog, Medicine } from '@/data/sample-data';
+import { formatCourseRange, formatDay, formatTime, withFoodLabel } from '@/data/format';
+import { courseEndDate } from '@/data/schedule';
+import type { Dose, Medicine } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 
+import { BigButton } from './big-button';
 import { ThemedText } from './themed-text';
-
-/** Courses this long are treated as long-term medicine rather than a fixed course. */
-const LONG_TERM_DAYS = 90;
 
 type MedicineCourseCardProps = {
   medicine: Medicine;
-  /** Start of the course if the medicine has no startDate of its own. */
-  episodeStartDate: string;
-  /** Logged doses for this medicine. */
-  doses: DoseLog[];
+  /** Every dose of the course so far. */
+  doses: Dose[];
   now: number;
+  /** Shows an Edit button. Only for the medicine's owner. */
+  onEdit?: () => void;
 };
 
-/** Name, strength, timing, food, course length and how regularly it was taken. */
-export function MedicineCourseCard({ medicine, episodeStartDate, doses, now }: MedicineCourseCardProps) {
+/** Name, strength, timing, food, course length, notes and how regularly it was taken. */
+export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCourseCardProps) {
   const theme = useTheme();
-  const start = medicine.startDate ?? episodeStartDate;
-  const end = addDays(start, medicine.durationDays - 1);
+  const start = medicine.startDate;
+  const end = courseEndDate(medicine);
+  const days = medicine.durationDays;
   const course =
-    medicine.durationDays >= LONG_TERM_DAYS
-      ? `Long-term, since ${formatDay(start)}`
-      : `${medicine.durationDays} ${medicine.durationDays === 1 ? 'day' : 'days'}, ${formatCourseRange(start, end)}`;
+    end === null || days === null
+      ? `Ongoing, since ${formatDay(start)}`
+      : `${days} ${days === 1 ? 'day' : 'days'}, ${formatCourseRange(start, end)}`;
   const times = medicine.times.map((t) => formatTime(`0000-00-00T${t}`)).join(', ');
   const { taken, due } = courseProgress(doses, now);
   const ratio = due === 0 ? 0 : taken / due;
@@ -43,6 +43,7 @@ export function MedicineCourseCard({ medicine, episodeStartDate, doses, now }: M
         <Fact label="When" value={times} />
         <Fact label="Food" value={withFoodLabel(medicine.withFood)} />
         <Fact label="Course" value={course} />
+        {medicine.notes ? <Fact label="Notes" value={medicine.notes} /> : null}
       </View>
 
       <View style={styles.progress}>
@@ -65,6 +66,8 @@ export function MedicineCourseCard({ medicine, episodeStartDate, doses, now }: M
           </View>
         ) : null}
       </View>
+
+      {onEdit ? <BigButton label="Edit medicine" variant="secondary" onPress={onEdit} /> : null}
     </View>
   );
 }

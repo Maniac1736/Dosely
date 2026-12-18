@@ -1,0 +1,44 @@
+import { StyleSheet, View } from 'react-native';
+
+import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
+import type { EpisodeState } from '@/data/episodes';
+import { useTheme } from '@/hooks/use-theme';
+
+import { ThemedText } from './themed-text';
+
+const STATE_UI: Record<
+  EpisodeState,
+  { label: string; symbol: string; color: ThemeColor; background: ThemeColor }
+> = {
+  ongoing: { label: 'Ongoing', symbol: '●', color: 'tint', background: 'tintSoft' },
+  upcoming: { label: 'Starts soon', symbol: '○', color: 'tint', background: 'tintSoft' },
+  finished: {
+    label: 'Finished',
+    symbol: '✓',
+    color: 'textSecondary',
+    background: 'backgroundSelected',
+  },
+};
+
+/** "● Ongoing", "○ Starts soon" or "✓ Finished": symbol and words, not only colour. */
+export function EpisodeStateBadge({ state }: { state: EpisodeState }) {
+  const theme = useTheme();
+  const ui = STATE_UI[state];
+
+  return (
+    <View style={[styles.badge, { backgroundColor: theme[ui.background] }]}>
+      <ThemedText type="smallBold" themeColor={ui.color}>
+        {ui.symbol} {ui.label}
+      </ThemedText>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  badge: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.one,
+    borderRadius: Radius.pill,
+  },
+});

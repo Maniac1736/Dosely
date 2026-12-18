@@ -1,105 +1,72 @@
-import { useLocalSearchParams } from 'expo-router';
-import type { ReactNode } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Icon } from '@/components/icon';
+import { EpisodeStateBadge } from '@/components/episode-state-badge';
 import { MedicineCourseCard } from '@/components/medicine-course-card';
-import { OutcomeBadge } from '@/components/outcome-badge';
-import { PrescriptionPhotos } from '@/components/prescription-photos';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
-import { useDoses } from '@/data/dose-store';
+import { Spacing } from '@/constants/theme';
+import { useCurrentUser } from '@/data/current-user';
+import { episodeState, groupIntoEpisodes } from '@/data/episodes';
+import { useFamilyData } from '@/data/family-data';
 import { formatEpisodeDates } from '@/data/format';
-import { getEpisode, getMember, medicinesForEpisode, pastDosesForMedicine } from '@/data/queries';
+import { courseDoses, isoDateOf } from '@/data/schedule';
 import { useNow } from '@/hooks/use-now';
-import { useTheme } from '@/hooks/use-theme';
 
 const BACK = { label: 'History', fallbackHref: '/history' } as const;
 
+/** One episode: its dates and every medicine taken for it, with how regularly. */
 export default function EpisodeDetailScreen() {
-  const theme = useTheme();
   const now = useNow();
-  const { doses: todaysDoses } = useDoses();
+  const me = useCurrentUser();
+  const { medicines, logs, loaded } = useFamilyData();
   const { episodeId } = useLocalSearchParams<{ episodeId: string }>();
-  const episode = getEpisode(episodeId);
+
+  const today = isoDateOf(now);
+  const episode = groupIntoEpisodes(medicines.filter((m) => m.ownerUid === me.uid)).find(
+    (e) => e.id === episodeId
+  );
 
   if (!episode) {
     return (
-      <Screen title="Not found" back={BACK}>
-        <ThemedText themeColor="textSecondary">This episode could not be found.</ThemedText>
+      <Screen title={loaded ? 'Not found' : 'Loading…'} back={BACK}>
+        {loaded ? (
+          <ThemedText themeColor="textSecondary">This episode could not be found.</ThemedText>
+        ) : null}
       </Screen>
     );
   }
 
-  const member = getMember(episode.memberId);
-  const medicines = medicinesForEpisode(episode.id);
+  const state = episodeState(episode, today);
 
   return (
     <Screen title={episode.title} back={BACK}>
-      {/* Header */}
       <View style={styles.headerFacts}>
-        <ThemedText type="defaultBold">{member?.name}</ThemedText>
         <ThemedText>{formatEpisodeDates(episode.startDate, episode.endDate)}</ThemedText>
-        <View style={styles.row}>
-          <Icon name="doctor" size={24} color={theme.tint} />
-          <ThemedText>{episode.doctor}</ThemedText>
-        </View>
-        <OutcomeBadge outcome={episode.outcome} />
+        <EpisodeStateBadge state={state} />
       </View>
 
-      {/* Prescription photos */}
-      <Section title="Prescription photos">
-        <PrescriptionPhotos photos={episode.prescriptionPhotos} />
-      </Section>
+      <View style={styles.section}>
+        <ThemedText type="subtitle" accessibilityRole="header">
+          Medicines and course
+        </ThemedText>
+        {episode.medicines.map((medicine) => (
+          <MedicineCourseCard
+            key={medicine.id}
+            medicine={medicine}
+            doses={courseDoses(medicine, logs, today)}
+            now={now}
+            onEdit={() => router.push({ pathname: '/medicine-form', params: { id: medicine.id } })}
+          />
+        ))}
+      </View>
 
-      {/* Medicines and course */}
-      <Section title="Medicines and course">
-        {medicines.length === 0 ? (
-          <ThemedText themeColor="textSecondary">No medicines recorded.</ThemedText>
-        ) : (
-          medicines.map((medicine) => (
-            <MedicineCourseCard
-              key={medicine.id}
-              medicine={medicine}
-              episodeStartDate={episode.startDate}
-              // Past courses have a dose history; ongoing ones only have today's doses so far.
-              doses={[
-                ...pastDosesForMedicine(medicine.id),
-                ...todaysDoses.filter((d) => d.medicineId === medicine.id),
-              ]}
-              now={now}
-            />
-          ))
-        )}
-      </Section>
-
-      {/* Notes */}
-      {episode.notes ? (
-        <Section title="Notes">
-          <View style={[styles.notes, { backgroundColor: theme.backgroundElement }]}>
-            <ThemedText>{episode.notes}</ThemedText>
-          </View>
-        </Section>
+      {state === 'finished' ? (
+        <ThemedText type="small" themeColor="textSecondary" style={styles.safety}>
+          This is a record of past medicines. Ask your doctor before taking any of them again.
+        </ThemedText>
       ) : null}
-
-      {/* Safety line */}
-      <ThemedText type="small" themeColor="textSecondary" style={styles.safety}>
-        This is a record of a past prescription. Ask your doctor before taking any of these
-        medicines again.
-      </ThemedText>
     </Screen>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <View style={styles.section}>
-      <ThemedText type="subtitle" accessibilityRole="header">
-        {title}
-      </ThemedText>
-      {children}
-    </View>
   );
 }
 
@@ -107,18 +74,9 @@ const styles = StyleSheet.create({
   headerFacts: {
     gap: Spacing.two,
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
   section: {
     gap: Spacing.three,
     marginTop: Spacing.three,
-  },
-  notes: {
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
   },
   safety: {
     marginTop: Spacing.four,

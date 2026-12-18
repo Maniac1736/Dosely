@@ -85,7 +85,10 @@ export function memberDayLine(summary: MemberDaySummary): string {
  * How regularly a course was taken: doses taken out of doses that were due (scheduled
  * time has passed) or already taken. Future doses are not counted against it.
  */
-export function courseProgress(doses: DoseLog[], now: number): { taken: number; due: number } {
+export function courseProgress(
+  doses: Pick<DoseLog, 'scheduledAt' | 'status'>[],
+  now: number
+): { taken: number; due: number } {
   const counted = doses.filter(
     (d) => d.status === 'taken' || new Date(d.scheduledAt).getTime() <= now
   );
