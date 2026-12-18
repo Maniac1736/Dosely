@@ -91,9 +91,17 @@ export const Colors = {
 } as const;
 
 /** Soft card shadows in light mode only; dark mode uses borders instead. */
+/**
+ * Only the dabba casts a shadow: it is the one physical object on screen. Everything
+ * else (rows, lists, panels) sits flat with a hairline border, so screens don't turn
+ * into piles of identical floating cards.
+ */
 export const Shadows = {
-  light: { card: '0px 1px 2px rgba(20, 22, 31, 0.06), 0px 4px 14px rgba(20, 22, 31, 0.06)' },
-  dark: { card: 'none' },
+  light: {
+    card: 'none',
+    object: '0px 2px 3px rgba(20, 22, 31, 0.08), 0px 10px 24px rgba(20, 22, 31, 0.10)',
+  },
+  dark: { card: 'none', object: '0px 10px 24px rgba(0, 0, 0, 0.35)' },
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
