@@ -1,4 +1,4 @@
-import { deleteField, doc, updateDoc } from 'firebase/firestore';
+import { arrayUnion, deleteField, doc, updateDoc } from 'firebase/firestore';
 
 import { db } from '@/lib/firebase';
 
@@ -28,6 +28,27 @@ export async function saveProfile(uid: string, edits: ProfileEdits) {
 /** Saves the user's own grace period (15, 30 or 60 minutes). */
 export async function saveGraceMinutes(uid: string, graceMinutes: GraceMinutes) {
   await updateDoc(doc(db, 'users', uid), { graceMinutes });
+}
+
+/**
+ * Adds one medicine to the user's own flagged medicines (e.g. after side effects).
+ * `current` is their list now, to keep within MAX_HEALTH_ITEMS.
+ */
+export async function addFlaggedMedicine(
+  uid: string,
+  current: FlaggedMedicineNote[],
+  note: FlaggedMedicineNote
+) {
+  if (current.length >= MAX_HEALTH_ITEMS) {
+    throw new Error(
+      `You already have ${MAX_HEALTH_ITEMS} flagged medicines. Remove one in Edit profile first.`
+    );
+  }
+  await updateDoc(doc(db, 'users', uid), {
+    flaggedMedicines: arrayUnion(note),
+    // No longer used; removed from older profiles because the rules do not allow it.
+    relation: deleteField(),
+  });
 }
 
 /** True if the list already has this text, ignoring case and extra spaces. */

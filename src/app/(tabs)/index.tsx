@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
 import { DoseSections } from '@/components/dose-sections';
+import { FlagSuggestions } from '@/components/flag-suggestions';
 import { MedicineWarningBadge } from '@/components/health-warning';
 import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
@@ -77,6 +78,8 @@ export default function TodayScreen() {
   return (
     <Screen title="Today" subtitle={subtitle}>
       <BigButton label="+ Add prescription" onPress={addPrescription} />
+
+      <FlagSuggestions />
 
       <DoseSections
         doses={myDoses}

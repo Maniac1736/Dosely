@@ -13,9 +13,12 @@ type Preferences = {
   textSize: TextSize;
   /** True once the intro tutorial has been finished or skipped on this device. */
   introSeen: boolean;
+  /** Medicines whose "add to flagged medicines?" suggestion was answered "Not now". */
+  dismissedFlagSuggestions: string[];
   setThemeMode: (mode: ThemeMode) => void;
   setTextSize: (size: TextSize) => void;
   setIntroSeen: (seen: boolean) => void;
+  dismissFlagSuggestion: (medicineId: string) => void;
 };
 
 /** Saved on this device only (AsyncStorage), not in the account. */
@@ -23,7 +26,18 @@ const KEYS = {
   themeMode: 'dosely.themeMode',
   textSize: 'dosely.textSize',
   introSeen: 'dosely.introSeen',
+  dismissedFlagSuggestions: 'dosely.dismissedFlagSuggestions',
 } as const;
+
+/** A saved JSON list of strings, or an empty list if it is missing or not valid. */
+function parseStringList(text: string | null | undefined): string[] {
+  try {
+    const value: unknown = JSON.parse(text ?? '[]');
+    return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 const THEME_MODES: ThemeMode[] = ['system', 'light', 'dark'];
 const TEXT_SIZES: TextSize[] = ['normal', 'large', 'extraLarge'];
@@ -40,16 +54,25 @@ function applyNativeColorScheme(mode: ThemeMode) {
   Appearance.setColorScheme(mode === 'system' ? 'unspecified' : mode);
 }
 
-/** Device settings: theme, text size and whether the intro was seen. Changes apply instantly. */
+/**
+ * Device settings: theme, text size, whether the intro was seen, and dismissed suggestions.
+ * Changes apply instantly.
+ */
 export function PreferencesProvider({ children }: PropsWithChildren) {
   const [loaded, setLoaded] = useState(false);
   const [themeMode, setThemeModeState] = useState<ThemeMode>('system');
   const [textSize, setTextSizeState] = useState<TextSize>('normal');
   const [introSeen, setIntroSeenState] = useState(false);
+  const [dismissedFlagSuggestions, setDismissed] = useState<string[]>([]);
 
   useEffect(() => {
     let cancelled = false;
-    AsyncStorage.multiGet([KEYS.themeMode, KEYS.textSize, KEYS.introSeen])
+    AsyncStorage.multiGet([
+      KEYS.themeMode,
+      KEYS.textSize,
+      KEYS.introSeen,
+      KEYS.dismissedFlagSuggestions,
+    ])
       .then((entries) => {
         if (cancelled) return;
         const values = Object.fromEntries(entries);
@@ -58,6 +81,7 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
         applyNativeColorScheme(mode);
         setTextSizeState(TEXT_SIZES.find((t) => t === values[KEYS.textSize]) ?? 'normal');
         setIntroSeenState(values[KEYS.introSeen] === 'true');
+        setDismissed(parseStringList(values[KEYS.dismissedFlagSuggestions]));
       })
       .catch((e) => console.warn('Could not read saved settings', e))
       .finally(() => {
@@ -84,6 +108,13 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
     save(KEYS.introSeen, String(seen));
   };
 
+  const dismissFlagSuggestion = (medicineId: string) => {
+    if (dismissedFlagSuggestions.includes(medicineId)) return;
+    const next = [...dismissedFlagSuggestions, medicineId];
+    setDismissed(next);
+    save(KEYS.dismissedFlagSuggestions, JSON.stringify(next));
+  };
+
   return (
     <PreferencesContext
       value={{
@@ -91,9 +122,11 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
         themeMode,
         textSize,
         introSeen,
+        dismissedFlagSuggestions,
         setThemeMode,
         setTextSize,
         setIntroSeen,
+        dismissFlagSuggestion,
       }}>
       {children}
     </PreferencesContext>

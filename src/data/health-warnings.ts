@@ -1,4 +1,4 @@
-import type { FlaggedMedicineNote, Medicine, UserProfile } from './types';
+import type { DoseLogEntry, FlaggedMedicineNote, Medicine, UserProfile } from './types';
 
 /** Something on the person's profile that a medicine's name matches. */
 export type HealthMatch =
@@ -68,4 +68,29 @@ export function healthMatchLine(match: HealthMatch): string {
   if (match.kind === 'allergy') return `You've marked ${match.label} as an allergy.`;
   const why = match.reason ? ` (${match.reason})` : '';
   return `You've marked ${match.label} as having caused a reaction before${why}.`;
+}
+
+/** "Side effect" skips of one medicine before Today suggests flagging it. */
+export const SIDE_EFFECT_SKIPS_TO_SUGGEST = 2;
+
+/**
+ * The person's medicines skipped for "Side effect" at least twice that are not flagged yet,
+ * with how many times. Only the owner's own logs count.
+ */
+export function sideEffectSuggestions(
+  myMedicines: Medicine[],
+  logs: Iterable<DoseLogEntry>,
+  flaggedMedicines: FlaggedMedicineNote[]
+): { medicine: Medicine; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const log of logs) {
+    if (log.status === 'skipped' && log.skipReason === 'sideEffect') {
+      const key = `${log.ownerUid}/${log.medicineId}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+  return myMedicines
+    .map((medicine) => ({ medicine, count: counts.get(`${medicine.ownerUid}/${medicine.id}`) ?? 0 }))
+    .filter(({ count }) => count >= SIDE_EFFECT_SKIPS_TO_SUGGEST)
+    .filter(({ medicine }) => !flaggedMedicines.some((f) => namesMatch(medicine.name, f.name)));
 }
