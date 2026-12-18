@@ -9,7 +9,7 @@ import { sideEffectSuggestions } from '@/data/health-warnings';
 import { usePreferences } from '@/data/preferences';
 import { addFlaggedMedicine } from '@/data/profile-actions';
 import type { Medicine } from '@/data/types';
-import { useShadows, useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { BigButton } from './big-button';
 import { FormError } from './form-error';
@@ -40,7 +40,6 @@ export function FlagSuggestions() {
 
 function SuggestionCard({ medicine, count }: { medicine: Medicine; count: number }) {
   const theme = useTheme();
-  const shadows = useShadows();
   const me = useCurrentUser();
   const { dismissFlagSuggestion } = usePreferences();
   const [saving, setSaving] = useState(false);
@@ -65,7 +64,7 @@ function SuggestionCard({ medicine, count }: { medicine: Medicine; count: number
     <View
       style={[
         styles.card,
-        { backgroundColor: theme.warningSoft, borderColor: theme.warning, boxShadow: shadows.card },
+        { backgroundColor: theme.warningSoft, borderColor: theme.warning },
       ]}>
       <View style={styles.titleRow}>
         <Icon name="warning" size={28} color={theme.warning} />
@@ -93,8 +92,9 @@ const styles = StyleSheet.create({
   card: {
     gap: Spacing.two,
     padding: Spacing.three,
-    borderRadius: Radius.large,
-    borderWidth: 2,
+    borderRadius: Radius.medium,
+    borderWidth: 1,
+    borderLeftWidth: 6,
   },
   titleRow: {
     flexDirection: 'row',

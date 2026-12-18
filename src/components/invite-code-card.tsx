@@ -2,8 +2,8 @@ import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
 
-import { FontSizes, Fonts, MinTapTarget, Radius, Spacing } from '@/constants/theme';
-import { useFontScale, useShadows, useTheme } from '@/hooks/use-theme';
+import { FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { Icon } from './icon';
 import { ThemedText } from './themed-text';
@@ -22,7 +22,6 @@ type InviteCodeCardProps = {
 /** The family's invite code, large and easy to read out, with Copy and Share buttons. */
 export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
   const theme = useTheme();
-  const shadows = useShadows();
   const scale = useFontScale();
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
@@ -65,7 +64,7 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
     <View
       style={[
         styles.card,
-        { backgroundColor: theme.backgroundElement, borderColor: theme.tint, boxShadow: shadows.card },
+        { backgroundColor: theme.backgroundElement, borderColor: theme.tint },
         !bordered && styles.unbordered,
       ]}>
       <ThemedText type="subtitle" accessibilityRole="header">
@@ -77,6 +76,7 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
 
       <View style={styles.codeRow}>
         <ThemedText
+          type="title"
           selectable
           accessibilityLabel={`Invite code: ${code.split('').join(' ')}`}
           style={[
@@ -140,14 +140,15 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
 const styles = StyleSheet.create({
   card: {
     padding: Spacing.three,
-    borderRadius: Radius.large,
-    borderWidth: 2,
+    borderRadius: Radius.medium,
+    borderWidth: 1,
+    borderLeftWidth: 6,
     gap: Spacing.two,
   },
   unbordered: {
     borderWidth: 0,
+    borderLeftWidth: 0,
     padding: 0,
-    boxShadow: undefined,
   },
   shareButton: {
     minHeight: MinTapTarget,
@@ -168,8 +169,6 @@ const styles = StyleSheet.create({
     marginTop: Spacing.one,
   },
   code: {
-    fontFamily: Fonts?.mono,
-    fontWeight: 700,
     letterSpacing: 6,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,

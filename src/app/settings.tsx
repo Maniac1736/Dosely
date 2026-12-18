@@ -10,14 +10,14 @@ import { FormError } from '@/components/form-error';
 import { Icon, type IconName } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing, type TextSize } from '@/constants/theme';
+import { Spacing, type TextSize } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { GRACE_OPTIONS, isGraceMinutes, type GraceMinutes } from '@/data/dose-status';
 import { dataErrorMessage } from '@/data/firebase-errors';
 import { usePreferences, type ThemeMode } from '@/data/preferences';
 import { saveGraceMinutes } from '@/data/profile-actions';
 import { useSession } from '@/data/session';
-import { useShadows, useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/hooks/use-theme';
 
 const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
   { value: 'system', label: 'System' },
@@ -179,16 +179,12 @@ export default function SettingsScreen() {
   );
 }
 
+/** A flat section: a hairline above, an icon and a heading. */
 function Section({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
   const theme = useTheme();
-  const shadows = useShadows();
 
   return (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: theme.backgroundElement, borderColor: theme.border, boxShadow: shadows.card },
-      ]}>
+    <View style={[styles.card, { borderTopColor: theme.border }]}>
       <View style={styles.sectionTitle}>
         <Icon name={icon} size={26} color={theme.tint} />
         <ThemedText type="subtitle" accessibilityRole="header" style={styles.flex}>
@@ -202,9 +198,8 @@ function Section({ icon, title, children }: { icon: IconName; title: string; chi
 
 const styles = StyleSheet.create({
   card: {
-    padding: Spacing.three,
-    borderRadius: Radius.large,
-    borderWidth: 1.5,
+    paddingTop: Spacing.four,
+    borderTopWidth: 1,
     gap: Spacing.three,
   },
   sectionTitle: {

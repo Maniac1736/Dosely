@@ -306,10 +306,15 @@ export default function ProfileEditScreen() {
       <FormError message={error} />
       {asking === 'save' ? (
         <View
-          style={[styles.panel, { backgroundColor: theme.tintSoft, borderColor: theme.tint }]}
+          style={[
+            styles.panel,
+            { backgroundColor: theme.tintSoft, borderColor: theme.tint, borderLeftColor: theme.tint },
+          ]}
           accessibilityLiveRegion="polite">
           <ThemedText type="defaultBold">Save changes to your profile?</ThemedText>
-          {summary.length > 0 ? <ThemedText>{summary.join(' · ')}</ThemedText> : null}
+          {summary.map((line) => (
+            <ThemedText key={line}>{line}</ThemedText>
+          ))}
           <BigButton label="Save" loading={saving} onPress={confirmSave} />
           <BigButton
             label="Go back"
@@ -332,13 +337,14 @@ const styles = StyleSheet.create({
   panel: {
     gap: Spacing.two,
     padding: Spacing.three,
-    borderRadius: Radius.large,
-    borderWidth: 1.5,
+    borderRadius: Radius.medium,
+    borderWidth: 1,
+    borderLeftWidth: 6,
   },
   group: {
     gap: Spacing.two,
     padding: Spacing.three,
-    borderRadius: Radius.large,
-    borderWidth: 1.5,
+    borderRadius: Radius.medium,
+    borderWidth: 1,
   },
 });

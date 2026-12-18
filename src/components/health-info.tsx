@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
 import type { FlaggedMedicineNote } from '@/data/types';
-import { useShadows, useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { Icon } from './icon';
 import { ThemedText } from './themed-text';
@@ -12,11 +12,14 @@ type HealthInfoProps = {
   flaggedMedicines: FlaggedMedicineNote[];
 };
 
-/** Allergies and medicines that caused a problem. Shown to the whole family for emergencies. */
+/**
+ * Allergies and medicines that caused a problem. Shown to the whole family for emergencies.
+ * Flat sections with a hairline above; each allergy and flagged medicine carries the
+ * saffron warning edge.
+ */
 export function HealthInfo({ allergies, flaggedMedicines }: HealthInfoProps) {
   const theme = useTheme();
-  const shadows = useShadows();
-  const cardStyle = [styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border, boxShadow: shadows.card }];
+  const cardStyle = [styles.card, { borderTopColor: theme.border }];
 
   return (
     <>
@@ -29,7 +32,9 @@ export function HealthInfo({ allergies, flaggedMedicines }: HealthInfoProps) {
         ) : (
           <View style={styles.chips}>
             {allergies.map((allergy) => (
-              <View key={allergy} style={[styles.chip, { backgroundColor: theme.warningSoft }]}>
+              <View
+                key={allergy}
+                style={[styles.chip, { backgroundColor: theme.warningSoft, borderLeftColor: theme.warning }]}>
                 <Icon name="warning" size={22} color={theme.warning} />
                 <ThemedText type="defaultBold">{allergy}</ThemedText>
               </View>
@@ -51,7 +56,10 @@ export function HealthInfo({ allergies, flaggedMedicines }: HealthInfoProps) {
           flaggedMedicines.map((f, index) => (
             <View
               key={`${f.name}-${index}`}
-              style={[styles.flagged, { backgroundColor: theme.warningSoft, borderColor: theme.warning }]}>
+              style={[
+                styles.flagged,
+                { backgroundColor: theme.warningSoft, borderColor: theme.warning, borderLeftColor: theme.warning },
+              ]}>
               <Icon name="warning" size={28} color={theme.warning} />
               <View style={styles.flex}>
                 <ThemedText type="defaultBold">{f.name}</ThemedText>
@@ -67,9 +75,8 @@ export function HealthInfo({ allergies, flaggedMedicines }: HealthInfoProps) {
 
 const styles = StyleSheet.create({
   card: {
-    padding: Spacing.three,
-    borderRadius: Radius.large,
-    borderWidth: 1.5,
+    paddingTop: Spacing.four,
+    borderTopWidth: 1,
     gap: Spacing.two,
   },
   chips: {
@@ -83,14 +90,16 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.small,
+    borderLeftWidth: 4,
   },
   flagged: {
     flexDirection: 'row',
     gap: Spacing.three,
     padding: Spacing.three,
     borderRadius: Radius.medium,
-    borderWidth: 1.5,
+    borderWidth: 1,
+    borderLeftWidth: 6,
     alignItems: 'flex-start',
   },
   flex: {
