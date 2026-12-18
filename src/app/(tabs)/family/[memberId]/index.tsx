@@ -1,13 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { DabbaStrip } from '@/components/dabba-strip';
-import { DoseSections } from '@/components/dose-sections';
-import { Icon } from '@/components/icon';
+import { Button } from '@/components/button';
+import { DoseTimeline } from '@/components/dose-timeline';
 import { Screen } from '@/components/screen';
-import { MEMBER_STATUS_UI, StatusMark } from '@/components/status-mark';
+import { StatusMark } from '@/components/status-mark';
 import { ThemedText } from '@/components/themed-text';
-import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { dabbaAnswer } from '@/data/dabba';
 import { summarizeMemberDay } from '@/data/dose-status';
@@ -22,11 +21,12 @@ import { useTheme } from '@/hooks/use-theme';
 const BACK = { label: 'Family', fallbackHref: '/family' } as const;
 
 /**
- * One member's day: their name, status and today's doses. View-only unless it is the
+ * One member's day: their name and status in the header, then today's doses as a timeline. View-only unless it is the
  * current user's own list. For others, allergies, flagged medicines and the nickname are on
  * their profile ("View profile"); your own profile is in the Profile tab.
  */
 export default function MemberDayScreen() {
+  const theme = useTheme();
   const now = useNow();
   const me = useCurrentUser();
   const { medicines, logs, nicknames } = useFamilyData();
@@ -46,7 +46,6 @@ export default function MemberDayScreen() {
   const memberDoses = memberDosesOn(medicines, logs, member.uid, isoDateOf(now));
   const label = memberLabel(member, nicknames);
   const summary = summarizeMemberDay(memberDoses, now, member.graceMinutes);
-  const ui = MEMBER_STATUS_UI[summary.status];
   const isMe = member.uid === me.uid;
   const answer = dabbaAnswer(memberDoses, now, member.graceMinutes, isMe ? null : label.title);
 
@@ -54,16 +53,14 @@ export default function MemberDayScreen() {
     <Screen
       title={label.title}
       back={BACK}
+      kicker={formatToday(new Date(now))}
       titleNode={
         <View style={styles.titleBlock} accessible accessibilityRole="header">
-          <View style={styles.titleRow}>
-            <StatusMark status={summary.status} size={36} />
-            <ThemedText type="title" themeColor={ui.textColor} style={styles.flex}>
-              {label.title}
-            </ThemedText>
-          </View>
+          <ThemedText type="title" themeColor="headerAccent">
+            {label.title}
+          </ThemedText>
           {label.realName ? (
-            <ThemedText type="defaultBold" themeColor="textSecondary">
+            <ThemedText type="defaultBold" themeColor="onHeaderMuted">
               {label.realName}
             </ThemedText>
           ) : null}
@@ -71,14 +68,20 @@ export default function MemberDayScreen() {
       }
       headerRight={
         isMe ? (
-          <HeaderLink
+          <Button
             label="Edit in Profile tab"
+            variant="ink"
+            size="compact"
+            icon="profile"
             accessibilityLabel="Edit your profile in the Profile tab"
             onPress={() => router.navigate('/profile')}
           />
         ) : (
-          <HeaderLink
+          <Button
             label="View profile"
+            variant="ink"
+            size="compact"
+            icon="profile"
             accessibilityLabel={`View profile of ${label.title}`}
             accessibilityHint="Allergies, flagged medicines and nickname"
             onPress={() =>
@@ -89,87 +92,56 @@ export default function MemberDayScreen() {
             }
           />
         )
+      }
+      header={
+        <View
+          style={[styles.strip, { backgroundColor: theme.headerStrip }]}
+          accessibilityLiveRegion="polite">
+          <StatusMark status={summary.status} size={28} />
+          <View style={styles.flex}>
+            <ThemedText type="item" themeColor={answer.tone === 'missed' ? 'dangerText' : 'text'}>
+              {answer.headline}
+            </ThemedText>
+            {answer.next ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                {answer.next}
+              </ThemedText>
+            ) : null}
+          </View>
+        </View>
       }>
-      <View style={styles.answer} accessibilityLiveRegion="polite">
-        <ThemedText type="answer" themeColor={answer.tone === 'missed' ? 'dangerText' : 'text'}>
-          {answer.headline}
+      <View style={styles.section}>
+        <ThemedText type="section" accessibilityRole="header">
+          {"Today's doses"}
         </ThemedText>
-        {answer.next ? <ThemedText type="defaultBold">{answer.next}</ThemedText> : null}
+        <DoseTimeline
+          doses={memberDoses}
+          now={now}
+          graceMinutes={member.graceMinutes}
+          emptyText="No doses due today."
+        />
       </View>
-
-      <DabbaStrip
-        doses={memberDoses}
-        now={now}
-        graceMinutes={member.graceMinutes}
-        lid={formatToday(new Date(now))}
-      />
-
-      <DoseSections
-        doses={memberDoses}
-        now={now}
-        graceMinutes={member.graceMinutes}
-        emptyText="No doses due today."
-      />
     </Screen>
   );
 }
 
-/** A small pill button next to the name, e.g. "View profile". */
-function HeaderLink({
-  label,
-  accessibilityLabel,
-  accessibilityHint,
-  onPress,
-}: {
-  label: string;
-  accessibilityLabel: string;
-  accessibilityHint?: string;
-  onPress: () => void;
-}) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityHint={accessibilityHint}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.profileButton,
-        { backgroundColor: theme.tintSoft },
-        pressed && styles.pressed,
-      ]}>
-      <Icon name="profile" size={22} color={theme.tint} />
-      <ThemedText type="smallBold" themeColor="tint">
-        {label}
-      </ThemedText>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  answer: {
-    gap: Spacing.one,
-  },
   titleBlock: {
     gap: Spacing.half,
   },
-  titleRow: {
+  strip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.two,
+    gap: Spacing.twoHalf,
+    marginTop: Spacing.three,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.twoHalf,
+    borderRadius: Radius.medium,
   },
   flex: {
     flex: 1,
   },
-  profileButton: {
-    minHeight: MinTapTarget - 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Radius.pill,
-  },
-  pressed: {
-    opacity: 0.7,
+  section: {
+    gap: Spacing.twoHalf,
   },
 });
