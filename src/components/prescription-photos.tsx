@@ -1,0 +1,264 @@
+import { Image, type ImageSource } from 'expo-image';
+import { useState } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  GestureDetector,
+  GestureHandlerRootView,
+  usePanGesture,
+  usePinchGesture,
+  useSimultaneousGestures,
+  useTapGesture,
+} from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { photoSource } from '@/data/photos';
+import { useTheme } from '@/hooks/use-theme';
+
+import { ThemedText } from './themed-text';
+
+const MAX_ZOOM = 5;
+const DOUBLE_TAP_ZOOM = 2.5;
+
+/** A row of prescription thumbnails. Tapping one opens it full screen with zoom. */
+export function PrescriptionPhotos({ photos }: { photos: string[] }) {
+  const theme = useTheme();
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  if (photos.length === 0) {
+    return <ThemedText themeColor="textSecondary">No photos added.</ThemedText>;
+  }
+
+  return (
+    <>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+        {photos.map((ref, index) => (
+          <Pressable
+            key={`${ref}-${index}`}
+            accessibilityRole="imagebutton"
+            accessibilityLabel={`Prescription photo ${index + 1} of ${photos.length}. Open full screen.`}
+            onPress={() => setOpenIndex(index)}
+            style={({ pressed }) => [
+              styles.thumb,
+              { borderColor: theme.border, backgroundColor: theme.backgroundElement },
+              pressed && styles.pressed,
+            ]}>
+            <Image source={photoSource(ref)} contentFit="cover" style={styles.thumbImage} />
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      <Modal
+        visible={openIndex !== null}
+        animationType="fade"
+        onRequestClose={() => setOpenIndex(null)}
+        supportedOrientations={['portrait', 'landscape']}>
+        {openIndex !== null ? (
+          <PhotoViewer
+            photos={photos}
+            index={openIndex}
+            onChangeIndex={setOpenIndex}
+            onClose={() => setOpenIndex(null)}
+          />
+        ) : null}
+      </Modal>
+    </>
+  );
+}
+
+function PhotoViewer({
+  photos,
+  index,
+  onChangeIndex,
+  onClose,
+}: {
+  photos: string[];
+  index: number;
+  onChangeIndex: (index: number) => void;
+  onClose: () => void;
+}) {
+  const many = photos.length > 1;
+
+  return (
+    // Modals render outside the app's root view, so gestures need their own root here.
+    <GestureHandlerRootView style={styles.viewer}>
+      <SafeAreaView style={styles.viewer}>
+        <View style={styles.viewerBar}>
+          <ThemedText type="defaultBold" style={styles.light}>
+            {many ? `Photo ${index + 1} of ${photos.length}` : 'Prescription'}
+          </ThemedText>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close photo"
+            onPress={onClose}
+            style={({ pressed }) => [styles.viewerButton, pressed && styles.pressed]}>
+            <ThemedText type="button" style={styles.light}>
+              ✕ Close
+            </ThemedText>
+          </Pressable>
+        </View>
+
+        {/* key resets the zoom when switching photos */}
+        <ZoomableImage key={index} source={photoSource(photos[index])} />
+
+        <ThemedText type="small" style={[styles.light, styles.hint]}>
+          Pinch or double-tap to zoom. Drag to move.
+        </ThemedText>
+
+        {many ? (
+          <View style={styles.viewerBar}>
+            <Pressable
+              accessibilityRole="button"
+              disabled={index === 0}
+              onPress={() => onChangeIndex(index - 1)}
+              style={({ pressed }) => [
+                styles.viewerButton,
+                (pressed || index === 0) && styles.pressed,
+              ]}>
+              <ThemedText type="button" style={styles.light}>
+                ‹ Previous
+              </ThemedText>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              disabled={index === photos.length - 1}
+              onPress={() => onChangeIndex(index + 1)}
+              style={({ pressed }) => [
+                styles.viewerButton,
+                (pressed || index === photos.length - 1) && styles.pressed,
+              ]}>
+              <ThemedText type="button" style={styles.light}>
+                Next ›
+              </ThemedText>
+            </Pressable>
+          </View>
+        ) : null}
+      </SafeAreaView>
+    </GestureHandlerRootView>
+  );
+}
+
+function ZoomableImage({ source }: { source: ImageSource | number }) {
+  const scale = useSharedValue(1);
+  const savedScale = useSharedValue(1);
+  const x = useSharedValue(0);
+  const y = useSharedValue(0);
+  const savedX = useSharedValue(0);
+  const savedY = useSharedValue(0);
+
+  const pinch = usePinchGesture({
+    onUpdate: (e) => {
+      'worklet';
+      scale.set(Math.min(MAX_ZOOM, Math.max(1, savedScale.get() * e.scale)));
+    },
+    onDeactivate: () => {
+      'worklet';
+      savedScale.set(scale.get());
+      if (scale.get() <= 1) {
+        x.set(withTiming(0));
+        y.set(withTiming(0));
+        savedX.set(0);
+        savedY.set(0);
+      }
+    },
+  });
+
+  const pan = usePanGesture({
+    onUpdate: (e) => {
+      'worklet';
+      if (scale.get() <= 1) return;
+      x.set(savedX.get() + e.translationX);
+      y.set(savedY.get() + e.translationY);
+    },
+    onDeactivate: () => {
+      'worklet';
+      savedX.set(x.get());
+      savedY.set(y.get());
+    },
+  });
+
+  const doubleTap = useTapGesture({
+    numberOfTaps: 2,
+    onActivate: () => {
+      'worklet';
+      const target = savedScale.get() > 1 ? 1 : DOUBLE_TAP_ZOOM;
+      scale.set(withTiming(target));
+      savedScale.set(target);
+      x.set(withTiming(0));
+      y.set(withTiming(0));
+      savedX.set(0);
+      savedY.set(0);
+    },
+  });
+
+  const gesture = useSimultaneousGestures(pinch, pan, doubleTap);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: x.get() }, { translateY: y.get() }, { scale: scale.get() }],
+  }));
+
+  return (
+    <GestureDetector gesture={gesture}>
+      <Animated.View style={[styles.zoomArea, animatedStyle]}>
+        <Image
+          source={source}
+          contentFit="contain"
+          style={styles.fullImage}
+          accessibilityLabel="Prescription photo"
+        />
+      </Animated.View>
+    </GestureDetector>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    gap: Spacing.three,
+  },
+  thumb: {
+    width: 132,
+    height: 176,
+    borderRadius: Radius.medium,
+    borderWidth: 1.5,
+    overflow: 'hidden',
+  },
+  thumbImage: {
+    width: '100%',
+    height: '100%',
+  },
+  pressed: {
+    opacity: 0.5,
+  },
+  viewer: {
+    flex: 1,
+    backgroundColor: '#000000',
+  },
+  viewerBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: Spacing.three,
+  },
+  viewerButton: {
+    minHeight: MinTapTarget,
+    paddingHorizontal: Spacing.three,
+    justifyContent: 'center',
+  },
+  light: {
+    color: '#FFFFFF',
+  },
+  hint: {
+    textAlign: 'center',
+    paddingVertical: Spacing.two,
+    opacity: 0.8,
+  },
+  zoomArea: {
+    flex: 1,
+    overflow: 'hidden',
+  },
+  fullImage: {
+    width: '100%',
+    height: '100%',
+  },
+});
