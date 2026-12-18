@@ -52,6 +52,7 @@ function RootNavigator() {
       <Stack.Protected guard={inFamily}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="medicine-form" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="profile-edit" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={loggedIn && !inFamily}>
         <Stack.Screen name="family-setup" />

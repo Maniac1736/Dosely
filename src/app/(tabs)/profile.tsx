@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -46,6 +47,13 @@ export default function ProfileScreen() {
           {family ? <ThemedText themeColor="textSecondary">{family.name}</ThemedText> : null}
         </View>
       </View>
+
+      <BigButton
+        label="Edit profile"
+        variant="secondary"
+        accessibilityHint="Change your name, allergies and flagged medicines"
+        onPress={() => router.push('/profile-edit')}
+      />
 
       <HealthInfo allergies={member.allergies} flaggedMedicines={member.flaggedMedicines} />
 
