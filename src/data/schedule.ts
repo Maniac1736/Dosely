@@ -1,4 +1,4 @@
-import { addDays, toLocalIsoDate, toLocalIsoDateTime } from './format';
+import { addDays, toLocalIsoDate } from './format';
 import type { Dose, DoseLogEntry, Medicine } from './types';
 
 /** "HH:MM" on a 24-hour clock. */
@@ -44,9 +44,6 @@ function toDose(medicine: Medicine, date: string, time: string, logs: LogIndex):
     scheduledAt: `${date}T${time}:00`,
     status: valid?.status ?? 'pending',
   };
-  if (valid?.status === 'taken' && valid.confirmedAt !== null) {
-    dose.takenAt = toLocalIsoDateTime(new Date(valid.confirmedAt));
-  }
   if (valid?.status === 'skipped' && valid.skipReason) {
     dose.skipReason = valid.skipReason;
     dose.skipNote = valid.skipNote;

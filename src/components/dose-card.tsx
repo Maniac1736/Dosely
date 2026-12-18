@@ -247,14 +247,12 @@ const DISPLAY_UI: Record<DoseDisplayStatus, { color: ThemeColor; symbol: string 
   pending: { color: 'textSecondary', symbol: '○' },
 };
 
-/** "✓ Taken at 9:05 AM", "– Skipped", "! Missed" or "○ Pending": symbol and words, not just colour. */
+/** "✓ Taken", "– Skipped: forgot", "! Missed" or "○ Pending": symbol and words, not just colour. */
 function StatusLabel({ dose, display }: { dose: Dose; display: DoseDisplayStatus }) {
   const ui = DISPLAY_UI[display];
   const text =
     display === 'taken'
-      ? dose.takenAt
-        ? `Taken at ${formatTime(dose.takenAt)}`
-        : 'Taken'
+      ? 'Taken'
       : display === 'skipped'
         ? skippedLabel(dose.skipReason, dose.skipNote)
         : display === 'missed'

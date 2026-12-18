@@ -93,8 +93,6 @@ export type Dose = {
   /** Local ISO date-time it is due, e.g. "2026-12-18T09:00:00". */
   scheduledAt: string;
   status: DoseStatus;
-  /** Local ISO date-time it was marked taken. Only set when status is 'taken'. */
-  takenAt?: string;
   /** Only set when status is 'skipped' and a reason was picked. */
   skipReason?: SkipReason;
   skipNote?: string;
