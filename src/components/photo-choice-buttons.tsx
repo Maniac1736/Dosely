@@ -32,11 +32,13 @@ export function PhotoChoiceButtons({
           onPress={() => onChoose(choice.source)}
           style={({ pressed }) => [
             styles.choice,
-            { backgroundColor: theme.tintSoft, borderColor: theme.tint },
+            { backgroundColor: theme.tintSoft, borderColor: theme.primary },
             (pressed || disabled) && styles.pressed,
           ]}>
-          <Icon name={choice.icon} size={40} color={theme.tint} />
-          <ThemedText type="defaultBold" themeColor="tint" style={styles.center}>
+          <View style={[styles.iconCircle, { backgroundColor: theme.primary }]}>
+            <Icon name={choice.icon} size={28} color={theme.onPrimary} />
+          </View>
+          <ThemedText type="item" themeColor="text" style={styles.center}>
             {choice.label}
           </ThemedText>
         </Pressable>
@@ -70,8 +72,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.two,
     padding: Spacing.three,
-    borderRadius: Radius.medium,
+    borderRadius: Radius.large,
     borderWidth: 1.5,
+    borderStyle: 'dashed',
+  },
+  iconCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   pressed: {
     opacity: 0.6,

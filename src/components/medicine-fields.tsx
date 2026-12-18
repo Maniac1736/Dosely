@@ -10,6 +10,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 import { BigButton } from './big-button';
 import { ChoiceButtons } from './choice-buttons';
+import { Chip } from './chip';
 import { FormError } from './form-error';
 import { RemovableChip } from './removable-chip';
 import { TextField } from './text-field';
@@ -81,8 +82,8 @@ export function MedicineFields({ draft, onChange, showProblem = true }: Medicine
         maxLength={40}
       />
 
-      <View style={[styles.group, { borderColor: theme.border }]}>
-        <ThemedText type="defaultBold">Times to take it</ThemedText>
+      <View style={[styles.group, { backgroundColor: theme.backgroundSelected }]}>
+        <ThemedText type="item">Times to take it</ThemedText>
         {draft.times.length === 0 ? (
           <ThemedText themeColor="textSecondary">No times added yet.</ThemedText>
         ) : (
@@ -96,13 +97,12 @@ export function MedicineFields({ draft, onChange, showProblem = true }: Medicine
         )}
         <View style={styles.quickTimes}>
           {COMMON_TIMES.filter((t) => !draft.times.includes(t)).map((time) => (
-            <View key={time} style={styles.quickTime}>
-              <BigButton
-                label={`+ ${timeLabel(time)}`}
-                variant="secondary"
-                onPress={() => addTime(time)}
-              />
-            </View>
+            <Chip
+              key={time}
+              label={`+ ${timeLabel(time)}`}
+              accessibilityLabel={`Add ${timeLabel(time)}`}
+              onPress={() => addTime(time)}
+            />
           ))}
         </View>
         <TextField
@@ -184,14 +184,10 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     padding: Spacing.three,
     borderRadius: Radius.large,
-    borderWidth: 1.5,
   },
   quickTimes: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.two,
-  },
-  quickTime: {
-    flexGrow: 1,
   },
 });

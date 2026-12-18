@@ -42,16 +42,16 @@ export function LastTimeCard({ problem }: { problem: string }) {
       }
       style={({ pressed }) => [
         styles.card,
-        { backgroundColor: theme.backgroundElement, borderColor: theme.border, borderLeftColor: theme.tint },
+        { backgroundColor: theme.tintSoft, borderColor: theme.primary },
         pressed && styles.pressed,
       ]}>
       <View style={styles.titleRow}>
-        <Icon name="history" size={26} color={theme.tint} />
-        <ThemedText type="defaultBold" style={styles.flex}>
+        <Icon name="history" size={22} color={theme.onTintSoft} />
+        <ThemedText type="item" style={styles.flex}>
           Last time you had this
         </ThemedText>
-        <ThemedText type="smallBold" themeColor="tint">
-          Open
+        <ThemedText type="smallBold" themeColor="onTintSoft">
+          Open ›
         </ThemedText>
       </View>
       {sentences.map((sentence) => (
@@ -74,9 +74,8 @@ const styles = StyleSheet.create({
   card: {
     gap: Spacing.two,
     padding: Spacing.three,
-    borderRadius: Radius.medium,
-    borderWidth: 1,
-    borderLeftWidth: 6,
+    borderRadius: Radius.large,
+    borderWidth: 1.5,
   },
   titleRow: {
     flexDirection: 'row',

@@ -245,14 +245,14 @@ const styles = StyleSheet.create({
   large: {
     width: '100%',
     height: 360,
-    borderRadius: Radius.medium,
+    borderRadius: Radius.large,
     borderWidth: 1.5,
     overflow: 'hidden',
   },
   thumb: {
     width: 132,
     height: 176,
-    borderRadius: Radius.medium,
+    borderRadius: Radius.large,
     borderWidth: 1.5,
     overflow: 'hidden',
   },

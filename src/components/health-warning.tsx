@@ -4,7 +4,8 @@ import { Radius, Spacing } from '@/constants/theme';
 import { healthMatchLine, type HealthMatch } from '@/data/health-warnings';
 import { useTheme } from '@/hooks/use-theme';
 
-import { BigButton } from './big-button';
+import { Button } from './button';
+import { Card } from './card';
 import { Icon } from './icon';
 import { ThemedText } from './themed-text';
 
@@ -25,26 +26,26 @@ export function HealthWarningPanel({ warnings, saving, onGoBack, onSaveAnyway }:
   const theme = useTheme();
 
   return (
-    <View
-      accessibilityRole="alert"
-      style={[styles.panel, { backgroundColor: theme.warningSoft, borderColor: theme.warning }]}>
-      <View style={styles.titleRow}>
-        <Icon name="warning" size={32} color={theme.warning} />
-        <ThemedText type="subtitle" style={styles.flex}>
-          Check before saving
-        </ThemedText>
-      </View>
-      {warnings.map(({ medicineName, matches }) => (
-        <View key={medicineName} style={styles.item}>
-          {warnings.length > 1 ? <ThemedText type="defaultBold">{medicineName}</ThemedText> : null}
-          {matches.map((match) => (
-            <ThemedText key={`${match.kind}-${match.label}`}>{healthMatchLine(match)}</ThemedText>
-          ))}
+    <View accessibilityRole="alert">
+      <Card tone="warning" style={styles.panel}>
+        <View style={styles.titleRow}>
+          <Icon name="warning" size={28} color={theme.warning} />
+          <ThemedText type="section" style={styles.flex}>
+            Check before saving
+          </ThemedText>
         </View>
-      ))}
-      <ThemedText type="defaultBold">Check with your doctor before taking this.</ThemedText>
-      <BigButton label="Go back" disabled={saving} onPress={onGoBack} />
-      <BigButton label="Save anyway" variant="secondary" loading={saving} onPress={onSaveAnyway} />
+        {warnings.map(({ medicineName, matches }) => (
+          <View key={medicineName} style={styles.item}>
+            {warnings.length > 1 ? <ThemedText type="defaultBold">{medicineName}</ThemedText> : null}
+            {matches.map((match) => (
+              <ThemedText key={`${match.kind}-${match.label}`}>{healthMatchLine(match)}</ThemedText>
+            ))}
+          </View>
+        ))}
+        <ThemedText type="defaultBold">Check with your doctor before taking this.</ThemedText>
+        <Button label="Go back" disabled={saving} onPress={onGoBack} />
+        <Button label="Save anyway" variant="secondary" loading={saving} onPress={onSaveAnyway} />
+      </Card>
     </View>
   );
 }
@@ -60,20 +61,19 @@ export function MedicineWarningBadge({ matches }: { matches: HealthMatch[] }) {
     <View
       accessible
       accessibilityLabel={`Warning: ${label.toLowerCase()}, matches ${names}`}
-      style={[styles.badge, { backgroundColor: theme.warningSoft, borderColor: theme.warning }]}>
-      <Icon name="warning" size={18} color={theme.warning} />
-      <ThemedText type="smallBold">{label}</ThemedText>
+      style={[styles.badge, { backgroundColor: theme.warningSoft }]}>
+      <Icon name="warning" size={16} color={theme.warning} />
+      <ThemedText type="smallBold" themeColor="warningText">
+        ! {label}
+      </ThemedText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   panel: {
-    gap: Spacing.three,
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    borderWidth: 1,
-    borderLeftWidth: 6,
+    gap: Spacing.twoHalf,
+    padding: Spacing.gutter,
   },
   titleRow: {
     flexDirection: 'row',
@@ -91,10 +91,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.one,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.half,
-    borderRadius: Radius.small,
-    borderWidth: 1,
-    borderLeftWidth: 4,
+    paddingHorizontal: Spacing.twoHalf,
+    paddingVertical: Spacing.one,
+    borderRadius: Radius.pill,
   },
 });

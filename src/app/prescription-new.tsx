@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
+import { Card } from '@/components/card';
 import { FormError } from '@/components/form-error';
 import { LastTimeCard } from '@/components/last-time-card';
 import { HealthWarningPanel, type MedicineWarning } from '@/components/health-warning';
@@ -170,6 +171,7 @@ export default function NewPrescriptionScreen() {
     <Screen
       title="Add prescription"
       subtitle={`Step ${step} of 3: ${STEP_TITLES[step]}`}
+      header={<StepBar step={step} />}
       back={{
         label: BACK_LABELS[step],
         onPress: step === 1 ? close : () => goTo(step === 3 ? 2 : 1),
@@ -325,12 +327,10 @@ function MedicineCard({
   onChange: (draft: MedicineDraft) => void;
   onRemove: () => void;
 }) {
-  const theme = useTheme();
-
   return (
-    <View style={[styles.card, { borderColor: theme.border, backgroundColor: theme.background }]}>
+    <Card style={styles.card}>
       <View style={styles.cardHeader}>
-        <ThemedText type="subtitle" accessibilityRole="header" style={styles.flex}>
+        <ThemedText type="cardName" accessibilityRole="header" style={styles.flex}>
           {draft.name.trim() || `Medicine ${number}`}
         </ThemedText>
         {canRemove ? (
@@ -346,6 +346,24 @@ function MedicineCard({
         ) : null}
       </View>
       <MedicineFields draft={draft} onChange={onChange} showProblem={false} />
+    </Card>
+  );
+}
+
+/** Three short bars in the header: filled up to the current step. */
+function StepBar({ step }: { step: Step }) {
+  const theme = useTheme();
+  return (
+    <View style={styles.steps} importantForAccessibility="no-hide-descendants">
+      {([1, 2, 3] as const).map((n) => (
+        <View
+          key={n}
+          style={[
+            styles.stepBar,
+            { backgroundColor: n <= step ? theme.headerAccent : theme.ringTrack },
+          ]}
+        />
+      ))}
     </View>
   );
 }
@@ -366,9 +384,17 @@ const styles = StyleSheet.create({
   },
   card: {
     gap: Spacing.three,
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    borderWidth: 1.5,
+    padding: Spacing.gutter,
+  },
+  steps: {
+    flexDirection: 'row',
+    gap: Spacing.one + 2,
+    marginTop: Spacing.twoHalf,
+  },
+  stepBar: {
+    flex: 1,
+    height: 6,
+    borderRadius: Radius.pill,
   },
   cardHeader: {
     flexDirection: 'row',
