@@ -3,18 +3,19 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
+import { Card } from '@/components/card';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormError } from '@/components/form-error';
 import { RemovableChip } from '@/components/removable-chip';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { dataErrorMessage } from '@/data/firebase-errors';
 import { hasSameText, MAX_HEALTH_ITEMS, saveProfile } from '@/data/profile-actions';
 import { profileChanges, type ProfileFields } from '@/data/profile-changes';
 import type { FlaggedMedicineNote } from '@/data/types';
-import { useTheme } from '@/hooks/use-theme';
 
 function close() {
   if (router.canGoBack()) router.back();
@@ -26,7 +27,6 @@ function close() {
  * Save shows what changed and asks first; leaving with unsaved changes asks to discard them.
  */
 export default function ProfileEditScreen() {
-  const theme = useTheme();
   const me = useCurrentUser();
   // The profile as it was when editing started, to see what changed.
   const [initial] = useState<ProfileFields>(() => ({
@@ -197,8 +197,6 @@ export default function ProfileEditScreen() {
   const summary =
     prepared && typeof prepared !== 'string' ? profileChanges(initial, prepared) : [];
 
-  const groupStyle = [styles.group, { borderColor: theme.border }];
-
   return (
     <Screen
       title="Edit profile"
@@ -206,13 +204,16 @@ export default function ProfileEditScreen() {
       // Shown at the top, where it is seen even after pressing back from further down.
       header={
         asking === 'discard' ? (
-          <View
-            style={[styles.panel, { backgroundColor: theme.dangerSoft, borderColor: theme.danger }]}
-            accessibilityLiveRegion="polite">
-            <ThemedText type="defaultBold">Discard changes?</ThemedText>
-            <ThemedText>Your changes to your profile will not be saved.</ThemedText>
-            <BigButton label="Discard" variant="danger" onPress={discard} />
-            <BigButton label="Keep editing" variant="secondary" onPress={keepEditing} />
+          <View style={styles.headerDialog}>
+            <ConfirmDialog
+              question="Discard changes?"
+              detail="Your changes to your profile will not be saved."
+              confirmLabel="Discard"
+              cancelLabel="Keep editing"
+              tone="danger"
+              onConfirm={discard}
+              onCancel={keepEditing}
+            />
           </View>
         ) : null
       }>
@@ -225,8 +226,8 @@ export default function ProfileEditScreen() {
         maxLength={60}
       />
 
-      <View style={groupStyle}>
-        <ThemedText type="subtitle" accessibilityRole="header">
+      <Card style={styles.group}>
+        <ThemedText type="section" accessibilityRole="header">
           Allergies
         </ThemedText>
         {allergies.length === 0 ? (
@@ -256,10 +257,10 @@ export default function ProfileEditScreen() {
         />
         <BigButton label="Add allergy" variant="secondary" onPress={addAllergy} />
         <FormError message={allergyError} />
-      </View>
+      </Card>
 
-      <View style={groupStyle}>
-        <ThemedText type="subtitle" accessibilityRole="header">
+      <Card style={styles.group}>
+        <ThemedText type="section" accessibilityRole="header">
           Flagged medicines
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
@@ -301,28 +302,21 @@ export default function ProfileEditScreen() {
         />
         <BigButton label="Add flagged medicine" variant="secondary" onPress={addFlagged} />
         <FormError message={flagError} />
-      </View>
+      </Card>
 
       <FormError message={error} />
       {asking === 'save' ? (
-        <View
-          style={[
-            styles.panel,
-            { backgroundColor: theme.tintSoft, borderColor: theme.tint, borderLeftColor: theme.tint },
-          ]}
-          accessibilityLiveRegion="polite">
-          <ThemedText type="defaultBold">Save changes to your profile?</ThemedText>
+        <ConfirmDialog
+          question="Save changes to your profile?"
+          confirmLabel="Save"
+          cancelLabel="Go back"
+          loading={saving}
+          onConfirm={confirmSave}
+          onCancel={() => setAsking(null)}>
           {summary.map((line) => (
             <ThemedText key={line}>{line}</ThemedText>
           ))}
-          <BigButton label="Save" loading={saving} onPress={confirmSave} />
-          <BigButton
-            label="Go back"
-            variant="secondary"
-            disabled={saving}
-            onPress={() => setAsking(null)}
-          />
-        </View>
+        </ConfirmDialog>
       ) : (
         <>
           <BigButton label="Save" onPress={save} />
@@ -334,17 +328,11 @@ export default function ProfileEditScreen() {
 }
 
 const styles = StyleSheet.create({
-  panel: {
-    gap: Spacing.two,
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    borderWidth: 1,
-    borderLeftWidth: 6,
+  headerDialog: {
+    marginTop: Spacing.three,
   },
   group: {
-    gap: Spacing.two,
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    borderWidth: 1,
+    gap: Spacing.twoHalf,
+    padding: Spacing.gutter,
   },
 });
