@@ -3,19 +3,20 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
+import { Button } from '@/components/button';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormError } from '@/components/form-error';
 import { HealthWarningPanel, type MedicineWarning } from '@/components/health-warning';
 import { MedicineFields } from '@/components/medicine-fields';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
 import { findHealthMatches } from '@/data/health-warnings';
 import { draftFromMedicine, validateMedicineDraft } from '@/data/medicine-draft';
 import type { Medicine } from '@/data/types';
-import { useTheme } from '@/hooks/use-theme';
 
 function close() {
   if (router.canGoBack()) router.back();
@@ -51,7 +52,6 @@ export default function MedicineFormScreen() {
 }
 
 function EditMedicineForm({ medicine }: { medicine: Medicine }) {
-  const theme = useTheme();
   const me = useCurrentUser();
   const { saveMedicine, deleteMedicine } = useFamilyData();
   const [draft, setDraft] = useState(() => draftFromMedicine(medicine));
@@ -128,44 +128,34 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
         </>
       )}
 
-      <View style={[styles.group, { borderColor: theme.border }]}>
-        {confirmingDelete ? (
-          <>
-            <ThemedText type="defaultBold">
-              Delete {medicine.name} and its dose history? This cannot be undone.
-            </ThemedText>
-            <BigButton
-              label="Yes, delete"
-              variant="danger"
-              loading={deleting}
-              disabled={saving}
-              onPress={remove}
-            />
-            <BigButton
-              label="Keep it"
-              variant="secondary"
-              disabled={busy}
-              onPress={() => setConfirmingDelete(false)}
-            />
-          </>
-        ) : (
-          <BigButton
+      {confirmingDelete ? (
+        <ConfirmDialog
+          question={`Delete ${medicine.name} and its dose history?`}
+          detail="This cannot be undone."
+          confirmLabel="Yes, delete"
+          cancelLabel="Keep it"
+          tone="danger"
+          loading={deleting}
+          disabled={saving}
+          onConfirm={remove}
+          onCancel={() => setConfirmingDelete(false)}
+        />
+      ) : (
+        <View style={styles.danger}>
+          <Button
             label="Delete medicine"
             variant="danger"
             disabled={busy}
             onPress={() => setConfirmingDelete(true)}
           />
-        )}
-      </View>
+        </View>
+      )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  group: {
-    gap: Spacing.two,
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    borderWidth: 1,
+  danger: {
+    marginTop: Spacing.four,
   },
 });
