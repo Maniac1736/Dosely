@@ -22,6 +22,11 @@ const ICONS = {
   camera: { ios: 'camera', android: 'photo_camera', web: 'photo_camera' },
   photo: { ios: 'photo', android: 'image', web: 'image' },
   personAdd: { ios: 'person.badge.plus', android: 'person_add', web: 'person_add' },
+  bell: { ios: 'bell.fill', android: 'notifications', web: 'notifications' },
+  settings: { ios: 'gearshape', android: 'settings', web: 'settings' },
+  textSize: { ios: 'textformat.size', android: 'format_size', web: 'format_size' },
+  timer: { ios: 'timer', android: 'timer', web: 'timer' },
+  palette: { ios: 'paintpalette', android: 'palette', web: 'palette' },
 } as const;
 
 export type IconName = keyof typeof ICONS;

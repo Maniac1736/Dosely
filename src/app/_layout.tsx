@@ -6,7 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SessionOverlay } from '@/components/session-overlay';
 import { Colors } from '@/constants/theme';
 import { FamilyDataProvider } from '@/data/family-data';
-import { PreferencesProvider } from '@/data/preferences';
+import { PreferencesProvider, usePreferences } from '@/data/preferences';
 import { SessionProvider, useSession } from '@/data/session';
 import { useResolvedScheme } from '@/hooks/use-theme';
 
@@ -52,13 +52,18 @@ function ThemedRoot() {
 
 /**
  * Shows only the screens that fit the login state (protected routes):
- * logged out → Log in / Sign up; logged in without a family → Create or Join;
- * logged in with a family → the tabs. While loading, the overlay covers everything.
+ * first launch → the intro; logged out → Log in / Sign up; logged in without a family →
+ * Create or Join; logged in with a family → the tabs. While loading, the overlay covers
+ * everything.
  */
 function RootNavigator() {
   const { user, profile, status } = useSession();
+  const preferences = usePreferences();
   const loggedIn = user !== null;
   const inFamily = loggedIn && Boolean(profile?.familyId) && status !== 'needsFamily';
+  // The intro is listed before Log in, so it comes first until it has been seen. It stays
+  // available while "seen" is false, so Settings can open it again.
+  const showIntro = preferences.loaded && !preferences.introSeen;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -71,7 +76,10 @@ function RootNavigator() {
       <Stack.Protected guard={loggedIn && !inFamily}>
         <Stack.Screen name="family-setup" />
       </Stack.Protected>
-      <Stack.Protected guard={!loggedIn}>
+      <Stack.Protected guard={showIntro}>
+        <Stack.Screen name="intro" />
+      </Stack.Protected>
+      <Stack.Protected guard={!loggedIn && !showIntro}>
         <Stack.Screen name="sign-in" />
         <Stack.Screen name="sign-up" />
       </Stack.Protected>
