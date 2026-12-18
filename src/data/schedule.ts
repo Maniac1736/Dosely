@@ -73,3 +73,35 @@ export function courseDoses(medicine: Medicine, logs: LogIndex, untilDate: strin
 export function isoDateOf(now: number): string {
   return toLocalIsoDate(new Date(now));
 }
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * Reads a typed time as "HH:MM", or null if it is not a time. Accepts "9", "9:30",
+ * "0930", "21:00", "9 pm" and "9:30am".
+ */
+export function parseTimeInput(text: string): string | null {
+  const match = text
+    .trim()
+    .toLowerCase()
+    .replace(/[\s.]/g, '')
+    .match(/^(\d{1,2})(?::?(\d{2}))?(am|pm|a|p)?$/);
+  if (!match) return null;
+  let hours = Number(match[1]);
+  const minutes = match[2] ? Number(match[2]) : 0;
+  const half = match[3];
+  if (minutes > 59) return null;
+  if (half) {
+    if (hours < 1 || hours > 12) return null;
+    if (half.startsWith('p') && hours !== 12) hours += 12;
+    if (half.startsWith('a') && hours === 12) hours = 0;
+  } else if (hours > 23) {
+    return null;
+  }
+  return `${pad(hours)}:${pad(minutes)}`;
+}
+
+/** True for a real calendar date written as "YYYY-MM-DD" (so not "2026-02-30"). */
+export function isValidIsoDate(text: string): boolean {
+  return DATE_PATTERN.test(text) && addDays(text, 0) === text;
+}
