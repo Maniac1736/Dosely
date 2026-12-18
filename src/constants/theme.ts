@@ -22,6 +22,8 @@ export const Colors = {
     successSoft: '#DCFCE7',
     warning: '#B45309',
     warningSoft: '#FEF3C7',
+    danger: '#B91C1C',
+    dangerSoft: '#FEE2E2',
   },
   dark: {
     text: '#EAF4F3',
@@ -37,6 +39,8 @@ export const Colors = {
     successSoft: '#143A24',
     warning: '#FBBF24',
     warningSoft: '#3F2E0A',
+    danger: '#F87171',
+    dangerSoft: '#3D1717',
   },
 } as const;
 
