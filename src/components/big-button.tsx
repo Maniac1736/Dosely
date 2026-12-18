@@ -8,7 +8,7 @@ import { ThemedText } from './themed-text';
 type BigButtonProps = {
   label: string;
   onPress: () => void;
-  /** primary: filled peach. secondary: outlined. danger: outlined red, for Log out. */
+  /** primary: filled neel. secondary: outlined. danger: outlined red, for Log out. */
   variant?: 'primary' | 'secondary' | 'danger';
   /** Shows a spinner and ignores taps while something is saving. */
   loading?: boolean;
