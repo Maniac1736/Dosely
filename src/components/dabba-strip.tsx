@@ -153,7 +153,81 @@ function StackedCompartment({ compartment }: { compartment: Compartment }) {
   );
 }
 
+/**
+ * The small dabba on a Family row: a thin haldi lid over three cells, each with its
+ * symbol and time of day. The row's own accessibility label already says the status.
+ */
+export function DabbaMini({ doses, now, graceMinutes }: Omit<DabbaStripProps, 'lid'>) {
+  const theme = useTheme();
+  const scale = useFontScale();
+  const { width } = useWindowDimensions();
+  const compartments = dabbaCompartments(doses, now, graceMinutes);
+  // Width of one cell on a Family row (screen padding, list border, status edge, row
+  // padding). When "Afternoon" would not fit, cells show the time-of-day icon instead.
+  const cell = (Math.min(width, MaxContentWidth) - 2 * Spacing.three - 2 - StatusEdge - 2 * Spacing.three - 2) / 3;
+  const iconsOnly = cell < 84 * scale;
+  return (
+    <View
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={[styles.mini, { borderColor: theme.border, borderTopColor: theme.haldi }]}>
+      {compartments.map((c, i) => (
+        <MiniCell key={c.section} compartment={c} first={i === 0} iconsOnly={iconsOnly} />
+      ))}
+    </View>
+  );
+}
+
+function MiniCell({
+  compartment,
+  first,
+  iconsOnly,
+}: {
+  compartment: Compartment;
+  first: boolean;
+  iconsOnly: boolean;
+}) {
+  const theme = useTheme();
+  const { colors } = useCompartmentStyle(compartment.state);
+  return (
+    <View
+      style={[
+        styles.miniCell,
+        {
+          backgroundColor:
+            colors.fill === 'background' ? theme.backgroundElement : theme[colors.fill],
+          borderLeftColor: theme.border,
+          borderLeftWidth: first ? 0 : 1,
+        },
+      ]}>
+      <ThemedText type="smallBold" themeColor={colors.text}>
+        {COMPARTMENT_SYMBOL[compartment.state]}
+      </ThemedText>
+      {iconsOnly ? (
+        <Icon name={SECTION_ICONS[compartment.section]} size={22} color={theme.textSecondary} />
+      ) : (
+        <ThemedText type="small" themeColor={compartment.state === 'empty' ? 'textSecondary' : 'text'}>
+          {compartment.section}
+        </ThemedText>
+      )}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  mini: {
+    flexDirection: 'row',
+    borderRadius: Radius.small,
+    borderWidth: 1,
+    borderTopWidth: 5,
+    overflow: 'hidden',
+  },
+  miniCell: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: Spacing.one,
+  },
   box: {
     borderRadius: Radius.box,
     borderWidth: 1,

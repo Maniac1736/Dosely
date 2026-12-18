@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { DabbaStrip } from '@/components/dabba-strip';
 import { DoseSections } from '@/components/dose-sections';
 import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
@@ -8,7 +9,8 @@ import { MEMBER_STATUS_UI, StatusMark } from '@/components/status-mark';
 import { ThemedText } from '@/components/themed-text';
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
-import { memberDayLine, summarizeMemberDay } from '@/data/dose-status';
+import { dabbaAnswer } from '@/data/dabba';
+import { summarizeMemberDay } from '@/data/dose-status';
 import { useFamilyData } from '@/data/family-data';
 import { formatToday } from '@/data/format';
 import { memberLabel } from '@/data/member-names';
@@ -45,6 +47,8 @@ export default function MemberDayScreen() {
   const label = memberLabel(member, nicknames);
   const summary = summarizeMemberDay(memberDoses, now, member.graceMinutes);
   const ui = MEMBER_STATUS_UI[summary.status];
+  const isMe = member.uid === me.uid;
+  const answer = dabbaAnswer(memberDoses, now, member.graceMinutes, isMe ? null : label.title);
 
   return (
     <Screen
@@ -66,7 +70,7 @@ export default function MemberDayScreen() {
         </View>
       }
       headerRight={
-        member.uid === me.uid ? (
+        isMe ? (
           <HeaderLink
             label="Edit in Profile tab"
             accessibilityLabel="Edit your profile in the Profile tab"
@@ -85,8 +89,21 @@ export default function MemberDayScreen() {
             }
           />
         )
-      }
-      subtitle={`${formatToday(new Date(now))} · ${memberDayLine(summary)}`}>
+      }>
+      <View style={styles.answer} accessibilityLiveRegion="polite">
+        <ThemedText type="answer" themeColor={answer.tone === 'missed' ? 'dangerText' : 'text'}>
+          {answer.headline}
+        </ThemedText>
+        {answer.next ? <ThemedText type="defaultBold">{answer.next}</ThemedText> : null}
+      </View>
+
+      <DabbaStrip
+        doses={memberDoses}
+        now={now}
+        graceMinutes={member.graceMinutes}
+        lid={formatToday(new Date(now))}
+      />
+
       <DoseSections
         doses={memberDoses}
         now={now}
@@ -130,6 +147,9 @@ function HeaderLink({
 }
 
 const styles = StyleSheet.create({
+  answer: {
+    gap: Spacing.one,
+  },
   titleBlock: {
     gap: Spacing.half,
   },

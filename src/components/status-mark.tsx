@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { ThemeColor } from '@/constants/theme';
+import { FontFamilies, type ThemeColor } from '@/constants/theme';
 import type { MemberDoseStatus } from '@/data/dose-status';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -18,7 +18,7 @@ export const MEMBER_STATUS_UI: Record<
 > = {
   missed: { color: 'danger', textColor: 'dangerText', symbol: '!', label: 'Dose not taken' },
   done: { color: 'success', textColor: 'successText', symbol: '✓', label: 'All due doses taken' },
-  none: { color: 'textSecondary', textColor: 'textSecondary', symbol: '–', label: 'Nothing due yet' },
+  none: { color: 'neutral', textColor: 'text', symbol: '–', label: 'Nothing due yet' },
 };
 
 /** A small filled circle with ✓, ! or –, coloured by status. */
@@ -50,7 +50,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   symbol: {
-    fontWeight: 800,
+    fontFamily: FontFamilies.body700,
+    fontWeight: 'normal',
     textAlign: 'center',
   },
 });
