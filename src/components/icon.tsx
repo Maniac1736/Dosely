@@ -27,6 +27,7 @@ const ICONS = {
   textSize: { ios: 'textformat.size', android: 'format_size', web: 'format_size' },
   timer: { ios: 'timer', android: 'timer', web: 'timer' },
   palette: { ios: 'paintpalette', android: 'palette', web: 'palette' },
+  add: { ios: 'plus', android: 'add', web: 'add' },
 } as const;
 
 export type IconName = keyof typeof ICONS;

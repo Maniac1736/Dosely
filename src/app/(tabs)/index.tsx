@@ -1,20 +1,25 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { BigButton } from '@/components/big-button';
-import { DabbaStrip } from '@/components/dabba-strip';
-import { DoseSections } from '@/components/dose-sections';
+import { Button } from '@/components/button';
+import { Card } from '@/components/card';
+import { DoseTimeline } from '@/components/dose-timeline';
+import { EmptyState } from '@/components/empty-state';
 import { FlagSuggestions } from '@/components/flag-suggestions';
+import { FormError } from '@/components/form-error';
 import { MedicineWarningBadge } from '@/components/health-warning';
+import { AllDoneCard, NeedsActionCard } from '@/components/needs-action-card';
 import { OutcomeForm } from '@/components/outcome';
-import { Icon } from '@/components/icon';
+import { ProgressRing } from '@/components/progress-ring';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { timelineStatus } from '@/components/timeline-item';
+import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
-import { dabbaAnswer } from '@/data/dabba';
 import { groupIntoEpisodes } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
+import { dataErrorMessage } from '@/data/firebase-errors';
 import { formatDay, formatTime, formatToday, withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
 import { askOutcomeOnToday } from '@/data/outcomes';
@@ -33,15 +38,15 @@ function greeting(now: number): string {
 }
 
 /**
- * The current user's own doses for today, with Taken / Skip / Undo, and their medicines.
- * The answer to "Have I taken my medicine?" is the biggest thing on the screen, with the
- * day's dabba under it.
+ * The current user's own doses for today. The header answers "how am I doing?" with a
+ * progress ring; a dark card overlapping it shows the most urgent dose while one is missed
+ * or due; the rest of the day is a timeline. Then my medicines.
  */
 export default function TodayScreen() {
-  const theme = useTheme();
   const now = useNow();
   const me = useCurrentUser();
-  const { medicines, prescriptions, logs, loaded, error } = useFamilyData();
+  const { medicines, prescriptions, logs, loaded, error, setDoseStatus } = useFamilyData();
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const today = isoDateOf(now);
   const myDoses = memberDosesOn(medicines, logs, me.uid, today);
@@ -68,15 +73,10 @@ export default function TodayScreen() {
   const firstName = me.name.trim().split(/\s+/)[0];
   const hello = firstName ? `${greeting(now)}, ${firstName}` : greeting(now);
   const date = formatToday(new Date(now));
-  const header = (
-    <ThemedText type="defaultBold" themeColor="textSecondary" accessibilityRole="header">
-      {hello}
-    </ThemedText>
-  );
 
   if (error || !loaded) {
     return (
-      <Screen title="Today" titleNode={header} subtitle={date}>
+      <Screen title={hello} kicker={date}>
         <ThemedText themeColor={error ? 'dangerText' : 'textSecondary'}>
           {error ?? 'Loading your medicines…'}
         </ThemedText>
@@ -86,66 +86,85 @@ export default function TodayScreen() {
 
   if (current.length === 0 && myDoses.length === 0) {
     return (
-      <Screen title="Today" titleNode={header} subtitle={date}>
+      <Screen title={hello} kicker={date}>
         {outcomeCards}
-        <View
-          style={[styles.empty, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
-          <Icon name="pill" size={40} color={theme.tint} />
-          <ThemedText type="subtitle">Nothing in your dabba yet.</ThemedText>
-          <ThemedText themeColor="textSecondary">
-            Add a prescription when the doctor gives you one, then each medicine and its
-            times. Your doses for each day will show up here.
-          </ThemedText>
-          <View style={styles.emptyButton}>
-            <BigButton label="Add prescription" onPress={addPrescription} />
-          </View>
-        </View>
+        <EmptyState
+          icon="pill"
+          title="Nothing in your dabba yet"
+          body="Add a prescription when the doctor gives you one, then each medicine and its times. Your doses for each day will show up here."
+          action={{ label: 'Add prescription', onPress: addPrescription }}
+        />
       </Screen>
     );
   }
 
-  const answer = dabbaAnswer(myDoses, now, me.graceMinutes, null);
+  const sorted = [...myDoses].sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
+  const statuses = sorted.map((d) => timelineStatus(d, now, me.graceMinutes));
+  // Missed first, earliest first, then anything due now.
+  const needsAction = [
+    ...sorted.filter((_, i) => statuses[i] === 'missed'),
+    ...sorted.filter((_, i) => statuses[i] === 'due'),
+  ];
+  const urgent = needsAction[0];
+  const taken = sorted.filter((d) => d.status === 'taken').length;
+  const allSettled = sorted.length > 0 && sorted.every((d) => d.status !== 'pending');
+  const rest = urgent ? sorted.filter((d) => d.id !== urgent.id) : sorted;
+
+  const overlap = urgent ? (
+    <NeedsActionCard
+      key={urgent.id}
+      dose={urgent}
+      kind={statuses[sorted.indexOf(urgent)] === 'missed' ? 'missed' : 'due'}
+      more={needsAction.length - 1}
+      onChangeStatus={(status, skip) => {
+        setActionError(null);
+        setDoseStatus(urgent, status, skip).catch((e) => setActionError(dataErrorMessage(e)));
+      }}
+    />
+  ) : allSettled ? (
+    <AllDoneCard taken={taken} total={sorted.length} />
+  ) : undefined;
 
   return (
-    <Screen title="Today" titleNode={header}>
-      <View style={styles.answer} accessibilityLiveRegion="polite">
-        <ThemedText
-          type="title"
-          themeColor={answer.tone === 'missed' ? 'dangerText' : 'text'}
-          accessibilityRole="header">
-          {answer.headline}
-        </ThemedText>
-        {answer.next ? <ThemedText type="subtitle">{answer.next}</ThemedText> : null}
-      </View>
-
-      <DabbaStrip doses={myDoses} now={now} graceMinutes={me.graceMinutes} lid={date} />
+    <Screen
+      title={hello}
+      kicker={date}
+      headerRight={
+        sorted.length > 0 ? <ProgressRing value={taken} total={sorted.length} caption="taken" /> : null
+      }
+      overlap={overlap}>
+      <FormError message={actionError} />
 
       {outcomeCards}
 
       <FlagSuggestions />
 
-      <View style={styles.doses}>
-        <DoseSections
-          doses={myDoses}
-          now={now}
-          graceMinutes={me.graceMinutes}
-          emptyText="No doses due today."
-        />
-      </View>
+      {rest.length > 0 || sorted.length === 0 ? (
+        <View style={styles.section}>
+          <ThemedText type="section" accessibilityRole="header">
+            {urgent ? 'Rest of today' : "Today's doses"}
+          </ThemedText>
+          <DoseTimeline
+            doses={rest}
+            now={now}
+            graceMinutes={me.graceMinutes}
+            emptyText="No doses due today."
+          />
+        </View>
+      ) : null}
 
-      <BigButton label="+ Add prescription" variant="secondary" onPress={addPrescription} />
+      <Button label="Add prescription" icon="add" variant="secondary" onPress={addPrescription} />
 
       {current.length > 0 ? (
         <View style={styles.section}>
-          <ThemedText type="subtitle" accessibilityRole="header">
+          <ThemedText type="section" accessibilityRole="header">
             Your medicines
           </ThemedText>
-          <View
-            style={[styles.list, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
+          <Card style={styles.list}>
             {current.map((medicine, i) => (
               <MedicineRow key={medicine.id} medicine={medicine} today={today} first={i === 0} />
             ))}
-          </View>
+          </Card>
         </View>
       ) : null}
     </Screen>
@@ -189,7 +208,7 @@ function MedicineRow({
         pressed && { backgroundColor: theme.backgroundSelected },
       ]}>
       <View style={styles.rowText}>
-        <ThemedText type="defaultBold">{medicine.name}</ThemedText>
+        <ThemedText type="item">{medicine.name}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {dose}
         </ThemedText>
@@ -211,31 +230,14 @@ function MedicineRow({
 }
 
 const styles = StyleSheet.create({
-  empty: {
-    alignItems: 'flex-start',
-    gap: Spacing.two,
-    padding: Spacing.four,
-    borderRadius: Radius.large,
-    borderWidth: 1,
-  },
-  answer: {
-    gap: Spacing.one,
-  },
-  doses: {
+  section: {
+    gap: Spacing.twoHalf,
     marginTop: Spacing.two,
   },
   list: {
-    borderRadius: Radius.medium,
-    borderWidth: 1,
+    padding: 0,
+    gap: 0,
     overflow: 'hidden',
-  },
-  emptyButton: {
-    alignSelf: 'stretch',
-    marginTop: Spacing.two,
-  },
-  section: {
-    gap: Spacing.two,
-    marginTop: Spacing.three,
   },
   row: {
     flexDirection: 'row',
