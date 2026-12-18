@@ -4,6 +4,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { SessionOverlay } from '@/components/session-overlay';
 import { Colors } from '@/constants/theme';
+import { FamilyDataProvider } from '@/data/family-data';
 import { SessionProvider, useSession } from '@/data/session';
 
 export default function RootLayout() {
@@ -26,8 +27,10 @@ export default function RootLayout() {
       }}>
       <GestureHandlerRootView style={styles.root}>
         <SessionProvider>
-          <RootNavigator />
-          <SessionOverlay />
+          <FamilyDataProvider>
+            <RootNavigator />
+            <SessionOverlay />
+          </FamilyDataProvider>
         </SessionProvider>
       </GestureHandlerRootView>
     </ThemeProvider>

@@ -1,6 +1,14 @@
-import type { DocumentSnapshot } from 'firebase/firestore';
+import { Timestamp, type DocumentSnapshot, type QueryDocumentSnapshot } from 'firebase/firestore';
 
-import type { Family, FlaggedMedicineNote, UserProfile } from './types';
+import { DATE_PATTERN, TIME_PATTERN } from './schedule';
+import type {
+  DoseLogEntry,
+  Family,
+  FlaggedMedicineNote,
+  Medicine,
+  UserProfile,
+  WithFood,
+} from './types';
 
 // Firestore data is not typed, so every field is checked and given a safe default.
 
@@ -44,4 +52,58 @@ export function toFamily(snap: DocumentSnapshot): Family | null {
     memberUids: strings(data.memberUids),
     createdBy: str(data.createdBy),
   };
+}
+
+const WITH_FOOD: WithFood[] = ['before', 'after', 'with', 'any'];
+
+function millis(value: unknown): number | null {
+  return value instanceof Timestamp ? value.toMillis() : null;
+}
+
+// Server times not yet confirmed (just written on this phone) are read as an estimate.
+const ESTIMATE = { serverTimestamps: 'estimate' } as const;
+
+/** families/{id}/medicines/{id}, or null if it is missing something it needs. */
+export function toMedicine(snap: QueryDocumentSnapshot): Medicine | null {
+  const data = snap.data(ESTIMATE);
+  const name = str(data.name).trim();
+  const startDate = str(data.startDate);
+  const times = [...new Set(strings(data.times).filter((t) => TIME_PATTERN.test(t)))].sort();
+  const days = data.durationDays;
+  if (!name || !DATE_PATTERN.test(startDate) || times.length === 0) return null;
+  return {
+    id: snap.id,
+    ownerUid: str(data.ownerUid),
+    name,
+    strength: str(data.strength),
+    times,
+    withFood: WITH_FOOD.find((w) => w === data.withFood) ?? 'any',
+    startDate,
+    durationDays: typeof days === 'number' && Number.isInteger(days) && days > 0 ? days : null,
+    problem: str(data.problem).trim(),
+    notes: str(data.notes),
+    createdAt: millis(data.createdAt),
+  };
+}
+
+/** families/{id}/doseLogs/{id}, or null if it is not a valid log. */
+export function toDoseLogEntry(snap: QueryDocumentSnapshot): DoseLogEntry | null {
+  const data = snap.data(ESTIMATE);
+  const status = data.status;
+  if (status !== 'taken' && status !== 'skipped') return null;
+  return {
+    id: snap.id,
+    ownerUid: str(data.ownerUid),
+    medicineId: str(data.medicineId),
+    date: str(data.date),
+    time: str(data.time),
+    status,
+    confirmedAt: millis(data.confirmedAt),
+  };
+}
+
+/** users/{uid}/nicknames/{otherUid} as [otherUid, nickname], or null if empty. */
+export function toNickname(snap: QueryDocumentSnapshot): [string, string] | null {
+  const nickname = str(snap.data().nickname).trim();
+  return nickname ? [snap.id, nickname] : null;
 }
