@@ -4,6 +4,7 @@ import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
 import { FormError } from '@/components/form-error';
+import { LastTimeCard } from '@/components/last-time-card';
 import { HealthWarningPanel, type MedicineWarning } from '@/components/health-warning';
 import { MedicineFields } from '@/components/medicine-fields';
 import { PhotoChoiceButtons, PreparingPhoto } from '@/components/photo-choice-buttons';
@@ -230,6 +231,7 @@ export default function NewPrescriptionScreen() {
             autoCapitalize="sentences"
             maxLength={80}
           />
+          <LastTimeCard problem={problem} />
           <TextField
             label="Doctor's name"
             hint="Optional"

@@ -72,6 +72,7 @@ function RootNavigator() {
         <Stack.Screen name="prescription-new" options={{ presentation: 'modal' }} />
         <Stack.Screen name="medicine-form" options={{ presentation: 'modal' }} />
         <Stack.Screen name="profile-edit" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="episode/[episodeId]" options={{ presentation: 'modal' }} />
         <Stack.Screen name="settings" />
       </Stack.Protected>
       <Stack.Protected guard={loggedIn && !inFamily}>
