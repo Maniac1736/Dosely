@@ -10,7 +10,9 @@ import { useCurrentUser } from '@/data/current-user';
 import { useDoses } from '@/data/dose-store';
 import { memberDayLine, summarizeMemberDay } from '@/data/dose-status';
 import { formatToday } from '@/data/format';
-import { dosesForMember, getMember } from '@/data/queries';
+import { dosesForMember } from '@/data/queries';
+import { sampleMemberIdFor } from '@/data/sample-slots';
+import { useSession } from '@/data/session';
 import { useNow } from '@/hooks/use-now';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -22,8 +24,10 @@ export default function MemberDayScreen() {
   const now = useNow();
   const me = useCurrentUser();
   const { doses } = useDoses();
+  const { family, members } = useSession();
+  // memberId is the member's Firebase user id.
   const { memberId } = useLocalSearchParams<{ memberId: string }>();
-  const member = getMember(memberId);
+  const member = members.find((m) => m.uid === memberId);
 
   if (!member) {
     return (
@@ -33,20 +37,23 @@ export default function MemberDayScreen() {
     );
   }
 
-  const memberDoses = dosesForMember(doses, member.id);
+  // Doses are still sample data for now; see sample-slots.ts.
+  const sampleId = sampleMemberIdFor(member.uid, family?.memberUids ?? []);
+  const memberDoses = sampleId ? dosesForMember(doses, sampleId) : [];
+  const name = member.name || 'No name yet';
   const summary = summarizeMemberDay(memberDoses, now);
   const ui = MEMBER_STATUS_UI[summary.status];
-  const isSelf = member.id === me.sampleMemberId;
+  const isSelf = member.uid === me.uid;
 
   return (
     <Screen
-      title={member.name}
+      title={name}
       back={BACK}
       titleNode={
         <View style={styles.titleRow} accessible accessibilityRole="header">
           <StatusMark status={summary.status} size={36} />
           <ThemedText type="title" themeColor={ui.color}>
-            {member.name}
+            {name}
           </ThemedText>
         </View>
       }
@@ -54,7 +61,7 @@ export default function MemberDayScreen() {
       {!isSelf ? (
         <View style={[styles.viewOnly, { backgroundColor: theme.backgroundSelected }]}>
           <ThemedText type="smallBold">
-            View only. Only {member.name} can mark these doses.
+            View only. Only {name} can mark these doses.
           </ThemedText>
         </View>
       ) : null}
