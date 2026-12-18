@@ -1,49 +1,179 @@
-import { NativeTabs } from 'expo-router/native-tabs';
+import {
+  TabList,
+  TabSlot,
+  TabTrigger,
+  Tabs,
+  type TabListProps,
+  type TabTriggerSlotProps,
+} from 'expo-router/ui';
+import { useEffect, useState, type ComponentProps } from 'react';
+import { Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FontFamilies, FontSizes } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import {
+  MaxContentWidth,
+  Radius,
+  Spacing,
+  TabBarHeight,
+  TabBarMargin,
+} from '@/constants/theme';
+import { TabBarInsetContext } from '@/hooks/use-tab-bar-inset';
+import { useShadows, useTheme } from '@/hooks/use-theme';
 
-/** Native bottom tabs for iOS and Android. Web uses app-tabs.web.tsx. */
+import { Icon, type IconName } from './icon';
+import { ThemedText } from './themed-text';
+
+/**
+ * The four main tabs, with a floating ink tab bar on every platform: 16 px from the
+ * screen edges and above the phone's navigation bar. The active tab has a marigold pill
+ * behind its icon. Screens leave room for the bar through TabBarInsetContext.
+ */
 export default function AppTabs() {
+  const insets = useSafeAreaInsets();
+  const keyboardOpen = useKeyboardOpen();
+  const bottom = insets.bottom + TabBarMargin;
+
+  return (
+    <TabBarInsetContext value={TabBarHeight + bottom}>
+      <Tabs style={styles.root}>
+        <TabSlot style={styles.slot} />
+        <TabList asChild>
+          <TabBar bottom={bottom} hidden={keyboardOpen}>
+            <TabTrigger name="index" href="/" asChild>
+              <TabButton icon="today">Today</TabButton>
+            </TabTrigger>
+            <TabTrigger name="family" href="/family" asChild>
+              <TabButton icon="family">Family</TabButton>
+            </TabTrigger>
+            <TabTrigger name="history" href="/history" asChild>
+              <TabButton icon="history">History</TabButton>
+            </TabTrigger>
+            <TabTrigger name="profile" href="/profile" asChild>
+              <TabButton icon="profile">Profile</TabButton>
+            </TabTrigger>
+          </TabBar>
+        </TabList>
+      </Tabs>
+    </TabBarInsetContext>
+  );
+}
+
+/** True while the on-screen keyboard is up, so the bar doesn't ride on top of it. */
+function useKeyboardOpen(): boolean {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const show = Keyboard.addListener('keyboardDidShow', () => setOpen(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return open;
+}
+
+/**
+ * The bar itself. TabTriggers must be direct children of <TabList> (via asChild here)
+ * because expo-router reads them from the JSX tree to register the tab screens.
+ */
+function TabBar({
+  children,
+  style,
+  bottom,
+  hidden,
+  ...props
+}: TabListProps & { bottom: number; hidden: boolean }) {
+  const theme = useTheme();
+  const shadows = useShadows();
+
+  return (
+    <View
+      {...props}
+      pointerEvents="box-none"
+      style={[styles.dock, { bottom }, hidden && styles.hidden, style]}>
+      <View
+        style={[
+          styles.bar,
+          {
+            backgroundColor: theme.tabBar,
+            borderColor: theme.tabBarBorder,
+            boxShadow: shadows.tabBar,
+          },
+        ]}>
+        {children}
+      </View>
+    </View>
+  );
+}
+
+type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> &
+  Pick<ComponentProps<typeof Pressable>, 'ref'> & { icon: IconName };
+
+function TabButton({ children, isFocused, icon, ...props }: TabButtonProps) {
   const theme = useTheme();
 
   return (
-    <NativeTabs
-      backgroundColor={theme.backgroundElement}
-      tintColor={theme.tint}
-      iconColor={theme.textSecondary}
-      indicatorColor={theme.tintSoft}
-      labelStyle={{
-        fontSize: FontSizes.tabLabel.fontSize,
-        fontFamily: FontFamilies.bold,
-        color: theme.textSecondary,
-      }}
-      labelVisibilityMode="labeled">
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'sun.max', selected: 'sun.max.fill' }} md="today" />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="family">
-        <NativeTabs.Trigger.Label>Family</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          sf={{ default: 'person.3', selected: 'person.3.fill' }}
-          md="family_restroom"
-        />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="history">
-        <NativeTabs.Trigger.Label>History</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="clock.arrow.circlepath" md="history" />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="profile">
-        <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }}
-          md="person"
-        />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <Pressable
+      {...props}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: isFocused }}
+      style={({ pressed }) => [styles.tabButton, pressed && styles.pressed]}>
+      <View style={[styles.pill, isFocused && { backgroundColor: theme.tabActive }]}>
+        <Icon name={icon} size={20} color={isFocused ? theme.onTabActive : theme.tabInactive} />
+      </View>
+      <ThemedText
+        type="tabLabel"
+        numberOfLines={1}
+        themeColor={isFocused ? 'tabActive' : 'tabInactive'}>
+        {children}
+      </ThemedText>
+    </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  slot: {
+    flex: 1,
+  },
+  dock: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    paddingHorizontal: TabBarMargin,
+  },
+  hidden: {
+    display: 'none',
+  },
+  bar: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    height: TabBarHeight,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.two,
+    borderRadius: Radius.tabBar,
+    borderWidth: 1,
+  },
+  tabButton: {
+    flex: 1,
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.one,
+  },
+  pill: {
+    width: 48,
+    height: 28,
+    borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+});

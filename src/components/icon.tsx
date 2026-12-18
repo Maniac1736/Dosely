@@ -3,10 +3,10 @@ import type { ColorValue } from 'react-native';
 
 /** Icons used in the app, mapped to SF Symbols (iOS) and Material Symbols (Android, web). */
 const ICONS = {
-  today: { ios: 'sun.max', android: 'today', web: 'today' },
-  family: { ios: 'person.3', android: 'family_restroom', web: 'family_restroom' },
-  history: { ios: 'clock.arrow.circlepath', android: 'history', web: 'history' },
-  profile: { ios: 'person.crop.circle', android: 'person', web: 'person' },
+  today: { ios: 'calendar', android: 'calendar_today', web: 'calendar_today' },
+  family: { ios: 'person.2', android: 'group', web: 'group' },
+  history: { ios: 'clock', android: 'schedule', web: 'schedule' },
+  profile: { ios: 'person', android: 'person', web: 'person' },
   check: { ios: 'checkmark', android: 'check', web: 'check' },
   checkCircle: { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' },
   search: { ios: 'magnifyingglass', android: 'search', web: 'search' },
