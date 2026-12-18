@@ -74,8 +74,8 @@ function TabButton({ children, isFocused, icon, ...props }: TabButtonProps) {
       accessibilityState={{ selected: isFocused }}
       style={({ pressed }) => [styles.tabButton, pressed && styles.pressed]}>
       <View
-        style={[styles.iconPill, { backgroundColor: isFocused ? theme.tintSoft : 'transparent' }]}>
-        <Icon name={icon} size={26} color={color} />
+        style={[styles.iconPill, { backgroundColor: isFocused ? theme.primary : 'transparent' }]}>
+        <Icon name={icon} size={26} color={isFocused ? theme.onPrimary : color} />
       </View>
       <ThemedText type="smallBold" style={{ color }}>
         {children}

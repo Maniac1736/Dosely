@@ -4,7 +4,7 @@ import { MinTapTarget, Radius, Spacing, type ThemeColor } from '@/constants/them
 import { doseDisplayStatus, type DoseDisplayStatus } from '@/data/dose-status';
 import { formatTime, withFoodLabel } from '@/data/format';
 import type { Dose, DoseStatus } from '@/data/types';
-import { useTheme } from '@/hooks/use-theme';
+import { useShadows, useTheme } from '@/hooks/use-theme';
 
 import { Icon } from './icon';
 import { ThemedText } from './themed-text';
@@ -20,6 +20,7 @@ type DoseCardProps = {
 
 export function DoseCard({ dose, now, canEdit, onChangeStatus }: DoseCardProps) {
   const theme = useTheme();
+  const shadows = useShadows();
   const { medicine } = dose;
   const display = doseDisplayStatus(dose, now);
   const details = `${medicine.strength} · ${withFoodLabel(medicine.withFood)} · ${formatTime(dose.scheduledAt)}`;
@@ -30,6 +31,7 @@ export function DoseCard({ dose, now, canEdit, onChangeStatus }: DoseCardProps) 
       style={[
         styles.card,
         {
+          boxShadow: shadows.card,
           backgroundColor:
             display === 'taken'
               ? theme.successSoft
@@ -55,11 +57,11 @@ export function DoseCard({ dose, now, canEdit, onChangeStatus }: DoseCardProps) 
               onPress={() => onChangeStatus('taken')}
               style={({ pressed }) => [
                 styles.takenButton,
-                { backgroundColor: theme.tint },
+                { backgroundColor: theme.primary },
                 pressed && styles.pressed,
               ]}>
-              <Icon name="check" size={28} color={theme.onTint} />
-              <ThemedText type="button" themeColor="onTint">
+              <Icon name="check" size={28} color={theme.onPrimary} />
+              <ThemedText type="button" themeColor="onPrimary">
                 Taken
               </ThemedText>
             </Pressable>
@@ -99,9 +101,9 @@ export function DoseCard({ dose, now, canEdit, onChangeStatus }: DoseCardProps) 
 }
 
 const DISPLAY_UI: Record<DoseDisplayStatus, { color: ThemeColor; symbol: string }> = {
-  taken: { color: 'success', symbol: '✓' },
+  taken: { color: 'successText', symbol: '✓' },
   skipped: { color: 'textSecondary', symbol: '–' },
-  missed: { color: 'danger', symbol: '!' },
+  missed: { color: 'dangerText', symbol: '!' },
   pending: { color: 'textSecondary', symbol: '○' },
 };
 

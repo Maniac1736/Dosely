@@ -13,7 +13,7 @@ import { formatDay, formatTime, formatToday, withFoodLabel } from '@/data/format
 import { courseEndDate, isoDateOf, memberDosesOn } from '@/data/schedule';
 import type { Medicine } from '@/data/types';
 import { useNow } from '@/hooks/use-now';
-import { useTheme } from '@/hooks/use-theme';
+import { useShadows, useTheme } from '@/hooks/use-theme';
 
 const addPrescription = () => router.push('/prescription-new');
 const editMedicine = (id: string) => router.push({ pathname: '/medicine-form', params: { id } });
@@ -21,6 +21,7 @@ const editMedicine = (id: string) => router.push({ pathname: '/medicine-form', p
 /** The current user's own doses for today, with Taken / Skip / Undo, and their medicines. */
 export default function TodayScreen() {
   const theme = useTheme();
+  const shadows = useShadows();
   const now = useNow();
   const me = useCurrentUser();
   const { medicines, logs, loaded, error } = useFamilyData();
@@ -45,7 +46,7 @@ export default function TodayScreen() {
   if (error || !loaded) {
     return (
       <Screen title="Today" subtitle={subtitle}>
-        <ThemedText themeColor={error ? 'danger' : 'textSecondary'}>
+        <ThemedText themeColor={error ? 'dangerText' : 'textSecondary'}>
           {error ?? 'Loading your medicines…'}
         </ThemedText>
       </Screen>
@@ -55,7 +56,7 @@ export default function TodayScreen() {
   if (current.length === 0 && myDoses.length === 0) {
     return (
       <Screen title="Today" subtitle={subtitle}>
-        <View style={[styles.empty, { backgroundColor: theme.backgroundElement }]}>
+        <View style={[styles.empty, { backgroundColor: theme.backgroundElement, boxShadow: shadows.card }]}>
           <Icon name="pill" size={40} color={theme.tint} />
           <ThemedText type="subtitle">No medicines yet.</ThemedText>
           <ThemedText themeColor="textSecondary">
@@ -93,6 +94,7 @@ export default function TodayScreen() {
 /** One of my medicines, with its times. Tap to edit or delete it. */
 function MedicineRow({ medicine, today }: { medicine: Medicine; today: string }) {
   const theme = useTheme();
+  const shadows = useShadows();
   const times = medicine.times.map((t) => formatTime(`0000-00-00T${t}`)).join(', ');
   const end = courseEndDate(medicine);
   const when =
@@ -113,7 +115,7 @@ function MedicineRow({ medicine, today }: { medicine: Medicine; today: string })
       onPress={() => editMedicine(medicine.id)}
       style={({ pressed }) => [
         styles.row,
-        { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+        { backgroundColor: theme.backgroundElement, borderColor: theme.border, boxShadow: shadows.card },
         pressed && styles.pressed,
       ]}>
       <View style={styles.rowText}>

@@ -300,7 +300,7 @@ function MedicineCard({
             accessibilityLabel={`Remove ${draft.name.trim() || `medicine ${number}`}`}
             onPress={onRemove}
             style={({ pressed }) => [styles.removeButton, pressed && styles.pressed]}>
-            <ThemedText type="smallBold" themeColor="danger">
+            <ThemedText type="smallBold" themeColor="dangerText">
               Remove
             </ThemedText>
           </Pressable>

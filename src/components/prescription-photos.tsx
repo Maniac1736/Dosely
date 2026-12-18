@@ -102,14 +102,16 @@ function PhotoViewer({
   onChangeIndex: (index: number) => void;
   onClose: () => void;
 }) {
+  const theme = useTheme();
   const many = photos.length > 1;
+  const dark = { backgroundColor: theme.photoBackground };
 
   return (
     // Modals render outside the app's root view, so gestures need their own root here.
-    <GestureHandlerRootView style={styles.viewer}>
-      <SafeAreaView style={styles.viewer}>
+    <GestureHandlerRootView style={[styles.viewer, dark]}>
+      <SafeAreaView style={[styles.viewer, dark]}>
         <View style={styles.viewerBar}>
-          <ThemedText type="defaultBold" style={styles.light}>
+          <ThemedText type="defaultBold" themeColor="onPhoto">
             {many ? `Photo ${index + 1} of ${photos.length}` : 'Prescription'}
           </ThemedText>
           <Pressable
@@ -117,7 +119,7 @@ function PhotoViewer({
             accessibilityLabel="Close photo"
             onPress={onClose}
             style={({ pressed }) => [styles.viewerButton, pressed && styles.pressed]}>
-            <ThemedText type="button" style={styles.light}>
+            <ThemedText type="button" themeColor="onPhoto">
               ✕ Close
             </ThemedText>
           </Pressable>
@@ -126,7 +128,7 @@ function PhotoViewer({
         {/* key resets the zoom when switching photos */}
         <ZoomableImage key={index} source={photoSource(photos[index])} />
 
-        <ThemedText type="small" style={[styles.light, styles.hint]}>
+        <ThemedText type="small" themeColor="onPhoto" style={styles.hint}>
           Pinch or double-tap to zoom. Drag to move.
         </ThemedText>
 
@@ -140,7 +142,7 @@ function PhotoViewer({
                 styles.viewerButton,
                 (pressed || index === 0) && styles.pressed,
               ]}>
-              <ThemedText type="button" style={styles.light}>
+              <ThemedText type="button" themeColor="onPhoto">
                 ‹ Previous
               </ThemedText>
             </Pressable>
@@ -152,7 +154,7 @@ function PhotoViewer({
                 styles.viewerButton,
                 (pressed || index === photos.length - 1) && styles.pressed,
               ]}>
-              <ThemedText type="button" style={styles.light}>
+              <ThemedText type="button" themeColor="onPhoto">
                 Next ›
               </ThemedText>
             </Pressable>
@@ -263,7 +265,6 @@ const styles = StyleSheet.create({
   },
   viewer: {
     flex: 1,
-    backgroundColor: '#000000',
   },
   viewerBar: {
     flexDirection: 'row',
@@ -275,9 +276,6 @@ const styles = StyleSheet.create({
     minHeight: MinTapTarget,
     paddingHorizontal: Spacing.three,
     justifyContent: 'center',
-  },
-  light: {
-    color: '#FFFFFF',
   },
   hint: {
     textAlign: 'center',

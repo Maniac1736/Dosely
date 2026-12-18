@@ -1,54 +1,48 @@
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
-import { ThemeColor } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { FontSizes, type ThemeColor } from '@/constants/theme';
+import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextProps = TextProps & {
   type?: 'default' | 'defaultBold' | 'title' | 'subtitle' | 'small' | 'smallBold' | 'button';
   themeColor?: ThemeColor;
 };
 
-/** Text sizes are deliberately large: the smallest is 17px. */
+const SIZES = {
+  small: FontSizes.small,
+  smallBold: FontSizes.small,
+  default: FontSizes.default,
+  defaultBold: FontSizes.default,
+  title: FontSizes.title,
+  subtitle: FontSizes.subtitle,
+  button: FontSizes.button,
+} as const;
+
+/** Text in the theme's colours and sizes, enlarged by the Text size setting. */
 export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
   const theme = useTheme();
+  const scale = useFontScale();
+  const size = SIZES[type];
 
-  return <Text style={[{ color: theme[themeColor ?? 'text'] }, styles[type], style]} {...rest} />;
+  return (
+    <Text
+      style={[
+        { color: theme[themeColor ?? 'text'] },
+        styles[type],
+        { fontSize: size.fontSize * scale, lineHeight: size.lineHeight * scale },
+        style,
+      ]}
+      {...rest}
+    />
+  );
 }
 
 const styles = StyleSheet.create({
-  small: {
-    fontSize: 17,
-    lineHeight: 24,
-    fontWeight: 500,
-  },
-  smallBold: {
-    fontSize: 17,
-    lineHeight: 24,
-    fontWeight: 700,
-  },
-  default: {
-    fontSize: 20,
-    lineHeight: 28,
-    fontWeight: 500,
-  },
-  defaultBold: {
-    fontSize: 20,
-    lineHeight: 28,
-    fontWeight: 700,
-  },
-  title: {
-    fontSize: 34,
-    lineHeight: 40,
-    fontWeight: 700,
-  },
-  subtitle: {
-    fontSize: 24,
-    lineHeight: 30,
-    fontWeight: 700,
-  },
-  button: {
-    fontSize: 22,
-    lineHeight: 28,
-    fontWeight: 700,
-  },
+  small: { fontWeight: 500 },
+  smallBold: { fontWeight: 700 },
+  default: { fontWeight: 500 },
+  defaultBold: { fontWeight: 700 },
+  title: { fontWeight: 700 },
+  subtitle: { fontWeight: 700 },
+  button: { fontWeight: 700 },
 });

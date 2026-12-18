@@ -6,18 +6,20 @@ import { EpisodeStateBadge } from '@/components/episode-state-badge';
 import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { episodeState, groupIntoEpisodes } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
 import { formatEpisodeDates } from '@/data/format';
 import { isoDateOf } from '@/data/schedule';
 import { useNow } from '@/hooks/use-now';
-import { useTheme } from '@/hooks/use-theme';
+import { useFontScale, useShadows, useTheme } from '@/hooks/use-theme';
 
 /** The current user's medicines, grouped by what they were for, newest first. */
 export default function HistoryScreen() {
   const theme = useTheme();
+  const shadows = useShadows();
+  const scale = useFontScale();
   const now = useNow();
   const me = useCurrentUser();
   const { medicines, prescriptions, loaded, error } = useFamilyData();
@@ -41,11 +43,11 @@ export default function HistoryScreen() {
     return (
       <Screen title="History">
         {error ? (
-          <ThemedText themeColor="danger">{error}</ThemedText>
+          <ThemedText themeColor="dangerText">{error}</ThemedText>
         ) : !loaded ? (
           <ThemedText themeColor="textSecondary">Loading…</ThemedText>
         ) : (
-          <View style={[styles.empty, { backgroundColor: theme.backgroundElement }]}>
+          <View style={[styles.empty, { backgroundColor: theme.backgroundElement, boxShadow: shadows.card }]}>
             <Icon name="history" size={40} color={theme.tint} />
             <ThemedText type="subtitle">No history yet.</ThemedText>
             <ThemedText themeColor="textSecondary">
@@ -75,7 +77,10 @@ export default function HistoryScreen() {
             accessibilityLabel="Search history by problem, medicine or doctor"
             autoCorrect={false}
             returnKeyType="search"
-            style={[styles.searchInput, { color: theme.text }]}
+            style={[
+              styles.searchInput,
+              { color: theme.text, fontSize: FontSizes.default.fontSize * scale },
+            ]}
           />
           {query ? (
             <Pressable
@@ -100,7 +105,7 @@ export default function HistoryScreen() {
           onPress={() => router.push(`/history/${episode.id}`)}
           style={({ pressed }) => [
             styles.card,
-            { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+            { backgroundColor: theme.backgroundElement, borderColor: theme.border, boxShadow: shadows.card },
             pressed && styles.pressed,
           ]}>
           <View style={styles.titleRow}>
@@ -173,7 +178,6 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     alignSelf: 'stretch',
-    fontSize: 20,
   },
   clearButton: {
     width: MinTapTarget,

@@ -41,7 +41,7 @@ export function InviteButton({ code, open, onOpenChange }: InviteButtonProps) {
         transparent
         animationType="slide"
         onRequestClose={() => onOpenChange(false)}>
-        <View style={styles.backdrop}>
+        <View style={[styles.backdrop, { backgroundColor: theme.scrim }]}>
           <Pressable
             style={StyleSheet.absoluteFill}
             accessibilityLabel="Close invite"
@@ -74,7 +74,6 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
   },
   sheet: {
     width: '100%',

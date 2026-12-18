@@ -8,7 +8,7 @@ import { ThemedText } from './themed-text';
 type BigButtonProps = {
   label: string;
   onPress: () => void;
-  /** primary: filled teal. secondary: outlined. danger: outlined red, for Log out. */
+  /** primary: filled peach. secondary: outlined. danger: outlined red, for Log out. */
   variant?: 'primary' | 'secondary' | 'danger';
   /** Shows a spinner and ignores taps while something is saving. */
   loading?: boolean;
@@ -28,7 +28,7 @@ export function BigButton({
   const theme = useTheme();
   const inactive = disabled || loading;
   const filled = variant === 'primary';
-  const color = filled ? theme.onTint : variant === 'danger' ? theme.danger : theme.tint;
+  const color = filled ? theme.onPrimary : variant === 'danger' ? theme.dangerText : theme.tint;
 
   return (
     <Pressable
@@ -41,7 +41,7 @@ export function BigButton({
       style={({ pressed }) => [
         styles.button,
         filled
-          ? { backgroundColor: theme.tint, borderColor: theme.tint }
+          ? { backgroundColor: theme.primary, borderColor: theme.primary }
           : { backgroundColor: theme.backgroundElement, borderColor: color },
         (pressed || disabled) && styles.dimmed,
       ]}>

@@ -11,10 +11,11 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { dataErrorMessage } from '@/data/firebase-errors';
 import { useSession } from '@/data/session';
-import { useTheme } from '@/hooks/use-theme';
+import { useShadows, useTheme } from '@/hooks/use-theme';
 
 export default function ProfileScreen() {
   const theme = useTheme();
+  const shadows = useShadows();
   const member = useCurrentUser();
   const { family, signOut } = useSession();
 
@@ -58,7 +59,7 @@ export default function ProfileScreen() {
       <HealthInfo allergies={member.allergies} flaggedMedicines={member.flaggedMedicines} />
 
       <View
-        style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
+        style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border, boxShadow: shadows.card }]}>
         <ThemedText type="subtitle" accessibilityRole="header">
           Account
         </ThemedText>

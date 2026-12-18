@@ -2,8 +2,8 @@ import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
 
-import { Fonts, MinTapTarget, Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { FontSizes, Fonts, MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { useFontScale, useShadows, useTheme } from '@/hooks/use-theme';
 
 import { Icon } from './icon';
 import { ThemedText } from './themed-text';
@@ -22,6 +22,8 @@ type InviteCodeCardProps = {
 /** The family's invite code, large and easy to read out, with Copy and Share buttons. */
 export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
   const theme = useTheme();
+  const shadows = useShadows();
+  const scale = useFontScale();
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const [shareNote, setShareNote] = useState<string | null>(null);
@@ -63,7 +65,7 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
     <View
       style={[
         styles.card,
-        { backgroundColor: theme.backgroundElement, borderColor: theme.tint },
+        { backgroundColor: theme.backgroundElement, borderColor: theme.tint, boxShadow: shadows.card },
         !bordered && styles.unbordered,
       ]}>
       <ThemedText type="subtitle" accessibilityRole="header">
@@ -77,7 +79,15 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
         <ThemedText
           selectable
           accessibilityLabel={`Invite code: ${code.split('').join(' ')}`}
-          style={[styles.code, { color: theme.text, backgroundColor: theme.tintSoft }]}>
+          style={[
+            styles.code,
+            {
+              color: theme.text,
+              backgroundColor: theme.tintSoft,
+              fontSize: FontSizes.display.fontSize * scale,
+              lineHeight: FontSizes.display.lineHeight * scale,
+            },
+          ]}>
           {code}
         </ThemedText>
         <Pressable
@@ -86,11 +96,11 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
           onPress={copy}
           style={({ pressed }) => [
             styles.copyButton,
-            { backgroundColor: copied ? theme.success : theme.tint },
+            { backgroundColor: copied ? theme.success : theme.primary },
             pressed && styles.pressed,
           ]}>
-          <Icon name={copied ? 'check' : 'copy'} size={26} color={theme.onTint} />
-          <ThemedText type="button" themeColor="onTint">
+          <Icon name={copied ? 'check' : 'copy'} size={26} color={theme.onPrimary} />
+          <ThemedText type="button" themeColor="onPrimary">
             {copied ? 'Copied' : 'Copy'}
           </ThemedText>
         </Pressable>
@@ -119,7 +129,7 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
       ) : null}
 
       {copyFailed ? (
-        <ThemedText type="small" themeColor="danger">
+        <ThemedText type="small" themeColor="dangerText">
           Could not copy. Please read the code out or write it down.
         </ThemedText>
       ) : null}
@@ -137,6 +147,7 @@ const styles = StyleSheet.create({
   unbordered: {
     borderWidth: 0,
     padding: 0,
+    boxShadow: undefined,
   },
   shareButton: {
     minHeight: MinTapTarget,
@@ -158,8 +169,6 @@ const styles = StyleSheet.create({
   },
   code: {
     fontFamily: Fonts?.mono,
-    fontSize: 36,
-    lineHeight: 44,
     fontWeight: 700,
     letterSpacing: 6,
     paddingHorizontal: Spacing.three,

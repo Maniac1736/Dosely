@@ -1,6 +1,11 @@
 /**
- * Dosely colours. Teal is the main colour; text sizes and contrast are chosen to be
- * easy to read for older users. Every colour exists in both light and dark mode.
+ * Dosely design tokens: every colour, size, radius and shadow lives here. Screens use
+ * these through useTheme() and never hard-code colours.
+ *
+ * Warm & homely: cream and charcoal backgrounds, warm brown text and a peach-orange brand
+ * colour. Text and backgrounds are chosen to read well for older users (WCAG AA, 4.5:1 or
+ * better for body text). Status colours (green taken, red missed, warm grey nothing due)
+ * are clearly different from the brand colour and always come with a symbol (✓ ! –).
  */
 
 import '@/global.css';
@@ -9,39 +14,66 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#10292B',
-    textSecondary: '#4A6163',
-    background: '#F3F8F7',
+    text: '#2B2320',
+    textSecondary: '#6E5D53',
+    background: '#FFF8F1',
     backgroundElement: '#FFFFFF',
-    backgroundSelected: '#DDF2EF',
-    border: '#D3E2E0',
-    tint: '#0F766E',
-    tintSoft: '#DDF2EF',
-    onTint: '#FFFFFF',
-    success: '#15803D',
-    successSoft: '#DCFCE7',
-    warning: '#B45309',
-    warningSoft: '#FEF3C7',
-    danger: '#B91C1C',
-    dangerSoft: '#FEE2E2',
+    backgroundSelected: '#FCEBDF',
+    border: '#E8DCD2',
+    /** Brand peach-orange for main buttons and the active tab indicator. */
+    primary: '#E07B4F',
+    /** Text and icons on `primary`. Dark brown: white on peach is too faint to read. */
+    onPrimary: '#2B2320',
+    /** Brand colour for text, icons and outlines on light backgrounds (deeper, readable). */
+    tint: '#A9481E',
+    tintSoft: '#FCE6D7',
+    /** Taken. Fills, marks and borders. */
+    success: '#2E9E6B',
+    /** Taken, as text on light backgrounds. */
+    successText: '#1E7A50',
+    successSoft: '#E2F4EA',
+    warning: '#B7791F',
+    warningSoft: '#FCF0D9',
+    /** Missed. Fills, marks and borders. */
+    danger: '#D64545',
+    /** Missed and errors, as text on light backgrounds. */
+    dangerText: '#B33030',
+    dangerSoft: '#FBE5E3',
+    /** Dims the screen behind a sheet or popup. */
+    scrim: 'rgba(43, 35, 32, 0.5)',
+    /** Full-screen photo viewer: always dark, so photos look true. */
+    photoBackground: '#000000',
+    onPhoto: '#FFFFFF',
   },
   dark: {
-    text: '#EAF4F3',
-    textSecondary: '#A3BCBA',
-    background: '#0B1A1B',
-    backgroundElement: '#132729',
-    backgroundSelected: '#15403D',
-    border: '#24403F',
-    tint: '#2DD4BF',
-    tintSoft: '#15403D',
-    onTint: '#04201D',
-    success: '#4ADE80',
-    successSoft: '#143A24',
-    warning: '#FBBF24',
-    warningSoft: '#3F2E0A',
-    danger: '#F87171',
-    dangerSoft: '#3D1717',
+    text: '#F5EDE6',
+    textSecondary: '#C2B3A8',
+    background: '#1C1714',
+    backgroundElement: '#26201C',
+    backgroundSelected: '#3A2C24',
+    border: '#3D332D',
+    primary: '#F0956C',
+    onPrimary: '#1C1714',
+    tint: '#F0956C',
+    tintSoft: '#3D2A20',
+    success: '#4CC38A',
+    successText: '#5FD39A',
+    successSoft: '#1C3328',
+    warning: '#E9B45A',
+    warningSoft: '#3A2E17',
+    danger: '#F07272',
+    dangerText: '#F48A8A',
+    dangerSoft: '#3E1F1D',
+    scrim: 'rgba(0, 0, 0, 0.6)',
+    photoBackground: '#000000',
+    onPhoto: '#FFFFFF',
   },
+} as const;
+
+/** Soft card shadows in light mode only; dark mode uses borders instead. */
+export const Shadows = {
+  light: { card: '0px 2px 10px rgba(43, 35, 32, 0.08)' },
+  dark: { card: 'none' },
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
@@ -88,8 +120,37 @@ export const MaxContentWidth = 640;
 export const MinTapTarget = 56;
 
 export const Radius = {
-  small: 12,
-  medium: 16,
-  large: 24,
+  small: 10,
+  medium: 14,
+  /** Cards. */
+  large: 16,
   pill: 999,
 } as const;
+
+/**
+ * Text sizes before the user's text size setting is applied (see TextScale). Large on
+ * purpose: the smallest is 17px.
+ */
+export const FontSizes = {
+  small: { fontSize: 17, lineHeight: 24 },
+  default: { fontSize: 20, lineHeight: 28 },
+  button: { fontSize: 22, lineHeight: 28 },
+  input: { fontSize: 22, lineHeight: 28 },
+  subtitle: { fontSize: 24, lineHeight: 30 },
+  /** A family member's name on the Family tab. */
+  name: { fontSize: 30, lineHeight: 36 },
+  title: { fontSize: 34, lineHeight: 40 },
+  /** The invite code. */
+  display: { fontSize: 36, lineHeight: 44 },
+  /** Tab bar labels (native tabs keep their own size limits). */
+  tabLabel: { fontSize: 14, lineHeight: 18 },
+} as const;
+
+export type TextSize = 'normal' | 'large' | 'extraLarge';
+
+/** Multiplies every text size. "Extra large" is for people who find small text hard. */
+export const TextScale: Record<TextSize, number> = {
+  normal: 1,
+  large: 1.15,
+  extraLarge: 1.3,
+};

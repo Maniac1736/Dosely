@@ -17,7 +17,7 @@ export function FormError({ message }: { message: string | null }) {
       accessibilityLiveRegion="polite"
       style={[styles.box, { backgroundColor: theme.dangerSoft, borderColor: theme.danger }]}>
       <Icon name="warning" size={26} color={theme.danger} />
-      <ThemedText type="defaultBold" style={[styles.text, { color: theme.danger }]}>
+      <ThemedText type="defaultBold" style={[styles.text, { color: theme.dangerText }]}>
         {message}
       </ThemedText>
     </View>

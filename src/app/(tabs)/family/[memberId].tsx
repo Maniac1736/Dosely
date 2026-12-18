@@ -58,7 +58,7 @@ export default function MemberDayScreen() {
         <View style={styles.titleBlock} accessible accessibilityRole="header">
           <View style={styles.titleRow}>
             <StatusMark status={summary.status} size={36} />
-            <ThemedText type="title" themeColor={ui.color} style={styles.flex}>
+            <ThemedText type="title" themeColor={ui.textColor} style={styles.flex}>
               {label.title}
             </ThemedText>
           </View>

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { ThemedText } from './themed-text';
 
@@ -17,6 +17,7 @@ type TextFieldProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
 /** A large labelled text box. */
 export function TextField({ label, hint, secret = false, ...inputProps }: TextFieldProps) {
   const theme = useTheme();
+  const scale = useFontScale();
   const [revealed, setRevealed] = useState(false);
   const [focused, setFocused] = useState(false);
 
@@ -50,7 +51,7 @@ export function TextField({ label, hint, secret = false, ...inputProps }: TextFi
             setFocused(false);
             inputProps.onBlur?.(e);
           }}
-          style={[styles.input, { color: theme.text }]}
+          style={[styles.input, { color: theme.text, fontSize: FontSizes.input.fontSize * scale }]}
         />
         {secret ? (
           <Pressable
@@ -84,7 +85,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignSelf: 'stretch',
     paddingHorizontal: Spacing.three,
-    fontSize: 22,
   },
   reveal: {
     minWidth: MinTapTarget + 16,

@@ -1,14 +1,26 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
-import { StyleSheet, useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { SessionOverlay } from '@/components/session-overlay';
 import { Colors } from '@/constants/theme';
 import { FamilyDataProvider } from '@/data/family-data';
+import { PreferencesProvider } from '@/data/preferences';
 import { SessionProvider, useSession } from '@/data/session';
+import { useResolvedScheme } from '@/hooks/use-theme';
 
 export default function RootLayout() {
-  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  return (
+    <PreferencesProvider>
+      <ThemedRoot />
+    </PreferencesProvider>
+  );
+}
+
+/** Applies the chosen Light / Dark / System mode to navigation and the status bar. */
+function ThemedRoot() {
+  const scheme = useResolvedScheme();
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const colors = Colors[scheme];
 
@@ -18,13 +30,14 @@ export default function RootLayout() {
         ...base,
         colors: {
           ...base.colors,
-          primary: colors.tint,
+          primary: colors.primary,
           background: colors.background,
           card: colors.backgroundElement,
           text: colors.text,
           border: colors.border,
         },
       }}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <GestureHandlerRootView style={styles.root}>
         <SessionProvider>
           <FamilyDataProvider>

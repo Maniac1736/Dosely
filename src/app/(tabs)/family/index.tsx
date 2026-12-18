@@ -7,7 +7,7 @@ import { InviteButton } from '@/components/invite-sheet';
 import { Screen } from '@/components/screen';
 import { MEMBER_STATUS_UI, StatusMark } from '@/components/status-mark';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { FontSizes, Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { memberDayLine, summarizeMemberDay, type MemberDoseStatus } from '@/data/dose-status';
 import { useFamilyData } from '@/data/family-data';
@@ -15,12 +15,14 @@ import { memberLabel } from '@/data/member-names';
 import { isoDateOf, memberDosesOn } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { useNow } from '@/hooks/use-now';
-import { useTheme } from '@/hooks/use-theme';
+import { useFontScale, useShadows, useTheme } from '@/hooks/use-theme';
 
 const LEGEND: MemberDoseStatus[] = ['done', 'missed', 'none'];
 
 export default function FamilyScreen() {
   const theme = useTheme();
+  const shadows = useShadows();
+  const scale = useFontScale();
   const now = useNow();
   const { medicines, logs, nicknames, error } = useFamilyData();
   const { family, members } = useSession();
@@ -55,7 +57,7 @@ export default function FamilyScreen() {
           ))}
         </View>
       }>
-      {error ? <ThemedText themeColor="danger">{error}</ThemedText> : null}
+      {error ? <ThemedText themeColor="dangerText">{error}</ThemedText> : null}
       {ordered.map((member) => {
         const summary = summarizeMemberDay(memberDosesOn(medicines, logs, member.uid, today), now);
         const ui = MEMBER_STATUS_UI[summary.status];
@@ -75,12 +77,19 @@ export default function FamilyScreen() {
               {
                 backgroundColor: theme.backgroundElement,
                 borderColor: summary.status === 'missed' ? theme.danger : theme.border,
+                boxShadow: shadows.card,
               },
               pressed && styles.pressed,
             ]}>
             <StatusMark status={summary.status} size={44} />
             <View style={styles.info}>
-              <ThemedText type="title" themeColor={ui.color} style={styles.name}>
+              <ThemedText
+                type="title"
+                themeColor={ui.textColor}
+                style={{
+                  fontSize: FontSizes.name.fontSize * scale,
+                  lineHeight: FontSizes.name.lineHeight * scale,
+                }}>
                 {label.title}
               </ThemedText>
               {label.realName ? (
@@ -88,7 +97,7 @@ export default function FamilyScreen() {
                   {label.realName}
                 </ThemedText>
               ) : null}
-              <ThemedText themeColor={summary.status === 'missed' ? 'danger' : 'textSecondary'}>
+              <ThemedText themeColor={summary.status === 'missed' ? 'dangerText' : 'textSecondary'}>
                 {line}
               </ThemedText>
             </View>
@@ -131,9 +140,5 @@ const styles = StyleSheet.create({
   info: {
     flex: 1,
     gap: Spacing.one,
-  },
-  name: {
-    fontSize: 30,
-    lineHeight: 36,
   },
 });

@@ -7,11 +7,18 @@ import { useTheme } from '@/hooks/use-theme';
 /** Colour, symbol and words for each member status. The symbol means colour is never the only cue. */
 export const MEMBER_STATUS_UI: Record<
   MemberDoseStatus,
-  { color: ThemeColor; symbol: string; label: string }
+  {
+    /** Fill of the round mark. */
+    color: ThemeColor;
+    /** The same status as readable text, e.g. a member's name. */
+    textColor: ThemeColor;
+    symbol: string;
+    label: string;
+  }
 > = {
-  missed: { color: 'danger', symbol: '!', label: 'Dose not taken' },
-  done: { color: 'success', symbol: '✓', label: 'All due doses taken' },
-  none: { color: 'textSecondary', symbol: '–', label: 'Nothing due yet' },
+  missed: { color: 'danger', textColor: 'dangerText', symbol: '!', label: 'Dose not taken' },
+  done: { color: 'success', textColor: 'successText', symbol: '✓', label: 'All due doses taken' },
+  none: { color: 'textSecondary', textColor: 'textSecondary', symbol: '–', label: 'Nothing due yet' },
 };
 
 /** A small filled circle with ✓, ! or –, coloured by status. */

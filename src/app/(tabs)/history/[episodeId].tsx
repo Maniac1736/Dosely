@@ -158,7 +158,7 @@ function PrescriptionPhotoSection({
     );
   }
   if (photo.status === 'error') {
-    return <ThemedText themeColor="danger">{photo.message}</ThemedText>;
+    return <ThemedText themeColor="dangerText">{photo.message}</ThemedText>;
   }
 
   // No photo yet.

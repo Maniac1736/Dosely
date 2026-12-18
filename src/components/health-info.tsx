@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
 import type { FlaggedMedicineNote } from '@/data/types';
-import { useTheme } from '@/hooks/use-theme';
+import { useShadows, useTheme } from '@/hooks/use-theme';
 
 import { Icon } from './icon';
 import { ThemedText } from './themed-text';
@@ -15,7 +15,8 @@ type HealthInfoProps = {
 /** Allergies and medicines that caused a problem. Shown to the whole family for emergencies. */
 export function HealthInfo({ allergies, flaggedMedicines }: HealthInfoProps) {
   const theme = useTheme();
-  const cardStyle = [styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border }];
+  const shadows = useShadows();
+  const cardStyle = [styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border, boxShadow: shadows.card }];
 
   return (
     <>

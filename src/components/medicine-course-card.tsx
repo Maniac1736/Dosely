@@ -5,7 +5,7 @@ import { courseProgress } from '@/data/dose-status';
 import { formatCourseRange, formatDay, formatTime, withFoodLabel } from '@/data/format';
 import { courseEndDate } from '@/data/schedule';
 import type { Dose, Medicine } from '@/data/types';
-import { useTheme } from '@/hooks/use-theme';
+import { useShadows, useTheme } from '@/hooks/use-theme';
 
 import { BigButton } from './big-button';
 import { ThemedText } from './themed-text';
@@ -22,6 +22,7 @@ type MedicineCourseCardProps = {
 /** Name, strength, timing, food, course length, notes and how regularly it was taken. */
 export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCourseCardProps) {
   const theme = useTheme();
+  const shadows = useShadows();
   const start = medicine.startDate;
   const end = courseEndDate(medicine);
   const days = medicine.durationDays;
@@ -34,7 +35,7 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
   const ratio = due === 0 ? 0 : taken / due;
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
+    <View style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.border, boxShadow: shadows.card }]}>
       <ThemedText type="subtitle">
         {medicine.name} <ThemedText type="default" themeColor="textSecondary">{medicine.strength}</ThemedText>
       </ThemedText>
@@ -59,7 +60,7 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
                 styles.fill,
                 {
                   width: `${ratio * 100}%`,
-                  backgroundColor: ratio >= 0.9 ? theme.success : theme.tint,
+                  backgroundColor: ratio >= 0.9 ? theme.success : theme.primary,
                 },
               ]}
             />
