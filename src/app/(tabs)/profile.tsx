@@ -1,12 +1,11 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { BigButton } from '@/components/big-button';
+import { Button } from '@/components/button';
 import { HealthInfo } from '@/components/health-info';
-import { Icon } from '@/components/icon';
-import { Screen } from '@/components/screen';
+import { HeaderIconButton, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { useSession } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
@@ -19,33 +18,30 @@ export default function ProfileScreen() {
   return (
     <Screen
       title="Profile"
+      titleNode={
+        <View style={styles.identity} accessible accessibilityRole="header">
+          <View style={[styles.avatar, { backgroundColor: theme.avatarMe }]}>
+            <ThemedText type="title" themeColor="onAvatarMe">
+              {member.name.charAt(0).toUpperCase() || '?'}
+            </ThemedText>
+          </View>
+          <View style={styles.flex}>
+            <ThemedText type="hero" themeColor="headerAccent">
+              {member.name || 'No name yet'}
+            </ThemedText>
+            {family ? <ThemedText themeColor="onHeaderMuted">{family.name}</ThemedText> : null}
+          </View>
+        </View>
+      }
       headerRight={
-        <Pressable
-          accessibilityRole="button"
+        <HeaderIconButton
+          icon="settings"
           accessibilityLabel="Settings"
           accessibilityHint="Theme, text size, grace period and log out"
           onPress={() => router.push('/settings')}
-          style={({ pressed }) => [
-            styles.gear,
-            { backgroundColor: theme.tintSoft },
-            pressed && styles.pressed,
-          ]}>
-          <Icon name="settings" size={30} color={theme.tint} />
-        </Pressable>
+        />
       }>
-      <View style={styles.identity}>
-        <View style={[styles.avatar, { backgroundColor: theme.tintSoft }]}>
-          <ThemedText type="title" themeColor="tint">
-            {member.name.charAt(0).toUpperCase() || '?'}
-          </ThemedText>
-        </View>
-        <View style={styles.flex}>
-          <ThemedText type="subtitle">{member.name || 'No name yet'}</ThemedText>
-          {family ? <ThemedText themeColor="textSecondary">{family.name}</ThemedText> : null}
-        </View>
-      </View>
-
-      <BigButton
+      <Button
         label="Edit profile"
         variant="secondary"
         accessibilityHint="Change your name, allergies and flagged medicines"
@@ -58,29 +54,20 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  gear: {
-    width: MinTapTarget,
-    height: MinTapTarget,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
   identity: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
   },
   avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 68,
+    height: 68,
+    borderRadius: 34,
     alignItems: 'center',
     justifyContent: 'center',
   },
   flex: {
     flex: 1,
+    gap: Spacing.half,
   },
 });
