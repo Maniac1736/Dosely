@@ -73,6 +73,16 @@ export function addDays(isoDate: string, days: number): string {
   return toLocalIsoDate(new Date(year, month - 1, day + days));
 }
 
+/** Whole days from one ISO date to another: "2026-03-01" to "2026-03-04" is 3. */
+export function daysBetween(fromIsoDate: string, toIsoDate: string): number {
+  const toDate = (iso: string) => {
+    const [year, month, day] = iso.split('-').map(Number);
+    return new Date(year, month - 1, day);
+  };
+  // Rounded, so a daylight-saving change never makes it 2.96 days.
+  return Math.round((toDate(toIsoDate).getTime() - toDate(fromIsoDate).getTime()) / 86_400_000);
+}
+
 function parts(isoDate: string) {
   const [year, month, day] = isoDate.split('-').map(Number);
   return { year, month: MONTHS[month - 1], day };

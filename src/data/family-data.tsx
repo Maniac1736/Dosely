@@ -1,6 +1,8 @@
 import {
+  arrayUnion,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   onSnapshot,
   serverTimestamp,
@@ -15,6 +17,7 @@ import { db } from '@/lib/firebase';
 
 import { dataErrorMessage } from './firebase-errors';
 import { toDoseLogEntry, toMedicine, toNickname, toPrescription } from './firestore-docs';
+import { MAX_OUTCOME_NOTE } from './outcomes';
 import { doseLogId, indexLogs, type LogIndex } from './schedule';
 import { MAX_SKIP_NOTE, type SkipDetails } from './skip-reasons';
 import { useSession } from './session';
@@ -22,7 +25,9 @@ import type {
   Dose,
   DoseLogEntry,
   DoseStatus,
+  FlaggedMedicineNote,
   Medicine,
+  Outcome,
   MedicineInput,
   Prescription,
   PrescriptionInput,
@@ -52,6 +57,15 @@ type FamilyData = {
   ) => Promise<string>;
   /** Adds a photo to one of the current user's prescriptions that has none yet. */
   addPrescriptionPhoto: (prescriptionId: string, photo: PrescriptionPhoto) => Promise<void>;
+  /**
+   * Saves how one of the current user's prescriptions went. With `flag`, also adds that
+   * medicine to their flagged medicines, in the same write.
+   */
+  saveOutcome: (
+    prescriptionId: string,
+    answer: { outcome: Outcome; note: string; reactionMedicine: string },
+    flag: FlaggedMedicineNote | null
+  ) => Promise<void>;
   /** Deletes one of the current user's medicines and its dose logs. */
   deleteMedicine: (id: string) => Promise<void>;
   /**
@@ -209,6 +223,29 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
     await batch.commit();
   };
 
+  const saveOutcome = async (
+    prescriptionId: string,
+    answer: { outcome: Outcome; note: string; reactionMedicine: string },
+    flag: FlaggedMedicineNote | null
+  ) => {
+    const { uid, familyId } = requireFamily();
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'families', familyId, 'prescriptions', prescriptionId), {
+      outcome: answer.outcome,
+      outcomeNote: answer.note.trim().slice(0, MAX_OUTCOME_NOTE),
+      reactionMedicine: answer.outcome === 'reaction' ? answer.reactionMedicine : '',
+      outcomeAt: serverTimestamp(),
+    });
+    if (flag) {
+      batch.update(doc(db, 'users', uid), {
+        flaggedMedicines: arrayUnion(flag),
+        // No longer used; removed from older profiles because the rules do not allow it.
+        relation: deleteField(),
+      });
+    }
+    await batch.commit();
+  };
+
   const deleteMedicine = async (id: string) => {
     const { uid, familyId } = requireFamily();
     // The medicine first, so it disappears even if removing old logs fails part-way.
@@ -285,6 +322,7 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
     saveMedicine,
     createPrescription,
     addPrescriptionPhoto,
+    saveOutcome,
     deleteMedicine,
     setDoseStatus,
     setNickname,

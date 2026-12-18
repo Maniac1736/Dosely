@@ -2,20 +2,23 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { BigButton } from '@/components/big-button';
 import { EpisodeStateBadge } from '@/components/episode-state-badge';
 import { FormError } from '@/components/form-error';
 import { Icon } from '@/components/icon';
 import { MedicineCourseCard } from '@/components/medicine-course-card';
+import { OutcomeBadge, OutcomeForm } from '@/components/outcome';
 import { PhotoChoiceButtons, PreparingPhoto } from '@/components/photo-choice-buttons';
 import { PrescriptionPhotos } from '@/components/prescription-photos';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
-import { episodeState, groupIntoEpisodes } from '@/data/episodes';
+import { episodeState, groupIntoEpisodes, type Episode } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
 import { formatDay, formatEpisodeDates } from '@/data/format';
+import { outcomeDue, outcomeSummary } from '@/data/outcomes';
 import { photoDataUri, type PhotoSource } from '@/data/prescription-photo';
 import { courseDoses, isoDateOf } from '@/data/schedule';
 import type { Prescription } from '@/data/types';
@@ -74,6 +77,14 @@ export default function EpisodeDetailScreen() {
       </View>
 
       {prescription ? (
+        <OutcomeSection
+          episode={{ ...episode, prescription }}
+          isOwner={prescription.ownerUid === me.uid}
+          due={outcomeDue(episode, logs, now, me.graceMinutes)}
+        />
+      ) : null}
+
+      {prescription ? (
         <Section title="Prescription photo">
           <PrescriptionPhotoSection
             prescription={prescription}
@@ -107,6 +118,53 @@ export default function EpisodeDetailScreen() {
         medicines again.
       </ThemedText>
     </Screen>
+  );
+}
+
+/**
+ * How the treatment went: the saved answer (the owner can change it), or the question once
+ * the course is over. Nothing while it is still going or for ongoing medicines.
+ */
+function OutcomeSection({
+  episode,
+  isOwner,
+  due,
+}: {
+  episode: Episode & { prescription: Prescription };
+  isOwner: boolean;
+  due: boolean;
+}) {
+  const [changing, setChanging] = useState(false);
+  const { prescription } = episode;
+
+  if (!prescription.outcome) {
+    if (!due || !isOwner) return null;
+    return (
+      <Section title="Outcome">
+        <OutcomeForm episode={episode} />
+      </Section>
+    );
+  }
+  if (changing) {
+    return (
+      <Section title="Outcome">
+        <OutcomeForm
+          episode={episode}
+          onDone={() => setChanging(false)}
+          onCancel={() => setChanging(false)}
+        />
+      </Section>
+    );
+  }
+  return (
+    <Section title="Outcome">
+      <OutcomeBadge outcome={prescription.outcome} />
+      <ThemedText type="defaultBold">{outcomeSummary(prescription, episode)}</ThemedText>
+      {prescription.outcomeNote ? <ThemedText>“{prescription.outcomeNote}”</ThemedText> : null}
+      {isOwner ? (
+        <BigButton label="Change outcome" variant="secondary" onPress={() => setChanging(true)} />
+      ) : null}
+    </Section>
   );
 }
 

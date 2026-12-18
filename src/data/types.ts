@@ -116,7 +116,18 @@ export type Prescription = {
   /** The id of its families/{familyId}/prescriptionPhotos document, or empty if no photo. */
   photoId: string;
   createdAt: number | null;
+  /** How the treatment went, asked when the course ends. Null until answered. */
+  outcome: Outcome | null;
+  /** Optional words about the outcome. */
+  outcomeNote: string;
+  /** For "Had a reaction": the medicine's name, or empty if not sure. */
+  reactionMedicine: string;
+  /** Milliseconds since 1970 when the outcome was saved. */
+  outcomeAt: number | null;
 };
+
+/** Answer to "How did your Fever treatment go?". */
+export type Outcome = 'recovered' | 'partly' | 'noChange' | 'reaction';
 
 /** The fields a user fills in on the prescription details step. */
 export type PrescriptionInput = Pick<Prescription, 'problem' | 'doctor' | 'date'>;

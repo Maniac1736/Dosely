@@ -9,7 +9,8 @@ import { ThemedText } from './themed-text';
 type ChoiceButtonsProps<T extends string> = {
   label: string;
   options: { value: T; label: string }[];
-  value: T;
+  /** Null while nothing is chosen yet. */
+  value: T | null;
   onChange: (value: T) => void;
 };
 

@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { EpisodeStateBadge } from '@/components/episode-state-badge';
 import { Icon } from '@/components/icon';
+import { OutcomeBadge } from '@/components/outcome';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
@@ -143,6 +144,9 @@ export default function HistoryScreen() {
 
           <View style={styles.badges}>
             <EpisodeStateBadge state={episodeState(episode, today)} />
+            {episode.prescription?.outcome ? (
+              <OutcomeBadge outcome={episode.prescription.outcome} />
+            ) : null}
             {episode.prescription?.photoId ? (
               <View style={styles.photoMark}>
                 <Icon name="photo" size={22} color={theme.textSecondary} />

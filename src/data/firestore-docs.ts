@@ -8,6 +8,7 @@ import type {
   Family,
   FlaggedMedicineNote,
   Medicine,
+  Outcome,
   Prescription,
   UserProfile,
   WithFood,
@@ -59,6 +60,7 @@ export function toFamily(snap: DocumentSnapshot): Family | null {
 }
 
 const WITH_FOOD: WithFood[] = ['before', 'after', 'with', 'any'];
+const OUTCOMES: Outcome[] = ['recovered', 'partly', 'noChange', 'reaction'];
 
 function millis(value: unknown): number | null {
   return value instanceof Timestamp ? value.toMillis() : null;
@@ -128,5 +130,9 @@ export function toPrescription(snap: QueryDocumentSnapshot): Prescription | null
     date,
     photoId: str(data.photoId),
     createdAt: millis(data.createdAt),
+    outcome: OUTCOMES.find((o) => o === data.outcome) ?? null,
+    outcomeNote: str(data.outcomeNote).trim(),
+    reactionMedicine: str(data.reactionMedicine).trim(),
+    outcomeAt: millis(data.outcomeAt),
   };
 }
