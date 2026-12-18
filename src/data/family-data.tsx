@@ -14,10 +14,19 @@ import { createContext, use, useEffect, useState, type PropsWithChildren } from 
 import { db } from '@/lib/firebase';
 
 import { dataErrorMessage } from './firebase-errors';
-import { toDoseLogEntry, toMedicine, toNickname } from './firestore-docs';
+import { toDoseLogEntry, toMedicine, toNickname, toPrescription } from './firestore-docs';
 import { doseLogId, indexLogs, type LogIndex } from './schedule';
 import { useSession } from './session';
-import type { Dose, DoseLogEntry, DoseStatus, Medicine, MedicineInput } from './types';
+import type {
+  Dose,
+  DoseLogEntry,
+  DoseStatus,
+  Medicine,
+  MedicineInput,
+  Prescription,
+  PrescriptionInput,
+  PrescriptionPhoto,
+} from './types';
 
 type FamilyData = {
   /** False until medicines, dose logs and nicknames have all loaded once. */
@@ -28,10 +37,20 @@ type FamilyData = {
   medicines: Medicine[];
   /** Every dose log in the family, by dose id. Updates live. */
   logs: LogIndex;
+  /** Every prescription in the family (without photos). Updates live. */
+  prescriptions: Prescription[];
   /** The current user's private nicknames for other members, by their uid. */
   nicknames: Record<string, string>;
-  /** Adds a medicine for the current user, or changes one of theirs. Returns its id. */
-  saveMedicine: (input: MedicineInput, id?: string) => Promise<string>;
+  /** Changes one of the current user's medicines (its prescription stays the same). */
+  saveMedicine: (input: MedicineInput, id: string) => Promise<void>;
+  /** Saves a prescription, its photo (if any) and all its medicines in one go. Returns its id. */
+  createPrescription: (
+    details: PrescriptionInput,
+    medicines: MedicineInput[],
+    photo: PrescriptionPhoto | null
+  ) => Promise<string>;
+  /** Adds a photo to one of the current user's prescriptions that has none yet. */
+  addPrescriptionPhoto: (prescriptionId: string, photo: PrescriptionPhoto) => Promise<void>;
   /** Deletes one of the current user's medicines and its dose logs. */
   deleteMedicine: (id: string) => Promise<void>;
   /** Taken / Skip writes a dose log; back to pending (Undo) deletes it. Owner only. */
@@ -59,6 +78,7 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
 
   const [medicinesSnap, setMedicinesSnap] = useState<Loaded<Medicine[]> | null>(null);
   const [logsSnap, setLogsSnap] = useState<Loaded<DoseLogEntry[]> | null>(null);
+  const [prescriptionsSnap, setPrescriptionsSnap] = useState<Loaded<Prescription[]> | null>(null);
   useEffect(() => {
     if (!familyId) return;
     const stopMedicines = onSnapshot(
@@ -81,9 +101,21 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
         }),
       (err) => setLogsSnap({ key: familyId, value: [], error: dataErrorMessage(err) })
     );
+    // Photos are in their own collection, so this never downloads images.
+    const stopPrescriptions = onSnapshot(
+      collection(db, 'families', familyId, 'prescriptions'),
+      (snap) =>
+        setPrescriptionsSnap({
+          key: familyId,
+          value: snap.docs.map(toPrescription).filter((p) => p !== null),
+          error: null,
+        }),
+      (err) => setPrescriptionsSnap({ key: familyId, value: [], error: dataErrorMessage(err) })
+    );
     return () => {
       stopMedicines();
       stopLogs();
+      stopPrescriptions();
     };
   }, [familyId]);
 
@@ -105,6 +137,8 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
 
   const medicinesNow = familyId !== null && medicinesSnap?.key === familyId ? medicinesSnap : null;
   const logsNow = familyId !== null && logsSnap?.key === familyId ? logsSnap : null;
+  const prescriptionsNow =
+    familyId !== null && prescriptionsSnap?.key === familyId ? prescriptionsSnap : null;
   const nicknamesNow =
     nicknameKey !== null && nicknamesSnap?.key === nicknameKey ? nicknamesSnap : null;
 
@@ -116,17 +150,59 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
     return { uid, familyId };
   };
 
-  const saveMedicine = async (input: MedicineInput, id?: string) => {
+  const saveMedicine = async (input: MedicineInput, id: string) => {
+    const { familyId } = requireFamily();
+    // ownerUid, prescriptionId and createdAt never change.
+    await updateDoc(doc(db, 'families', familyId, 'medicines', id), { ...input });
+  };
+
+  const photoFields = (uid: string, prescriptionId: string, photo: PrescriptionPhoto) => ({
+    ownerUid: uid,
+    prescriptionId,
+    imageBase64: photo.base64,
+    createdAt: serverTimestamp(),
+  });
+
+  const createPrescription = async (
+    details: PrescriptionInput,
+    medicines: MedicineInput[],
+    photo: PrescriptionPhoto | null
+  ) => {
     const { uid, familyId } = requireFamily();
-    const medicines = collection(db, 'families', familyId, 'medicines');
-    if (id) {
-      // ownerUid and createdAt never change.
-      await updateDoc(doc(medicines, id), { ...input });
-      return id;
+    const family = (name: string) => collection(db, 'families', familyId, name);
+    const prescriptionRef = doc(family('prescriptions'));
+    const photoRef = photo ? doc(family('prescriptionPhotos')) : null;
+
+    // One batch: the prescription, its photo and its medicines are saved together or not at all.
+    const batch = writeBatch(db);
+    batch.set(prescriptionRef, {
+      ...details,
+      ownerUid: uid,
+      photoId: photoRef?.id ?? '',
+      createdAt: serverTimestamp(),
+    });
+    if (photo && photoRef) batch.set(photoRef, photoFields(uid, prescriptionRef.id, photo));
+    for (const medicine of medicines) {
+      batch.set(doc(family('medicines')), {
+        ...medicine,
+        ownerUid: uid,
+        prescriptionId: prescriptionRef.id,
+        createdAt: serverTimestamp(),
+      });
     }
-    const ref = doc(medicines);
-    await setDoc(ref, { ...input, ownerUid: uid, createdAt: serverTimestamp() });
-    return ref.id;
+    await batch.commit();
+    return prescriptionRef.id;
+  };
+
+  const addPrescriptionPhoto = async (prescriptionId: string, photo: PrescriptionPhoto) => {
+    const { uid, familyId } = requireFamily();
+    const photoRef = doc(collection(db, 'families', familyId, 'prescriptionPhotos'));
+    const batch = writeBatch(db);
+    batch.set(photoRef, photoFields(uid, prescriptionId, photo));
+    batch.update(doc(db, 'families', familyId, 'prescriptions', prescriptionId), {
+      photoId: photoRef.id,
+    });
+    await batch.commit();
   };
 
   const deleteMedicine = async (id: string) => {
@@ -181,12 +257,24 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
   };
 
   const value: FamilyData = {
-    loaded: medicinesNow !== null && logsNow !== null && nicknamesNow !== null,
-    error: medicinesNow?.error ?? logsNow?.error ?? nicknamesNow?.error ?? null,
+    loaded:
+      medicinesNow !== null &&
+      logsNow !== null &&
+      prescriptionsNow !== null &&
+      nicknamesNow !== null,
+    error:
+      medicinesNow?.error ??
+      logsNow?.error ??
+      prescriptionsNow?.error ??
+      nicknamesNow?.error ??
+      null,
     medicines,
     logs,
+    prescriptions: prescriptionsNow?.value ?? [],
     nicknames: nicknamesNow?.value ?? {},
     saveMedicine,
+    createPrescription,
+    addPrescriptionPhoto,
     deleteMedicine,
     setDoseStatus,
     setNickname,

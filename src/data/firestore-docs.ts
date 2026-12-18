@@ -6,6 +6,7 @@ import type {
   Family,
   FlaggedMedicineNote,
   Medicine,
+  Prescription,
   UserProfile,
   WithFood,
 } from './types';
@@ -74,6 +75,7 @@ export function toMedicine(snap: QueryDocumentSnapshot): Medicine | null {
   return {
     id: snap.id,
     ownerUid: str(data.ownerUid),
+    prescriptionId: str(data.prescriptionId),
     name,
     strength: str(data.strength),
     times,
@@ -106,4 +108,20 @@ export function toDoseLogEntry(snap: QueryDocumentSnapshot): DoseLogEntry | null
 export function toNickname(snap: QueryDocumentSnapshot): [string, string] | null {
   const nickname = str(snap.data().nickname).trim();
   return nickname ? [snap.id, nickname] : null;
+}
+
+/** families/{id}/prescriptions/{id}, or null if its date is not valid. */
+export function toPrescription(snap: QueryDocumentSnapshot): Prescription | null {
+  const data = snap.data(ESTIMATE);
+  const date = str(data.date);
+  if (!DATE_PATTERN.test(date)) return null;
+  return {
+    id: snap.id,
+    ownerUid: str(data.ownerUid),
+    problem: str(data.problem).trim(),
+    doctor: str(data.doctor).trim(),
+    date,
+    photoId: str(data.photoId),
+    createdAt: millis(data.createdAt),
+  };
 }

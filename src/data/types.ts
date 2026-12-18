@@ -33,6 +33,8 @@ export type Family = {
 export type Medicine = {
   id: string;
   ownerUid: string;
+  /** The prescription it was added with. Empty for medicines added before prescriptions. */
+  prescriptionId: string;
   name: string;
   /** e.g. "500 mg". Empty if not given. */
   strength: string;
@@ -51,7 +53,7 @@ export type Medicine = {
 };
 
 /** The fields a user fills in on the medicine form. */
-export type MedicineInput = Omit<Medicine, 'id' | 'ownerUid' | 'createdAt'>;
+export type MedicineInput = Omit<Medicine, 'id' | 'ownerUid' | 'createdAt' | 'prescriptionId'>;
 
 /**
  * Firestore families/{familyId}/doseLogs/{medicineId}_{date}_{time}. Written only when
@@ -82,4 +84,39 @@ export type Dose = {
   status: DoseStatus;
   /** Local ISO date-time it was marked taken. Only set when status is 'taken'. */
   takenAt?: string;
+};
+
+/**
+ * Firestore families/{familyId}/prescriptions/{id}. One doctor visit: what it was for,
+ * the doctor, the date and an optional photo. Its medicines point to it by prescriptionId.
+ */
+export type Prescription = {
+  id: string;
+  ownerUid: string;
+  /** What it is for, e.g. "Fever". */
+  problem: string;
+  /** Doctor's name. Empty if not given. */
+  doctor: string;
+  /** ISO date of the prescription. */
+  date: string;
+  /** The id of its families/{familyId}/prescriptionPhotos document, or empty if no photo. */
+  photoId: string;
+  createdAt: number | null;
+};
+
+/** The fields a user fills in on the prescription details step. */
+export type PrescriptionInput = Pick<Prescription, 'problem' | 'doctor' | 'date'>;
+
+/**
+ * A prescription photo, already resized and compressed, ready to show and to save.
+ * Stored in its own document (families/{familyId}/prescriptionPhotos/{id}) as base64, so
+ * lists of prescriptions never download images.
+ */
+export type PrescriptionPhoto = {
+  /** Local file (or data URI on web) for showing it before it is saved. */
+  uri: string;
+  /** JPEG data, without the "data:image/jpeg;base64," prefix. */
+  base64: string;
+  width: number;
+  height: number;
 };
