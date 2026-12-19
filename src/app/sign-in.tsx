@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { BigButton } from '@/components/big-button';
+import { Button } from '@/components/button';
+import { Card } from '@/components/card';
 import { FormError } from '@/components/form-error';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
@@ -34,38 +35,40 @@ export default function SignInScreen() {
 
   return (
     <Screen title="Log in" subtitle="Welcome to Dosely, your family's medicine tracker.">
-      <TextField
-        label="Email"
-        value={email}
-        onChangeText={setEmail}
-        placeholder="name@example.com"
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="email"
-        textContentType="emailAddress"
-        returnKeyType="next"
-      />
-      <TextField
-        label="Password"
-        secret
-        value={password}
-        onChangeText={setPassword}
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="current-password"
-        textContentType="password"
-        returnKeyType="go"
-        onSubmitEditing={submit}
-      />
+      <Card style={styles.form}>
+        <TextField
+          label="Email"
+          value={email}
+          onChangeText={setEmail}
+          placeholder="name@example.com"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="email"
+          textContentType="emailAddress"
+          returnKeyType="next"
+        />
+        <TextField
+          label="Password"
+          secret
+          value={password}
+          onChangeText={setPassword}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="current-password"
+          textContentType="password"
+          returnKeyType="go"
+          onSubmitEditing={submit}
+        />
 
-      <FormError message={error} />
+        <FormError message={error} />
 
-      <BigButton label="Log in" onPress={submit} loading={busy} />
+        <Button label="Log in" onPress={submit} loading={busy} />
+      </Card>
 
       <View style={styles.switch}>
         <ThemedText themeColor="textSecondary">New to Dosely?</ThemedText>
-        <BigButton
+        <Button
           label="Create an account"
           variant="secondary"
           onPress={() => router.replace('/sign-up')}
@@ -76,6 +79,9 @@ export default function SignInScreen() {
 }
 
 const styles = StyleSheet.create({
+  form: {
+    gap: Spacing.three,
+  },
   switch: {
     marginTop: Spacing.four,
     gap: Spacing.two,

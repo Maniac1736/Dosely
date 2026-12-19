@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { BigButton } from '@/components/big-button';
+import { Button } from '@/components/button';
+import { Card } from '@/components/card';
 import { FormError } from '@/components/form-error';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
@@ -36,55 +37,60 @@ export default function SignUpScreen() {
 
   return (
     <Screen title="Create an account" subtitle="It only takes a minute.">
-      <TextField
-        label="Your name"
-        value={name}
-        onChangeText={setName}
-        placeholder="e.g. Asha"
-        autoCapitalize="words"
-        autoComplete="name"
-        textContentType="name"
-        returnKeyType="next"
-      />
-      <TextField
-        label="Email"
-        value={email}
-        onChangeText={setEmail}
-        placeholder="name@example.com"
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="email"
-        textContentType="emailAddress"
-        returnKeyType="next"
-      />
-      <TextField
-        label="Password"
-        hint="At least 6 characters"
-        secret
-        value={password}
-        onChangeText={setPassword}
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="new-password"
-        textContentType="newPassword"
-        returnKeyType="go"
-        onSubmitEditing={submit}
-      />
+      <Card style={styles.form}>
+        <TextField
+          label="Your name"
+          value={name}
+          onChangeText={setName}
+          placeholder="e.g. Asha"
+          autoCapitalize="words"
+          autoComplete="name"
+          textContentType="name"
+          returnKeyType="next"
+        />
+        <TextField
+          label="Email"
+          value={email}
+          onChangeText={setEmail}
+          placeholder="name@example.com"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="email"
+          textContentType="emailAddress"
+          returnKeyType="next"
+        />
+        <TextField
+          label="Password"
+          hint="At least 6 characters"
+          secret
+          value={password}
+          onChangeText={setPassword}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="new-password"
+          textContentType="newPassword"
+          returnKeyType="go"
+          onSubmitEditing={submit}
+        />
 
-      <FormError message={error} />
+        <FormError message={error} />
 
-      <BigButton label="Create account" onPress={submit} loading={busy} />
+        <Button label="Create account" onPress={submit} loading={busy} />
+      </Card>
 
       <View style={styles.switch}>
         <ThemedText themeColor="textSecondary">Already have an account?</ThemedText>
-        <BigButton label="Log in" variant="secondary" onPress={() => router.replace('/sign-in')} />
+        <Button label="Log in" variant="secondary" onPress={() => router.replace('/sign-in')} />
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  form: {
+    gap: Spacing.three,
+  },
   switch: {
     marginTop: Spacing.four,
     gap: Spacing.two,
