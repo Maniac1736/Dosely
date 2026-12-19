@@ -269,9 +269,6 @@ export const Radius = {
   pill: 999,
 } as const;
 
-/** Width of a status edge on a card (missed tiles, warnings). */
-export const StatusEdge = 6;
-
 /**
  * Text sizes before the user's text size setting is applied (see TextScale), as
  * size/weight: 30/800 screen titles, 24/800 the hero card, 19/800 card names, 18/800
