@@ -15,11 +15,7 @@ export type ThemedTextType =
   | 'small'
   | 'smallBold'
   | 'button'
-  | 'tabLabel'
-  // Older names, kept while screens move to the new scale.
-  | 'subtitle'
-  | 'name'
-  | 'answer';
+  | 'tabLabel';
 
 export type ThemedTextProps = TextProps & {
   type?: ThemedTextType;
@@ -41,9 +37,6 @@ const TYPES: Record<ThemedTextType, Spec> = {
   smallBold: { size: FontSizes.small, weight: 700 },
   button: { size: FontSizes.button, weight: 700 },
   tabLabel: { size: FontSizes.tabLabel, weight: 600 },
-  subtitle: { size: FontSizes.section, weight: 800 },
-  name: { size: FontSizes.cardName, weight: 800 },
-  answer: { size: FontSizes.hero, weight: 800 },
 };
 
 function weightOf(value: unknown, fallback: number): number {
