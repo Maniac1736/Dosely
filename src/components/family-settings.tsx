@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { BigButton } from '@/components/big-button';
+import { Button } from '@/components/button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormError } from '@/components/form-error';
 import { TextField } from '@/components/text-field';
@@ -143,8 +143,8 @@ export function FamilySettings() {
           onSubmitEditing={lookUp}
         />
         <FormError message={error} />
-        <BigButton label="Continue" loading={lookingUp} onPress={lookUp} />
-        <BigButton
+        <Button label="Continue" loading={lookingUp} onPress={lookUp} />
+        <Button
           label="Cancel"
           variant="secondary"
           disabled={lookingUp}
@@ -190,7 +190,7 @@ export function FamilySettings() {
           You are now in {switchedTo}. Your medicines and history moved with you.
         </ThemedText>
       ) : null}
-      <BigButton
+      <Button
         label="Switch to another family"
         variant="secondary"
         accessibilityHint="Join another family with its invite code. Your data moves with you."
@@ -199,7 +199,7 @@ export function FamilySettings() {
           go({ kind: 'code' });
         }}
       />
-      <BigButton
+      <Button
         label="Leave family"
         variant="danger"
         onPress={() => {

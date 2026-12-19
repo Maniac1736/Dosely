@@ -2,7 +2,6 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { BigButton } from '@/components/big-button';
 import { Button } from '@/components/button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormError } from '@/components/form-error';
@@ -43,7 +42,7 @@ export default function MedicineFormScreen() {
                 ? 'You can only change your own medicines.'
                 : 'This medicine could not be found. It may have been deleted.'}
         </ThemedText>
-        <BigButton label="Go back" variant="secondary" onPress={close} />
+        <Button label="Go back" variant="secondary" onPress={close} />
       </Screen>
     );
   }
@@ -118,13 +117,13 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
         />
       ) : (
         <>
-          <BigButton
+          <Button
             label="Save changes"
             loading={saving}
             disabled={deleting}
             onPress={() => save(false)}
           />
-          <BigButton label="Cancel" variant="secondary" disabled={busy} onPress={close} />
+          <Button label="Cancel" variant="secondary" disabled={busy} onPress={close} />
         </>
       )}
 

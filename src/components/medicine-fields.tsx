@@ -8,7 +8,7 @@ import { parseTimeInput } from '@/data/schedule';
 import type { WithFood } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 
-import { BigButton } from './big-button';
+import { Button } from './button';
 import { ChoiceButtons } from './choice-buttons';
 import { Chip } from './chip';
 import { FormError } from './form-error';
@@ -118,7 +118,7 @@ export function MedicineFields({ draft, onChange, showProblem = true }: Medicine
           returnKeyType="done"
           maxLength={10}
         />
-        <BigButton label="Add time" variant="secondary" onPress={() => addTime(timeText)} />
+        <Button label="Add time" variant="secondary" onPress={() => addTime(timeText)} />
         <FormError message={timeError} />
       </View>
 

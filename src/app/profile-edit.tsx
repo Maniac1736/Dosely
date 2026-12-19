@@ -2,7 +2,7 @@ import { router, usePreventRemove } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { BigButton } from '@/components/big-button';
+import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormError } from '@/components/form-error';
@@ -255,7 +255,7 @@ export default function ProfileEditScreen() {
           returnKeyType="done"
           maxLength={60}
         />
-        <BigButton label="Add allergy" variant="secondary" onPress={addAllergy} />
+        <Button label="Add allergy" variant="secondary" onPress={addAllergy} />
         <FormError message={allergyError} />
       </Card>
 
@@ -300,7 +300,7 @@ export default function ProfileEditScreen() {
           returnKeyType="done"
           maxLength={120}
         />
-        <BigButton label="Add flagged medicine" variant="secondary" onPress={addFlagged} />
+        <Button label="Add flagged medicine" variant="secondary" onPress={addFlagged} />
         <FormError message={flagError} />
       </Card>
 
@@ -319,8 +319,8 @@ export default function ProfileEditScreen() {
         </ConfirmDialog>
       ) : (
         <>
-          <BigButton label="Save" onPress={save} />
-          <BigButton label="Cancel" variant="secondary" onPress={cancel} />
+          <Button label="Save" onPress={save} />
+          <Button label="Cancel" variant="secondary" onPress={cancel} />
         </>
       )}
     </Screen>

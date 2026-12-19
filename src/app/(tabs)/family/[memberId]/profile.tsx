@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { BigButton } from '@/components/big-button';
+import { Button } from '@/components/button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormError } from '@/components/form-error';
 import { HealthInfo } from '@/components/health-info';
@@ -61,7 +61,7 @@ export default function MemberProfileScreen() {
         </View>
       }>
       {isSelf ? (
-        <BigButton
+        <Button
           label="Edit my profile"
           variant="secondary"
           accessibilityHint="Change your name, allergies and flagged medicines"
@@ -146,7 +146,7 @@ function NicknameEditor({ member, nickname }: { member: UserProfile; nickname: s
   if (!editing) {
     return (
       <View style={styles.editor}>
-        <BigButton
+        <Button
           label={nickname ? 'Edit nickname' : 'Add a nickname'}
           variant="secondary"
           accessibilityHint="A name for this person that only you can see"
@@ -174,8 +174,8 @@ function NicknameEditor({ member, nickname }: { member: UserProfile; nickname: s
         returnKeyType="done"
       />
       <FormError message={error} />
-      <BigButton label="Save nickname" loading={saving} onPress={save} />
-      <BigButton
+      <Button label="Save nickname" loading={saving} onPress={save} />
+      <Button
         label="Cancel"
         variant="secondary"
         disabled={saving}

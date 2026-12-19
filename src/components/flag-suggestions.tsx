@@ -11,7 +11,7 @@ import { addFlaggedMedicine } from '@/data/profile-actions';
 import type { Medicine } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 
-import { BigButton } from './big-button';
+import { Button } from './button';
 import { FormError } from './form-error';
 import { Icon } from './icon';
 import { ThemedText } from './themed-text';
@@ -77,8 +77,8 @@ function SuggestionCard({ medicine, count }: { medicine: Medicine; count: number
         it is prescribed again. Tell your doctor too.
       </ThemedText>
       <FormError message={error} />
-      <BigButton label="Add to flagged medicines" loading={saving} onPress={add} />
-      <BigButton
+      <Button label="Add to flagged medicines" loading={saving} onPress={add} />
+      <Button
         label="Not now"
         variant="secondary"
         disabled={saving}

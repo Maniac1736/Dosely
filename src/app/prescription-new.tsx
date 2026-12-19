@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 
-import { BigButton } from '@/components/big-button';
+import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { FormError } from '@/components/form-error';
 import { LastTimeCard } from '@/components/last-time-card';
@@ -188,7 +188,7 @@ export default function NewPrescriptionScreen() {
               <PrescriptionPhotos photos={[photo.uri]} large />
               <View style={styles.row}>
                 <View style={styles.flex}>
-                  <BigButton
+                  <Button
                     label="Retake"
                     variant="secondary"
                     loading={picker.preparing}
@@ -196,7 +196,7 @@ export default function NewPrescriptionScreen() {
                   />
                 </View>
                 <View style={styles.flex}>
-                  <BigButton
+                  <Button
                     label="Remove"
                     variant="danger"
                     disabled={picker.preparing}
@@ -205,14 +205,14 @@ export default function NewPrescriptionScreen() {
                 </View>
               </View>
               <FormError message={picker.error} />
-              <BigButton label="Next" disabled={picker.preparing} onPress={() => goTo(2)} />
+              <Button label="Next" disabled={picker.preparing} onPress={() => goTo(2)} />
             </>
           ) : (
             <>
               {picker.preparing ? <PreparingPhoto /> : null}
               <PhotoChoiceButtons disabled={picker.preparing} onChoose={takeOrChoose} />
               <FormError message={picker.error} />
-              <BigButton
+              <Button
                 label="Skip, no photo"
                 variant="secondary"
                 disabled={picker.preparing}
@@ -253,7 +253,7 @@ export default function NewPrescriptionScreen() {
             maxLength={10}
           />
           <FormError message={error} />
-          <BigButton label="Next" onPress={detailsDone} />
+          <Button label="Next" onPress={detailsDone} />
         </>
       ) : null}
 
@@ -279,7 +279,7 @@ export default function NewPrescriptionScreen() {
             />
           ))}
 
-          <BigButton
+          <Button
             label="+ Add another medicine"
             variant="secondary"
             disabled={saving}
@@ -296,7 +296,7 @@ export default function NewPrescriptionScreen() {
             />
           ) : (
             <>
-              <BigButton
+              <Button
                 label={
                   drafts.length > 1
                     ? `Save prescription and ${drafts.length} medicines`
@@ -305,7 +305,7 @@ export default function NewPrescriptionScreen() {
                 loading={saving}
                 onPress={() => save(false)}
               />
-              <BigButton label="Cancel" variant="secondary" disabled={saving} onPress={close} />
+              <Button label="Cancel" variant="secondary" disabled={saving} onPress={close} />
             </>
           )}
         </>

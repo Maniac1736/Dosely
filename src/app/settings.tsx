@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { BigButton } from '@/components/big-button';
+import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { ChoiceButtons } from '@/components/choice-buttons';
 import { ConfirmDialog } from '@/components/confirm-dialog';
@@ -147,7 +147,7 @@ export default function SettingsScreen() {
       </Section>
 
       <Section icon="bell" title="Intro">
-        <BigButton
+        <Button
           label="Show intro again"
           variant="secondary"
           accessibilityHint="Replays the four welcome screens"
@@ -167,7 +167,7 @@ export default function SettingsScreen() {
             onCancel={() => setConfirmingLogOut(false)}
           />
         ) : (
-          <BigButton label="Log out" variant="danger" onPress={() => setConfirmingLogOut(true)} />
+          <Button label="Log out" variant="danger" onPress={() => setConfirmingLogOut(true)} />
         )}
         <FormError message={logOutError} />
       </Section>
