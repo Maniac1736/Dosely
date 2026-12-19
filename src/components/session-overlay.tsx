@@ -5,7 +5,8 @@ import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useSession } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 
-import { BigButton } from './big-button';
+import { Button } from './button';
+import { Card } from './card';
 import { FormError } from './form-error';
 import { ThemedText } from './themed-text';
 
@@ -25,15 +26,15 @@ export function SessionOverlay() {
       {status === 'loading' ? (
         <View style={styles.loading} accessible accessibilityLabel="Loading">
           <ActivityIndicator size="large" color={theme.tint} />
-          <ThemedText type="subtitle" themeColor="textSecondary">
+          <ThemedText type="section" themeColor="textSecondary">
             Dosely
           </ThemedText>
         </View>
       ) : (
-        <View style={styles.content}>
-          <ThemedText type="subtitle">Could not load your account</ThemedText>
+        <Card style={styles.content}>
+          <ThemedText type="cardName">Could not load your account</ThemedText>
           <FormError message={error} />
-          <BigButton
+          <Button
             label="Log out"
             variant="secondary"
             loading={signingOut}
@@ -42,7 +43,7 @@ export function SessionOverlay() {
               await signOut().finally(() => setSigningOut(false));
             }}
           />
-        </View>
+        </Card>
       )}
     </View>
   );
@@ -52,7 +53,7 @@ const styles = StyleSheet.create({
   overlay: {
     alignItems: 'center',
     justifyContent: 'center',
-    padding: Spacing.four,
+    padding: Spacing.gutter,
   },
   loading: {
     alignItems: 'center',
