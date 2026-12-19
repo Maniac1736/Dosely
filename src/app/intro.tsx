@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BigButton } from '@/components/big-button';
+import { Button } from '@/components/button';
 import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, MinTapTarget, Radius, Spacing } from '@/constants/theme';
@@ -103,13 +103,21 @@ export default function IntroScreen() {
             style={[styles.page, { width }]}
             accessible
             accessibilityLabel={`${page.title}. ${page.line} Page ${i + 1} of ${PAGES.length}.`}>
-            <Illustration icon={page.icon} badge={page.badge} />
-            <ThemedText type="title" style={styles.center}>
-              {page.title}
-            </ThemedText>
-            <ThemedText themeColor="textSecondary" style={styles.center}>
-              {page.line}
-            </ThemedText>
+            <View
+              style={[
+                styles.panel,
+                { backgroundColor: theme.header, borderColor: theme.headerBorder },
+              ]}>
+              <Illustration icon={page.icon} badge={page.badge} />
+            </View>
+            <View style={styles.words}>
+              <ThemedText type="title" style={styles.center}>
+                {page.title}
+              </ThemedText>
+              <ThemedText themeColor="textSecondary" style={styles.center}>
+                {page.line}
+              </ThemedText>
+            </View>
           </View>
         ))}
       </ScrollView>
@@ -128,13 +136,13 @@ export default function IntroScreen() {
                   styles.dot,
                   i === index
                     ? [styles.dotActive, { backgroundColor: theme.primary }]
-                    : { backgroundColor: theme.border },
+                    : { backgroundColor: theme.borderStrong },
                 ]}
               />
             </Pressable>
           ))}
         </View>
-        <BigButton
+        <Button
           label={last ? 'Get started' : 'Next'}
           onPress={last ? finish : () => goTo(index + 1)}
         />
@@ -144,29 +152,33 @@ export default function IntroScreen() {
 }
 
 /**
- * A small medicine box: a haldi lid over one compartment holding the page's icon, with a
- * second icon as a badge. The same box as the dabba on Today.
+ * A small medicine box sitting on the header panel: an ink (marigold in dark mode) lid
+ * over one compartment holding the page's icon, with a second icon as a round badge.
  */
 function Illustration({ icon, badge }: { icon: IconName; badge: IconName }) {
   const theme = useTheme();
 
   return (
     <View style={styles.illustration} importantForAccessibility="no-hide-descendants">
-      <View style={[styles.box, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
-        <View style={[styles.lid, { backgroundColor: theme.primary }]} />
+      <View
+        style={[
+          styles.box,
+          { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+        ]}>
+        <View style={[styles.lid, { backgroundColor: theme.headerButton }]} />
         <View style={[styles.well, { backgroundColor: theme.tintSoft }]}>
-          <Icon name={icon} size={96} color={theme.tint} />
+          <Icon name={icon} size={80} color={theme.tint} />
         </View>
       </View>
       <View
         style={[
           styles.badge,
           {
-            backgroundColor: theme.primary,
-            borderColor: theme.background,
+            backgroundColor: theme.headerButton,
+            borderColor: theme.header,
           },
         ]}>
-        <Icon name={badge} size={36} color={theme.onPrimary} />
+        <Icon name={badge} size={32} color={theme.headerButtonIcon} />
       </View>
     </View>
   );
@@ -197,42 +209,56 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.three,
-    paddingHorizontal: Spacing.five,
+    gap: Spacing.five,
+    paddingHorizontal: Spacing.gutter,
+  },
+  panel: {
+    width: '100%',
+    maxWidth: 480,
+    flexShrink: 1,
+    minHeight: 280,
+    borderRadius: Radius.header,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: Spacing.five,
+  },
+  words: {
+    alignItems: 'center',
+    gap: Spacing.two,
   },
   center: {
     textAlign: 'center',
     maxWidth: 480,
   },
   illustration: {
-    width: 220,
-    height: 220,
-    marginBottom: Spacing.four,
+    width: 180,
+    height: 180,
   },
   box: {
-    width: 220,
-    height: 220,
+    width: 180,
+    height: 180,
     borderRadius: Radius.box,
     borderWidth: 1,
     overflow: 'hidden',
   },
   lid: {
-    height: 28,
+    height: 24,
   },
   well: {
     flex: 1,
-    margin: Spacing.two,
+    margin: Spacing.twoHalf,
     borderRadius: Radius.medium,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badge: {
     position: 'absolute',
-    right: -12,
-    bottom: -12,
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    right: -16,
+    bottom: -16,
+    width: 64,
+    height: 64,
+    borderRadius: Radius.pill,
     borderWidth: 4,
     alignItems: 'center',
     justifyContent: 'center',
@@ -242,7 +268,8 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
     gap: Spacing.four,
-    padding: Spacing.four,
+    paddingHorizontal: Spacing.gutter,
+    paddingBottom: Spacing.four,
   },
   dots: {
     flexDirection: 'row',
