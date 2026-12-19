@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { BigButton } from '@/components/big-button';
+import { Button } from '@/components/button';
+import { Card } from '@/components/card';
 import { FormError } from '@/components/form-error';
 import { Icon, type IconName } from '@/components/icon';
 import { Screen } from '@/components/screen';
@@ -97,23 +98,25 @@ export default function FamilySetupScreen() {
         title="Create a family"
         subtitle="You will get an invite code to share with your family."
         back={{ label: 'Back', onPress: () => goTo('choose') }}>
-        <TextField
-          label="Family name"
-          value={familyName}
-          onChangeText={setFamilyName}
-          placeholder="e.g. Gupta family"
-          autoCapitalize="words"
-          maxLength={60}
-          returnKeyType="done"
-          onSubmitEditing={create}
-        />
-        {heldNote}
-        <FormError message={error} />
-        <BigButton
-          label="Create family"
-          loading={busy}
-          onPress={create}
-        />
+        <Card style={styles.form}>
+          <TextField
+            label="Family name"
+            value={familyName}
+            onChangeText={setFamilyName}
+            placeholder="e.g. Gupta family"
+            autoCapitalize="words"
+            maxLength={60}
+            returnKeyType="done"
+            onSubmitEditing={create}
+          />
+          {heldNote}
+          <FormError message={error} />
+          <Button
+            label="Create family"
+            loading={busy}
+            onPress={create}
+          />
+        </Card>
         {movingNote}
       </Screen>
     );
@@ -125,25 +128,27 @@ export default function FamilySetupScreen() {
         title="Join a family"
         subtitle="Ask someone in your family for the code on their Family tab."
         back={{ label: 'Back', onPress: () => goTo('choose') }}>
-        <TextField
-          label="Invite code"
-          hint={`${INVITE_CODE_LENGTH} letters and numbers, like K7P2QX`}
-          value={code}
-          onChangeText={(text) => setCode(normalizeInviteCode(text).slice(0, INVITE_CODE_LENGTH))}
-          placeholder="K7P2QX"
-          autoCapitalize="characters"
-          autoCorrect={false}
-          autoComplete="off"
-          returnKeyType="done"
-          onSubmitEditing={join}
-        />
-        {heldNote}
-        <FormError message={error} />
-        <BigButton
-          label="Join family"
-          loading={busy}
-          onPress={join}
-        />
+        <Card style={styles.form}>
+          <TextField
+            label="Invite code"
+            hint={`${INVITE_CODE_LENGTH} letters and numbers, like K7P2QX`}
+            value={code}
+            onChangeText={(text) => setCode(normalizeInviteCode(text).slice(0, INVITE_CODE_LENGTH))}
+            placeholder="K7P2QX"
+            autoCapitalize="characters"
+            autoCorrect={false}
+            autoComplete="off"
+            returnKeyType="done"
+            onSubmitEditing={join}
+          />
+          {heldNote}
+          <FormError message={error} />
+          <Button
+            label="Join family"
+            loading={busy}
+            onPress={join}
+          />
+        </Card>
         {movingNote}
       </Screen>
     );
@@ -170,7 +175,7 @@ export default function FamilySetupScreen() {
         <ThemedText themeColor="textSecondary">
           Logged in as {user?.email ?? 'unknown'}
         </ThemedText>
-        <BigButton label="Log out" variant="secondary" onPress={() => signOut()} />
+        <Button label="Log out" variant="secondary" onPress={() => signOut()} />
       </View>
     </Screen>
   );
@@ -190,54 +195,42 @@ function ChoiceCard({
   const theme = useTheme();
 
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Card
       accessibilityLabel={`${title}. ${description}`}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.card,
-        { backgroundColor: theme.backgroundElement, borderColor: theme.tint },
-        pressed && styles.pressed,
-      ]}>
-      <View style={[styles.cardIcon, { backgroundColor: theme.tintSoft }]}>
-        <Icon name={icon} size={36} color={theme.tint} />
+      style={styles.card}>
+      <View style={[styles.cardIcon, { backgroundColor: theme.primary }]}>
+        <Icon name={icon} size={30} color={theme.onPrimary} />
       </View>
       <View style={styles.cardText}>
-        <ThemedText type="subtitle" themeColor="tint">
-          {title}
-        </ThemedText>
+        <ThemedText type="cardName">{title}</ThemedText>
         <ThemedText themeColor="textSecondary">{description}</ThemedText>
       </View>
-      <ThemedText type="title" themeColor="tint">
-        ›
-      </ThemedText>
-    </Pressable>
+      <Icon name="chevron" size={24} color={theme.textSecondary} />
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
+  form: {
+    gap: Spacing.three,
+  },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
-    minHeight: 120,
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    borderWidth: 1.5,
+    minHeight: 112,
   },
   cardIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 56,
+    height: 56,
+    borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cardText: {
     flex: 1,
     gap: Spacing.one,
-  },
-  pressed: {
-    opacity: 0.7,
   },
   logOut: {
     marginTop: Spacing.four,
