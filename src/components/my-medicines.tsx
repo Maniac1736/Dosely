@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Spacing } from '@/constants/theme';
 import { formatDay, formatTime, withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
-import { courseEndDate } from '@/data/schedule';
+import { courseEndDate, repeatLabel } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import type { Medicine } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -58,7 +58,11 @@ function MedicineRow({
         ? 'Ongoing'
         : `Until ${formatDay(end)}`;
   const dose = [medicine.strength, `at ${times}`].filter(Boolean).join(' ');
-  const course = `${withFoodLabel(medicine.withFood)}. ${when}.`;
+  const repeat = repeatLabel(medicine);
+  const course = [withFoodLabel(medicine.withFood), repeat === 'Every day' ? '' : repeat, when]
+    .filter(Boolean)
+    .join('. ')
+    .concat('.');
   const details = `${dose}. ${course}`;
 
   return (

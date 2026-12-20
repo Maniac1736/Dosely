@@ -1,4 +1,4 @@
-import { addDays, toLocalIsoDate } from './format';
+import { addDays, daysBetween, toLocalIsoDate } from './format';
 import type { Dose, DoseLogEntry, Medicine } from './types';
 
 /** "HH:MM" on a 24-hour clock. */
@@ -18,10 +18,45 @@ export function courseEndDate(medicine: Medicine): string | null {
     : addDays(medicine.startDate, medicine.durationDays - 1);
 }
 
-/** True if the medicine is taken on this ISO date. */
+/** Day of the week of an ISO date: 0 Sunday to 6 Saturday. */
+export function weekdayOf(isoDate: string): number {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return new Date(year, month - 1, day).getDay();
+}
+
+/** True if the medicine's repeat pattern falls on this date (ignoring the course dates). */
+function onRepeatDay(medicine: Medicine, date: string): boolean {
+  if (medicine.weekdays.length > 0) return medicine.weekdays.includes(weekdayOf(date));
+  if (medicine.everyDays > 1) return daysBetween(medicine.startDate, date) % medicine.everyDays === 0;
+  return true;
+}
+
+/** True if the medicine is taken on this ISO date: inside the course and on a repeat day. */
 export function isActiveOn(medicine: Medicine, date: string): boolean {
   const end = courseEndDate(medicine);
-  return date >= medicine.startDate && (end === null || date <= end);
+  return (
+    date >= medicine.startDate && (end === null || date <= end) && onRepeatDay(medicine, date)
+  );
+}
+
+/** Short names of the days of the week, Sunday first (the order of Date.getDay). */
+export const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** "Every day", "Every other day", "Every 3 days", or "Mon, Wed and Fri". */
+export function repeatLabel(medicine: Pick<Medicine, 'everyDays' | 'weekdays'>): string {
+  if (medicine.weekdays.length === 7) return 'Every day';
+  if (medicine.weekdays.length > 0) {
+    // Monday first, as people read a week.
+    const names = [1, 2, 3, 4, 5, 6, 0]
+      .filter((d) => medicine.weekdays.includes(d))
+      .map((d) => WEEKDAY_SHORT[d]);
+    return names.length === 1
+      ? `Every ${names[0]}`
+      : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  }
+  if (medicine.everyDays === 2) return 'Every other day';
+  if (medicine.everyDays > 2) return `Every ${medicine.everyDays} days`;
+  return 'Every day';
 }
 
 /** Logs looked up by dose id. */
@@ -79,6 +114,7 @@ export function courseDoses(medicine: Medicine, logs: LogIndex, untilDate: strin
   const last = end !== null && end < untilDate ? end : untilDate;
   const doses: Dose[] = [];
   for (let date = medicine.startDate; date <= last; date = addDays(date, 1)) {
+    if (!onRepeatDay(medicine, date)) continue;
     for (const time of medicine.times) doses.push(toDose(medicine, date, time, logs));
   }
   return doses;

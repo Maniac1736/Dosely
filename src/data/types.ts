@@ -52,6 +52,16 @@ export type Medicine = {
   startDate: string;
   /** Length of the course in days, or null if it is ongoing. */
   durationDays: number | null;
+  /**
+   * Taken every this many days, counting from startDate: 1 every day, 2 every other day.
+   * Ignored when `weekdays` has days in it. Stored only when it is not 1.
+   */
+  everyDays: number;
+  /**
+   * Days of the week it is taken on, 0 Sunday to 6 Saturday, e.g. [1, 3, 5] for Mon, Wed,
+   * Fri. Empty when it follows `everyDays` instead. Stored only when not empty.
+   */
+  weekdays: number[];
   /** What it is for, e.g. "Fever". Medicines are grouped into History episodes by this. */
   problem: string;
   notes: string;

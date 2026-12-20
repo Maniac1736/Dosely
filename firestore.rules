@@ -1,8 +1,9 @@
 rules_version = '2';
 
 // Dosely Firestore security rules.
-// Version: 2026-12-18 (Switch family / Leave family). If the console does not show this line,
-// it is running older rules, and Switch / Leave family fail with a permission error.
+// Version: 2026-12-20 (medicines on some days only: everyDays, weekdays). If the console
+// does not show this line, it is running older rules, and saving a medicine that is not taken
+// every day fails with a permission error.
 // Paste this whole file into Firebase console → Firestore Database → Rules, then Publish.
 // Anything not matched below (including the old temporary "test" collection) is denied.
 
@@ -98,11 +99,20 @@ service cloud.firestore {
     // prescriptionId is optional: medicines added before prescriptions do not have one.
     // When set, it must be one of the writer's own prescriptions (it may be created in the
     // same batch, hence getAfter).
+    // everyDays and weekdays are optional too, and only saved when the medicine is not taken
+    // every day: every 2 to 30 days, or on some days of the week (0 Sunday to 6 Saturday).
     function validMedicine(familyId, d) {
       let fields = ['ownerUid', 'name', 'strength', 'times', 'withFood', 'startDate',
                     'durationDays', 'problem', 'notes', 'createdAt'];
+      let optional = ['prescriptionId', 'everyDays', 'weekdays'];
       let prescriptionId = d.get('prescriptionId', '');
-      return d.keys().hasAll(fields) && d.keys().hasOnly(fields.concat(['prescriptionId']))
+      return d.keys().hasAll(fields) && d.keys().hasOnly(fields.concat(optional))
+        && (!('everyDays' in d)
+            || (d.everyDays is int && d.everyDays >= 2 && d.everyDays <= 30))
+        && (!('weekdays' in d)
+            || (d.weekdays is list && d.weekdays.size() >= 1 && d.weekdays.size() <= 7
+                && d.weekdays.toSet().size() == d.weekdays.size()
+                && d.weekdays.hasOnly([0, 1, 2, 3, 4, 5, 6])))
         && prescriptionId is string
         && (prescriptionId == ''
             || getAfter(familyDocPath(familyId, 'prescriptions', prescriptionId)).data.ownerUid == request.auth.uid)

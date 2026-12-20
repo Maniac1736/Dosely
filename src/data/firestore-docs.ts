@@ -87,6 +87,13 @@ export function toMedicine(snap: QueryDocumentSnapshot): Medicine | null {
     withFood: WITH_FOOD.find((w) => w === data.withFood) ?? 'any',
     startDate,
     durationDays: typeof days === 'number' && Number.isInteger(days) && days > 0 ? days : null,
+    everyDays:
+      typeof data.everyDays === 'number' && Number.isInteger(data.everyDays) && data.everyDays >= 1
+        ? data.everyDays
+        : 1,
+    weekdays: Array.isArray(data.weekdays)
+      ? [...new Set(data.weekdays.filter((d: unknown) => Number.isInteger(d) && (d as number) >= 0 && (d as number) <= 6) as number[])].sort()
+      : [],
     problem: str(data.problem).trim(),
     notes: str(data.notes),
     createdAt: millis(data.createdAt),

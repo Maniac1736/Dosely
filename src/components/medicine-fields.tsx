@@ -3,8 +3,15 @@ import { StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { formatTime, withFoodLabel } from '@/data/format';
-import { MAX_TIMES, type AmountUnit, type MedicineDraft } from '@/data/medicine-draft';
-import { parseTimeInput } from '@/data/schedule';
+import {
+  MAX_EVERY_DAYS,
+  MAX_TIMES,
+  draftRepeat,
+  type AmountUnit,
+  type MedicineDraft,
+  type RepeatChoice,
+} from '@/data/medicine-draft';
+import { WEEKDAY_SHORT, parseTimeInput } from '@/data/schedule';
 import type { WithFood } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -13,6 +20,7 @@ import { ChoiceButtons } from './choice-buttons';
 import { Chip } from './chip';
 import { FormError } from './form-error';
 import { RemovableChip } from './removable-chip';
+import { RepeatPreview } from './repeat-preview';
 import { TextField } from './text-field';
 import { ThemedText } from './themed-text';
 
@@ -26,6 +34,16 @@ const UNIT_OPTIONS: { value: AmountUnit; label: string }[] = [
   { value: 'drops', label: 'drops' },
   { value: 'other', label: 'Other' },
 ];
+
+const REPEAT_OPTIONS: { value: RepeatChoice; label: string }[] = [
+  { value: 'daily', label: 'Every day' },
+  { value: 'alternate', label: 'Every other day' },
+  { value: 'weekdays', label: 'Days of the week' },
+  { value: 'every', label: 'Every few days' },
+];
+
+/** Monday first, as people read a week (0 is Sunday). */
+const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
 const LENGTH_OPTIONS: { value: MedicineDraft['length']; label: string }[] = [
   { value: 'days', label: 'Number of days' },
@@ -44,7 +62,7 @@ type MedicineFieldsProps = {
   showProblem?: boolean;
 };
 
-/** Name, amount, times, food, start date, how long, notes. Used to add and to edit. */
+/** Name, amount, times, food, start date, which days, how long, notes. Used to add and to edit. */
 export function MedicineFields({ draft, onChange, showProblem = true }: MedicineFieldsProps) {
   const theme = useTheme();
   const [timeText, setTimeText] = useState('');
@@ -69,6 +87,19 @@ export function MedicineFields({ draft, onChange, showProblem = true }: Medicine
     setTimeText('');
     setTimeError(null);
   };
+
+  const toggleWeekday = (day: number) =>
+    set({
+      weekdays: draft.weekdays.includes(day)
+        ? draft.weekdays.filter((d) => d !== day)
+        : [...draft.weekdays, day].sort(),
+    });
+
+  // What the preview shows: the typed course, or ongoing while the number of days is not valid.
+  const repeat = draftRepeat(draft);
+  const typedDays = Number(draft.daysText.trim());
+  const durationDays =
+    draft.length === 'days' && Number.isInteger(typedDays) && typedDays >= 1 ? typedDays : null;
 
   return (
     <>
@@ -161,6 +192,42 @@ export function MedicineFields({ draft, onChange, showProblem = true }: Medicine
         maxLength={10}
       />
 
+      <View style={[styles.group, { backgroundColor: theme.backgroundSelected }]}>
+        <ChoiceButtons
+          label="Which days"
+          options={REPEAT_OPTIONS}
+          value={draft.repeat}
+          onChange={(value) => set({ repeat: value })}
+        />
+        {draft.repeat === 'weekdays' ? (
+          <View style={styles.week} accessibilityLabel="Days of the week">
+            {WEEK.map((day) => (
+              <Chip
+                key={day}
+                label={WEEKDAY_SHORT[day]}
+                selected={draft.weekdays.includes(day)}
+                onPress={() => toggleWeekday(day)}
+              />
+            ))}
+          </View>
+        ) : null}
+        {draft.repeat === 'every' ? (
+          <TextField
+            label="Every how many days?"
+            hint={`2 to ${MAX_EVERY_DAYS}, counted from the start date`}
+            value={draft.everyText}
+            onChangeText={(everyText) => set({ everyText })}
+            keyboardType="number-pad"
+            maxLength={2}
+          />
+        ) : null}
+        {repeat && (draft.repeat !== 'weekdays' || repeat.weekdays.length > 0) ? (
+          <RepeatPreview
+            schedule={{ startDate: draft.startDate.trim(), durationDays, ...repeat }}
+          />
+        ) : null}
+      </View>
+
       <ChoiceButtons
         label="How long"
         options={LENGTH_OPTIONS}
@@ -209,6 +276,11 @@ const styles = StyleSheet.create({
   },
   amount: {
     gap: Spacing.twoHalf,
+  },
+  week: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.two,
   },
   quickTimes: {
     flexDirection: 'row',

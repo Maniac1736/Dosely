@@ -89,6 +89,20 @@ const FamilyDataContext = createContext<FamilyData | null>(null);
  * Keeps the family's medicines and dose logs, and the user's own nicknames, up to date
  * with onSnapshot. Listens only once the user is logged in and in a family.
  */
+/**
+ * A medicine's fields as saved. everyDays and weekdays are left out when it is taken every
+ * day, so every-day medicines look exactly as they did before repeat patterns existed. On
+ * an update they are deleted instead, in case the medicine had a pattern before.
+ */
+function medicineFields({ everyDays, weekdays, ...rest }: MedicineInput, update: boolean) {
+  const fields: Record<string, unknown> = { ...rest };
+  if (weekdays.length > 0) fields.weekdays = weekdays;
+  else if (update) fields.weekdays = deleteField();
+  if (weekdays.length === 0 && everyDays > 1) fields.everyDays = everyDays;
+  else if (update) fields.everyDays = deleteField();
+  return fields;
+}
+
 export function FamilyDataProvider({ children }: PropsWithChildren) {
   const { status, user, family } = useSession();
   const uid = user?.uid ?? null;
@@ -171,7 +185,7 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
   const saveMedicine = async (input: MedicineInput, id: string) => {
     const { familyId } = requireFamily();
     // ownerUid, prescriptionId and createdAt never change.
-    await updateDoc(doc(db, 'families', familyId, 'medicines', id), { ...input });
+    await updateDoc(doc(db, 'families', familyId, 'medicines', id), medicineFields(input, true));
   };
 
   const photoFields = (uid: string, prescriptionId: string, photo: PrescriptionPhoto) => ({
@@ -202,7 +216,7 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
     if (photo && photoRef) batch.set(photoRef, photoFields(uid, prescriptionRef.id, photo));
     for (const medicine of medicines) {
       batch.set(doc(family('medicines')), {
-        ...medicine,
+        ...medicineFields(medicine, false),
         ownerUid: uid,
         prescriptionId: prescriptionRef.id,
         createdAt: serverTimestamp(),

@@ -4,7 +4,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { courseProgress } from '@/data/dose-status';
 import { formatCourseRange, formatDay, formatTime, withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
-import { courseEndDate } from '@/data/schedule';
+import { courseEndDate, repeatLabel } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { skippedLabel } from '@/data/skip-reasons';
 import type { Dose, Medicine } from '@/data/types';
@@ -36,6 +36,7 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
       ? `Ongoing, since ${formatDay(start)}`
       : `${days} ${days === 1 ? 'day' : 'days'}, ${formatCourseRange(start, end)}`;
   const times = medicine.times.map((t) => formatTime(`0000-00-00T${t}`)).join(', ');
+  const repeat = repeatLabel(medicine);
   const { taken, due } = courseProgress(doses, now);
   const ratio = due === 0 ? 0 : taken / due;
   // Newest first; long ongoing courses show only the latest few.
@@ -51,6 +52,7 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
 
       <View style={styles.facts}>
         <Fact label="When" value={times} />
+        {repeat === 'Every day' ? null : <Fact label="Days" value={repeat} />}
         <Fact label="Food" value={withFoodLabel(medicine.withFood)} />
         <Fact label="Course" value={course} />
         {medicine.notes ? <Fact label="Notes" value={medicine.notes} /> : null}
