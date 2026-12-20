@@ -204,11 +204,12 @@ export function doseOn(medicine: Medicine, date: string): string | null {
 
 /**
  * For a changing dose on a given day: "2 tablets today (day 2 of 3), then 1 tablet for 5
- * days", and on the first day of a new step "Dose changes today: now 1 tablet". Null for a
- * medicine without dose steps, or outside the course.
+ * days", and on the first due day of a new step "Dose changes today: now 1 tablet" (with
+ * "every other day", a step may start on a day without a dose). Null for a medicine
+ * without dose steps, or outside the course.
  */
 export function stepProgress(
-  medicine: Pick<Medicine, 'startDate' | 'doseSteps'>,
+  medicine: DueFields & Pick<Medicine, 'doseSteps'>,
   date: string
 ): { line: string; change: string | null } | null {
   const at = stepOn(medicine, date);
@@ -218,7 +219,12 @@ export function stepProgress(
   const line = next
     ? `${where}, then ${next.amount} for ${next.days} ${next.days === 1 ? 'day' : 'days'}`
     : `${where}, last step`;
-  const change = at.index > 0 && at.dayInStep === 1 ? `Dose changes today: now ${at.step.amount}` : null;
+  // The first due day of this step: no earlier day in it had a dose.
+  let firstDue = at.index > 0;
+  for (let day = 1; firstDue && day < at.dayInStep; day++) {
+    if (isDueOn(medicine, addDays(date, -day))) firstDue = false;
+  }
+  const change = firstDue ? `Dose changes today: now ${at.step.amount}` : null;
   return { line, change };
 }
 
