@@ -1,0 +1,190 @@
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
+
+import { PersonColors } from '@/constants/theme';
+import type { TimeOfDay } from '@/data/format';
+import { useResolvedScheme, useTheme } from '@/hooks/use-theme';
+
+/**
+ * Small drawings made of plain shapes, coloured from the theme: the sun that warms the
+ * corner of a header, the all-done medallion, the morning / afternoon / night icons and a
+ * capsule for medicine rows. All are decoration: screen readers skip them.
+ */
+
+/** The marigold sun with two soft glows, peeking into the corner of a header. */
+export function SunGlow({ size, style }: { size: number; style?: StyleProp<ViewStyle> }) {
+  const theme = useTheme();
+  const r = size / 2;
+
+  return (
+    <View
+      pointerEvents="none"
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={[{ width: size, height: size }, style]}>
+      <Svg width={size} height={size}>
+        <Circle cx={r} cy={r} r={r} fill={theme.glowOuter} />
+        <Circle cx={r} cy={r} r={r * 0.72} fill={theme.glowInner} />
+        <Circle cx={r} cy={r} r={r * 0.44} fill={theme.sun} />
+      </Svg>
+    </View>
+  );
+}
+
+/** A four-pointed sparkle centred on (x, y). */
+function sparkle(x: number, y: number, s: number): string {
+  const k = s * 0.22;
+  return `M${x} ${y - s} Q${x + k} ${y - k} ${x + s} ${y} Q${x + k} ${y + k} ${x} ${y + s} Q${x - k} ${y + k} ${x - s} ${y} Q${x - k} ${y - k} ${x} ${y - s}Z`;
+}
+
+/**
+ * The all-done medallion: a marigold disc with an ink tick inside two glows, with a few
+ * sparkles and confetti dots in the family's colours.
+ */
+export function DoneMedallion({ size = 200 }: { size?: number }) {
+  const theme = useTheme();
+  const people = PersonColors[useResolvedScheme()];
+  const c = size / 2;
+  const tick = size * 0.1;
+
+  return (
+    <View
+      pointerEvents="none"
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={{ width: size, height: size }}>
+      <Svg width={size} height={size}>
+        <Circle cx={c} cy={c} r={size * 0.4} fill={theme.glowOuter} />
+        <Circle cx={c} cy={c} r={size * 0.31} fill={theme.glowInner} />
+        <Circle cx={c} cy={c} r={size * 0.21} fill={theme.sun} />
+        <Path
+          d={`M${c - tick} ${c + tick * 0.05} L${c - tick * 0.25} ${c + tick * 0.8} L${c + tick * 1.1} ${c - tick * 0.65}`}
+          stroke={theme.onPrimary}
+          strokeWidth={size * 0.035}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        <Path d={sparkle(size * 0.83, size * 0.16, size * 0.06)} fill={theme.sun} />
+        <Path d={sparkle(size * 0.12, size * 0.9, size * 0.045)} fill={theme.text} />
+        <Circle cx={size * 0.88} cy={size * 0.27} r={size * 0.03} fill={people[2].circle} />
+        <Circle cx={size * 0.12} cy={size * 0.2} r={size * 0.022} fill={people[1].circle} />
+        <Circle cx={size * 0.06} cy={size * 0.62} r={size * 0.03} fill={people[0].circle} />
+        <Circle cx={size * 0.92} cy={size * 0.72} r={size * 0.02} fill={people[0].circle} />
+      </Svg>
+    </View>
+  );
+}
+
+/** Morning (the sun rising), Afternoon (the sun) or Night (the moon), drawn in `color`. */
+export function PeriodIcon({
+  period,
+  size = 28,
+  color,
+}: {
+  period: TimeOfDay;
+  size?: number;
+  color: string;
+}) {
+  const s = size;
+  const stroke = Math.max(1.6, s * 0.075);
+  const rays = (cx: number, cy: number, inner: number, outer: number, angles: number[]) =>
+    angles.map((deg) => {
+      const a = (deg * Math.PI) / 180;
+      return (
+        <Line
+          key={deg}
+          x1={cx + inner * Math.cos(a)}
+          y1={cy + inner * Math.sin(a)}
+          x2={cx + outer * Math.cos(a)}
+          y2={cy + outer * Math.sin(a)}
+          stroke={color}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+        />
+      );
+    });
+
+  return (
+    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <Svg width={s} height={s}>
+        {period === 'Morning' ? (
+          <G>
+            <Path
+              d={`M${s * 0.26} ${s * 0.7} A${s * 0.24} ${s * 0.24} 0 0 1 ${s * 0.74} ${s * 0.7}Z`}
+              fill={color}
+            />
+            {rays(s / 2, s * 0.7, s * 0.33, s * 0.44, [180, 225, 270, 315, 360])}
+            <Line
+              x1={s * 0.08}
+              y1={s * 0.84}
+              x2={s * 0.92}
+              y2={s * 0.84}
+              stroke={color}
+              strokeWidth={stroke}
+              strokeLinecap="round"
+            />
+          </G>
+        ) : period === 'Afternoon' ? (
+          <G>
+            <Circle cx={s / 2} cy={s / 2} r={s * 0.2} fill={color} />
+            {rays(s / 2, s / 2, s * 0.31, s * 0.44, [0, 45, 90, 135, 180, 225, 270, 315])}
+          </G>
+        ) : (
+          <Path
+            d={`M${s * 0.62} ${s * 0.12} A${s * 0.36} ${s * 0.36} 0 1 0 ${s * 0.88} ${s * 0.62} A${s * 0.28} ${s * 0.28} 0 1 1 ${s * 0.62} ${s * 0.12}Z`}
+            fill={color}
+          />
+        )}
+      </Svg>
+    </View>
+  );
+}
+
+/** A tilted two-tone capsule: one half `color`, the other `light`, outlined in `outline`. */
+export function Capsule({
+  size = 22,
+  color,
+  light,
+  outline,
+}: {
+  size?: number;
+  color: string;
+  light: string;
+  outline: string;
+}) {
+  const w = size * 0.42;
+  const h = size;
+  const sw = Math.max(1.2, size * 0.07);
+
+  return (
+    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+        <G rotation={45} origin={`${size / 2}, ${size / 2}`}>
+          <Rect
+            x={(size - w) / 2}
+            y={sw / 2}
+            width={w}
+            height={h - sw}
+            rx={w / 2}
+            fill={light}
+          />
+          <Path
+            d={`M${(size - w) / 2} ${h / 2} V${sw / 2 + w / 2} A${w / 2} ${w / 2} 0 0 1 ${(size + w) / 2} ${sw / 2 + w / 2} V${h / 2}Z`}
+            fill={color}
+          />
+          <Rect
+            x={(size - w) / 2}
+            y={sw / 2}
+            width={w}
+            height={h - sw}
+            rx={w / 2}
+            fill="none"
+            stroke={outline}
+            strokeWidth={sw}
+          />
+        </G>
+      </Svg>
+    </View>
+  );
+}
