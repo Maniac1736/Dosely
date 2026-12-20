@@ -30,6 +30,12 @@ export function formatDay(isoDate: string): string {
   return `${day} ${MONTHS[month - 1]} ${year}`;
 }
 
+export function formatPickerDate(isoDate: string, today = toLocalIsoDate(new Date())): string {
+  const weekday = WEEKDAYS[new Date(`${isoDate}T12:00:00`).getDay()].slice(0, 3);
+  const relative = isoDate === today ? 'Today' : isoDate === addDays(today, -1) ? 'Yesterday' : weekday;
+  return `${relative}, ${formatDay(isoDate)}`;
+}
+
 /** "2026-12-30" -> "30 Dec", with the year only when it is not this year: "3 Jan 2027". */
 export function formatShortDay(isoDate: string): string {
   const [year, month, day] = isoDate.split('-').map(Number);

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
-import { formatTime, formatWeekdayDay, withFoodLabel } from '@/data/format';
+import { formatTime, formatWeekdayDay, toLocalIsoDate, withFoodLabel } from '@/data/format';
 import {
   MAX_INTERVAL,
   MAX_STEPS,
@@ -33,6 +33,7 @@ import { Button } from './button';
 import { ChoiceButtons } from './choice-buttons';
 import { ConfirmDialog } from './confirm-dialog';
 import { Chip } from './chip';
+import { DateField } from './date-field';
 import { FormError } from './form-error';
 import { Icon, type IconName } from './icon';
 import { CheckedAgainstPrescription, PleaseCheck } from './please-check';
@@ -611,17 +612,21 @@ export function HowLongFields({ draft, onChange }: StepFieldsProps) {
               label="How long"
               options={AS_NEEDED_LENGTH}
               value={draft.length}
-              onChange={(length) => set({ length })}
+              onChange={(length) => {
+                if (length === 'until' && !draft.untilDate) {
+                  const today = toLocalIsoDate(new Date());
+                  set({ length, untilDate: draft.startDate > today ? draft.startDate : today });
+                } else {
+                  set({ length });
+                }
+              }}
             />
             {draft.length === 'until' ? (
-              <TextField
+              <DateField
                 label="Until"
-                hint="Year-month-day, the last day you may take it"
                 value={draft.untilDate}
-                onChangeText={(untilDate) => set({ untilDate })}
-                placeholder="2027-01-31"
-                keyboardType="numbers-and-punctuation"
-                maxLength={10}
+                minimum={draft.startDate}
+                onChange={(untilDate) => set({ untilDate })}
               />
             ) : null}
           </PleaseCheck>
@@ -662,14 +667,10 @@ export function HowLongFields({ draft, onChange }: StepFieldsProps) {
             ) : null}
           </PleaseCheck>
         )}
-        <TextField
+        <DateField
           label="Start date"
-          hint="Year-month-day"
           value={draft.startDate}
-          onChangeText={(startDate) => set({ startDate })}
-          placeholder="2026-12-18"
-          keyboardType="numbers-and-punctuation"
-          maxLength={10}
+          onChange={(startDate) => set({ startDate })}
         />
         <View style={styles.endLine} accessibilityLiveRegion="polite">
           <Icon name="today" size={20} color={theme.text} />

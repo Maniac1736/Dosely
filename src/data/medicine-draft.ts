@@ -338,9 +338,7 @@ export function checkHowOften(draft: MedicineDraft): string | null {
 export function draftDuration(draft: MedicineDraft): number | null | string {
   const name = draft.name.trim() || 'this medicine';
   const startDate = draft.startDate.trim();
-  if (!isValidIsoDate(startDate)) {
-    return `Please enter the start date for ${name} as year-month-day, like 2026-12-18.`;
-  }
+  if (!isValidIsoDate(startDate)) return 'Choose a start date.';
   if (usesSteps(draft)) {
     const steps = draftSteps(draft);
     return steps ? steps.reduce((sum, s) => sum + s.days, 0) : 'Please finish the dose steps first.';
@@ -349,9 +347,7 @@ export function draftDuration(draft: MedicineDraft): number | null | string {
   if (draft.length === 'ongoing') return null;
   if (draft.length === 'until' && draft.how === 'asNeeded') {
     const until = draft.untilDate.trim();
-    if (!isValidIsoDate(until)) {
-      return `Please enter the "until" date for ${name} as year-month-day, like 2027-01-31. Or choose Ongoing.`;
-    }
+    if (!isValidIsoDate(until)) return 'Choose an end date or select Ongoing.';
     const days = daysBetween(startDate, until) + 1;
     if (days < 1) return `The "until" date for ${name} is before its start date.`;
     if (days > MAX_DAYS) return `The "until" date for ${name} is more than 10 years away.`;

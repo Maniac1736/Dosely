@@ -5,6 +5,7 @@ import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { DateField } from '@/components/date-field';
 import { FormError } from '@/components/form-error';
 import { HealthWarningPanel, type MedicineWarning } from '@/components/health-warning';
 import { Icon } from '@/components/icon';
@@ -225,11 +226,6 @@ export default function NewPrescriptionScreen() {
 
   /** Step 2 → 3: what it is for, the date, each medicine, then the allergy check. */
   const detailsDone = (confirmed: boolean) => {
-    if (!isValidIsoDate(date)) {
-      setError('Choose a prescription date.');
-      return;
-    }
-    const day = date;
     setError(null);
     const found = drafts
       .map((d) => ({
@@ -251,11 +247,12 @@ export default function NewPrescriptionScreen() {
         d.length === 'until' &&
         isValidIsoDate(d.untilDate) &&
         isValidIsoDate(d.startDate);
-      const shift = keepsDays ? daysBetween(d.startDate, day) : 0;
-      return { ...d, startDate: day, untilDate: shift ? addDays(d.untilDate, shift) : d.untilDate };
+      const shift = keepsDays ? daysBetween(d.startDate, date) : 0;
+      return { ...d, startDate: date, untilDate: shift ? addDays(d.untilDate, shift) : d.untilDate };
     });
     setDraftsState(moved);
-    setDetailsDate(day);
+    if (moved.some((d, i) => drafts[i].startDate !== d.startDate)) setConfirmed([]);
+    setDetailsDate(date);
     goTo({ step: 3, index: 0 });
   };
 
@@ -281,7 +278,7 @@ export default function NewPrescriptionScreen() {
           // Firestore requires a nonempty title. Use History's generic label.
           problem: problem.trim() || 'Prescription',
           doctor: doctor.trim(),
-          date: date.trim(),
+          date,
           source: fromPhoto ? 'ai' : 'manual',
         },
         medicines,
@@ -334,7 +331,8 @@ export default function NewPrescriptionScreen() {
         : draftTitle(current, 1)
       : null;
 
-  const missing = stepIssue(stage, drafts) ??
+  const missing =
+    stepIssue(stage, drafts) ??
     (isLast && !allConfirmed ? 'Check each medicine against your prescription and tick it.' : null);
   const footer = warnings ? null : (
     <>
@@ -504,15 +502,7 @@ export default function NewPrescriptionScreen() {
             autoCapitalize="words"
             maxLength={80}
           />
-          <TextField
-            label="Date"
-            hint={fromPhoto ? 'Year-month-day' : 'Year-month-day. Today is filled in.'}
-            value={date}
-            onChangeText={setDate}
-            placeholder="2026-12-18"
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
-          />
+          <DateField label="Date" value={date} onChange={setDate} />
 
           <ThemedText type="section" accessibilityRole="header" style={styles.sectionTitle}>
             Medicines on this prescription
@@ -538,9 +528,7 @@ export default function NewPrescriptionScreen() {
           <Button
             label="+ Add another medicine"
             variant="secondary"
-            onPress={() =>
-              setDrafts([...drafts, newMedicineDraft({ startDate: date.trim() || undefined })])
-            }
+            onPress={() => setDrafts([...drafts, newMedicineDraft({ startDate: date })])}
           />
           {warnings ? (
             <HealthWarningPanel
