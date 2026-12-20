@@ -176,7 +176,7 @@ export function draftSchedule(draft: MedicineDraft): Schedule | null {
 }
 
 /** The single amount as it is saved, e.g. "500 mg", "5 ml" or "1 tablet". */
-function draftStrength(draft: MedicineDraft): string {
+export function draftStrength(draft: MedicineDraft): string {
   const amount = draft.amount.trim();
   if (!amount) return '';
   return draft.unit === 'other' ? amount : `${amount} ${draft.unit}`;
@@ -205,6 +205,7 @@ export function validateMedicineDraft(draft: MedicineDraft): MedicineInput | str
   let durationDays: number | null = null;
   if (draft.stepsOn) {
     if (draft.steps.length === 0) return `Please add at least one step for ${name}, or turn off "Does the dose change?".`;
+    if (draft.steps.length > MAX_STEPS) return `${name} can have up to ${MAX_STEPS} steps.`;
     const steps = draftSteps(draft);
     if (!steps) {
       return `Please enter the number of days for each step of ${name} as a whole number, like 3.`;

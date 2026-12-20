@@ -30,6 +30,8 @@ const ICONS = {
   add: { ios: 'plus', android: 'add', web: 'add' },
   chevron: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
   back: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },
+  up: { ios: 'chevron.up', android: 'keyboard_arrow_up', web: 'keyboard_arrow_up' },
+  down: { ios: 'chevron.down', android: 'keyboard_arrow_down', web: 'keyboard_arrow_down' },
 } as const;
 
 export type IconName = keyof typeof ICONS;
