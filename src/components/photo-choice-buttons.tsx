@@ -32,7 +32,7 @@ export function PhotoChoiceButtons({
           onPress={() => onChoose(choice.source)}
           style={({ pressed }) => [
             styles.choice,
-            { backgroundColor: theme.tintSoft, borderColor: theme.primary },
+            { backgroundColor: theme.tintSoft },
             (pressed || disabled) && styles.pressed,
           ]}>
           <View style={[styles.iconCircle, { backgroundColor: theme.primary }]}>
@@ -73,8 +73,6 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     padding: Spacing.three,
     borderRadius: Radius.large,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
   },
   iconCircle: {
     width: 52,

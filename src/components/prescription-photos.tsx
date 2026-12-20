@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { photoSource } from '@/data/photos';
+import { useControlFill } from '@/hooks/use-surface';
 import { useTheme } from '@/hooks/use-theme';
 
 import { ThemedText } from './themed-text';
@@ -31,6 +32,7 @@ type PrescriptionPhotosProps = {
 /** Prescription thumbnails. Tapping one opens it full screen with zoom. */
 export function PrescriptionPhotos({ photos, large = false }: PrescriptionPhotosProps) {
   const theme = useTheme();
+  const thumbFill = useControlFill('backgroundElement');
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   if (photos.length === 0) {
@@ -49,7 +51,7 @@ export function PrescriptionPhotos({ photos, large = false }: PrescriptionPhotos
       onPress={() => setOpenIndex(index)}
       style={({ pressed }) => [
         large ? styles.large : styles.thumb,
-        { borderColor: theme.border, backgroundColor: theme.backgroundElement },
+        { backgroundColor: theme[thumbFill] },
         pressed && styles.pressed,
       ]}>
       <Image
@@ -246,14 +248,12 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 360,
     borderRadius: Radius.large,
-    borderWidth: 1.5,
     overflow: 'hidden',
   },
   thumb: {
     width: 132,
     height: 176,
     borderRadius: Radius.large,
-    borderWidth: 1.5,
     overflow: 'hidden',
   },
   thumbImage: {
