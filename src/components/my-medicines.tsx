@@ -1,10 +1,18 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { formatDay, withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
-import { lastDueDate, medicineTimesLabel, scheduleLabel, strengthLabel } from '@/data/schedule';
+import {
+  isActive,
+  lastDueDate,
+  medicineTimesLabel,
+  scheduleLabel,
+  stoppedOn,
+  strengthLabel,
+} from '@/data/schedule';
 import { useSession } from '@/data/session';
 import type { Medicine } from '@/data/types';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
@@ -13,46 +21,113 @@ import { Card } from './card';
 import { MedicineWarningBadge } from './health-warning';
 import { Icon } from './icon';
 import { Capsule } from './illustrations';
+import { MedicineMoreButton, useMedicineActions } from './medicine-actions';
 import { ThemedText } from './themed-text';
 
 const editMedicine = (id: string) => router.push({ pathname: '/medicine-form', params: { id } });
 
 /**
- * "Your medicines": the medicines you are taking now or will start soon, each on a soft
- * tile with its times, repeat and course. Tap one to edit or delete it. Nothing is shown
- * when the list is empty.
+ * "My medicines": the ones you are taking now or will start soon, each on a soft tile with
+ * its times, repeat and course, then the finished and stopped ones, folded away. Tap one to
+ * edit it; "…" has Edit, Stop taking and Delete. `medicines` are all of yours.
  */
 export function MyMedicines({ medicines, today }: { medicines: Medicine[]; today: string }) {
-  if (medicines.length === 0) return null;
+  const theme = useTheme();
+  const [showPast, setShowPast] = useState(false);
+  const actions = useMedicineActions();
+  const byName = [...medicines].sort((a, b) => a.name.localeCompare(b.name));
+  const current = byName.filter((m) => isActive(m, today));
+  // Most recently ended first.
+  const past = byName
+    .filter((m) => !isActive(m, today))
+    .sort((a, b) => endedOn(b).localeCompare(endedOn(a)));
 
   return (
     <View style={styles.section}>
       <ThemedText type="section" accessibilityRole="header">
-        Your medicines
+        My medicines
       </ThemedText>
-      <View style={styles.list}>
-        {medicines.map((medicine) => (
-          <MedicineRow key={medicine.id} medicine={medicine} today={today} />
-        ))}
-      </View>
+      {current.length === 0 ? (
+        <ThemedText themeColor="textSecondary">
+          Nothing to take right now. Add a prescription on Today.
+        </ThemedText>
+      ) : (
+        <View style={styles.list}>
+          {current.map((medicine) => (
+            <MedicineRow
+              key={medicine.id}
+              medicine={medicine}
+              today={today}
+              onMore={() => actions.open(medicine)}
+            />
+          ))}
+        </View>
+      )}
+
+      {past.length > 0 ? (
+        <>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showPast }}
+            accessibilityLabel={`Finished and stopped, ${past.length} ${past.length === 1 ? 'medicine' : 'medicines'}`}
+            onPress={() => setShowPast((s) => !s)}
+            style={({ pressed }) => [styles.toggle, pressed && styles.pressed]}>
+            <ThemedText type="defaultBold" style={styles.flex}>
+              Finished and stopped ({past.length})
+            </ThemedText>
+            <Icon name={showPast ? 'up' : 'down'} size={22} color={theme.text} />
+          </Pressable>
+          {showPast ? (
+            <View style={styles.list}>
+              {past.map((medicine) => (
+                <MedicineRow
+                  key={medicine.id}
+                  medicine={medicine}
+                  today={today}
+                  onMore={() => actions.open(medicine)}
+                />
+              ))}
+            </View>
+          ) : null}
+        </>
+      ) : null}
+      {actions.sheet}
     </View>
   );
 }
 
-/** One of my medicines, with its times. Tap to edit or delete it. */
-function MedicineRow({ medicine, today }: { medicine: Medicine; today: string }) {
+/** The day a finished or stopped medicine ended, for sorting. */
+function endedOn(medicine: Medicine): string {
+  return stoppedOn(medicine) ?? lastDueDate(medicine) ?? medicine.startDate;
+}
+
+/** One of my medicines, with its times. Tap to edit it; "…" to stop or delete it. */
+function MedicineRow({
+  medicine,
+  today,
+  onMore,
+}: {
+  medicine: Medicine;
+  today: string;
+  onMore: () => void;
+}) {
   const theme = useTheme();
   const scale = useFontScale();
   const { members } = useSession();
   const warnings = medicineWarnings(medicine, members);
   const times = medicineTimesLabel(medicine);
   const end = lastDueDate(medicine);
+  const stopped = stoppedOn(medicine);
   const when =
-    medicine.startDate > today
-      ? `Starts ${formatDay(medicine.startDate)}`
-      : end === null
-        ? 'Ongoing'
-        : `Until ${formatDay(end)}`;
+    stopped !== null && stopped <= today
+      ? `Stopped on ${formatDay(stopped)}`
+      : medicine.startDate > today
+        ? `Starts ${formatDay(medicine.startDate)}`
+        : end === null
+          ? 'Ongoing'
+          : end < today
+            ? `Finished ${formatDay(end)}`
+            : `Until ${formatDay(end)}`;
   const asNeeded = medicine.schedule.type === 'asNeeded';
   const dose = [
     strengthLabel(medicine),
@@ -76,7 +151,7 @@ function MedicineRow({ medicine, today }: { medicine: Medicine; today: string })
     <Card
       onPress={() => editMedicine(medicine.id)}
       accessibilityLabel={`${medicine.name}. ${details}${warnings.length > 0 ? '. Warning: matches your allergies or flagged medicines' : ''}`}
-      accessibilityHint="Opens it to edit or delete"
+      accessibilityHint="Opens it to edit"
       style={styles.row}>
       <View style={[styles.circle, { width: circle, height: circle, backgroundColor: theme.onTile }]}>
         <Capsule size={circle * 0.52} color={theme.primary} light={theme.surface} outline={theme.text} />
@@ -96,12 +171,7 @@ function MedicineRow({ medicine, today }: { medicine: Medicine; today: string })
           </ThemedText>
         ) : null}
       </View>
-      <View style={styles.edit}>
-        <ThemedText type="smallBold" themeColor="tint">
-          Edit
-        </ThemedText>
-        <Icon name="chevron" size={18} color={theme.tint} />
-      </View>
+      <MedicineMoreButton name={medicine.name} onPress={onMore} />
     </Card>
   );
 }
@@ -129,8 +199,16 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: Spacing.half,
   },
-  edit: {
+  toggle: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 48,
+    gap: Spacing.two,
+  },
+  flex: {
+    flex: 1,
+  },
+  pressed: {
+    opacity: 0.6,
   },
 });

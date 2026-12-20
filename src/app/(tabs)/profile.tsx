@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Button } from '@/components/button';
+import { Card } from '@/components/card';
 import { HealthInfo } from '@/components/health-info';
+import { Icon } from '@/components/icon';
 import { MemberAvatar } from '@/components/member-avatar';
 import { MyMedicines } from '@/components/my-medicines';
 import { HeaderIconButton, Screen } from '@/components/screen';
@@ -10,24 +11,18 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { useFamilyData } from '@/data/family-data';
-import { isoDateOf, lastDueDate } from '@/data/schedule';
+import { isoDateOf } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { useNow } from '@/hooks/use-now';
+import { useTheme } from '@/hooks/use-theme';
 
 export default function ProfileScreen() {
+  const theme = useTheme();
   const member = useCurrentUser();
   const { family } = useSession();
   const { medicines } = useFamilyData();
   const today = isoDateOf(useNow());
-  // Medicines still being taken or not started yet; finished ones are in History.
-  const current = medicines
-    .filter((m) => m.ownerUid === member.uid)
-    .filter((m) => {
-      // A course ends on its last due day, not its last calendar day.
-      const end = lastDueDate(m);
-      return end === null || end >= today;
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const mine = medicines.filter((m) => m.ownerUid === member.uid);
 
   return (
     <Screen
@@ -48,22 +43,27 @@ export default function ProfileScreen() {
       }
       headerRight={
         <HeaderIconButton
-          icon="settings"
-          accessibilityLabel="Settings"
-          accessibilityHint="Theme, text size, grace period and log out"
-          onPress={() => router.push('/settings')}
+          icon="edit"
+          accessibilityLabel="Edit profile"
+          accessibilityHint="Change your name, allergies and flagged medicines"
+          onPress={() => router.push('/profile-edit')}
         />
       }>
-      <MyMedicines medicines={current} today={today} />
-
-      <Button
-        label="Edit profile"
-        variant="secondary"
-        accessibilityHint="Change your name, allergies and flagged medicines"
-        onPress={() => router.push('/profile-edit')}
-      />
-
       <HealthInfo allergies={member.allergies} flaggedMedicines={member.flaggedMedicines} />
+
+      <MyMedicines medicines={mine} today={today} />
+
+      <Card
+        onPress={() => router.push('/settings')}
+        accessibilityLabel="Settings"
+        accessibilityHint="Theme, text size, grace period, family and log out"
+        style={styles.settings}>
+        <Icon name="settings" size={24} color={theme.text} />
+        <ThemedText type="item" style={styles.flex}>
+          Settings
+        </ThemedText>
+        <Icon name="chevron" size={20} color={theme.textSecondary} />
+      </Card>
     </Screen>
   );
 }
@@ -77,5 +77,12 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
     gap: Spacing.half,
+  },
+  settings: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.twoHalf,
+    marginTop: Spacing.three,
+    minHeight: 64,
   },
 });
