@@ -2,6 +2,9 @@ import { toLocalIsoDate } from './format';
 import { isValidIsoDate } from './schedule';
 import type { Medicine, MedicineInput, WithFood } from './types';
 
+/** How the amount is measured: mg for tablets, ml for syrups, drops, or typed in full. */
+export type AmountUnit = 'mg' | 'ml' | 'drops' | 'other';
+
 /**
  * A medicine being typed into a form. Plain data, so it can also be filled in by code:
  * for example a later step that reads the prescription photo can pass its guesses to
@@ -11,7 +14,9 @@ export type MedicineDraft = {
   /** Stable key for lists of drafts. */
   key: string;
   name: string;
-  strength: string;
+  /** The number, e.g. "500" or "2.5". With unit "other", the whole text, e.g. "1 tablet". */
+  amount: string;
+  unit: AmountUnit;
   /** "HH:MM", earliest first. */
   times: string[];
   withFood: WithFood;
@@ -30,7 +35,8 @@ let nextKey = 1;
 export function newMedicineDraft(fields: Partial<Omit<MedicineDraft, 'key'>> = {}): MedicineDraft {
   return {
     name: '',
-    strength: '',
+    amount: '',
+    unit: 'mg',
     withFood: 'after',
     startDate: toLocalIsoDate(new Date()),
     length: 'days',
@@ -43,10 +49,20 @@ export function newMedicineDraft(fields: Partial<Omit<MedicineDraft, 'key'>> = {
   };
 }
 
+/** "500 mg" -> 500 and mg. Anything that is not a number and a known unit stays as typed. */
+export function splitStrength(strength: string): Pick<MedicineDraft, 'amount' | 'unit'> {
+  const text = strength.trim();
+  if (!text) return { amount: '', unit: 'mg' };
+  const match = text.match(/^(\d+(?:[.,]\d+)?)\s*(mg|ml|drops?)$/i);
+  if (!match) return { amount: text, unit: 'other' };
+  const unit = match[2].toLowerCase();
+  return { amount: match[1], unit: unit.startsWith('drop') ? 'drops' : (unit as 'mg' | 'ml') };
+}
+
 export function draftFromMedicine(medicine: Medicine): MedicineDraft {
   return newMedicineDraft({
     name: medicine.name,
-    strength: medicine.strength,
+    ...splitStrength(medicine.strength),
     times: medicine.times,
     withFood: medicine.withFood,
     startDate: medicine.startDate,
@@ -61,6 +77,10 @@ export function draftFromMedicine(medicine: Medicine): MedicineDraft {
 export function validateMedicineDraft(draft: MedicineDraft): MedicineInput | string {
   const name = draft.name.trim();
   if (!name) return 'Please enter the medicine name.';
+  const amount = draft.amount.trim();
+  if (amount && draft.unit !== 'other' && !/^\d+([.,]\d+)?$/.test(amount)) {
+    return `Please enter how much ${name} as a number, like 500 or 2.5. Or choose Other to type it in words.`;
+  }
   if (draft.times.length === 0) return `Please add at least one time to take ${name}.`;
   if (!isValidIsoDate(draft.startDate.trim())) {
     return `Please enter the start date for ${name} as year-month-day, like 2026-12-18.`;
@@ -74,7 +94,7 @@ export function validateMedicineDraft(draft: MedicineDraft): MedicineInput | str
   }
   return {
     name,
-    strength: draft.strength.trim(),
+    strength: !amount ? '' : draft.unit === 'other' ? amount : `${amount} ${draft.unit}`,
     times: draft.times,
     withFood: draft.withFood,
     startDate: draft.startDate.trim(),

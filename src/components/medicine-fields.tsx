@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { formatTime, withFoodLabel } from '@/data/format';
-import { MAX_TIMES, type MedicineDraft } from '@/data/medicine-draft';
+import { MAX_TIMES, type AmountUnit, type MedicineDraft } from '@/data/medicine-draft';
 import { parseTimeInput } from '@/data/schedule';
 import type { WithFood } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -19,6 +19,13 @@ import { ThemedText } from './themed-text';
 const FOOD_OPTIONS: { value: WithFood; label: string }[] = (
   ['before', 'after', 'with', 'any'] as const
 ).map((value) => ({ value, label: withFoodLabel(value) }));
+
+const UNIT_OPTIONS: { value: AmountUnit; label: string }[] = [
+  { value: 'mg', label: 'mg' },
+  { value: 'ml', label: 'ml' },
+  { value: 'drops', label: 'drops' },
+  { value: 'other', label: 'Other' },
+];
 
 const LENGTH_OPTIONS: { value: MedicineDraft['length']; label: string }[] = [
   { value: 'days', label: 'Number of days' },
@@ -37,7 +44,7 @@ type MedicineFieldsProps = {
   showProblem?: boolean;
 };
 
-/** Name, strength, times, food, start date, how long, notes. Used to add and to edit. */
+/** Name, amount, times, food, start date, how long, notes. Used to add and to edit. */
 export function MedicineFields({ draft, onChange, showProblem = true }: MedicineFieldsProps) {
   const theme = useTheme();
   const [timeText, setTimeText] = useState('');
@@ -73,14 +80,29 @@ export function MedicineFields({ draft, onChange, showProblem = true }: Medicine
         autoCapitalize="words"
         maxLength={80}
       />
-      <TextField
-        label="Strength"
-        hint="Optional"
-        value={draft.strength}
-        onChangeText={(strength) => set({ strength })}
-        placeholder="e.g. 500 mg"
-        maxLength={40}
-      />
+      <View style={styles.amount}>
+        <TextField
+          label="How much"
+          hint={
+            draft.unit === 'other'
+              ? 'Optional. Type it in words, e.g. 1 tablet or half a spoon'
+              : 'Optional. mg for tablets, ml for syrups'
+          }
+          value={draft.amount}
+          onChangeText={(amount) => set({ amount })}
+          placeholder={
+            draft.unit === 'other' ? 'e.g. 1 tablet' : draft.unit === 'mg' ? 'e.g. 500' : 'e.g. 5'
+          }
+          keyboardType={draft.unit === 'other' ? 'default' : 'decimal-pad'}
+          maxLength={draft.unit === 'other' ? 40 : 8}
+        />
+        <ChoiceButtons
+          label="Unit"
+          options={UNIT_OPTIONS}
+          value={draft.unit}
+          onChange={(unit) => set({ unit })}
+        />
+      </View>
 
       <View style={[styles.group, { backgroundColor: theme.backgroundSelected }]}>
         <ThemedText type="item">Times to take it</ThemedText>
@@ -184,6 +206,9 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     padding: Spacing.three,
     borderRadius: Radius.large,
+  },
+  amount: {
+    gap: Spacing.twoHalf,
   },
   quickTimes: {
     flexDirection: 'row',
