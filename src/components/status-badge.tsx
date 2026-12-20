@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { FontFamilies, Radius, Spacing, type ThemeColor } from '@/constants/theme';
+import { useControlFill } from '@/hooks/use-surface';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { ThemedText } from './themed-text';
@@ -100,6 +101,9 @@ export function StatusBadge({
   const theme = useTheme();
   const scale = useFontScale();
   const ui = STATUS_UI[status];
+  // Neutral chips turn white on a soft tile, where the grey would vanish.
+  const neutralFill = useControlFill('neutralSoft');
+  const pillFill = ui.soft === 'neutralSoft' ? neutralFill : ui.soft;
   const words = label ?? ui.label;
 
   if (variant === 'mark') {
@@ -127,7 +131,7 @@ export function StatusBadge({
       <View
         accessible
         accessibilityLabel={accessibilityLabel ?? words}
-        style={[styles.pill, { backgroundColor: theme[ui.soft] }]}>
+        style={[styles.pill, { backgroundColor: theme[pillFill] }]}>
         <ThemedText type="smallBold" themeColor={ui.textColor}>
           {ui.symbol} {words}
         </ThemedText>
