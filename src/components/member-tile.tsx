@@ -1,12 +1,14 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Spacing, type ThemeColor } from '@/constants/theme';
+import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import type { MemberDaySummary } from '@/data/dose-status';
 import { formatTime } from '@/data/format';
 import type { Dose } from '@/data/types';
+import { usePersonColor } from '@/hooks/use-person-color';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { Card } from './card';
+import { RingArc } from './illustrations';
 import { StatusMark } from './status-mark';
 import { ThemedText } from './themed-text';
 
@@ -44,6 +46,7 @@ export function memberTileLine(
 }
 
 type MemberTileProps = {
+  uid: string;
   /** Nickname, name, or "You". */
   title: string;
   /** Smaller, under the title: the real name, or "2 of 4 taken". */
@@ -59,10 +62,12 @@ type MemberTileProps = {
 };
 
 /**
- * One family member on the Family grid: avatar with their initial, a status mark at the
- * top right, their name, and one status line. Missed tiles are tinted red.
+ * One family member on the Family grid, on a tile in their own colour: their avatar inside
+ * a ring that fills as they take their doses (green, or red once one is missed), a status
+ * mark on the avatar, their name, and one status line on a white chip.
  */
 export function MemberTile({
+  uid,
   title,
   detail,
   initial,
@@ -75,42 +80,54 @@ export function MemberTile({
 }: MemberTileProps) {
   const theme = useTheme();
   const scale = useFontScale();
-  const avatar = 44 * Math.min(scale, 1.15);
+  const person = usePersonColor(uid);
+  const ring = 68 * Math.min(scale, 1.15);
+  const avatar = ring - 16;
+  const fraction = summary.total > 0 ? summary.taken / summary.total : 0;
 
   return (
     <Card
-      tone={summary.status === 'missed' ? 'missed' : 'plain'}
       onPress={onPress}
       accessibilityLabel={accessibilityLabel}
       accessibilityHint="Opens their doses for today"
-      style={[styles.tile, { width }]}>
-      <View style={styles.top}>
+      style={[styles.tile, { width, backgroundColor: person.tile }]}>
+      <View style={[styles.ring, { width: ring, height: ring }]}>
+        <RingArc
+          size={ring}
+          stroke={4}
+          fraction={fraction}
+          color={summary.status === 'missed' ? theme.danger : theme.success}
+          track={theme.onTile}
+        />
         <View
           style={[
             styles.avatar,
             {
               width: avatar,
               height: avatar,
-              borderRadius: avatar / 2,
-              backgroundColor: isMe ? theme.avatarMe : theme.avatar,
+              backgroundColor: isMe ? theme.avatarMe : person.circle,
             },
           ]}>
-          <ThemedText type="section" themeColor={isMe ? 'onAvatarMe' : 'onAvatar'}>
+          <ThemedText type="section" style={{ color: isMe ? theme.onAvatarMe : person.onCircle }}>
             {initial}
           </ThemedText>
         </View>
-        <StatusMark status={summary.status} size={26} />
+        <View style={[styles.mark, { borderColor: person.tile, backgroundColor: theme.onTile }]}>
+          <StatusMark status={summary.status} size={22} />
+        </View>
       </View>
       <View style={styles.text}>
-        <ThemedText type="cardName" numberOfLines={2}>
+        <ThemedText type="cardName" numberOfLines={2} style={styles.center}>
           {title}
         </ThemedText>
         {detail ? (
-          <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+          <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} style={styles.center}>
             {detail}
           </ThemedText>
         ) : null}
-        <ThemedText type="smallBold" themeColor={line.color}>
+      </View>
+      <View style={[styles.chip, { backgroundColor: theme.onTile }]}>
+        <ThemedText type="smallBold" themeColor={line.color} style={styles.center}>
           {line.text}
         </ThemedText>
       </View>
@@ -120,19 +137,38 @@ export function MemberTile({
 
 const styles = StyleSheet.create({
   tile: {
+    alignItems: 'center',
     gap: Spacing.twoHalf,
-    minHeight: 148,
+    minHeight: 196,
+    paddingVertical: Spacing.gutter,
   },
-  top: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-  },
-  avatar: {
+  ring: {
     alignItems: 'center',
     justifyContent: 'center',
   },
+  avatar: {
+    borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mark: {
+    position: 'absolute',
+    right: -4,
+    bottom: -4,
+    padding: 2,
+    borderRadius: Radius.pill,
+    borderWidth: 2,
+  },
   text: {
+    alignItems: 'center',
     gap: Spacing.half,
+  },
+  center: {
+    textAlign: 'center',
+  },
+  chip: {
+    paddingHorizontal: Spacing.twoHalf,
+    paddingVertical: Spacing.one + 1,
+    borderRadius: Radius.small,
   },
 });

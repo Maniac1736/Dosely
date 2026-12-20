@@ -20,9 +20,9 @@ import { useNow } from '@/hooks/use-now';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 /**
- * Everyone's day at a glance, answering "Has Mom taken hers?": a tile per member with
- * their status mark and one line, in two columns. Missed tiles are red, and the header
- * says how many people have a missed dose.
+ * Everyone's day at a glance, answering "Has Mom taken hers?": a tile per member in their
+ * own colour, with a ring of how much they have taken, their status mark and one line, in
+ * two columns. The header names whoever has a missed dose.
  */
 export default function FamilyScreen() {
   const theme = useTheme();
@@ -44,7 +44,18 @@ export default function FamilyScreen() {
     const doses = memberDosesOn(medicines, logs, member.uid, today);
     return { member, doses, summary: summarizeMemberDay(doses, now, member.graceMinutes) };
   });
-  const missedCount = days.filter((d) => d.summary.status === 'missed').length;
+  // "Agam and you have a missed dose": nicknames first, you last.
+  const missed = days.filter((d) => d.summary.status === 'missed');
+  const missedNames = [
+    ...missed.filter((d) => d.member.uid !== me.uid).map((d) => memberLabel(d.member, nicknames).title),
+    ...(missed.some((d) => d.member.uid === me.uid) ? ['you'] : []),
+  ];
+  const missedLine =
+    missedNames.length === 0
+      ? null
+      : `${capitalize(joinNames(missedNames))} ${
+          missedNames.length === 1 && missedNames[0] !== 'you' ? 'has' : 'have'
+        } a missed dose`;
 
   // Two columns, or one when the text is large on a narrow phone.
   const column = Math.min(width, MaxContentWidth) - 2 * Spacing.gutter;
@@ -53,21 +64,22 @@ export default function FamilyScreen() {
 
   return (
     <Screen
-      title={family?.name || 'Family'}
-      subtitle={members.length === 1 ? '1 person' : `${members.length} people`}
+      title="Your family"
+      kicker={family?.name || undefined}
+      sun="left"
       headerRight={
         family?.inviteCode && !alone ? (
           <InviteButton code={family.inviteCode} open={inviteOpen} onOpenChange={setInviteOpen} />
         ) : null
       }
       header={
-        missedCount > 0 ? (
+        missedLine ? (
           <View
             accessibilityLiveRegion="polite"
-            style={[styles.alert, { backgroundColor: theme.headerStrip }]}>
+            style={[styles.alert, { backgroundColor: theme.dangerSoft }]}>
             <StatusBadge status="missed" variant="mark" size={26} label="Missed" />
-            <ThemedText type="defaultBold" style={styles.flex}>
-              {missedCount === 1 ? '1 person has' : `${missedCount} people have`} a missed dose
+            <ThemedText type="defaultBold" themeColor="dangerText" style={styles.flex}>
+              {missedLine}
             </ThemedText>
           </View>
         ) : null
@@ -87,6 +99,7 @@ export default function FamilyScreen() {
           return (
             <MemberTile
               key={member.uid}
+              uid={member.uid}
               title={title}
               detail={detail}
               initial={(name.trim().charAt(0) || '?').toUpperCase()}
@@ -111,10 +124,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.twoHalf,
-    marginTop: Spacing.three,
+    marginTop: Spacing.one,
     paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.twoHalf,
-    borderRadius: Radius.medium,
+    paddingVertical: Spacing.twoHalf + 2,
+    borderRadius: Radius.large,
   },
   flex: {
     flex: 1,
@@ -125,3 +138,13 @@ const styles = StyleSheet.create({
     gap: Spacing.twoHalf,
   },
 });
+
+/** "Agam", "Agam and you", "Agam, Mom and you". */
+function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

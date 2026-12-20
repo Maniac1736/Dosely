@@ -188,3 +188,50 @@ export function Capsule({
     </View>
   );
 }
+
+/**
+ * A ring that fills clockwise from the top: `fraction` of it in `color` over a `track`,
+ * e.g. how many of a member's doses are taken, around their avatar.
+ */
+export function RingArc({
+  size,
+  stroke,
+  fraction,
+  color,
+  track,
+}: {
+  size: number;
+  stroke: number;
+  fraction: number;
+  color: string;
+  track: string;
+}) {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const filled = Math.max(0, Math.min(1, fraction)) * c;
+
+  return (
+    <View
+      pointerEvents="none"
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={{ position: 'absolute', width: size, height: size }}>
+      <Svg width={size} height={size}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={track} strokeWidth={stroke} fill="none" />
+        {filled > 0 ? (
+          <Circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            stroke={color}
+            strokeWidth={stroke}
+            strokeDasharray={`${filled} ${c}`}
+            strokeLinecap="round"
+            fill="none"
+            transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          />
+        ) : null}
+      </Svg>
+    </View>
+  );
+}
