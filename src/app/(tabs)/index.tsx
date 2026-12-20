@@ -22,13 +22,13 @@ import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { groupIntoEpisodes } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
-import { dataErrorMessage } from '@/data/firebase-errors';
 import { formatToday, PERIOD_PHRASE, periodTitle, timeOfDay, type TimeOfDay } from '@/data/format';
 import { todayMedicineLines } from '@/data/medicine-messages';
 import { askOutcomeOnToday } from '@/data/outcomes';
 import { isActive, isoDateOf, memberDosesOn } from '@/data/schedule';
 import { greetingFor, tileFor } from '@/data/time-of-day';
 import { useWater } from '@/data/water-data';
+import { useDoseAction } from '@/hooks/use-dose-action';
 import { useNow } from '@/hooks/use-now';
 import { useTimeOfDay } from '@/hooks/use-time-of-day';
 
@@ -52,8 +52,8 @@ export default function TodayScreen() {
   const currentTile = tileFor(partOfDay);
   const me = useCurrentUser();
   const waterOn = useWater().settings.enabled;
-  const { medicines, prescriptions, logs, loaded, error, setDoseStatus } = useFamilyData();
-  const [actionError, setActionError] = useState<string | null>(null);
+  const { medicines, prescriptions, logs, loaded, error } = useFamilyData();
+  const { changeStatus, error: actionError } = useDoseAction();
 
   // The tile for the time now is chosen when the app opens, when it comes back to the
   // foreground and when the part of the day changes; a tap chooses another until then.
@@ -176,10 +176,7 @@ export default function TodayScreen() {
       kind={statuses[sorted.indexOf(urgent)] === 'missed' ? 'missed' : 'due'}
       more={needsAction.length - 1}
       from={from}
-      onChangeStatus={(status, skip) => {
-        setActionError(null);
-        setDoseStatus(urgent, status, skip).catch((e) => setActionError(dataErrorMessage(e)));
-      }}
+      onChangeStatus={(status, skip) => changeStatus(urgent, status, skip)}
     />
   ) : allSettled || periodDone ? (
     <AllDone

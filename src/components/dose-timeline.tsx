@@ -1,12 +1,10 @@
-import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
-import { useFamilyData } from '@/data/family-data';
-import { dataErrorMessage } from '@/data/firebase-errors';
 import { periodTitle, timeOfDay, type TimeOfDay } from '@/data/format';
 import type { Dose } from '@/data/types';
+import { useDoseAction } from '@/hooks/use-dose-action';
 
 import { FormError } from './form-error';
 import { ThemedText } from './themed-text';
@@ -48,8 +46,7 @@ export function DoseTimeline({
   heading,
 }: DoseTimelineProps) {
   const me = useCurrentUser();
-  const { setDoseStatus } = useFamilyData();
-  const [error, setError] = useState<string | null>(null);
+  const { changeStatus, error } = useDoseAction();
 
   const sorted = [...doses].sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
   const groupOf = (dose: Dose): Group => (dose.medicine.anyTime ? 'AnyTime' : timeOfDay(dose.scheduledAt));
@@ -64,11 +61,7 @@ export function DoseTimeline({
           now={now}
           graceMinutes={graceMinutes}
           canEdit={dose.medicine.ownerUid === me.uid}
-          onChangeStatus={(status, skip) => {
-            setError(null);
-            // The screen updates straight away; the change syncs in the background.
-            setDoseStatus(dose, status, skip).catch((e) => setError(dataErrorMessage(e)));
-          }}
+          onChangeStatus={(status, skip) => changeStatus(dose, status, skip)}
         />
       ))}
     </View>

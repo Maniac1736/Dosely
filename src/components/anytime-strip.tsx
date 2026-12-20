@@ -1,12 +1,11 @@
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
-import { useFamilyData } from '@/data/family-data';
-import { dataErrorMessage } from '@/data/firebase-errors';
 import { unscheduledLine } from '@/data/medicine-messages';
 import { isoDateOf, type LogIndex } from '@/data/schedule';
 import type { Dose, Medicine } from '@/data/types';
+import { useDoseAction } from '@/hooks/use-dose-action';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Card } from './card';
@@ -33,8 +32,7 @@ type AnytimeStripProps = {
  */
 export function AnytimeStrip({ doses, lines, whenNeeded, logs, now, graceMinutes }: AnytimeStripProps) {
   const theme = useTheme();
-  const { setDoseStatus } = useFamilyData();
-  const [error, setError] = useState<string | null>(null);
+  const { changeStatus, error } = useDoseAction();
 
   if (doses.length === 0 && whenNeeded.length === 0) return null;
 
@@ -47,10 +45,7 @@ export function AnytimeStrip({ doses, lines, whenNeeded, logs, now, graceMinutes
         now={now}
         graceMinutes={graceMinutes}
         canEdit
-        onChangeStatus={(status, skip) => {
-          setError(null);
-          setDoseStatus(dose, status, skip).catch((e) => setError(dataErrorMessage(e)));
-        }}
+        onChangeStatus={(status, skip) => changeStatus(dose, status, skip)}
       />
     )),
     ...whenNeeded.map((medicine) => (

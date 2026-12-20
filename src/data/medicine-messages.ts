@@ -6,6 +6,13 @@ import type { Dose, Medicine } from './types';
 
 // Complete lines so translators can move the numbers or amount wherever they belong.
 const messages = {
+  thanks: [
+    'Done! Thanks for checking in.',
+    "That's it for this one.",
+    'Shabash!',
+    'Jaldi theek ho jao!',
+    'All logged. A little win for today.',
+  ],
   first: [
     "Day 1. We're here with you.",
     'Day 1. A fresh start.',
@@ -67,6 +74,11 @@ const messages = {
     'Your next date is marked.',
   ],
 };
+
+export function pickThankYou(previous: string | null): string {
+  const choices = messages.thanks.filter((line) => line !== previous);
+  return choices[Math.floor(Math.random() * choices.length)];
+}
 
 // A local calendar day advances the variant even across month and year boundaries.
 function dailyPick<T>(options: T[], id: string, date: string): T {
