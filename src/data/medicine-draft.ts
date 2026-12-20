@@ -1,6 +1,7 @@
 import { getRandomValues } from 'expo-crypto';
 
 import { addDays, daysBetween, toLocalIsoDate } from './format';
+import { guessMedicineForm } from './medicine-form';
 import { anyTimeSlots, courseEndDate, isValidIsoDate } from './schedule';
 import type { DoseStep, Medicine, MedicineForm, MedicineInput, Schedule, WithFood } from './types';
 
@@ -160,7 +161,7 @@ export function draftFromMedicine(medicine: Medicine): MedicineDraft {
     id: medicine.id,
     name: medicine.name,
     ...splitStrength(stepsOn ? '' : medicine.strength),
-    form: medicine.form,
+    form: medicine.formGuessed ? null : medicine.form,
     withFood: medicine.withFood,
     problem: medicine.problem,
     notes: medicine.notes,
@@ -279,15 +280,8 @@ export function draftStrength(draft: MedicineDraft): string {
 /** Infer the icon only, never a dose or instruction. Specific names take priority over ml. */
 export function draftForm(draft: MedicineDraft): MedicineForm {
   if (draft.form) return draft.form;
-  const text = [draft.name, draft.amount, draft.unit].join(' ');
-  if (/\b(inhalers?|rotacaps?)\b/i.test(text)) return 'inhaler';
-  if (/\b(inj|injections?)\b/i.test(text)) return 'injection';
-  if (/\b(cream|gel|ointment)\b/i.test(text)) return 'cream';
-  if (/\bdrops?\b/i.test(text)) return 'drops';
-  if (/\bsoftgels?\b/i.test(text)) return 'softgel';
-  if (/\b(cap|caps|capsules?)\b/i.test(text)) return 'capsule';
-  if (/\b(syrup|liquid|suspension)\b|(?:\b|\d)ml\b/i.test(text)) return 'liquid';
-  return 'tablet';
+  const strength = usesSteps(draft) ? draft.steps[0]?.amount ?? '' : draftStrength(draft);
+  return guessMedicineForm(draft.name, strength || draft.unit || '', draft.notes);
 }
 
 /** "Paracetamol 650 mg", or "Medicine 2" while it has no name. */
@@ -402,6 +396,7 @@ export function validateMedicineDraft(draft: MedicineDraft): MedicineInput | str
     name: draft.name.trim(),
     strength: doseSteps.length > 0 ? doseSteps[0].amount : draftStrength(draft),
     form: draftForm(draft),
+    formGuessed: draft.form === null,
     times: asNeeded
       ? []
       : anyTime

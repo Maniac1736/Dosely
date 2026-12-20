@@ -102,8 +102,10 @@ export type Medicine = {
    * first step's amount (so older versions of the app still show something sensible).
    */
   strength: string;
-  /** Tablet, capsule, liquid…: the icon it gets. Capsule for medicines saved before forms. */
-  form: MedicineForm;
+  /** A malformed historical form uses the generic pills icon. */
+  form: MedicineForm | null;
+  /** Absent on older records, false for forms explicitly supplied by a person or the reader. */
+  formGuessed?: boolean;
   /**
    * 24-hour "HH:MM" times, earliest first, e.g. ["09:00", "21:00"]. For a medicine taken
    * any time of day, placeholder times at the end of the day (see ANY_TIME_SLOTS).

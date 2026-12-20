@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // Dosely Firestore security rules.
-// Version: 2026-12-21a (prescriptions say how their medicines were entered: source "ai"
+// Version: 2026-12-21b (formGuessed distinguishes automatic medicine icons. Prescriptions say how their medicines were entered: source "ai"
 // when read from the photo, "manual" when typed in; private water reminder under
 // users/{uid}/water; stoppedAt on medicines for "Stop taking"; medicine form, e.g.
 // tablet or liquid; "only when needed" doses logged to the second, so several a day, even
@@ -179,7 +179,7 @@ service cloud.firestore {
       let fields = ['ownerUid', 'name', 'strength', 'times', 'withFood', 'startDate',
                     'durationDays', 'problem', 'notes', 'createdAt'];
       let optional = ['prescriptionId', 'everyDays', 'weekdays', 'anyTime', 'schedule', 'doseSteps',
-                      'form', 'stoppedAt'];
+                      'form', 'formGuessed', 'stoppedAt'];
       let prescriptionId = d.get('prescriptionId', '');
       let asNeeded = scheduleType(d) == 'asNeeded';
       return d.keys().hasAll(fields) && d.keys().hasOnly(fields.concat(optional))
@@ -200,6 +200,7 @@ service cloud.firestore {
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 80
         && d.strength is string && d.strength.size() <= 40
         && (!('stoppedAt' in d) || d.stoppedAt is timestamp)
+        && (!('formGuessed' in d) || ('form' in d && d.formGuessed is bool))
         && (!('form' in d)
             || d.form in ['tablet', 'capsule', 'softgel', 'liquid', 'drops', 'inhaler', 'cream', 'injection'])
         && d.withFood in ['before', 'after', 'with', 'any']

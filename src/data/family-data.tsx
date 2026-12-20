@@ -10,13 +10,14 @@ import {
   updateDoc,
   writeBatch,
 } from 'firebase/firestore';
-import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
+import { createContext, use, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
 
 import { db } from '@/lib/firebase';
 
 import { useOneTimeCleanup } from './cleanup';
 import { dataErrorMessage } from './firebase-errors';
 import { toDoseLogEntry, toMedicine, toNickname, toPrescription } from './firestore-docs';
+import { resolveMedicineForms } from './medicine-form';
 import { MAX_OUTCOME_NOTE } from './outcomes';
 import { courseEndDate, doseLogId, indexLogs, stoppedOn, type LogIndex } from './schedule';
 import { MAX_SKIP_NOTE, type SkipDetails } from './skip-reasons';
@@ -196,7 +197,10 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
   const nicknamesNow =
     nicknameKey !== null && nicknamesSnap?.key === nicknameKey ? nicknamesSnap : null;
 
-  const medicines = medicinesNow?.value ?? [];
+  const medicines = useMemo(
+    () => resolveMedicineForms(medicinesNow?.value ?? [], prescriptionsNow?.value ?? []),
+    [medicinesNow, prescriptionsNow]
+  );
   const logs = indexLogs(logsNow?.value ?? []);
 
   const requireFamily = () => {
