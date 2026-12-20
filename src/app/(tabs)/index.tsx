@@ -9,11 +9,13 @@ import { EmptyState } from '@/components/empty-state';
 import { FlagSuggestions } from '@/components/flag-suggestions';
 import { FormError } from '@/components/form-error';
 import { AllDone, NeedsActionCard } from '@/components/needs-action-card';
+import { NotDueToday } from '@/components/not-due-today';
 import { OutcomeForm } from '@/components/outcome';
 import { PeriodTiles } from '@/components/period-tiles';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { timelineStatus } from '@/components/timeline-item';
+import { WhenNeeded } from '@/components/when-needed';
 import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { groupIntoEpisodes } from '@/data/episodes';
@@ -55,6 +57,15 @@ export default function TodayScreen() {
       return end === null || end >= today;
     })
     .sort((a, b) => a.name.localeCompare(b.name));
+  // "Only when needed" medicines that can be taken today: their own section, never missed.
+  const whenNeeded = current.filter((m) => m.schedule.type === 'asNeeded' && m.startDate <= today);
+  // Medicines taken on some days only, with nothing due today: shown with their next day.
+  const notToday = current.filter(
+    (m) =>
+      m.schedule.type !== 'asNeeded' &&
+      m.schedule.type !== 'daily' &&
+      !myDoses.some((d) => d.medicine.id === m.id)
+  );
 
   // Finished treatments to ask "How did it go?" about. Ongoing medicines never ask.
   const askAbout = groupIntoEpisodes(
@@ -167,10 +178,14 @@ export default function TodayScreen() {
             doses={rest}
             now={now}
             graceMinutes={me.graceMinutes}
-            emptyText="No doses due today."
+            emptyText={whenNeeded.length > 0 ? 'No doses at set times today.' : 'No doses due today.'}
           />
         </View>
       ) : null}
+
+      <WhenNeeded medicines={whenNeeded} logs={logs} now={now} />
+
+      <NotDueToday medicines={notToday} today={today} />
 
       <Button label="Add prescription" icon="add" variant="secondary" onPress={addPrescription} />
     </Screen>

@@ -5,7 +5,7 @@ import { MinTapTarget, Radius, Spacing, type ThemeColor } from '@/constants/them
 import { doseDisplayStatus } from '@/data/dose-status';
 import { withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
-import { doseTimeLabel, scheduleLabel } from '@/data/schedule';
+import { doseTimeLabel, nextDueLabel, scheduleLabel } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { skippedLabel, type SkipDetails } from '@/data/skip-reasons';
 import type { Dose, DoseStatus, Medicine } from '@/data/types';
@@ -16,6 +16,7 @@ import { MedicineWarningBadge } from './health-warning';
 import { Capsule } from './illustrations';
 import { SkipReasonChoices } from './skip-reason-choices';
 import { STATUS_UI, StatusBadge, type BadgeStatus } from './status-badge';
+import { TaperNote } from './taper-note';
 import { ThemedText } from './themed-text';
 
 /** What a dose row shows: the dose's status, with "due" for one inside its grace period. */
@@ -37,6 +38,16 @@ export function medicineDetail(medicine: Medicine): string {
   if (often === 'Every day') return food;
   // Only the first word is lowered, so day names keep their capitals.
   return `${food}, ${lowerFirst(often)}`;
+}
+
+/**
+ * For a medicine not taken every day, when the next dose after this day is: "Next:
+ * tomorrow", "Next: Sunday" or "Next: 3 Jan". Null for every day, or if none is left.
+ */
+export function nextHint(medicine: Medicine, date: string): string | null {
+  if (medicine.schedule.type === 'daily' || medicine.schedule.type === 'asNeeded') return null;
+  if (scheduleLabel(medicine.schedule) === 'Every day') return null;
+  return nextDueLabel(medicine, date);
 }
 
 /** "After food" → "after food", for use mid-sentence. */
@@ -100,6 +111,7 @@ export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus 
           ? 'Due now'
           : null;
   const detail = whenAndHow(time, medicine);
+  const next = nextHint(medicine, dose.date);
   const warnings = medicineWarnings(medicine, members);
   const pending = dose.status === 'pending';
   const circle = 44 * Math.min(scale, 1.15);
@@ -134,6 +146,12 @@ export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus 
         <ThemedText type="small" themeColor="textSecondary">
           {detail}
         </ThemedText>
+        {next ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            {next}
+          </ThemedText>
+        ) : null}
+        <TaperNote medicine={medicine} date={dose.date} />
         {statusWord ? (
           <ThemedText type="smallBold" themeColor={STATUS_UI[ui.badge].textColor}>
             {statusWord}
@@ -144,7 +162,7 @@ export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus 
       <StatusBadge status={ui.badge} variant="mark" size={28 * Math.min(scale, 1.15)} />
     </>
   );
-  const label = `${time}, ${title}, ${medicineDetail(medicine)}. ${statusWord ?? STATUS_UI[ui.badge].label}.`;
+  const label = `${time}, ${title}, ${medicineDetail(medicine)}. ${next ? `${next}. ` : ''}${statusWord ?? STATUS_UI[ui.badge].label}.`;
 
   return (
     <View style={styles.wrap}>

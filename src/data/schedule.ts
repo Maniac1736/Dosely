@@ -289,6 +289,15 @@ export function loggedDoses(medicine: Medicine, logs: LogIndex, date?: string): 
 }
 
 /**
+ * A dose of an "only when needed" medicine at this moment (today, this minute), for "Took
+ * one now". Two taps in the same minute are the same dose.
+ */
+export function takenNowDose(medicine: Medicine, logs: LogIndex, now: number): Dose {
+  const at = new Date(now);
+  return toDose(medicine, toLocalIsoDate(at), `${pad(at.getHours())}:${pad(at.getMinutes())}`, logs);
+}
+
+/**
  * Every dose of a course from its first day up to and including `untilDate`: the due ones
  * (taken, skipped or not), plus any logged on a day that is no longer due because the
  * schedule changed later, so past logs always still count. For "only when needed", just

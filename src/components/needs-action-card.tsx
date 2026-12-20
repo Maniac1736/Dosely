@@ -15,6 +15,7 @@ import { MedicineWarningBadge } from './health-warning';
 import { Capsule, DoneMedallion, PeriodIcon } from './illustrations';
 import { SkipReasonChoices } from './skip-reason-choices';
 import { StatusBadge } from './status-badge';
+import { TaperNote } from './taper-note';
 import { ThemedText } from './themed-text';
 import { medicineDetail, whenAndHow } from './timeline-item';
 
@@ -78,6 +79,7 @@ export function NeedsActionCard({ dose, kind, more, onChangeStatus }: NeedsActio
             <ThemedText type="small" themeColor="textSecondary">
               {medicineDetail(medicine)}
             </ThemedText>
+            <TaperNote medicine={medicine} date={dose.date} />
           </View>
         </View>
         <MedicineWarningBadge matches={medicineWarnings(medicine, members)} />
