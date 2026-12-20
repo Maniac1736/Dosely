@@ -7,7 +7,8 @@ import { useCurrentUser } from '@/data/current-user';
 import { episodeState, groupIntoEpisodes, type Episode } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
-import { formatDay, formatEpisodeDates } from '@/data/format';
+import { canStop, useDeletes } from '@/data/delete';
+import { formatDay, formatEpisodeDates, formatMonthYear } from '@/data/format';
 import { outcomeDue, outcomeSummary } from '@/data/outcomes';
 import { photoDataUri, type PhotoSource } from '@/data/prescription-photo';
 import { courseDoses, isoDateOf } from '@/data/schedule';
@@ -18,15 +19,18 @@ import { usePhotoPicker } from '@/hooks/use-photo-picker';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
+import { ConfirmDialog } from './confirm-dialog';
 import { EpisodeStateBadge } from './episode-state-badge';
 import { FormError } from './form-error';
 import { Icon } from './icon';
 import { MedicineCourseCard } from './medicine-course-card';
+import { useMedicineActions } from './medicine-actions';
 import { OutcomeBadge, OutcomeForm } from './outcome';
 import { PhotoChoiceButtons, PreparingPhoto } from './photo-choice-buttons';
 import { PrescriptionPhotos } from './prescription-photos';
 import { Screen } from './screen';
 import { ThemedText } from './themed-text';
+import { useToast } from './toast';
 
 type Back = NonNullable<ComponentProps<typeof Screen>['back']>;
 
@@ -39,6 +43,7 @@ export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: B
   const now = useNow();
   const me = useCurrentUser();
   const { medicines, prescriptions, logs, loaded } = useFamilyData();
+  const actions = useMedicineActions();
 
   const today = isoDateOf(now);
   const episode = groupIntoEpisodes(
@@ -113,16 +118,100 @@ export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: B
                   ? () => router.push({ pathname: '/medicine-form', params: { id: medicine.id } })
                   : undefined
               }
+              onStop={
+                medicine.ownerUid === me.uid && canStop(medicine, today)
+                  ? () => actions.open(medicine, 'stop')
+                  : undefined
+              }
+              onDelete={
+                medicine.ownerUid === me.uid ? () => actions.open(medicine, 'delete') : undefined
+              }
             />
           ))
         )}
       </Section>
+      {actions.sheet}
+
+      {episode.medicines.every((m) => m.ownerUid === me.uid) ? (
+        <DeleteCourse episode={episode} onDeleted={() => leave(back)} />
+      ) : null}
 
       <ThemedText type="small" themeColor="textSecondary" style={styles.safety}>
         This is a record of a past prescription. Ask your doctor before taking any of these
         medicines again.
       </ThemedText>
     </Screen>
+  );
+}
+
+/** Goes back the way the back button would, after the episode was deleted. */
+function leave(back: Back) {
+  if (back.onPress) back.onPress();
+  else if (router.canGoBack()) router.back();
+  else router.replace('/history');
+}
+
+/**
+ * "Delete this course": the prescription, its photo, its medicines and all their doses,
+ * after asking. Then back to History.
+ */
+function DeleteCourse({ episode, onDeleted }: { episode: Episode; onDeleted: () => void }) {
+  const deletes = useDeletes();
+  const toast = useToast();
+  const [asking, setAsking] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const count = episode.medicines.length;
+  const name = `${episode.problem} (${formatMonthYear(episode.prescription?.date ?? episode.startDate)})`;
+  const question =
+    count === 0
+      ? `Delete ${name}?`
+      : `Delete ${name} and its ${count === 1 ? 'medicine' : `${count} medicines`}?`;
+  const detail =
+    count === 0
+      ? "It will be removed from History, with its photo. This can't be undone."
+      : `${count === 1 ? "It'll" : "They'll"} be removed from Today and History. This can't be undone.`;
+
+  const remove = async () => {
+    setError(null);
+    setDeleting(true);
+    try {
+      if (episode.prescription) await deletes.deletePrescription(episode.prescription.id);
+      else await deletes.deleteMedicines(episode.medicines.map((m) => m.id));
+      setAsking(false);
+      toast(`${episode.problem} deleted`);
+      onDeleted();
+    } catch (e) {
+      setError(dataErrorMessage(e));
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <>
+      <Button
+        label="Delete this course"
+        icon="trash"
+        variant="danger"
+        onPress={() => {
+          setError(null);
+          setAsking(true);
+        }}
+      />
+      {asking ? (
+        <ConfirmDialog
+          question={question}
+          detail={detail}
+          confirmLabel="Delete"
+          tone="danger"
+          loading={deleting}
+          error={error}
+          onConfirm={remove}
+          onCancel={() => setAsking(false)}
+        />
+      ) : null}
+    </>
   );
 }
 

@@ -15,6 +15,7 @@ import {
   lastDueDate,
   medicineTimesLabel,
   scheduleLabel,
+  stoppedOn,
   strengthLabel,
 } from '@/data/schedule';
 import { useSession } from '@/data/session';
@@ -36,8 +37,11 @@ type MedicineCourseCardProps = {
    */
   doses: Dose[];
   now: number;
-  /** Shows an Edit button. Only for the medicine's owner. */
+  /** Edit, Stop taking and Delete buttons. Only for the medicine's owner. */
   onEdit?: () => void;
+  /** Left out when it can't be stopped (not started, finished or stopped already). */
+  onStop?: () => void;
+  onDelete?: () => void;
 };
 
 /**
@@ -45,7 +49,14 @@ type MedicineCourseCardProps = {
  * and how regularly it was taken. Only due days count: a day the schedule skips is never
  * missed, and "only when needed" shows how many times it was taken instead.
  */
-export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCourseCardProps) {
+export function MedicineCourseCard({
+  medicine,
+  doses,
+  now,
+  onEdit,
+  onStop,
+  onDelete,
+}: MedicineCourseCardProps) {
   const theme = useTheme();
   const { members } = useSession();
   const start = medicine.startDate;
@@ -53,6 +64,7 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
   const end = lastDueDate(medicine);
   const days = medicine.durationDays;
   const asNeeded = medicine.schedule.type === 'asNeeded';
+  const stopped = stoppedOn(medicine);
   const course =
     end === null || days === null
       ? `Ongoing, since ${formatDay(start)}`
@@ -78,6 +90,7 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
         {often === 'Every day' || asNeeded ? null : <Fact label="Days" value={often} />}
         <Fact label="Food" value={withFoodLabel(medicine.withFood)} />
         <Fact label="Course" value={course} />
+        {stopped ? <Fact label="Stopped" value={`Stopped on ${formatWeekdayDay(stopped)}`} /> : null}
         {medicine.notes ? <Fact label="Notes" value={medicine.notes} /> : null}
       </View>
 
@@ -135,7 +148,40 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
         </View>
       ) : null}
 
-      {onEdit ? <Button label="Edit medicine" variant="secondary" onPress={onEdit} /> : null}
+      {onEdit || onStop || onDelete ? (
+        <View style={styles.actions}>
+          {onEdit ? (
+            <Button
+              label="Edit"
+              icon="edit"
+              variant="secondary"
+              size="compact"
+              accessibilityLabel={`Edit ${medicine.name}`}
+              onPress={onEdit}
+            />
+          ) : null}
+          {onStop ? (
+            <Button
+              label="Stop taking"
+              icon="stop"
+              variant="secondary"
+              size="compact"
+              accessibilityLabel={`Stop taking ${medicine.name}`}
+              onPress={onStop}
+            />
+          ) : null}
+          {onDelete ? (
+            <Button
+              label="Delete"
+              icon="trash"
+              variant="danger"
+              size="compact"
+              accessibilityLabel={`Delete ${medicine.name}`}
+              onPress={onDelete}
+            />
+          ) : null}
+        </View>
+      ) : null}
     </Card>
   );
 }
@@ -211,6 +257,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   progress: {
+    gap: Spacing.two,
+  },
+  actions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: Spacing.two,
   },
   skips: {
