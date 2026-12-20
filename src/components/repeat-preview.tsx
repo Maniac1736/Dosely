@@ -4,6 +4,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { addDays, formatDay, toLocalIsoDate } from '@/data/format';
 import { isActiveOn, isValidIsoDate, weekdayOf } from '@/data/schedule';
 import type { Medicine } from '@/data/types';
+import { useControlFill } from '@/hooks/use-surface';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { Icon } from './icon';
@@ -24,6 +25,7 @@ type RepeatPreviewProps = {
 export function RepeatPreview({ schedule }: RepeatPreviewProps) {
   const theme = useTheme();
   const scale = useFontScale();
+  const offFill = theme[useControlFill('backgroundElement')];
   if (!isValidIsoDate(schedule.startDate)) return null;
 
   const today = toLocalIsoDate(new Date());
@@ -53,8 +55,7 @@ export function RepeatPreview({ schedule }: RepeatPreviewProps) {
             <View
               style={[
                 styles.cell,
-                { minHeight: 58 * scale, borderColor: on ? theme.primary : theme.border },
-                on && { backgroundColor: theme.primary },
+                { minHeight: 58 * scale, backgroundColor: on ? theme.primary : offFill },
               ]}>
               <ThemedText type="small" themeColor={on ? 'onPrimary' : 'textSecondary'}>
                 {LETTERS[weekdayOf(date)]}
@@ -92,6 +93,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: Spacing.one,
     borderRadius: Radius.small,
-    borderWidth: 1.5,
   },
 });
