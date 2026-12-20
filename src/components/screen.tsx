@@ -134,19 +134,25 @@ export function Screen({
   );
 }
 
-/** A round icon button for the header, e.g. Settings on Profile. */
+/**
+ * A round 48 px icon button for the header, e.g. Settings on Profile (soft) or Add
+ * prescription on Today (ink, with a white icon).
+ */
 export function HeaderIconButton({
   icon,
   accessibilityLabel,
   accessibilityHint,
+  tone = 'soft',
   onPress,
 }: {
   icon: IconName;
   accessibilityLabel: string;
   accessibilityHint?: string;
+  tone?: 'soft' | 'ink';
   onPress: () => void;
 }) {
   const theme = useTheme();
+  const ink = tone === 'ink';
   return (
     <Pressable
       accessibilityRole="button"
@@ -155,10 +161,10 @@ export function HeaderIconButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.iconButton,
-        { backgroundColor: theme.backgroundElement },
+        { backgroundColor: ink ? theme.ink : theme.backgroundElement },
         pressed && styles.pressed,
       ]}>
-      <Icon name={icon} size={24} color={theme.text} />
+      <Icon name={icon} size={24} color={ink ? theme.onInk : theme.text} />
     </Pressable>
   );
 }

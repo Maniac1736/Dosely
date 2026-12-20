@@ -208,6 +208,58 @@ export function DoneMedallion({ size = 200 }: { size?: number }) {
   );
 }
 
+/**
+ * A prescription sheet in the sun with a capsule and a small camera on it: "take a photo
+ * or type it in". Drawn on a 200 × 200 grid and scaled to `size`.
+ */
+export function PrescriptionArt({ size = 180 }: { size?: number }) {
+  const theme = useTheme();
+  const ink = theme.text;
+  const line = { strokeWidth: 4, strokeLinecap: 'round' as const };
+
+  return (
+    <View
+      pointerEvents="none"
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={{ width: size, height: size }}>
+      <Svg width={size} height={size} viewBox="0 0 200 200">
+        <Circle cx={100} cy={102} r={92} fill={theme.glowOuter} />
+        <Circle cx={100} cy={102} r={68} fill={theme.glowInner} />
+
+        {/* The prescription, tilted a little. */}
+        <G transform="rotate(-6 96 100)">
+          <Rect x={52} y={38} width={88} height={116} rx={10} fill={theme.surface} stroke={ink} strokeWidth={3} />
+          <Circle cx={71} cy={61} r={9} fill={theme.sun} />
+          <Line x1={71} y1={56} x2={71} y2={66} stroke={ink} {...line} strokeWidth={3} />
+          <Line x1={66} y1={61} x2={76} y2={61} stroke={ink} {...line} strokeWidth={3} />
+          <Line x1={88} y1={57} x2={124} y2={57} stroke={theme.textFaint} {...line} />
+          <Line x1={88} y1={67} x2={112} y2={67} stroke={theme.textFaint} {...line} />
+          <Line x1={66} y1={92} x2={126} y2={92} stroke={theme.borderStrong} {...line} />
+          <Line x1={66} y1={106} x2={118} y2={106} stroke={theme.borderStrong} {...line} />
+          <Line x1={66} y1={120} x2={104} y2={120} stroke={theme.borderStrong} {...line} />
+        </G>
+
+        {/* A capsule over the bottom corner. */}
+        <G transform="rotate(-35 150 139)">
+          <Rect x={128} y={128} width={44} height={22} rx={11} fill={theme.surface} />
+          <Path d="M150 128 H139 A11 11 0 0 0 139 150 H150 Z" fill={theme.primary} />
+          <Rect x={128} y={128} width={44} height={22} rx={11} fill="none" stroke={ink} strokeWidth={3} />
+        </G>
+
+        {/* A small camera at the top corner. */}
+        <Rect x={141} y={33} width={14} height={9} rx={3} fill={ink} />
+        <Rect x={130} y={39} width={46} height={34} rx={8} fill={theme.surface} stroke={ink} strokeWidth={3} />
+        <Circle cx={153} cy={56} r={10} fill={theme.sun} stroke={ink} strokeWidth={3} />
+        <Circle cx={153} cy={56} r={3.5} fill={theme.surface} />
+
+        <Path d={sparkle(36, 54, 8)} fill={theme.sun} />
+        <Path d={sparkle(44, 160, 5)} fill={ink} />
+      </Svg>
+    </View>
+  );
+}
+
 /** Morning (the sun rising), Afternoon (the sun) or Night (the moon), drawn in `color`. */
 export function PeriodIcon({
   period,
