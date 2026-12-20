@@ -171,7 +171,15 @@ export function AllDone({ scope, period, taken, total, next, nextLine, beforeMor
 }
 
 /** "Next dose: Atorvastatin 10 mg, tonight at 9:00 PM, after food." */
-function NextDoseCard({ dose, line, beforeMorning }: { dose: Dose; line?: string; beforeMorning: boolean }) {
+export function NextDoseCard({
+  dose,
+  line,
+  beforeMorning,
+}: {
+  dose: Dose;
+  line?: string;
+  beforeMorning: boolean;
+}) {
   const people = PersonColors[useResolvedScheme()];
   const { medicine } = dose;
   const period = timeOfDay(dose.scheduledAt);

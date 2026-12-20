@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { courseProgress } from '@/data/dose-status';
-import { takenTiming } from '@/data/dose-timing';
+import { takenStatus } from '@/data/dose-timing';
 import {
   formatCourseRange,
   formatDay,
@@ -133,7 +133,7 @@ export function MedicineCourseCard({
       {asNeeded ? (
         <TakenByDay doses={takenDoses} />
       ) : !medicine.anyTime && timesTaken > 0 ? (
-        <TakenTimes doses={takenDoses} />
+        <TakenTimes doses={takenDoses} now={now} />
       ) : null}
 
       {skipped.length > 0 ? (
@@ -200,12 +200,12 @@ export function MedicineCourseCard({
 const MAX_SKIPS_SHOWN = 5;
 const HISTORY_PAGE_SIZE = 7;
 
-function TakenTimes({ doses }: { doses: Dose[] }) {
+function TakenTimes({ doses, now }: { doses: Dose[]; now: number }) {
   const [limit, setLimit] = useState(HISTORY_PAGE_SIZE);
   return (
     <View style={styles.skips}>
       {doses.slice(-limit).reverse().map((dose) => {
-        const timing = takenTiming(dose.minutesOffset);
+        const timing = takenStatus(dose, now);
         return (
           <ThemedText key={dose.id} type="small" themeColor="textSecondary">
             {`${formatDay(dose.date)} at ${formatTime(dose.scheduledAt)} · `}

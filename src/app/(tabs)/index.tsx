@@ -9,7 +9,7 @@ import { DoseTimeline } from '@/components/dose-timeline';
 import { FadeOnChange } from '@/components/fade-on-change';
 import { FlagSuggestions } from '@/components/flag-suggestions';
 import { FormError } from '@/components/form-error';
-import { AllDone, NeedsActionCard } from '@/components/needs-action-card';
+import { AllDone, NeedsActionCard, NextDoseCard } from '@/components/needs-action-card';
 import { NotDueToday } from '@/components/not-due-today';
 import { OutcomeForm } from '@/components/outcome';
 import { PeriodTiles } from '@/components/period-tiles';
@@ -189,8 +189,10 @@ export default function TodayScreen() {
       taken={taken}
       total={sorted.length}
       next={allSettled ? null : next}
-      nextLine={next && !allSettled ? lines.get(next.id) : undefined}
+      nextLine={next && !allSettled && !beforeMorning ? lines.get(next.id) : undefined}
     />
+  ) : beforeMorning && !lastNight.length && next ? (
+    <NextDoseCard dose={next} beforeMorning />
   ) : null;
 
   return (

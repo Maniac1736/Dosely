@@ -1,4 +1,4 @@
-import { doseMinutesOffset, hasDueTime } from './dose-timing';
+import { doseMinutesOffset, hasDueTime, legacyOvernightTime } from './dose-timing';
 import { addDays, daysBetween, formatShortDay, formatTime, toLocalIsoDate } from './format';
 import type { Dose, DoseLogEntry, DoseStep, Medicine, Schedule } from './types';
 
@@ -284,8 +284,11 @@ function toDose(medicine: Medicine, date: string, time: string, logs: LogIndex):
   };
   if (valid?.status === 'taken' && hasDueTime(dose)) {
     // Older logs have only the server confirmation time.
-    dose.minutesOffset = valid.minutesOffset ??
-      (valid.confirmedAt == null ? undefined : doseMinutesOffset(dose, valid.confirmedAt));
+    dose.minutesOffset = valid.minutesOffset;
+    if (valid.minutesOffset == null && valid.confirmedAt != null) {
+      dose.minutesOffset = doseMinutesOffset(dose, valid.confirmedAt);
+      dose.legacyOvernightTime = legacyOvernightTime(dose, valid.confirmedAt);
+    }
   }
   if (valid?.status === 'skipped' && valid.skipReason) {
     dose.skipReason = valid.skipReason;

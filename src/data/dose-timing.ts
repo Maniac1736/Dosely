@@ -1,4 +1,5 @@
-import { toLocalIsoDate } from './format';
+import { formatTime, timeOfDay, toLocalIsoDate, toLocalIsoDateTime } from './format';
+import { MORNING_START_HOUR } from './time-of-day';
 import type { Dose } from './types';
 
 const MINUTE_MS = 60_000;
@@ -34,4 +35,27 @@ export function takenTiming(minutesOffset?: number) {
   return (minutesOffset ?? 0) < 0
     ? { label: `Taken ${duration} early`, color: 'textSecondary' } as const
     : { label: `Taken ${duration} late`, color: 'warningText' } as const;
+}
+
+/** An old after-midnight tap could have meant either evening. Never move or erase it. */
+export function legacyOvernightTime(dose: Dose, confirmedAt: number): string | undefined {
+  const logged = new Date(confirmedAt);
+  if (
+    logged.getHours() < MORNING_START_HOUR &&
+    toLocalIsoDate(logged) === dose.date &&
+    timeOfDay(dose.scheduledAt) === 'Night'
+  ) {
+    return formatTime(toLocalIsoDateTime(logged));
+  }
+}
+
+export function takenStatus(dose: Dose, now: number) {
+  if (dose.legacyOvernightTime && now < new Date(dose.scheduledAt).getTime()) {
+    return {
+      label: `Logged at ${dose.legacyOvernightTime}. Check the date.`,
+      color: 'textSecondary',
+      review: true,
+    } as const;
+  }
+  return { ...takenTiming(dose.minutesOffset), review: false };
 }
