@@ -611,7 +611,7 @@ function MedicineCard({
         />
       ) : null}
       <View style={styles.cardHeader}>
-        <MedicineIcon id={draft.id} form={draftForm(draft)} size={40} />
+        <MedicineIcon id={draft.id} form={draftForm(draft)} />
         <ThemedText type="cardName" accessibilityRole="header" style={styles.flex}>
           {title}
         </ThemedText>

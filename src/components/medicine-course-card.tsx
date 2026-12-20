@@ -82,7 +82,7 @@ export function MedicineCourseCard({
   return (
     <Card style={styles.card}>
       <View style={styles.heading}>
-        <MedicineIcon id={medicine.id} form={medicine.form} size={40} />
+        <MedicineIcon id={medicine.id} form={medicine.form} />
         <ThemedText type="cardName" style={styles.factValue}>
           {medicine.name} <ThemedText type="default" themeColor="textSecondary">{strengthLabel(medicine)}</ThemedText>
         </ThemedText>

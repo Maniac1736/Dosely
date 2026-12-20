@@ -132,7 +132,7 @@ export default function HistoryScreen() {
           ) : null}
           {episode.medicines.map((m) => (
             <View key={m.id} style={styles.titleRow}>
-              <MedicineIcon id={m.id} form={m.form} size={32} />
+              <MedicineIcon id={m.id} form={m.form} />
               <ThemedText style={styles.flex}>
                 {m.name} <ThemedText themeColor="textSecondary">{strengthLabel(m)}</ThemedText>
               </ThemedText>

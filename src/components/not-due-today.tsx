@@ -31,7 +31,7 @@ export function NotDueToday({ medicines, today }: { medicines: Medicine[]; today
           const when = `${scheduleLabel(medicine.schedule)}. ${next}`;
           return (
             <View key={medicine.id} style={styles.row} accessible accessibilityLabel={`${title}. ${when}. ${line}`}>
-              <MedicineIcon id={medicine.id} form={medicine.form} size={36} />
+              <MedicineIcon id={medicine.id} form={medicine.form} />
               <View style={styles.info}>
                 <ThemedText type="item">{title}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">

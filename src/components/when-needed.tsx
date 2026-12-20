@@ -161,7 +161,7 @@ export function WhenNeededRow({
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
-        <MedicineIcon id={medicine.id} form={medicine.form} size={40} />
+        <MedicineIcon id={medicine.id} form={medicine.form} />
         <View style={styles.grow}>
           <Pressable
             disabled={!canEdit}

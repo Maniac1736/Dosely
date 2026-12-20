@@ -150,7 +150,7 @@ function MedicineRow({
       accessibilityLabel={`${medicine.name}. ${details}${warnings.length > 0 ? '. Warning: matches your allergies or flagged medicines' : ''}`}
       accessibilityHint="Opens it to edit"
       style={styles.row}>
-      <MedicineIcon id={medicine.id} form={medicine.form} size={44} />
+      <MedicineIcon id={medicine.id} form={medicine.form} />
       <View style={styles.rowText}>
         <ThemedText type="item">{medicine.name}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">

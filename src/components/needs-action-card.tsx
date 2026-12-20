@@ -56,12 +56,7 @@ export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: Need
     <View accessibilityLiveRegion="polite">
       <Card tone="raised" style={styles.card}>
         <View style={styles.top}>
-          <MedicineIcon
-            id={medicine.id}
-            form={medicine.form}
-            size={56}
-            tint={kind === 'missed' ? 'danger' : 'primary'}
-          />
+          <MedicineIcon id={medicine.id} form={medicine.form} />
           <View style={styles.grow}>
             {from ? (
               <ThemedText type="smallBold" themeColor="textSecondary">
@@ -184,7 +179,7 @@ function NextDoseCard({ dose, line }: { dose: Dose; line?: string }) {
       accessible
       accessibilityLabel={`Next dose: ${title}. ${detail}. ${line ?? ''}`.trim()}
       style={[styles.next, { backgroundColor: people[PERIOD_TINT[period]].tile }]}>
-      <MedicineIcon id={medicine.id} form={medicine.form} size={48} />
+      <MedicineIcon id={medicine.id} form={medicine.form} />
       <View style={styles.grow}>
         <ThemedText type="smallBold" themeColor="textSecondary">
           Next dose

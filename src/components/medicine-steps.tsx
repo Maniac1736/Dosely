@@ -704,7 +704,7 @@ export function MedicineCheck({
   return (
     <FieldGroup>
       <View style={styles.summaryTitle}>
-        <MedicineIcon id={draft.id} form={draftForm(draft)} size={36} />
+        <MedicineIcon id={draft.id} form={draftForm(draft)} />
         <ThemedText type="defaultBold" style={styles.flex}>
           {title ?? 'Check before saving'}
         </ThemedText>

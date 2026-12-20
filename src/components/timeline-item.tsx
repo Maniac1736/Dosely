@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { MinTapTarget, Radius, Spacing, type ThemeColor } from '@/constants/theme';
+import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { doseDisplayStatus } from '@/data/dose-status';
 import { withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
@@ -71,14 +71,6 @@ export function whenAndHow(when: string, medicine: Medicine): string {
   return `${when}, ${lowerFirst(how)}`;
 }
 
-const ROW_UI: Record<TimelineStatus, { tint: ThemeColor; badge: BadgeStatus }> = {
-  taken: { tint: 'success', badge: 'taken' },
-  skipped: { tint: 'textFaint', badge: 'skipped' },
-  missed: { tint: 'danger', badge: 'missed' },
-  due: { tint: 'primary', badge: 'due' },
-  upcoming: { tint: 'primary', badge: 'pending' },
-};
-
 type TimelineItemProps = {
   dose: Dose;
   line?: string;
@@ -107,7 +99,7 @@ export function TimelineItem({ dose, line, now, graceMinutes, canEdit, onChangeS
   const actions = useMedicineActions();
   const { medicine } = dose;
   const status = timelineStatus(dose, now, graceMinutes);
-  const ui = ROW_UI[status];
+  const badge: BadgeStatus = status === 'upcoming' ? 'pending' : status;
   const caring = status === 'taken' || status === 'upcoming' ? line : undefined;
   const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
   const time = doseTimeLabel(dose);
@@ -134,7 +126,7 @@ export function TimelineItem({ dose, line, now, graceMinutes, canEdit, onChangeS
 
   const row = (
     <>
-      <MedicineIcon id={medicine.id} form={medicine.form} tint={ui.tint} />
+      <MedicineIcon id={medicine.id} form={medicine.form} />
       <View style={styles.info}>
         <ThemedText
           type="item"
@@ -152,17 +144,17 @@ export function TimelineItem({ dose, line, now, graceMinutes, canEdit, onChangeS
         ) : null}
         <TaperNote medicine={medicine} date={dose.date} />
         {statusWord ? (
-          <ThemedText type="smallBold" themeColor={STATUS_UI[ui.badge].textColor}>
+          <ThemedText type="smallBold" themeColor={STATUS_UI[badge].textColor}>
             {statusWord}
           </ThemedText>
         ) : null}
         {caring ? <ThemedText type="small" themeColor="textSecondary">{caring}</ThemedText> : null}
         <MedicineWarningBadge matches={warnings} />
       </View>
-      <StatusBadge status={ui.badge} variant="mark" size={28 * Math.min(scale, 1.15)} />
+      <StatusBadge status={badge} variant="mark" size={28 * Math.min(scale, 1.15)} />
     </>
   );
-  const label = `${time}, ${title}, ${medicineDetail(medicine)}. ${next ? `${next}. ` : ''}${statusWord ?? STATUS_UI[ui.badge].label}. ${caring ?? ''}`.trim();
+  const label = `${time}, ${title}, ${medicineDetail(medicine)}. ${next ? `${next}. ` : ''}${statusWord ?? STATUS_UI[badge].label}. ${caring ?? ''}`.trim();
 
   return (
     <View style={styles.wrap}>
