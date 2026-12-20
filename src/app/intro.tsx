@@ -276,8 +276,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dotTarget: {
-    minWidth: MinTapTarget - 8,
-    minHeight: MinTapTarget - 8,
+    minWidth: MinTapTarget,
+    minHeight: MinTapTarget,
     alignItems: 'center',
     justifyContent: 'center',
   },

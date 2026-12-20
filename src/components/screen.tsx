@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   backButton: {
-    minHeight: 40,
+    minHeight: MinTapTarget,
     alignSelf: 'flex-start',
     justifyContent: 'center',
     paddingRight: Spacing.three,

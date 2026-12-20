@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.medium,
   },
   compact: {
-    minHeight: 44,
+    minHeight: MinTapTarget,
     alignSelf: 'flex-start',
     paddingHorizontal: Spacing.three,
     borderRadius: Radius.pill,
