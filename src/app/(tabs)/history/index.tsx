@@ -15,7 +15,7 @@ import { useCurrentUser } from '@/data/current-user';
 import { episodeState, groupIntoEpisodes } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
 import { formatEpisodeDates } from '@/data/format';
-import { isoDateOf } from '@/data/schedule';
+import { isoDateOf, strengthLabel } from '@/data/schedule';
 import { useNow } from '@/hooks/use-now';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
@@ -134,7 +134,7 @@ export default function HistoryScreen() {
               ) : null}
               {episode.medicines.map((m) => (
                 <ThemedText key={m.id}>
-                  {m.name} <ThemedText themeColor="textSecondary">{m.strength}</ThemedText>
+                  {m.name} <ThemedText themeColor="textSecondary">{strengthLabel(m)}</ThemedText>
                 </ThemedText>
               ))}
             </View>

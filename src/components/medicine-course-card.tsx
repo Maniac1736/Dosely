@@ -4,7 +4,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { courseProgress } from '@/data/dose-status';
 import { formatCourseRange, formatDay, formatTime, withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
-import { courseEndDate, medicineTimesLabel, repeatLabel } from '@/data/schedule';
+import { lastDueDate, medicineTimesLabel, scheduleLabel, strengthLabel } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { skippedLabel } from '@/data/skip-reasons';
 import type { Dose, Medicine } from '@/data/types';
@@ -29,14 +29,14 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
   const theme = useTheme();
   const { members } = useSession();
   const start = medicine.startDate;
-  const end = courseEndDate(medicine);
+  const end = lastDueDate(medicine);
   const days = medicine.durationDays;
   const course =
     end === null || days === null
       ? `Ongoing, since ${formatDay(start)}`
       : `${days} ${days === 1 ? 'day' : 'days'}, ${formatCourseRange(start, end)}`;
   const times = medicineTimesLabel(medicine);
-  const repeat = repeatLabel(medicine);
+  const often = scheduleLabel(medicine.schedule);
   const { taken, due } = courseProgress(doses, now);
   const ratio = due === 0 ? 0 : taken / due;
   // Newest first; long ongoing courses show only the latest few.
@@ -46,13 +46,13 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
   return (
     <Card style={styles.card}>
       <ThemedText type="cardName">
-        {medicine.name} <ThemedText type="default" themeColor="textSecondary">{medicine.strength}</ThemedText>
+        {medicine.name} <ThemedText type="default" themeColor="textSecondary">{strengthLabel(medicine)}</ThemedText>
       </ThemedText>
       <MedicineWarningBadge matches={medicineWarnings(medicine, members)} />
 
       <View style={styles.facts}>
         <Fact label="When" value={times} />
-        {repeat === 'Every day' ? null : <Fact label="Days" value={repeat} />}
+        {often === 'Every day' ? null : <Fact label="Days" value={often} />}
         <Fact label="Food" value={withFoodLabel(medicine.withFood)} />
         <Fact label="Course" value={course} />
         {medicine.notes ? <Fact label="Notes" value={medicine.notes} /> : null}

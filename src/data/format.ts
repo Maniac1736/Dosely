@@ -30,6 +30,13 @@ export function formatDay(isoDate: string): string {
   return `${day} ${MONTHS[month - 1]} ${year}`;
 }
 
+/** "2026-12-30" -> "30 Dec", with the year only when it is not this year: "3 Jan 2027". */
+export function formatShortDay(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  const short = `${day} ${MONTHS[month - 1]}`;
+  return year === new Date().getFullYear() ? short : `${short} ${year}`;
+}
+
 /** Today's date, e.g. "Thursday, 17 Dec" */
 export function formatToday(date = new Date()): string {
   return `${WEEKDAYS[date.getDay()]}, ${date.getDate()} ${MONTHS[date.getMonth()]}`;

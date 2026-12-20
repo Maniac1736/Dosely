@@ -1,17 +1,23 @@
 import { toLocalIsoDate } from './format';
-import { anyTimeSlots, isValidIsoDate } from './schedule';
-import type { Medicine, MedicineInput, WithFood } from './types';
+import { anyTimeSlots, isValidIsoDate, weekdayOf } from './schedule';
+import type { DoseStep, Medicine, MedicineInput, Schedule, ScheduleType, WithFood } from './types';
 
 /** How the amount is measured: mg for tablets, ml for syrups, drops, or typed in full. */
 export type AmountUnit = 'mg' | 'ml' | 'drops' | 'other';
 
-/** Which days it is taken: every day, every other day, chosen days of the week, or every N days. */
-export type RepeatChoice = 'daily' | 'alternate' | 'weekdays' | 'every';
+/** One step of a changing dose, as typed. */
+export type StepDraft = {
+  /** Stable key for the list. */
+  key: string;
+  daysText: string;
+  amount: string;
+};
 
 /**
- * A medicine being typed into a form. Plain data, so it can also be filled in by code:
- * for example a later step that reads the prescription photo can pass its guesses to
- * newMedicineDraft() and the person only checks them.
+ * A medicine being typed into a form, in the form's order: name and amount, how many days,
+ * how often, whether the dose changes, and at what times. Plain data, so it can also be
+ * filled in by code: for example a later step that reads the prescription photo can pass
+ * its guesses to newMedicineDraft() and the person only checks them.
  */
 export type MedicineDraft = {
   /** Stable key for lists of drafts. */
@@ -20,49 +26,72 @@ export type MedicineDraft = {
   /** The number, e.g. "500" or "2.5". With unit "other", the whole text, e.g. "1 tablet". */
   amount: string;
   unit: AmountUnit;
-  /** set: at the times below. any: any time of day, `anyCount` times a day. */
+
+  /** For how many days: a number of days, or ongoing (no end date). */
+  length: 'days' | 'ongoing';
+  daysText: string;
+  startDate: string;
+
+  /** How often. */
+  how: ScheduleType;
+  /** For "every X days": the number typed, e.g. "2". */
+  intervalText: string;
+  /** For "specific days of the week": 0 Sunday to 6 Saturday. */
+  weekdays: number[];
+  /** For "once a week": the day, 0 Sunday to 6 Saturday. */
+  weeklyDay: number;
+
+  /** "Does the dose change over the days?" With steps, the course is their total length. */
+  stepsOn: boolean;
+  steps: StepDraft[];
+
+  /** At what times: set times, or any time of day (`anyCount` times a day). */
   timing: 'set' | 'any';
   /** "HH:MM", earliest first. Only used with timing "set". */
   times: string[];
   /** How many times a day, 1 to 3, with timing "any". */
   anyCount: number;
+
   withFood: WithFood;
-  startDate: string;
-  repeat: RepeatChoice;
-  /** For "weekdays": 0 Sunday to 6 Saturday. */
-  weekdays: number[];
-  /** For "every": the number of days typed, e.g. "3". */
-  everyText: string;
-  length: 'days' | 'ongoing';
-  daysText: string;
   problem: string;
   notes: string;
 };
 
 export const MAX_TIMES = 6;
 const MAX_DAYS = 3650;
-/** The longest gap for "every N days". */
-export const MAX_EVERY_DAYS = 30;
+/** The longest gap for "every X days". */
+export const MAX_INTERVAL = 30;
+/** The most steps a changing dose can have, and the longest a step can be. */
+export const MAX_STEPS = 8;
+const MAX_STEP_DAYS = 365;
 
 let nextKey = 1;
 
+export function newStepDraft(fields: Partial<Omit<StepDraft, 'key'>> = {}): StepDraft {
+  return { daysText: '', amount: '', ...fields, key: `step-${nextKey++}` };
+}
+
 export function newMedicineDraft(fields: Partial<Omit<MedicineDraft, 'key'>> = {}): MedicineDraft {
+  const startDate = fields.startDate ?? toLocalIsoDate(new Date());
   return {
     name: '',
     amount: '',
     unit: 'mg',
+    length: 'days',
+    daysText: '5',
+    how: 'daily',
+    intervalText: '2',
+    weekdays: [],
+    weeklyDay: isValidIsoDate(startDate) ? weekdayOf(startDate) : 0,
+    stepsOn: false,
+    steps: [newStepDraft(), newStepDraft()],
     timing: 'set',
     anyCount: 1,
     withFood: 'after',
-    startDate: toLocalIsoDate(new Date()),
-    repeat: 'daily',
-    weekdays: [],
-    everyText: '3',
-    length: 'days',
-    daysText: '5',
     problem: '',
     notes: '',
     ...fields,
+    startDate,
     times: [...new Set(fields.times ?? [])].sort(),
     key: `draft-${nextKey++}`,
   };
@@ -79,91 +108,143 @@ export function splitStrength(strength: string): Pick<MedicineDraft, 'amount' | 
 }
 
 export function draftFromMedicine(medicine: Medicine): MedicineDraft {
+  const { schedule } = medicine;
+  const stepsOn = medicine.doseSteps.length > 0;
   return newMedicineDraft({
     name: medicine.name,
-    ...splitStrength(medicine.strength),
-    ...(medicine.anyTime
-      ? { timing: 'any' as const, times: [], anyCount: Math.min(3, Math.max(1, medicine.times.length)) }
-      : { timing: 'set' as const, times: medicine.times }),
-    withFood: medicine.withFood,
-    startDate: medicine.startDate,
-    ...repeatFromMedicine(medicine),
+    ...splitStrength(stepsOn ? '' : medicine.strength),
     length: medicine.durationDays === null ? 'ongoing' : 'days',
     daysText: medicine.durationDays ? String(medicine.durationDays) : '5',
+    startDate: medicine.startDate,
+    how: schedule.type,
+    intervalText: String(schedule.type === 'everyNDays' ? schedule.interval : 2),
+    weekdays: schedule.type === 'weekdays' ? schedule.weekdays : [],
+    weeklyDay: schedule.type === 'weekly' ? (schedule.weekdays[0] ?? 0) : weekdayOf(medicine.startDate),
+    stepsOn,
+    steps: stepsOn
+      ? medicine.doseSteps.map((s) => newStepDraft({ daysText: String(s.days), amount: s.amount }))
+      : [newStepDraft(), newStepDraft()],
+    ...(medicine.anyTime
+      ? {
+          timing: 'any' as const,
+          times: [],
+          anyCount: Math.min(3, Math.max(1, medicine.times.length)),
+        }
+      : { timing: 'set' as const, times: medicine.times }),
+    withFood: medicine.withFood,
     problem: medicine.problem,
     notes: medicine.notes,
   });
 }
 
-function repeatFromMedicine(
-  medicine: Medicine
-): Pick<MedicineDraft, 'repeat' | 'weekdays' | 'everyText'> {
-  if (medicine.weekdays.length > 0) {
-    return { repeat: 'weekdays', weekdays: medicine.weekdays, everyText: '3' };
+/** The steps as numbers, or null while any step's days are not a whole number from 1 to 365. */
+export function draftSteps(draft: MedicineDraft): DoseStep[] | null {
+  const steps: DoseStep[] = [];
+  for (const step of draft.steps) {
+    const days = Number(step.daysText.trim());
+    if (!Number.isInteger(days) || days < 1 || days > MAX_STEP_DAYS) return null;
+    steps.push({ days, amount: step.amount.trim() });
   }
-  if (medicine.everyDays === 2) return { repeat: 'alternate', weekdays: [], everyText: '3' };
-  if (medicine.everyDays > 2) {
-    return { repeat: 'every', weekdays: [], everyText: String(medicine.everyDays) };
-  }
-  return { repeat: 'daily', weekdays: [], everyText: '3' };
+  return steps;
 }
 
-/** The repeat pattern a draft stands for, or null while "every N days" has no valid N. */
-export function draftRepeat(draft: MedicineDraft): Pick<Medicine, 'everyDays' | 'weekdays'> | null {
-  switch (draft.repeat) {
+/** Total days of the steps typed so far (ignoring steps without a valid number of days). */
+export function stepTotal(draft: MedicineDraft): number {
+  return draft.steps.reduce((sum, step) => {
+    const days = Number(step.daysText.trim());
+    return Number.isInteger(days) && days > 0 ? sum + days : sum;
+  }, 0);
+}
+
+/** The schedule a draft stands for, or null while "every X days" has no valid number. */
+export function draftSchedule(draft: MedicineDraft): Schedule | null {
+  switch (draft.how) {
     case 'daily':
-      return { everyDays: 1, weekdays: [] };
-    case 'alternate':
-      return { everyDays: 2, weekdays: [] };
-    case 'weekdays':
-      return { everyDays: 1, weekdays: [...new Set(draft.weekdays)].sort() };
-    case 'every': {
-      const n = Number(draft.everyText.trim());
-      return Number.isInteger(n) && n >= 2 && n <= MAX_EVERY_DAYS
-        ? { everyDays: n, weekdays: [] }
+    case 'asNeeded':
+      return { type: draft.how, interval: 1, weekdays: [] };
+    case 'everyNDays': {
+      const n = Number(draft.intervalText.trim());
+      return Number.isInteger(n) && n >= 2 && n <= MAX_INTERVAL
+        ? { type: 'everyNDays', interval: n, weekdays: [] }
         : null;
     }
+    case 'weekdays':
+      return { type: 'weekdays', interval: 1, weekdays: [...new Set(draft.weekdays)].sort() };
+    case 'weekly':
+      return { type: 'weekly', interval: 1, weekdays: [draft.weeklyDay] };
   }
+}
+
+/** The single amount as it is saved, e.g. "500 mg", "5 ml" or "1 tablet". */
+function draftStrength(draft: MedicineDraft): string {
+  const amount = draft.amount.trim();
+  if (!amount) return '';
+  return draft.unit === 'other' ? amount : `${amount} ${draft.unit}`;
 }
 
 /** The medicine to save, or a message saying what to fix. */
 export function validateMedicineDraft(draft: MedicineDraft): MedicineInput | string {
   const name = draft.name.trim();
   if (!name) return 'Please enter the medicine name.';
-  const amount = draft.amount.trim();
-  if (amount && draft.unit !== 'other' && !/^\d+([.,]\d+)?$/.test(amount)) {
-    return `Please enter how much ${name} as a number, like 500 or 2.5. Or choose Other to type it in words.`;
-  }
-  const anyTime = draft.timing === 'any';
-  if (!anyTime && draft.times.length === 0) {
-    return `Please add at least one time to take ${name}, or choose Any time of day.`;
-  }
-  if (!isValidIsoDate(draft.startDate.trim())) {
+
+  const startDate = draft.startDate.trim();
+  if (!isValidIsoDate(startDate)) {
     return `Please enter the start date for ${name} as year-month-day, like 2026-12-18.`;
   }
-  const repeat = draftRepeat(draft);
-  if (!repeat) {
-    return `Please enter how often to take ${name} as a number of days from 2 to ${MAX_EVERY_DAYS}, like 3.`;
+
+  const schedule = draftSchedule(draft);
+  if (!schedule) {
+    return `Please enter how often to take ${name} as a number of days from 2 to ${MAX_INTERVAL}, like 2.`;
   }
-  if (draft.repeat === 'weekdays' && repeat.weekdays.length === 0) {
+  if (schedule.type === 'weekdays' && schedule.weekdays.length === 0) {
     return `Please choose at least one day of the week for ${name}.`;
   }
+
+  let doseSteps: DoseStep[] = [];
+  let strength = '';
   let durationDays: number | null = null;
-  if (draft.length === 'days') {
-    durationDays = Number(draft.daysText.trim());
-    if (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > MAX_DAYS) {
-      return `Please enter the number of days for ${name} as a whole number, like 5. Or choose Ongoing.`;
+  if (draft.stepsOn) {
+    if (draft.steps.length === 0) return `Please add at least one step for ${name}, or turn off "Does the dose change?".`;
+    const steps = draftSteps(draft);
+    if (!steps) {
+      return `Please enter the number of days for each step of ${name} as a whole number, like 3.`;
+    }
+    const missing = steps.findIndex((s) => !s.amount);
+    if (missing >= 0) return `Please enter the amount for step ${missing + 1} of ${name}, like 1 tablet.`;
+    durationDays = steps.reduce((sum, s) => sum + s.days, 0);
+    if (durationDays > MAX_DAYS) return `The steps for ${name} add up to more than ${MAX_DAYS} days.`;
+    doseSteps = steps;
+    strength = steps[0].amount;
+  } else {
+    const amount = draft.amount.trim();
+    if (amount && draft.unit !== 'other' && !/^\d+([.,]\d+)?$/.test(amount)) {
+      return `Please enter how much ${name} as a number, like 500 or 2.5. Or choose Other to type it in words.`;
+    }
+    strength = draftStrength(draft);
+    if (draft.length === 'days') {
+      durationDays = Number(draft.daysText.trim());
+      if (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > MAX_DAYS) {
+        return `Please enter the number of days for ${name} as a whole number, like 5. Or choose Ongoing.`;
+      }
     }
   }
+
+  const asNeeded = schedule.type === 'asNeeded';
+  const anyTime = !asNeeded && draft.timing === 'any';
+  if (!asNeeded && !anyTime && draft.times.length === 0) {
+    return `Please add at least one time to take ${name}, or choose Any time of day.`;
+  }
+
   return {
     name,
-    strength: !amount ? '' : draft.unit === 'other' ? amount : `${amount} ${draft.unit}`,
-    times: anyTime ? anyTimeSlots(Math.min(3, Math.max(1, draft.anyCount))) : draft.times,
+    strength,
+    times: asNeeded ? [] : anyTime ? anyTimeSlots(Math.min(3, Math.max(1, draft.anyCount))) : draft.times,
     anyTime,
     withFood: draft.withFood,
-    startDate: draft.startDate.trim(),
+    startDate,
     durationDays,
-    ...repeat,
+    schedule,
+    doseSteps,
     problem: draft.problem.trim(),
     notes: draft.notes.trim(),
   };

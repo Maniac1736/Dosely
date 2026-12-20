@@ -5,11 +5,14 @@ import { DATE_PATTERN, TIME_PATTERN } from './schedule';
 import { isSkipReason } from './skip-reasons';
 import type {
   DoseLogEntry,
+  DoseStep,
   Family,
   FlaggedMedicineNote,
   Medicine,
   Outcome,
   Prescription,
+  Schedule,
+  ScheduleType,
   UserProfile,
   WithFood,
 } from './types';
@@ -69,6 +72,53 @@ function millis(value: unknown): number | null {
 // Server times not yet confirmed (just written on this phone) are read as an estimate.
 const ESTIMATE = { serverTimestamps: 'estimate' } as const;
 
+const SCHEDULE_TYPES: ScheduleType[] = ['daily', 'everyNDays', 'weekdays', 'weekly', 'asNeeded'];
+
+/** Whole numbers 0 to 6, without repeats, smallest first. */
+function weekdayList(value: unknown): number[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6))].sort();
+}
+
+/**
+ * The medicine's schedule. Medicines saved before schedules existed count as daily; ones
+ * saved by an early test version with top-level everyDays or weekdays are read from those.
+ */
+function toSchedule(data: Record<string, unknown>): Schedule {
+  const raw = data.schedule as Record<string, unknown> | undefined;
+  if (raw && typeof raw === 'object') {
+    const type = SCHEDULE_TYPES.find((t) => t === raw.type) ?? 'daily';
+    const interval =
+      typeof raw.interval === 'number' && Number.isInteger(raw.interval) && raw.interval >= 2
+        ? raw.interval
+        : 2;
+    const weekdays = weekdayList(raw.weekdays);
+    if (type === 'everyNDays') return { type, interval, weekdays: [] };
+    if ((type === 'weekdays' || type === 'weekly') && weekdays.length > 0) {
+      return { type, interval: 1, weekdays: type === 'weekly' ? weekdays.slice(0, 1) : weekdays };
+    }
+    if (type === 'asNeeded') return { type, interval: 1, weekdays: [] };
+    return { type: 'daily', interval: 1, weekdays: [] };
+  }
+  const legacyDays = weekdayList(data.weekdays);
+  if (legacyDays.length > 0) return { type: 'weekdays', interval: 1, weekdays: legacyDays };
+  const every = data.everyDays;
+  if (typeof every === 'number' && Number.isInteger(every) && every >= 2) {
+    return { type: 'everyNDays', interval: every, weekdays: [] };
+  }
+  return { type: 'daily', interval: 1, weekdays: [] };
+}
+
+/** Dose steps in order, skipping any that are not a whole number of days and an amount. */
+function toDoseSteps(value: unknown): DoseStep[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((step) => (step && typeof step === 'object' ? (step as Record<string, unknown>) : {}))
+    .filter((step) => Number.isInteger(step.days) && (step.days as number) > 0)
+    .map((step) => ({ days: step.days as number, amount: str(step.amount).trim() }))
+    .filter((step) => step.amount !== '');
+}
+
 /** families/{id}/medicines/{id}, or null if it is missing something it needs. */
 export function toMedicine(snap: QueryDocumentSnapshot): Medicine | null {
   const data = snap.data(ESTIMATE);
@@ -76,25 +126,28 @@ export function toMedicine(snap: QueryDocumentSnapshot): Medicine | null {
   const startDate = str(data.startDate);
   const times = [...new Set(strings(data.times).filter((t) => TIME_PATTERN.test(t)))].sort();
   const days = data.durationDays;
-  if (!name || !DATE_PATTERN.test(startDate) || times.length === 0) return null;
+  const schedule = toSchedule(data);
+  // "Only when needed" has no times; everything else needs at least one.
+  if (!name || !DATE_PATTERN.test(startDate)) return null;
+  if (times.length === 0 && schedule.type !== 'asNeeded') return null;
+  const doseSteps = toDoseSteps(data.doseSteps);
+  const stepDays = doseSteps.reduce((sum, step) => sum + step.days, 0);
+  const durationDays =
+    typeof days === 'number' && Number.isInteger(days) && days > 0 ? days : null;
   return {
     id: snap.id,
     ownerUid: str(data.ownerUid),
     prescriptionId: str(data.prescriptionId),
     name,
     strength: str(data.strength),
-    times,
-    anyTime: data.anyTime === true,
+    times: schedule.type === 'asNeeded' ? [] : times,
+    anyTime: data.anyTime === true && schedule.type !== 'asNeeded',
     withFood: WITH_FOOD.find((w) => w === data.withFood) ?? 'any',
     startDate,
-    durationDays: typeof days === 'number' && Number.isInteger(days) && days > 0 ? days : null,
-    everyDays:
-      typeof data.everyDays === 'number' && Number.isInteger(data.everyDays) && data.everyDays >= 1
-        ? data.everyDays
-        : 1,
-    weekdays: Array.isArray(data.weekdays)
-      ? [...new Set(data.weekdays.filter((d: unknown) => Number.isInteger(d) && (d as number) >= 0 && (d as number) <= 6) as number[])].sort()
-      : [],
+    // With steps, the course is exactly as long as they are.
+    durationDays: doseSteps.length > 0 ? stepDays : durationDays,
+    schedule,
+    doseSteps,
     problem: str(data.problem).trim(),
     notes: str(data.notes),
     createdAt: millis(data.createdAt),

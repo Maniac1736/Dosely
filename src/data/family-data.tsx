@@ -90,21 +90,36 @@ const FamilyDataContext = createContext<FamilyData | null>(null);
  * with onSnapshot. Listens only once the user is logged in and in a family.
  */
 /**
- * A medicine's fields as saved. everyDays and weekdays are left out when it is taken every
- * day, and anyTime when it has set times, so such medicines look exactly as they did before
- * these options existed. On an update they are deleted instead, in case they were set before.
+ * A medicine's fields as saved. `schedule` holds how often, with a copy of the start date
+ * and course length, as { type, interval, weekdays, startDate, durationDays }. doseSteps
+ * and anyTime are left out when not used (deleted on an update, in case they were set
+ * before), and so are everyDays and weekdays from an early test version.
  */
 function medicineFields(
-  { everyDays, weekdays, anyTime, ...rest }: MedicineInput,
+  { schedule, doseSteps, anyTime, ...rest }: MedicineInput,
   update: boolean
 ) {
-  const fields: Record<string, unknown> = { ...rest };
-  if (anyTime) fields.anyTime = true;
-  else if (update) fields.anyTime = deleteField();
-  if (weekdays.length > 0) fields.weekdays = weekdays;
-  else if (update) fields.weekdays = deleteField();
-  if (weekdays.length === 0 && everyDays > 1) fields.everyDays = everyDays;
-  else if (update) fields.everyDays = deleteField();
+  const fields: Record<string, unknown> = {
+    ...rest,
+    schedule: {
+      type: schedule.type,
+      interval: schedule.type === 'everyNDays' ? schedule.interval : 1,
+      weekdays:
+        schedule.type === 'weekdays' || schedule.type === 'weekly' ? schedule.weekdays : [],
+      startDate: rest.startDate,
+      durationDays: rest.durationDays,
+    },
+  };
+  const optional: Record<string, unknown> = {
+    doseSteps: doseSteps.length > 0 ? doseSteps.map(({ days, amount }) => ({ days, amount })) : null,
+    anyTime: anyTime ? true : null,
+    everyDays: null,
+    weekdays: null,
+  };
+  for (const [key, value] of Object.entries(optional)) {
+    if (value !== null) fields[key] = value;
+    else if (update) fields[key] = deleteField();
+  }
   return fields;
 }
 

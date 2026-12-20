@@ -1,5 +1,6 @@
 import type { Episode } from './episodes';
 import { formatMonthYear } from './format';
+import { strengthLabel } from './schedule';
 import { outcomeSummary } from './outcomes';
 import type { Medicine } from './types';
 
@@ -37,7 +38,7 @@ function joinWords(items: string[]): string {
 
 /** "Azithromycin 500 mg for 3 days", or "Metformin 500 mg (ongoing)". */
 function medicineText(medicine: Medicine): string {
-  const name = medicine.strength ? `${medicine.name} ${medicine.strength}` : medicine.name;
+  const name = [medicine.name, strengthLabel(medicine)].filter(Boolean).join(' ');
   const days = medicine.durationDays;
   if (days === null) return `${name} (ongoing)`;
   return `${name} for ${days} ${days === 1 ? 'day' : 'days'}`;

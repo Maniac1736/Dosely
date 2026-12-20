@@ -36,6 +36,35 @@ export type Family = {
   createdBy: string;
 };
 
+/**
+ * How often a medicine is taken:
+ * - daily: every day
+ * - everyNDays: every `interval` days, counting from the start date (2 = alternate days)
+ * - weekdays: on the days in `weekdays` (0 Sunday to 6 Saturday)
+ * - weekly: once a week, on the one day in `weekdays`
+ * - asNeeded: only when needed; no fixed times, never missed
+ */
+export type ScheduleType = 'daily' | 'everyNDays' | 'weekdays' | 'weekly' | 'asNeeded';
+
+/**
+ * Stored on the medicine as `schedule`, together with a copy of its startDate and
+ * durationDays (see medicineFields in family-data).
+ */
+export type Schedule = {
+  type: ScheduleType;
+  /** Days between doses for everyNDays (2 to 30); 1 otherwise. */
+  interval: number;
+  /** Days of the week for weekdays (one or more) and weekly (exactly one); empty otherwise. */
+  weekdays: number[];
+};
+
+/** One step of a changing dose: this amount for this many days. */
+export type DoseStep = {
+  days: number;
+  /** As the doctor wrote it, e.g. "2 tablets" or "half a tablet". */
+  amount: string;
+};
+
 /** Firestore families/{familyId}/medicines/{id}. Only its owner can change it. */
 export type Medicine = {
   id: string;
@@ -43,7 +72,10 @@ export type Medicine = {
   /** The prescription it was added with. Empty for medicines added before prescriptions. */
   prescriptionId: string;
   name: string;
-  /** e.g. "500 mg". Empty if not given. */
+  /**
+   * The single dose, e.g. "500 mg" or "5 ml". Empty if not given. With dose steps, the
+   * first step's amount (so older versions of the app still show something sensible).
+   */
   strength: string;
   /**
    * 24-hour "HH:MM" times, earliest first, e.g. ["09:00", "21:00"]. For a medicine taken
@@ -58,18 +90,18 @@ export type Medicine = {
   withFood: WithFood;
   /** ISO date the course starts, e.g. "2026-12-18". */
   startDate: string;
-  /** Length of the course in days, or null if it is ongoing. */
+  /**
+   * Length of the course in days, or null if it is ongoing. With dose steps, the sum of
+   * their days.
+   */
   durationDays: number | null;
+  /** How often it is taken. Medicines saved before schedules existed count as daily. */
+  schedule: Schedule;
   /**
-   * Taken every this many days, counting from startDate: 1 every day, 2 every other day.
-   * Ignored when `weekdays` has days in it. Stored only when it is not 1.
+   * A dose that changes over the course (tapering), in order, e.g. 3 days of 2 tablets then
+   * 5 days of 1 tablet. Empty for a normal single dose (see `strength`).
    */
-  everyDays: number;
-  /**
-   * Days of the week it is taken on, 0 Sunday to 6 Saturday, e.g. [1, 3, 5] for Mon, Wed,
-   * Fri. Empty when it follows `everyDays` instead. Stored only when not empty.
-   */
-  weekdays: number[];
+  doseSteps: DoseStep[];
   /** What it is for, e.g. "Fever". Medicines are grouped into History episodes by this. */
   problem: string;
   notes: string;
@@ -110,6 +142,11 @@ export type Dose = {
   time: string;
   /** Local ISO date-time it is due, e.g. "2026-12-18T09:00:00". */
   scheduledAt: string;
+  /**
+   * How much to take that day, e.g. "500 mg", or the step's amount for a changing dose.
+   * Empty if no amount was given.
+   */
+  amount: string;
   status: DoseStatus;
   /** Only set when status is 'skipped' and a reason was picked. */
   skipReason?: SkipReason;

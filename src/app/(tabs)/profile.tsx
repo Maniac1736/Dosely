@@ -10,7 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { useFamilyData } from '@/data/family-data';
-import { courseEndDate, isoDateOf } from '@/data/schedule';
+import { isoDateOf, lastDueDate } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { useNow } from '@/hooks/use-now';
 
@@ -23,7 +23,8 @@ export default function ProfileScreen() {
   const current = medicines
     .filter((m) => m.ownerUid === member.uid)
     .filter((m) => {
-      const end = courseEndDate(m);
+      // A course ends on its last due day, not its last calendar day.
+      const end = lastDueDate(m);
       return end === null || end >= today;
     })
     .sort((a, b) => a.name.localeCompare(b.name));

@@ -2,8 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { addDays, formatDay, toLocalIsoDate } from '@/data/format';
-import { isActiveOn, isValidIsoDate, weekdayOf } from '@/data/schedule';
-import type { Medicine } from '@/data/types';
+import { isDueOn, isValidIsoDate, weekdayOf, type DueFields } from '@/data/schedule';
 import { useControlFill } from '@/hooks/use-surface';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
@@ -15,7 +14,7 @@ const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 type RepeatPreviewProps = {
   /** The schedule being typed in. Nothing is shown until the start date is a real date. */
-  schedule: Pick<Medicine, 'startDate' | 'durationDays' | 'everyDays' | 'weekdays'>;
+  schedule: DueFields;
 };
 
 /**
@@ -30,10 +29,9 @@ export function RepeatPreview({ schedule }: RepeatPreviewProps) {
 
   const today = toLocalIsoDate(new Date());
   const from = schedule.startDate > today ? schedule.startDate : today;
-  const medicine = { ...schedule } as Medicine;
   const days = Array.from({ length: DAYS_SHOWN }, (_, i) => {
     const date = addDays(from, i);
-    return { date, on: isActiveOn(medicine, date) };
+    return { date, on: isDueOn(schedule, date) };
   });
   const onDays = days.filter((d) => d.on);
   const summary =

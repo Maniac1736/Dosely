@@ -5,7 +5,7 @@ import { MinTapTarget, Radius, Spacing, type ThemeColor } from '@/constants/them
 import { doseDisplayStatus } from '@/data/dose-status';
 import { withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
-import { doseTimeLabel, repeatLabel } from '@/data/schedule';
+import { doseTimeLabel, scheduleLabel } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { skippedLabel, type SkipDetails } from '@/data/skip-reasons';
 import type { Dose, DoseStatus, Medicine } from '@/data/types';
@@ -28,15 +28,15 @@ export function timelineStatus(dose: Dose, now: number, graceMinutes: number): T
 }
 
 /**
- * How a medicine is taken, after its name: "After food", plus its repeat when it is not
- * every day, e.g. "After food, every other day" or "Before food, Mon, Wed and Fri".
+ * How a medicine is taken, after its name: "After food", plus how often when it is not
+ * every day, e.g. "After food, every other day" or "Before food, every Mon, Wed and Fri".
  */
 export function medicineDetail(medicine: Medicine): string {
-  const repeat = repeatLabel(medicine);
+  const often = scheduleLabel(medicine.schedule);
   const food = withFoodLabel(medicine.withFood);
-  if (repeat === 'Every day') return food;
-  // "Every other day" reads on as "every other day"; day names keep their capitals.
-  return `${food}, ${repeat.startsWith('Every') ? lowerFirst(repeat) : repeat}`;
+  if (often === 'Every day') return food;
+  // Only the first word is lowered, so day names keep their capitals.
+  return `${food}, ${lowerFirst(often)}`;
 }
 
 /** "After food" → "after food", for use mid-sentence. */
@@ -88,7 +88,7 @@ export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus 
   const { medicine } = dose;
   const status = timelineStatus(dose, now, graceMinutes);
   const ui = ROW_UI[status];
-  const title = [medicine.name, medicine.strength].filter(Boolean).join(' ');
+  const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
   const time = doseTimeLabel(dose);
   // The status in words, where the mark alone would not say enough.
   const statusWord =

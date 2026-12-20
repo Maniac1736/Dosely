@@ -117,14 +117,16 @@ export function planMove(data: MyData): PlannedWrite[][] {
     };
   });
 
-  const movedMedicines = new Map<string, string[]>();
+  // Each moving medicine's times, or null for "only when needed" (any time may be logged).
+  const movedMedicines = new Map<string, string[] | null>();
   const medicineUnits: Unit[] = [...data.medicines]
     .sort((a, b) => String(a.data.prescriptionId ?? '').localeCompare(String(b.data.prescriptionId ?? '')))
     .map((medicine) => {
       const prescriptionId = medicine.data.prescriptionId;
       const linked = typeof prescriptionId === 'string' && prescriptionIds.has(prescriptionId);
       const times = Array.isArray(medicine.data.times) ? medicine.data.times : [];
-      movedMedicines.set(medicine.id, times);
+      const schedule = medicine.data.schedule as { type?: unknown } | undefined;
+      movedMedicines.set(medicine.id, schedule?.type === 'asNeeded' ? null : times);
       const broken = typeof prescriptionId === 'string' && prescriptionId !== '' && !linked;
       return {
         writes: [
@@ -143,7 +145,9 @@ export function planMove(data: MyData): PlannedWrite[][] {
       const { medicineId, date, time } = log.data;
       const times = typeof medicineId === 'string' ? movedMedicines.get(medicineId) : undefined;
       return (
-        times !== undefined && times.includes(time) && log.id === `${medicineId}_${date}_${time}`
+        times !== undefined &&
+        (times === null || times.includes(time)) &&
+        log.id === `${medicineId}_${date}_${time}`
       );
     })
     .sort((a, b) => String(a.data.medicineId).localeCompare(String(b.data.medicineId)))

@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Radius, Spacing } from '@/constants/theme';
 import { formatDay, withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
-import { courseEndDate, medicineTimesLabel, repeatLabel } from '@/data/schedule';
+import { lastDueDate, medicineTimesLabel, scheduleLabel, strengthLabel } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import type { Medicine } from '@/data/types';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
@@ -46,18 +46,26 @@ function MedicineRow({ medicine, today }: { medicine: Medicine; today: string })
   const { members } = useSession();
   const warnings = medicineWarnings(medicine, members);
   const times = medicineTimesLabel(medicine);
-  const end = courseEndDate(medicine);
+  const end = lastDueDate(medicine);
   const when =
     medicine.startDate > today
       ? `Starts ${formatDay(medicine.startDate)}`
       : end === null
         ? 'Ongoing'
         : `Until ${formatDay(end)}`;
-  const dose = [medicine.strength, medicine.anyTime ? times.toLowerCase() : `at ${times}`]
+  const asNeeded = medicine.schedule.type === 'asNeeded';
+  const dose = [
+    strengthLabel(medicine),
+    asNeeded || medicine.anyTime ? times.toLowerCase() : `at ${times}`,
+  ]
     .filter(Boolean)
     .join(' ');
-  const repeat = repeatLabel(medicine);
-  const course = [withFoodLabel(medicine.withFood), repeat === 'Every day' ? '' : repeat, when]
+  const often = scheduleLabel(medicine.schedule);
+  const course = [
+    withFoodLabel(medicine.withFood),
+    often === 'Every day' || asNeeded ? '' : often,
+    when,
+  ]
     .filter(Boolean)
     .join('. ')
     .concat('.');

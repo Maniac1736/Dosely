@@ -38,7 +38,7 @@ export function NeedsActionCard({ dose, kind, more, onChangeStatus }: NeedsActio
   const { members } = useSession();
   const [choosingReason, setChoosingReason] = useState(false);
   const { medicine } = dose;
-  const title = [medicine.name, medicine.strength].filter(Boolean).join(' ');
+  const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
   const time = formatTime(dose.scheduledAt);
   // An any-time dose has no clock time to show, only its day.
   const when = medicine.anyTime
@@ -181,7 +181,7 @@ function NextDoseCard({ dose }: { dose: Dose }) {
   const people = PersonColors[useResolvedScheme()];
   const { medicine } = dose;
   const period = timeOfDay(dose.scheduledAt);
-  const title = [medicine.name, medicine.strength].filter(Boolean).join(' ');
+  const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
   const when = medicine.anyTime
     ? 'Any time today'
     : `${PERIOD_PHRASE[period].replace(/^./, (c) => c.toUpperCase())} at ${formatTime(dose.scheduledAt)}`;

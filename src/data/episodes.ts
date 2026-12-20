@@ -1,5 +1,5 @@
 import { addDays, formatMonthYear } from './format';
-import { courseEndDate } from './schedule';
+import { lastDueDate } from './schedule';
 import type { Medicine, Prescription } from './types';
 
 /**
@@ -32,11 +32,14 @@ export type EpisodeState = 'upcoming' | 'ongoing' | 'finished';
 
 const NO_PROBLEM = 'Other medicines';
 
-/** Last day of the last course, or null if any is ongoing. */
+/**
+ * Last day of the last course, or null if any is ongoing. A course ends on its last due day
+ * (see lastDueDate), so "Mon, Wed and Fri for 10 days" ends on its last Friday.
+ */
 function lastDay(medicines: Medicine[], fallback: string): string | null {
   let last = fallback;
   for (const medicine of medicines) {
-    const end = courseEndDate(medicine);
+    const end = lastDueDate(medicine);
     if (end === null) return null;
     if (end > last) last = end;
   }
@@ -84,7 +87,7 @@ export function groupIntoEpisodes(
     );
     let current: Episode | null = null;
     for (const medicine of sorted) {
-      const end = courseEndDate(medicine);
+      const end = lastDueDate(medicine);
       const joins =
         current !== null &&
         (current.endDate === null ||

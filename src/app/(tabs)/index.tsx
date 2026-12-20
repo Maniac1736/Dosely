@@ -21,7 +21,7 @@ import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
 import { formatToday, timeOfDay, toLocalIsoDateTime } from '@/data/format';
 import { askOutcomeOnToday } from '@/data/outcomes';
-import { courseEndDate, isoDateOf, memberDosesOn } from '@/data/schedule';
+import { isoDateOf, lastDueDate, memberDosesOn } from '@/data/schedule';
 import { useNow } from '@/hooks/use-now';
 
 const addPrescription = () => router.push('/prescription-new');
@@ -50,7 +50,8 @@ export default function TodayScreen() {
   const current = medicines
     .filter((m) => m.ownerUid === me.uid)
     .filter((m) => {
-      const end = courseEndDate(m);
+      // A course ends on its last due day, not its last calendar day.
+      const end = lastDueDate(m);
       return end === null || end >= today;
     })
     .sort((a, b) => a.name.localeCompare(b.name));

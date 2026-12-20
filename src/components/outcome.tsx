@@ -10,6 +10,7 @@ import { formatMonthYear } from '@/data/format';
 import { namesMatch } from '@/data/health-warnings';
 import { MAX_OUTCOME_NOTE, OUTCOME_UI, OUTCOMES } from '@/data/outcomes';
 import { MAX_HEALTH_ITEMS } from '@/data/profile-actions';
+import { strengthLabel } from '@/data/schedule';
 import type { FlaggedMedicineNote, Outcome, Prescription } from '@/data/types';
 
 import { Button } from './button';
@@ -76,7 +77,7 @@ export function OutcomeForm({ episode, card = false, onDone, onCancel }: Outcome
   const medicineOptions = [
     ...episode.medicines.map((m) => ({
       value: m.id,
-      label: m.strength ? `${m.name} ${m.strength}` : m.name,
+      label: [m.name, strengthLabel(m)].filter(Boolean).join(' '),
     })),
     { value: NOT_SURE, label: 'Not sure' },
   ];

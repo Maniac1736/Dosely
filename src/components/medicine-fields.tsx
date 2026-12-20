@@ -4,15 +4,14 @@ import { StyleSheet, View } from 'react-native';
 import { Radius, Spacing } from '@/constants/theme';
 import { formatTime, withFoodLabel } from '@/data/format';
 import {
-  MAX_EVERY_DAYS,
+  MAX_INTERVAL,
   MAX_TIMES,
-  draftRepeat,
+  draftSchedule,
   type AmountUnit,
   type MedicineDraft,
-  type RepeatChoice,
 } from '@/data/medicine-draft';
 import { WEEKDAY_SHORT, parseTimeInput } from '@/data/schedule';
-import type { WithFood } from '@/data/types';
+import type { ScheduleType, WithFood } from '@/data/types';
 import { SurfaceContext, useSurface } from '@/hooks/use-surface';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -47,11 +46,12 @@ const ANY_COUNT_OPTIONS: { value: '1' | '2' | '3'; label: string }[] = [
   { value: '3', label: '3 times' },
 ];
 
-const REPEAT_OPTIONS: { value: RepeatChoice; label: string }[] = [
+const HOW_OPTIONS: { value: ScheduleType; label: string }[] = [
   { value: 'daily', label: 'Every day' },
-  { value: 'alternate', label: 'Every other day' },
-  { value: 'weekdays', label: 'Days of the week' },
-  { value: 'every', label: 'Every few days' },
+  { value: 'everyNDays', label: 'Every X days' },
+  { value: 'weekdays', label: 'Specific days of the week' },
+  { value: 'weekly', label: 'Once a week' },
+  { value: 'asNeeded', label: 'Only when needed' },
 ];
 
 /** Monday first, as people read a week (0 is Sunday). */
@@ -107,7 +107,7 @@ export function MedicineFields({ draft, onChange, showProblem = true }: Medicine
     });
 
   // What the preview shows: the typed course, or ongoing while the number of days is not valid.
-  const repeat = draftRepeat(draft);
+  const schedule = draftSchedule(draft);
   const typedDays = Number(draft.daysText.trim());
   const durationDays =
     draft.length === 'days' && Number.isInteger(typedDays) && typedDays >= 1 ? typedDays : null;
@@ -230,11 +230,11 @@ export function MedicineFields({ draft, onChange, showProblem = true }: Medicine
       <FieldGroup>
         <ChoiceButtons
           label="Which days"
-          options={REPEAT_OPTIONS}
-          value={draft.repeat}
-          onChange={(value) => set({ repeat: value })}
+          options={HOW_OPTIONS}
+          value={draft.how}
+          onChange={(how) => set({ how })}
         />
-        {draft.repeat === 'weekdays' ? (
+        {draft.how === 'weekdays' ? (
           <View style={styles.week} accessibilityLabel="Days of the week">
             {WEEK.map((day) => (
               <Chip
@@ -246,20 +246,30 @@ export function MedicineFields({ draft, onChange, showProblem = true }: Medicine
             ))}
           </View>
         ) : null}
-        {draft.repeat === 'every' ? (
+        {draft.how === 'weekly' ? (
+          <View style={styles.week} accessibilityLabel="Day of the week">
+            {WEEK.map((day) => (
+              <Chip
+                key={day}
+                label={WEEKDAY_SHORT[day]}
+                selected={draft.weeklyDay === day}
+                onPress={() => set({ weeklyDay: day })}
+              />
+            ))}
+          </View>
+        ) : null}
+        {draft.how === 'everyNDays' ? (
           <TextField
             label="Every how many days?"
-            hint={`2 to ${MAX_EVERY_DAYS}, counted from the start date`}
-            value={draft.everyText}
-            onChangeText={(everyText) => set({ everyText })}
+            hint={`2 to ${MAX_INTERVAL}, counted from the start date. 2 is alternate days`}
+            value={draft.intervalText}
+            onChangeText={(intervalText) => set({ intervalText })}
             keyboardType="number-pad"
             maxLength={2}
           />
         ) : null}
-        {repeat && (draft.repeat !== 'weekdays' || repeat.weekdays.length > 0) ? (
-          <RepeatPreview
-            schedule={{ startDate: draft.startDate.trim(), durationDays, ...repeat }}
-          />
+        {schedule && schedule.type !== 'asNeeded' && (schedule.type !== 'weekdays' || schedule.weekdays.length > 0) ? (
+          <RepeatPreview schedule={{ startDate: draft.startDate.trim(), durationDays, schedule }} />
         ) : null}
       </FieldGroup>
 
