@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { ButtonHeight, FontFamilies, FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { useControlFill } from '@/hooks/use-surface';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { ThemedText } from './themed-text';
@@ -12,35 +13,34 @@ type TextFieldProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
   hint?: string;
   /** Hides the text, with a Show / Hide button. For passwords. */
   secret?: boolean;
-  /** On the dark "needs action" card: light label and hint. */
-  onInk?: boolean;
 };
 
-/** A labelled text box, as tall as a button. The outline turns ink (marigold in dark) on focus. */
-export function TextField({ label, hint, secret = false, onInk = false, ...inputProps }: TextFieldProps) {
+/**
+ * A labelled text box on a soft fill, as tall as a button, with no outline until it has
+ * focus: then a ring in ink (marigold in dark mode). White on a tile.
+ */
+export function TextField({ label, hint, secret = false, ...inputProps }: TextFieldProps) {
   const theme = useTheme();
+  const fill = theme[useControlFill('backgroundElement')];
   const scale = useFontScale();
   const [revealed, setRevealed] = useState(false);
   const [focused, setFocused] = useState(false);
 
   return (
     <View style={styles.field}>
-      <ThemedText type="defaultBold" themeColor={onInk ? 'onHero' : 'text'}>
+      <ThemedText type="defaultBold">
         {label}
       </ThemedText>
       {hint ? (
-        <ThemedText type="small" themeColor={onInk ? 'onHeroMuted' : 'textSecondary'}>
+        <ThemedText type="small" themeColor="textSecondary">
           {hint}
         </ThemedText>
       ) : null}
       <View
         style={[
           styles.box,
-          {
-            backgroundColor: theme.backgroundElement,
-            borderColor: focused ? theme.tint : theme.borderStrong,
-          },
-          focused && styles.focused,
+          // The ring matches the fill until focus, so the box never changes size.
+          { backgroundColor: fill, borderColor: focused ? theme.tint : fill },
         ]}>
         <TextInput
           {...inputProps}
@@ -92,11 +92,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: ButtonHeight,
     borderRadius: Radius.medium,
-    borderWidth: 1.5,
-    marginTop: Spacing.one,
-  },
-  focused: {
     borderWidth: 2,
+    marginTop: Spacing.one,
   },
   input: {
     flex: 1,

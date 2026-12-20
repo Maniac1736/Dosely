@@ -62,7 +62,6 @@ export function NeedsActionCard({ dose, kind, more, onChangeStatus }: NeedsActio
         <View style={styles.actions}>
           {choosingReason ? (
             <SkipReasonChoices
-              onInk
               medicineName={medicine.name}
               onCancel={() => setChoosingReason(false)}
               onSkip={(skip) => {
@@ -81,7 +80,7 @@ export function NeedsActionCard({ dose, kind, more, onChangeStatus }: NeedsActio
               </View>
               <Button
                 label="Skip"
-                variant="onInk"
+                variant="secondary"
                 accessibilityLabel={`Skip ${medicine.name}`}
                 accessibilityHint="Asks why, then skips this dose"
                 onPress={() => setChoosingReason(true)}

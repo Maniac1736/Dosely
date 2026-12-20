@@ -13,15 +13,12 @@ type SkipReasonChoicesProps = {
   medicineName: string;
   onSkip: (skip: SkipDetails | null) => void;
   onCancel: () => void;
-  /** On the dark "needs action" card. */
-  onInk?: boolean;
 };
 
 /** Forgot / Felt better / Side effect / Ran out / Other. One tap saves; Other can say more. */
-export function SkipReasonChoices({ medicineName, onSkip, onCancel, onInk = false }: SkipReasonChoicesProps) {
+export function SkipReasonChoices({ medicineName, onSkip, onCancel }: SkipReasonChoicesProps) {
   const [typingOther, setTypingOther] = useState(false);
   const [note, setNote] = useState('');
-  const textColor = onInk ? 'onHero' : 'text';
 
   const choose = (reason: SkipReason) => {
     if (reason === 'other') setTypingOther(true);
@@ -42,7 +39,6 @@ export function SkipReasonChoices({ medicineName, onSkip, onCancel, onInk = fals
           autoFocus
           maxLength={MAX_SKIP_NOTE}
           returnKeyType="done"
-          onInk={onInk}
         />
         <View style={styles.row}>
           <View style={styles.flex}>
@@ -51,7 +47,7 @@ export function SkipReasonChoices({ medicineName, onSkip, onCancel, onInk = fals
           <View style={styles.flex}>
             <Button
               label="Back"
-              variant={onInk ? 'onInk' : 'secondary'}
+              variant="secondary"
               onPress={() => setTypingOther(false)}
             />
           </View>
@@ -65,7 +61,7 @@ export function SkipReasonChoices({ medicineName, onSkip, onCancel, onInk = fals
       style={styles.block}
       accessibilityRole="radiogroup"
       accessibilityLabel={`Why are you skipping ${medicineName}?`}>
-      <ThemedText type="defaultBold" themeColor={textColor}>
+      <ThemedText type="defaultBold">
         Why are you skipping it?
       </ThemedText>
       <View style={styles.reasons}>
@@ -81,12 +77,12 @@ export function SkipReasonChoices({ medicineName, onSkip, onCancel, onInk = fals
       <View style={styles.row}>
         <Button
           label="Skip without reason"
-          variant={onInk ? 'textOnInk' : 'text'}
+          variant="text"
           onPress={() => onSkip(null)}
         />
         <Button
           label="Cancel"
-          variant={onInk ? 'onInk' : 'secondary'}
+          variant="secondary"
           size="compact"
           accessibilityLabel={`Cancel, keep ${medicineName} pending`}
           onPress={onCancel}
