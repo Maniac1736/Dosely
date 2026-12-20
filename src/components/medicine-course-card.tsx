@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { courseProgress } from '@/data/dose-status';
+import { takenTiming } from '@/data/dose-timing';
 import {
   formatCourseRange,
   formatDay,
@@ -73,7 +75,8 @@ export function MedicineCourseCard({
   const times = medicineTimesLabel(medicine);
   const often = scheduleLabel(medicine.schedule);
   const { taken, due } = courseProgress(doses, now);
-  const timesTaken = doses.filter((d) => d.status === 'taken').length;
+  const takenDoses = doses.filter((d) => d.status === 'taken');
+  const timesTaken = takenDoses.length;
   const ratio = due === 0 ? 0 : taken / due;
   // Newest first; long ongoing courses show only the latest few.
   const skipped = doses.filter((d) => d.status === 'skipped').reverse();
@@ -127,7 +130,11 @@ export function MedicineCourseCard({
         ) : null}
       </View>
 
-      {asNeeded ? <TakenByDay doses={doses} /> : null}
+      {asNeeded ? (
+        <TakenByDay doses={takenDoses} />
+      ) : !medicine.anyTime && timesTaken > 0 ? (
+        <TakenTimes doses={takenDoses} />
+      ) : null}
 
       {skipped.length > 0 ? (
         <View style={styles.skips}>
@@ -191,7 +198,34 @@ export function MedicineCourseCard({
 }
 
 const MAX_SKIPS_SHOWN = 5;
-const MAX_DAYS_SHOWN = 7;
+const HISTORY_PAGE_SIZE = 7;
+
+function TakenTimes({ doses }: { doses: Dose[] }) {
+  const [limit, setLimit] = useState(HISTORY_PAGE_SIZE);
+  return (
+    <View style={styles.skips}>
+      {doses.slice(-limit).reverse().map((dose) => {
+        const timing = takenTiming(dose.minutesOffset);
+        return (
+          <ThemedText key={dose.id} type="small" themeColor="textSecondary">
+            {`${formatDay(dose.date)} at ${formatTime(dose.scheduledAt)} · `}
+            <ThemedText type="smallBold" themeColor={timing.color}>
+              {timing.label}
+            </ThemedText>
+          </ThemedText>
+        );
+      })}
+      {doses.length > limit ? (
+        <Button
+          label="Show older doses"
+          variant="secondary"
+          size="compact"
+          onPress={() => setLimit((count) => count + HISTORY_PAGE_SIZE)}
+        />
+      ) : null}
+    </View>
+  );
+}
 
 /**
  * For "only when needed": the times it was taken, day by day, newest day first, e.g. "Sun,
@@ -200,12 +234,11 @@ const MAX_DAYS_SHOWN = 7;
 function TakenByDay({ doses }: { doses: Dose[] }) {
   const byDay = new Map<string, Dose[]>();
   for (const dose of doses) {
-    if (dose.status !== 'taken') continue;
     byDay.set(dose.date, [...(byDay.get(dose.date) ?? []), dose]);
   }
   const days = [...byDay.entries()].sort(([a], [b]) => b.localeCompare(a));
   if (days.length === 0) return null;
-  const shown = days.slice(0, MAX_DAYS_SHOWN);
+  const shown = days.slice(0, HISTORY_PAGE_SIZE);
 
   return (
     <View style={styles.skips}>

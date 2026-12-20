@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { doseDisplayStatus } from '@/data/dose-status';
-import { canMarkDose, needsEarlyConfirmation } from '@/data/dose-timing';
+import { canMarkDose, needsEarlyConfirmation, takenTiming } from '@/data/dose-timing';
 import { withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
 import { doseTimeLabel, nextDueLabel, scheduleLabel } from '@/data/schedule';
@@ -106,7 +106,7 @@ export function TimelineItem({ dose, line, now, graceMinutes, canEdit: owner, on
   const caring = status === 'taken' || status === 'upcoming' ? line : undefined;
   const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
   const time = doseTimeLabel(dose);
-  // The status in words, where the mark alone would not say enough.
+  const timing = status === 'taken' ? takenTiming(dose.minutesOffset) : null;
   const statusWord =
     status === 'skipped'
       ? skippedLabel(dose.skipReason, dose.skipNote)
@@ -114,7 +114,7 @@ export function TimelineItem({ dose, line, now, graceMinutes, canEdit: owner, on
         ? 'Missed'
         : status === 'due'
           ? 'Due now'
-          : null;
+          : timing?.label;
   const detail = whenAndHow(time, medicine);
   const next = nextHint(medicine, dose.date);
   const warnings = medicineWarnings(medicine, members);
@@ -148,7 +148,7 @@ export function TimelineItem({ dose, line, now, graceMinutes, canEdit: owner, on
         ) : null}
         <TaperNote medicine={medicine} date={dose.date} />
         {statusWord ? (
-          <ThemedText type="smallBold" themeColor={STATUS_UI[badge].textColor}>
+          <ThemedText type="smallBold" themeColor={timing?.color ?? STATUS_UI[badge].textColor}>
             {statusWord}
           </ThemedText>
         ) : null}
