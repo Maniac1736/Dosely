@@ -311,6 +311,7 @@ export default function ProfileEditScreen() {
           confirmLabel="Save"
           cancelLabel="Go back"
           loading={saving}
+          error={error}
           onConfirm={confirmSave}
           onCancel={() => setAsking(null)}>
           {summary.map((line) => (

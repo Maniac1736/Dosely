@@ -176,6 +176,7 @@ export default function SettingsScreen() {
             confirmLabel="Yes, log out"
             tone="danger"
             loading={loggingOut}
+            error={logOutError}
             onConfirm={logOut}
             onCancel={() => setConfirmingLogOut(false)}
           />

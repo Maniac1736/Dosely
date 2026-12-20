@@ -4,6 +4,7 @@ import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormError } from '@/components/form-error';
 import { HealthWarningPanel, type MedicineWarning } from '@/components/health-warning';
 import { Icon } from '@/components/icon';
@@ -71,6 +72,7 @@ export default function NewPrescriptionScreen() {
   // Step 1
   const [photo, setPhoto] = useState<PrescriptionPhoto | null>(null);
   const [photoSource, setPhotoSource] = useState<PhotoSource>('camera');
+  const [confirmingPhoto, setConfirmingPhoto] = useState(false);
   const picker = usePhotoPicker();
 
   // Step 2
@@ -289,10 +291,23 @@ export default function NewPrescriptionScreen() {
                     label="Remove"
                     variant="danger"
                     disabled={picker.preparing}
-                    onPress={() => setPhoto(null)}
+                    onPress={() => setConfirmingPhoto(true)}
                   />
                 </View>
               </View>
+              {confirmingPhoto ? (
+                <ConfirmDialog
+                  question="Remove this photo?"
+                  detail="It won't be saved with the prescription. You can take another one."
+                  confirmLabel="Remove"
+                  tone="danger"
+                  onConfirm={() => {
+                    setConfirmingPhoto(false);
+                    setPhoto(null);
+                  }}
+                  onCancel={() => setConfirmingPhoto(false)}
+                />
+              ) : null}
             </>
           ) : (
             <>
@@ -418,9 +433,23 @@ function MedicineCard({
   onRemove: () => void;
 }) {
   const theme = useTheme();
+  const [confirming, setConfirming] = useState(false);
   const title = draftTitle(draft, number);
   return (
     <Card style={styles.card}>
+      {confirming ? (
+        <ConfirmDialog
+          question={`Remove ${title}?`}
+          detail="It will be taken off this prescription, with what you typed for it."
+          confirmLabel="Remove"
+          tone="danger"
+          onConfirm={() => {
+            setConfirming(false);
+            onRemove();
+          }}
+          onCancel={() => setConfirming(false)}
+        />
+      ) : null}
       <View style={styles.cardHeader}>
         <ThemedText type="cardName" accessibilityRole="header" style={styles.flex}>
           {title}
@@ -429,7 +458,7 @@ function MedicineCard({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Remove ${title}`}
-            onPress={onRemove}
+            onPress={() => setConfirming(true)}
             style={({ pressed }) => [
               styles.removeButton,
               { backgroundColor: theme.dangerSoft },
