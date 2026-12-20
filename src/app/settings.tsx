@@ -19,7 +19,13 @@ import { dataErrorMessage } from '@/data/firebase-errors';
 import { usePreferences, type ThemeMode } from '@/data/preferences';
 import { saveGraceMinutes } from '@/data/profile-actions';
 import { useSession } from '@/data/session';
+import { PARTS_OF_DAY } from '@/data/time-of-day';
 import { useTheme } from '@/hooks/use-theme';
+import {
+  setTimeOfDayPreview,
+  useTimeOfDayPreview,
+  type TimeOfDayPreview,
+} from '@/hooks/use-time-of-day';
 
 const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
   { value: 'system', label: 'System' },
@@ -33,6 +39,11 @@ const TEXT_SIZE_OPTIONS: { value: TextSize; label: string }[] = [
   { value: 'extraLarge', label: 'Extra large' },
 ];
 
+const PREVIEW_OPTIONS: { value: TimeOfDayPreview; label: string }[] = [
+  { value: 'auto', label: 'Auto' },
+  ...PARTS_OF_DAY.map((part) => ({ value: part, label: part })),
+];
+
 const GRACE_CHOICES = GRACE_OPTIONS.map((minutes) => ({
   value: String(minutes),
   label: `${minutes} min`,
@@ -40,7 +51,7 @@ const GRACE_CHOICES = GRACE_OPTIONS.map((minutes) => ({
 
 /**
  * Family (switch or leave), theme and text size (this device), grace period (my account),
- * intro and log out.
+ * a time-of-day preview (dev builds only), intro and log out.
  */
 export default function SettingsScreen() {
   const me = useCurrentUser();
@@ -146,6 +157,8 @@ export default function SettingsScreen() {
         <FormError message={graceError} />
       </Section>
 
+      {__DEV__ ? <TimeOfDayPreviewSection /> : null}
+
       <Section icon="bell" title="Intro">
         <Button
           label="Show intro again"
@@ -176,6 +189,29 @@ export default function SettingsScreen() {
         {version ? `Dosely version ${version}` : 'Dosely'}
       </ThemedText>
     </Screen>
+  );
+}
+
+/**
+ * Dev builds only: show the header art, greeting and current tile for another part of the
+ * day, to check all four without waiting. Auto uses the real time.
+ */
+function TimeOfDayPreviewSection() {
+  const preview = useTimeOfDayPreview();
+
+  return (
+    <Section icon="afternoon" title="Preview time of day (dev)">
+      <ChoiceButtons
+        label="Show the app as if it were"
+        options={PREVIEW_OPTIONS}
+        value={preview}
+        onChange={setTimeOfDayPreview}
+      />
+      <ThemedText type="small" themeColor="textSecondary">
+        Changes the header, greeting and highlighted tile. Only in development builds, and
+        back to Auto when the app reloads.
+      </ThemedText>
+    </Section>
   );
 }
 
