@@ -7,6 +7,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
 import { Card } from './card';
+import { SunGlow } from './illustrations';
 import { FormError } from './form-error';
 import { ThemedText } from './themed-text';
 
@@ -25,10 +26,11 @@ export function SessionOverlay() {
     <View style={[StyleSheet.absoluteFill, styles.overlay, { backgroundColor: theme.background }]}>
       {status === 'loading' ? (
         <View style={styles.loading} accessible accessibilityLabel="Loading">
-          <ActivityIndicator size="large" color={theme.tint} />
-          <ThemedText type="section" themeColor="textSecondary">
-            Dosely
-          </ThemedText>
+          <View style={styles.sun}>
+            <SunGlow size={180} style={StyleSheet.absoluteFill} />
+            <ActivityIndicator size="large" color={theme.onPrimary} />
+          </View>
+          <ThemedText type="title">Dosely</ThemedText>
         </View>
       ) : (
         <Card style={styles.content}>
@@ -50,6 +52,12 @@ export function SessionOverlay() {
 }
 
 const styles = StyleSheet.create({
+  sun: {
+    width: 180,
+    height: 180,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   overlay: {
     alignItems: 'center',
     justifyContent: 'center',
