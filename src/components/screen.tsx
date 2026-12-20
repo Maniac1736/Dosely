@@ -58,8 +58,9 @@ export function Screen({
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const tabInset = useTabBarInset();
-  // Smaller on screens you open from somewhere else, so the title keeps the stage.
-  const sunSize = back ? 180 : 250;
+  // Smaller on screens you open from somewhere else, so the title keeps the stage. On the
+  // left it sits further into the corner, so the kicker and title cross only its pale glow.
+  const sunSize = back ? 180 : sun === 'left' ? 210 : 250;
 
   const goBack = () => {
     if (!back) return;
@@ -74,8 +75,9 @@ export function Screen({
         size={sunSize}
         style={[
           styles.sun,
-          { top: insets.top - sunSize * 0.42 },
-          sun === 'right' ? { right: -sunSize * 0.3 } : { left: -sunSize * 0.32 },
+          sun === 'right'
+            ? { top: insets.top - sunSize * 0.42, right: -sunSize * 0.3 }
+            : { top: insets.top - sunSize * 0.66, left: -sunSize * 0.66 },
         ]}
       />
       <ScrollView
