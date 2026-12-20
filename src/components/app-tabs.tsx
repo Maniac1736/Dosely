@@ -119,9 +119,11 @@ function TabButton({ children, isFocused, icon, ...props }: TabButtonProps) {
       accessibilityRole="tab"
       accessibilityState={{ selected: isFocused }}
       style={({ pressed }) => [styles.tabButton, pressed && styles.pressed]}>
-      {/* Always give the pill a background (transparent when inactive): on Android, adding
-          one later to a rounded view can drop the rounding and draw a square. */}
-      <View style={[styles.pill, { backgroundColor: isFocused ? theme.tabActive : 'transparent' }]}>
+      {/* Keyed by focus so the pill is drawn fresh when its tab becomes active: on Android,
+          changing the background of a rounded view can drop the rounding and draw a square. */}
+      <View
+        key={isFocused ? 'active' : 'inactive'}
+        style={[styles.pill, isFocused && { backgroundColor: theme.tabActive }]}>
         <Icon name={icon} size={20} color={isFocused ? theme.onTabActive : theme.tabInactive} />
       </View>
       <ThemedText
