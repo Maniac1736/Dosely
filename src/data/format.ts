@@ -37,6 +37,18 @@ export function formatShortDay(isoDate: string): string {
   return year === new Date().getFullYear() ? short : `${short} ${year}`;
 }
 
+/**
+ * "2026-12-25" -> "Fri, 25 Dec", for end dates. The year is added only when the date is
+ * more than about ten months from today, so "Sun, 14 Feb" stays short next year too.
+ */
+export function formatWeekdayDay(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  const short = `${WEEKDAYS[date.getDay()].slice(0, 3)}, ${day} ${MONTHS[month - 1]}`;
+  const away = Math.abs(daysBetween(toLocalIsoDate(new Date()), isoDate));
+  return away > 300 ? `${short} ${year}` : short;
+}
+
 /** Today's date, e.g. "Thursday, 17 Dec" */
 export function formatToday(date = new Date()): string {
   return `${WEEKDAYS[date.getDay()]}, ${date.getDate()} ${MONTHS[date.getMonth()]}`;
