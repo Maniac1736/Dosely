@@ -8,10 +8,12 @@ import type { TimeOfDay } from './format';
 export type PartOfDay = 'Morning' | 'Afternoon' | 'Evening' | 'Night';
 export const PARTS_OF_DAY: PartOfDay[] = ['Morning', 'Afternoon', 'Evening', 'Night'];
 
+export const MORNING_START_HOUR = 5;
+
 /** Morning 05:00–11:59, Afternoon 12:00–16:59, Evening 17:00–19:59, Night 20:00–04:59. */
 export function getTimeOfDay(date: Date): PartOfDay {
   const hour = date.getHours();
-  if (hour >= 5 && hour < 12) return 'Morning';
+  if (hour >= MORNING_START_HOUR && hour < 12) return 'Morning';
   if (hour >= 12 && hour < 17) return 'Afternoon';
   if (hour >= 17 && hour < 20) return 'Evening';
   return 'Night';

@@ -121,6 +121,7 @@ const PERIOD_TINT: Record<TimeOfDay, number> = { Morning: 0, Afternoon: 4, Night
 type AllDoneProps = {
   /** today: nothing left for the day. period: the part of the day it is now is done. */
   scope: 'today' | 'period';
+  beforeMorning: boolean;
   /** The part of the day it is now, for "All done for this morning". */
   period: TimeOfDay;
   taken: number;
@@ -134,7 +135,7 @@ type AllDoneProps = {
  * In the same spot once nothing needs you: the all-done medallion, a line on how the day
  * went, and the next dose still to come.
  */
-export function AllDone({ scope, period, taken, total, next, nextLine }: AllDoneProps) {
+export function AllDone({ scope, period, taken, total, next, nextLine, beforeMorning }: AllDoneProps) {
   const allTaken = taken === total;
   const title =
     scope === 'period'
@@ -147,7 +148,9 @@ export function AllDone({ scope, period, taken, total, next, nextLine }: AllDone
       ? allTaken
         ? `You took all ${total} ${total === 1 ? 'dose' : 'doses'} today. See you tomorrow.`
         : `${taken} of ${total} taken. The rest were skipped.`
-      : `${taken} of ${total} taken so far today.`;
+      : total === 0
+        ? 'No doses due today.'
+        : `${taken} of ${total} taken so far today.`;
 
   return (
     <View style={styles.done} accessibilityLiveRegion="polite">
@@ -158,20 +161,20 @@ export function AllDone({ scope, period, taken, total, next, nextLine }: AllDone
       <ThemedText themeColor="textSecondary" style={styles.center}>
         {body}
       </ThemedText>
-      {next ? <NextDoseCard dose={next} line={nextLine} /> : null}
+      {next ? <NextDoseCard dose={next} line={nextLine} beforeMorning={beforeMorning} /> : null}
     </View>
   );
 }
 
 /** "Next dose: Atorvastatin 10 mg, tonight at 9:00 PM, after food." */
-function NextDoseCard({ dose, line }: { dose: Dose; line?: string }) {
+function NextDoseCard({ dose, line, beforeMorning }: { dose: Dose; line?: string; beforeMorning: boolean }) {
   const people = PersonColors[useResolvedScheme()];
   const { medicine } = dose;
   const period = timeOfDay(dose.scheduledAt);
   const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
   const when = medicine.anyTime
     ? 'Any time today'
-    : `${periodTitle(period)} at ${formatTime(dose.scheduledAt)}`;
+    : `${beforeMorning ? 'Today' : periodTitle(period)} at ${formatTime(dose.scheduledAt)}`;
   const detail = whenAndHow(when, medicine);
 
   return (

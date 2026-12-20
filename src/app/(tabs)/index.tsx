@@ -25,8 +25,9 @@ import { useFamilyData } from '@/data/family-data';
 import { formatToday, PERIOD_PHRASE, periodTitle, timeOfDay, type TimeOfDay } from '@/data/format';
 import { todayMedicineLines } from '@/data/medicine-messages';
 import { askOutcomeOnToday } from '@/data/outcomes';
-import { isActive, isoDateOf, memberDosesOn } from '@/data/schedule';
-import { greetingFor, tileFor } from '@/data/time-of-day';
+import { isActive, isoDateOf } from '@/data/schedule';
+import { greetingFor, MORNING_START_HOUR, tileFor } from '@/data/time-of-day';
+import { todayDoses } from '@/data/today-doses';
 import { useWater } from '@/data/water-data';
 import { useDoseAction } from '@/hooks/use-dose-action';
 import { useNow } from '@/hooks/use-now';
@@ -67,11 +68,14 @@ export default function TodayScreen() {
   }, []);
 
   const today = isoDateOf(now);
-  const myDoses = useMemo(
-    () => memberDosesOn(medicines, logs, me.uid, today),
-    [medicines, logs, me.uid, today]
+  const beforeMorning = new Date(now).getHours() < MORNING_START_HOUR;
+  const { day: myDoses, tiles: timed, lastNight, laterToday } = useMemo(
+    () => todayDoses(medicines, logs, me.uid, today, beforeMorning),
+    [medicines, logs, me.uid, today, beforeMorning]
   );
   const lines = useMemo(() => todayMedicineLines(myDoses, logs), [myDoses, logs]);
+  const nightLines = useMemo(() => todayMedicineLines(lastNight, logs), [lastNight, logs]);
+  const viewingLastNight = beforeMorning && selected === 'Night';
   // Active medicines: still being taken (ongoing and "when needed" ones included) or not
   // started yet. Finished ones are in History; the list itself is on Profile.
   const mine = medicines.filter((m) => m.ownerUid === me.uid);
@@ -128,7 +132,7 @@ export default function TodayScreen() {
 
   // No active medicine: one big card instead of the tiles and list. Its button goes
   // straight to Add prescription. A new medicine brings everything back on the next render.
-  if (current.length === 0 && myDoses.length === 0) {
+  if (current.length === 0 && myDoses.length === 0 && lastNight.length === 0) {
     return (
       <Screen {...headerProps} subtitle={date}>
         {outcomeCards}
@@ -153,7 +157,6 @@ export default function TodayScreen() {
   const taken = sorted.filter((d) => d.status === 'taken').length;
   const allSettled = sorted.length > 0 && sorted.every((d) => d.status !== 'pending');
   // Doses at set times go in the tiles; any-time ones in the Anytime strip.
-  const timed = sorted.filter((d) => !d.medicine.anyTime);
   const anyTime = sorted.filter((d) => d.medicine.anyTime);
   const inSelected = timed.filter((d) => timeOfDay(d.scheduledAt) === selected);
   // The urgent dose is in the card, so it is not listed twice.
@@ -165,7 +168,7 @@ export default function TodayScreen() {
 
   // "All done for this morning": the part of the day it is now had doses, and none is left.
   const period = currentTile;
-  const inPeriod = sorted.filter((d) => !d.medicine.anyTime && timeOfDay(d.scheduledAt) === period);
+  const inPeriod = timed.filter((d) => timeOfDay(d.scheduledAt) === period);
   const periodDone = inPeriod.length > 0 && inPeriod.every((d) => d.status !== 'pending');
   const next = sorted.find((_, i) => statuses[i] === 'upcoming') ?? null;
 
@@ -180,7 +183,8 @@ export default function TodayScreen() {
     />
   ) : allSettled || periodDone ? (
     <AllDone
-      scope={allSettled ? 'today' : 'period'}
+      scope={allSettled && !(beforeMorning && periodDone) ? 'today' : 'period'}
+      beforeMorning={beforeMorning}
       period={period}
       taken={taken}
       total={sorted.length}
@@ -221,24 +225,37 @@ export default function TodayScreen() {
         <View style={styles.section}>
           <FadeOnChange value={selected}>
             <DoseTimeline
-              heading={periodTitle(selected)}
+              heading={viewingLastNight ? 'Last night' : periodTitle(selected)}
               doses={listed}
-              lines={lines}
+              lines={viewingLastNight ? nightLines : lines}
               now={now}
               graceMinutes={me.graceMinutes}
               emptyText={
                 inSelected.length > 0
                   ? `Nothing else ${PERIOD_PHRASE[selected]}.`
-                  : `No medicines ${PERIOD_PHRASE[selected]}.`
+                  : viewingLastNight
+                    ? 'No medicines last night.'
+                    : `No medicines ${PERIOD_PHRASE[selected]}.`
               }
             />
           </FadeOnChange>
         </View>
-      ) : (
+      ) : laterToday.length === 0 ? (
         <ThemedText themeColor="textSecondary" style={styles.section}>
           {anyTime.length > 0 || whenNeeded.length > 0 ? 'No doses at set times today.' : 'No doses due today.'}
         </ThemedText>
-      )}
+      ) : null}
+
+      {laterToday.length > 0 && (viewingLastNight || lastNight.length === 0) ? (
+        <View style={styles.section}>
+          <DoseTimeline
+            heading="Later today"
+            doses={laterToday}
+            now={now}
+            graceMinutes={me.graceMinutes}
+          />
+        </View>
+      ) : null}
 
       <NotDueToday medicines={notToday} today={today} />
 
