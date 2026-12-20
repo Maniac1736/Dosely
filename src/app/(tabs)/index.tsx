@@ -126,7 +126,8 @@ export default function TodayScreen() {
       headerRight={
         sorted.length > 0 ? <ProgressRing value={taken} total={sorted.length} caption="taken" /> : null
       }
-      overlap={overlap}>
+      >
+      {overlap}
       <FormError message={actionError} />
 
       {outcomeCards}

@@ -4,30 +4,30 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MaxContentWidth, MinTapTarget, Radius, Spacing } from '@/constants/theme';
-import { useResolvedScheme, useTheme } from '@/hooks/use-theme';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
+import { useTheme } from '@/hooks/use-theme';
 
 import { Icon, type IconName } from './icon';
+import { SunGlow } from './illustrations';
 import { ThemedText } from './themed-text';
 
 type Href = Parameters<typeof router.replace>[0];
 
-/** How far a card in `overlap` reaches up into the header. */
-const OVERLAP = 44;
-
 type ScreenProps = PropsWithChildren<{
   title: string;
-  /** Rendered in place of the plain title, e.g. a greeting with a progress ring. */
+  /** Rendered in place of the plain title, e.g. an avatar with a name. */
   titleNode?: ReactNode;
-  /** A small line above the title, e.g. today's date. */
+  /** A small line above the title, e.g. "Good morning," or the family's name. */
   kicker?: string;
+  /** The title at 36 instead of 28, e.g. your name on Today. */
+  large?: boolean;
   subtitle?: string;
-  /** More content inside the header, under the title, e.g. an alert strip. */
+  /** More content inside the header, under the title, e.g. progress or an alert strip. */
   header?: ReactNode;
   /** Content under the header that stays at the top while scrolling, e.g. a search box. */
   sticky?: ReactNode;
-  /** A card that overlaps the bottom of the header, e.g. "needs action" on Today. */
-  overlap?: ReactNode;
+  /** Which top corner the sun sits in. */
+  sun?: 'right' | 'left';
   /**
    * Shows a back button. Calls `onPress` if given; otherwise goes back, or to
    * `fallbackHref` if there is no history.
@@ -38,25 +38,28 @@ type ScreenProps = PropsWithChildren<{
 }>;
 
 /**
- * Page layout shared by every screen: the header (a marigold band in light mode, a dark
- * card with a marigold ring in dark mode) and a scrolling, centred column under it.
+ * Page layout shared by every screen: a white page with the marigold sun peeking in from
+ * a top corner, a header (back button, kicker, title, extras) and a scrolling, centred
+ * column under it. The sun stays put while the page scrolls over it.
  */
 export function Screen({
   title,
   titleNode,
   kicker,
+  large = false,
   subtitle,
   header,
   sticky,
-  overlap,
+  sun = 'right',
   back,
   headerRight,
   children,
 }: ScreenProps) {
   const theme = useTheme();
-  const dark = useResolvedScheme() === 'dark';
   const insets = useSafeAreaInsets();
   const tabInset = useTabBarInset();
+  // Smaller on screens you open from somewhere else, so the title keeps the stage.
+  const sunSize = back ? 180 : 250;
 
   const goBack = () => {
     if (!back) return;
@@ -65,75 +68,60 @@ export function Screen({
     else if (back.fallbackHref) router.replace(back.fallbackHref);
   };
 
-  const band = (
-    <View
-      style={[
-        dark ? styles.headerCard : styles.headerBand,
-        {
-          backgroundColor: theme.header,
-          borderColor: theme.headerBorder,
-          paddingBottom: (dark ? Spacing.gutter : Spacing.four) + (overlap ? OVERLAP : 0),
-        },
-      ]}>
-      <View style={styles.headerColumn}>
-        {back ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Back to ${back.label}`}
-            onPress={goBack}
-            hitSlop={8}
-            style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}>
-            <ThemedText type="item" themeColor="onHeader">
-              ‹ {back.label}
-            </ThemedText>
-          </Pressable>
-        ) : null}
-        {kicker ? (
-          <ThemedText type="small" themeColor="onHeaderMuted">
-            {kicker}
-          </ThemedText>
-        ) : null}
-        <View style={styles.titleRow}>
-          <View style={styles.titleText}>
-            {titleNode ?? (
-              <ThemedText type="title" themeColor="headerAccent" accessibilityRole="header">
-                {title}
-              </ThemedText>
-            )}
-          </View>
-          {headerRight}
-        </View>
-        {subtitle ? <ThemedText themeColor="onHeaderMuted">{subtitle}</ThemedText> : null}
-        {header}
-      </View>
-    </View>
-  );
-
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
-      {/* Behind the status bar: the band's colour in light mode, so it reaches the top. */}
-      <View style={{ height: insets.top, backgroundColor: dark ? theme.background : theme.header }} />
+      <SunGlow
+        size={sunSize}
+        style={[
+          styles.sun,
+          { top: insets.top - sunSize * 0.42 },
+          sun === 'right' ? { right: -sunSize * 0.3 } : { left: -sunSize * 0.32 },
+        ]}
+      />
       <ScrollView
-        style={styles.scroll}
+        style={[styles.scroll, { marginTop: insets.top }]}
         stickyHeaderIndices={sticky ? [1] : undefined}
         contentContainerStyle={{
           paddingBottom: (tabInset || insets.bottom) + Spacing.five,
         }}
         keyboardShouldPersistTaps="handled">
-        {band}
+        <View style={styles.header}>
+          <View style={styles.headerColumn}>
+            {back ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Back to ${back.label}`}
+                onPress={goBack}
+                style={({ pressed }) => [
+                  styles.backButton,
+                  { backgroundColor: theme.backgroundElement },
+                  pressed && styles.pressed,
+                ]}>
+                <Icon name="back" size={20} color={theme.text} />
+                <ThemedText type="button">{back.label}</ThemedText>
+              </Pressable>
+            ) : null}
+            <View style={styles.titleRow}>
+              <View style={styles.titleText}>
+                {kicker ? <ThemedText themeColor="textSecondary">{kicker}</ThemedText> : null}
+                {titleNode ?? (
+                  <ThemedText type={large ? 'display' : 'title'} accessibilityRole="header">
+                    {title}
+                  </ThemedText>
+                )}
+              </View>
+              {headerRight}
+            </View>
+            {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}
+            {header}
+          </View>
+        </View>
         {sticky ? (
           <View style={[styles.sticky, { backgroundColor: theme.background }]}>
             <View style={styles.stickyColumn}>{sticky}</View>
           </View>
         ) : null}
-        <View
-          style={[
-            styles.column,
-            overlap ? { marginTop: -OVERLAP } : sticky ? styles.afterSticky : styles.afterHeader,
-          ]}>
-          {overlap}
-          {children}
-        </View>
+        <View style={[styles.column, sticky ? styles.afterSticky : null]}>{children}</View>
       </ScrollView>
     </View>
   );
@@ -160,10 +148,10 @@ export function HeaderIconButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.iconButton,
-        { backgroundColor: theme.headerButton },
+        { backgroundColor: theme.surface },
         pressed && styles.pressed,
       ]}>
-      <Icon name={icon} size={24} color={theme.headerButtonIcon} />
+      <Icon name={icon} size={24} color={theme.text} />
     </Pressable>
   );
 }
@@ -171,29 +159,24 @@ export function HeaderIconButton({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+    overflow: 'hidden',
+  },
+  sun: {
+    position: 'absolute',
   },
   scroll: {
     flex: 1,
   },
-  headerBand: {
+  header: {
     paddingTop: Spacing.three,
+    paddingBottom: Spacing.four,
     paddingHorizontal: Spacing.gutter,
-    borderBottomLeftRadius: Radius.large,
-    borderBottomRightRadius: Radius.large,
-  },
-  headerCard: {
-    marginHorizontal: Spacing.three,
-    marginTop: Spacing.two,
-    paddingTop: Spacing.three,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Radius.tabBar,
-    borderWidth: 1.5,
   },
   headerColumn: {
     width: '100%',
     maxWidth: MaxContentWidth - 2 * Spacing.gutter,
     alignSelf: 'center',
-    gap: Spacing.one,
+    gap: Spacing.twoHalf,
   },
   titleRow: {
     flexDirection: 'row',
@@ -202,19 +185,24 @@ const styles = StyleSheet.create({
   },
   titleText: {
     flex: 1,
+    gap: Spacing.half,
   },
   backButton: {
     minHeight: MinTapTarget,
     alignSelf: 'flex-start',
-    justifyContent: 'center',
-    paddingRight: Spacing.three,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+    paddingLeft: Spacing.twoHalf,
+    paddingRight: Spacing.three + 2,
+    borderRadius: Radius.pill,
+    marginBottom: Spacing.one,
   },
   pressed: {
     opacity: 0.6,
   },
   sticky: {
-    paddingTop: Spacing.three,
-    paddingBottom: Spacing.two,
+    paddingBottom: Spacing.twoHalf,
   },
   stickyColumn: {
     width: '100%',
@@ -228,9 +216,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: Spacing.gutter,
     gap: Spacing.three,
-  },
-  afterHeader: {
-    marginTop: Spacing.four,
   },
   afterSticky: {
     marginTop: Spacing.two,
