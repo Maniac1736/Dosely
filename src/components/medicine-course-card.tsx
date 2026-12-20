@@ -8,7 +8,6 @@ import { courseEndDate, medicineTimesLabel, repeatLabel } from '@/data/schedule'
 import { useSession } from '@/data/session';
 import { skippedLabel } from '@/data/skip-reasons';
 import type { Dose, Medicine } from '@/data/types';
-import { useControlFill } from '@/hooks/use-surface';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
@@ -28,7 +27,6 @@ type MedicineCourseCardProps = {
 /** Name, strength, timing, food, course length, notes and how regularly it was taken. */
 export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCourseCardProps) {
   const theme = useTheme();
-  const trackFill = useControlFill('neutralSoft');
   const { members } = useSession();
   const start = medicine.startDate;
   const end = courseEndDate(medicine);
@@ -66,7 +64,7 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
         </ThemedText>
         {due > 0 ? (
           <View
-            style={[styles.track, { backgroundColor: theme[trackFill] }]}
+            style={[styles.track, { backgroundColor: theme.onTile }]}
             accessibilityLabel={`${Math.round(ratio * 100)} percent of doses taken`}>
             <View
               style={[
