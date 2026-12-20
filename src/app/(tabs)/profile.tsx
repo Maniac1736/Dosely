@@ -3,17 +3,31 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { HealthInfo } from '@/components/health-info';
+import { MyMedicines } from '@/components/my-medicines';
 import { HeaderIconButton, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
+import { useFamilyData } from '@/data/family-data';
+import { courseEndDate, isoDateOf } from '@/data/schedule';
 import { useSession } from '@/data/session';
+import { useNow } from '@/hooks/use-now';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function ProfileScreen() {
   const theme = useTheme();
   const member = useCurrentUser();
   const { family } = useSession();
+  const { medicines } = useFamilyData();
+  const today = isoDateOf(useNow());
+  // Medicines still being taken or not started yet; finished ones are in History.
+  const current = medicines
+    .filter((m) => m.ownerUid === member.uid)
+    .filter((m) => {
+      const end = courseEndDate(m);
+      return end === null || end >= today;
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <Screen
@@ -41,6 +55,8 @@ export default function ProfileScreen() {
           onPress={() => router.push('/settings')}
         />
       }>
+      <MyMedicines medicines={current} today={today} />
+
       <Button
         label="Edit profile"
         variant="secondary"

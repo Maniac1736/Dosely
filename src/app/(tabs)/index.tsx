@@ -1,14 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { Card } from '@/components/card';
 import { DoseTimeline } from '@/components/dose-timeline';
 import { EmptyState } from '@/components/empty-state';
 import { FlagSuggestions } from '@/components/flag-suggestions';
 import { FormError } from '@/components/form-error';
-import { MedicineWarningBadge } from '@/components/health-warning';
 import { AllDoneCard, NeedsActionCard } from '@/components/needs-action-card';
 import { OutcomeForm } from '@/components/outcome';
 import { ProgressRing } from '@/components/progress-ring';
@@ -20,17 +18,12 @@ import { useCurrentUser } from '@/data/current-user';
 import { groupIntoEpisodes } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
-import { formatDay, formatTime, formatToday, withFoodLabel } from '@/data/format';
-import { medicineWarnings } from '@/data/health-warnings';
+import { formatToday } from '@/data/format';
 import { askOutcomeOnToday } from '@/data/outcomes';
 import { courseEndDate, isoDateOf, memberDosesOn } from '@/data/schedule';
-import { useSession } from '@/data/session';
-import type { Medicine } from '@/data/types';
 import { useNow } from '@/hooks/use-now';
-import { useTheme } from '@/hooks/use-theme';
 
 const addPrescription = () => router.push('/prescription-new');
-const editMedicine = (id: string) => router.push({ pathname: '/medicine-form', params: { id } });
 
 function greeting(now: number): string {
   const hour = new Date(now).getHours();
@@ -40,7 +33,7 @@ function greeting(now: number): string {
 /**
  * The current user's own doses for today. The header answers "how am I doing?" with a
  * progress ring; a dark card overlapping it shows the most urgent dose while one is missed
- * or due; the rest of the day is a timeline. Then my medicines.
+ * or due; the rest of the day is a timeline. Your medicines list is on Profile.
  */
 export default function TodayScreen() {
   const now = useNow();
@@ -50,7 +43,8 @@ export default function TodayScreen() {
 
   const today = isoDateOf(now);
   const myDoses = memberDosesOn(medicines, logs, me.uid, today);
-  // Medicines still being taken or not started yet; finished ones are in History.
+  // Medicines still being taken or not started yet (finished ones are in History). Only
+  // used to choose the empty state here; the list itself is on Profile.
   const current = medicines
     .filter((m) => m.ownerUid === me.uid)
     .filter((m) => {
@@ -155,77 +149,7 @@ export default function TodayScreen() {
 
       <Button label="Add prescription" icon="add" variant="secondary" onPress={addPrescription} />
 
-      {current.length > 0 ? (
-        <View style={styles.section}>
-          <ThemedText type="section" accessibilityRole="header">
-            Your medicines
-          </ThemedText>
-          <Card style={styles.list}>
-            {current.map((medicine, i) => (
-              <MedicineRow key={medicine.id} medicine={medicine} today={today} first={i === 0} />
-            ))}
-          </Card>
-        </View>
-      ) : null}
     </Screen>
-  );
-}
-
-/** One of my medicines, with its times. Tap to edit or delete it. */
-function MedicineRow({
-  medicine,
-  today,
-  first,
-}: {
-  medicine: Medicine;
-  today: string;
-  first: boolean;
-}) {
-  const theme = useTheme();
-  const { members } = useSession();
-  const warnings = medicineWarnings(medicine, members);
-  const times = medicine.times.map((t) => formatTime(`0000-00-00T${t}`)).join(', ');
-  const end = courseEndDate(medicine);
-  const when =
-    medicine.startDate > today
-      ? `Starts ${formatDay(medicine.startDate)}`
-      : end === null
-        ? 'Ongoing'
-        : `Until ${formatDay(end)}`;
-  const dose = [medicine.strength, `at ${times}`].filter(Boolean).join(' ');
-  const course = `${withFoodLabel(medicine.withFood)}. ${when}.`;
-  const details = `${dose}. ${course}`;
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${medicine.name}. ${details}${warnings.length > 0 ? '. Warning: matches your allergies or flagged medicines' : ''}`}
-      accessibilityHint="Opens it to edit or delete"
-      onPress={() => editMedicine(medicine.id)}
-      style={({ pressed }) => [
-        styles.row,
-        !first && { borderTopWidth: 1, borderTopColor: theme.border },
-        pressed && { backgroundColor: theme.backgroundSelected },
-      ]}>
-      <View style={styles.rowText}>
-        <ThemedText type="item">{medicine.name}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {dose}
-        </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {course}
-        </ThemedText>
-        <MedicineWarningBadge matches={warnings} />
-        {medicine.problem ? (
-          <ThemedText type="small" themeColor="textSecondary">
-            For: {medicine.problem}
-          </ThemedText>
-        ) : null}
-      </View>
-      <ThemedText type="smallBold" themeColor="tint">
-        Edit
-      </ThemedText>
-    </Pressable>
   );
 }
 
@@ -233,21 +157,5 @@ const styles = StyleSheet.create({
   section: {
     gap: Spacing.twoHalf,
     marginTop: Spacing.two,
-  },
-  list: {
-    padding: 0,
-    gap: 0,
-    overflow: 'hidden',
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-    padding: Spacing.three,
-    minHeight: 56,
-  },
-  rowText: {
-    flex: 1,
-    gap: Spacing.half,
   },
 });
