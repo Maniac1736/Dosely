@@ -2,10 +2,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { DayProgress } from '@/components/day-progress';
 import { DoseTimeline } from '@/components/dose-timeline';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Screen } from '@/components/screen';
 import { StatusMark } from '@/components/status-mark';
 import { ThemedText } from '@/components/themed-text';
+import { timelineStatus } from '@/components/timeline-item';
 import { Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { dabbaAnswer } from '@/data/dabba';
@@ -21,7 +24,8 @@ import { useTheme } from '@/hooks/use-theme';
 const BACK = { label: 'Family', fallbackHref: '/family' } as const;
 
 /**
- * One member's day: their name and status in the header, then today's doses as a timeline. View-only unless it is the
+ * One member's day: their ringed avatar, name, dose bar and status in the header, then
+ * today's doses. View-only unless it is the
  * current user's own list. For others, allergies, flagged medicines and the nickname are on
  * their profile ("View profile"); your own profile is in the Profile tab.
  */
@@ -49,65 +53,80 @@ export default function MemberDayScreen() {
   const isMe = member.uid === me.uid;
   const answer = dabbaAnswer(memberDoses, now, member.graceMinutes, isMe ? null : label.title);
 
+  const statuses = memberDoses.map((d) => timelineStatus(d, now, member.graceMinutes));
+  const name = isMe ? member.name || label.title : label.title;
+  const stripFill =
+    answer.tone === 'missed' ? theme.dangerSoft : answer.tone === 'done' ? theme.successSoft : theme.backgroundElement;
+
   return (
     <Screen
       title={label.title}
       back={BACK}
-      kicker={formatToday(new Date(now))}
       titleNode={
-        <View style={styles.titleBlock} accessible accessibilityRole="header">
-          <ThemedText type="title" themeColor="headerAccent">
-            {label.title}
-          </ThemedText>
-          {label.realName ? (
-            <ThemedText type="defaultBold" themeColor="onHeaderMuted">
-              {label.realName}
-            </ThemedText>
-          ) : null}
-        </View>
-      }
-      headerRight={
-        isMe ? (
-          <Button
-            label="Edit in Profile tab"
-            variant="ink"
-            size="compact"
-            icon="profile"
-            accessibilityLabel="Edit your profile in the Profile tab"
-            onPress={() => router.navigate('/profile')}
+        <View style={styles.titleBlock}>
+          <MemberAvatar
+            uid={member.uid}
+            initial={(name.trim().charAt(0) || '?').toUpperCase()}
+            isMe={isMe}
+            summary={summary}
+            backdrop={theme.background}
           />
-        ) : (
-          <Button
-            label="View profile"
-            variant="ink"
-            size="compact"
-            icon="profile"
-            accessibilityLabel={`View profile of ${label.title}`}
-            accessibilityHint="Allergies, flagged medicines and nickname"
-            onPress={() =>
-              router.push({
-                pathname: '/family/[memberId]/profile',
-                params: { memberId: member.uid },
-              })
-            }
-          />
-        )
-      }
-      header={
-        <View
-          style={[styles.strip, { backgroundColor: theme.headerStrip }]}
-          accessibilityLiveRegion="polite">
-          <StatusMark status={summary.status} size={28} />
-          <View style={styles.flex}>
-            <ThemedText type="item" themeColor={answer.tone === 'missed' ? 'dangerText' : 'text'}>
-              {answer.headline}
-            </ThemedText>
-            {answer.next ? (
-              <ThemedText type="small" themeColor="textSecondary">
-                {answer.next}
+          <View style={styles.flex} accessible accessibilityRole="header">
+            <ThemedText type="title">{label.title}</ThemedText>
+            {label.realName ? (
+              <ThemedText type="defaultBold" themeColor="textSecondary">
+                {label.realName}
               </ThemedText>
             ) : null}
           </View>
+        </View>
+      }
+      header={
+        <View style={styles.headerExtras}>
+          {statuses.length > 0 ? <DayProgress statuses={statuses} /> : null}
+          <ThemedText type="small" themeColor="textSecondary">
+            {formatToday(new Date(now))}
+          </ThemedText>
+          <View
+            style={[styles.strip, { backgroundColor: stripFill }]}
+            accessibilityLiveRegion="polite">
+            <StatusMark status={summary.status} size={28} />
+            <View style={styles.flex}>
+              <ThemedText type="item" themeColor={answer.tone === 'missed' ? 'dangerText' : 'text'}>
+                {answer.headline}
+              </ThemedText>
+              {answer.next ? (
+                <ThemedText type="small" themeColor="textSecondary">
+                  {answer.next}
+                </ThemedText>
+              ) : null}
+            </View>
+          </View>
+          {isMe ? (
+            <Button
+              label="Edit in Profile tab"
+              variant="secondary"
+              size="compact"
+              icon="profile"
+              accessibilityLabel="Edit your profile in the Profile tab"
+              onPress={() => router.navigate('/profile')}
+            />
+          ) : (
+            <Button
+              label="View profile"
+              variant="secondary"
+              size="compact"
+              icon="profile"
+              accessibilityLabel={`View profile of ${label.title}`}
+              accessibilityHint="Allergies, flagged medicines and nickname"
+              onPress={() =>
+                router.push({
+                  pathname: '/family/[memberId]/profile',
+                  params: { memberId: member.uid },
+                })
+              }
+            />
+          )}
         </View>
       }>
       <View style={styles.section}>
@@ -124,16 +143,21 @@ export default function MemberDayScreen() {
 
 const styles = StyleSheet.create({
   titleBlock: {
-    gap: Spacing.half,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
+  headerExtras: {
+    gap: Spacing.twoHalf,
   },
   strip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.twoHalf,
-    marginTop: Spacing.three,
+    marginTop: Spacing.one,
     paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.twoHalf,
-    borderRadius: Radius.medium,
+    paddingVertical: Spacing.twoHalf + 2,
+    borderRadius: Radius.large,
   },
   flex: {
     flex: 1,

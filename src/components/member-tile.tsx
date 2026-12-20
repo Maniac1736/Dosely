@@ -5,11 +5,10 @@ import type { MemberDaySummary } from '@/data/dose-status';
 import { formatTime } from '@/data/format';
 import type { Dose } from '@/data/types';
 import { usePersonColor } from '@/hooks/use-person-color';
-import { useFontScale, useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { Card } from './card';
-import { RingArc } from './illustrations';
-import { StatusMark } from './status-mark';
+import { MemberAvatar } from './member-avatar';
 import { ThemedText } from './themed-text';
 
 /**
@@ -79,11 +78,7 @@ export function MemberTile({
   width,
 }: MemberTileProps) {
   const theme = useTheme();
-  const scale = useFontScale();
   const person = usePersonColor(uid);
-  const ring = 68 * Math.min(scale, 1.15);
-  const avatar = ring - 16;
-  const fraction = summary.total > 0 ? summary.taken / summary.total : 0;
 
   return (
     <Card
@@ -91,31 +86,7 @@ export function MemberTile({
       accessibilityLabel={accessibilityLabel}
       accessibilityHint="Opens their doses for today"
       style={[styles.tile, { width, backgroundColor: person.tile }]}>
-      <View style={[styles.ring, { width: ring, height: ring }]}>
-        <RingArc
-          size={ring}
-          stroke={4}
-          fraction={fraction}
-          color={summary.status === 'missed' ? theme.danger : theme.success}
-          track={theme.onTile}
-        />
-        <View
-          style={[
-            styles.avatar,
-            {
-              width: avatar,
-              height: avatar,
-              backgroundColor: isMe ? theme.avatarMe : person.circle,
-            },
-          ]}>
-          <ThemedText type="section" style={{ color: isMe ? theme.onAvatarMe : person.onCircle }}>
-            {initial}
-          </ThemedText>
-        </View>
-        <View style={[styles.mark, { borderColor: person.tile, backgroundColor: theme.onTile }]}>
-          <StatusMark status={summary.status} size={22} />
-        </View>
-      </View>
+      <MemberAvatar uid={uid} initial={initial} isMe={isMe} summary={summary} />
       <View style={styles.text}>
         <ThemedText type="cardName" numberOfLines={2} style={styles.center}>
           {title}
@@ -141,23 +112,6 @@ const styles = StyleSheet.create({
     gap: Spacing.twoHalf,
     minHeight: 196,
     paddingVertical: Spacing.gutter,
-  },
-  ring: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatar: {
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  mark: {
-    position: 'absolute',
-    right: -4,
-    bottom: -4,
-    padding: 2,
-    borderRadius: Radius.pill,
-    borderWidth: 2,
   },
   text: {
     alignItems: 'center',
