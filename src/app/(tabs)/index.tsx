@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 
+import { AddMenuButton } from '@/components/add-menu';
 import { AnytimeStrip } from '@/components/anytime-strip';
 import { DayProgress } from '@/components/day-progress';
 import { DoseTimeline } from '@/components/dose-timeline';
@@ -12,10 +13,11 @@ import { AllDone, NeedsActionCard } from '@/components/needs-action-card';
 import { NotDueToday } from '@/components/not-due-today';
 import { OutcomeForm } from '@/components/outcome';
 import { PeriodTiles } from '@/components/period-tiles';
-import { HeaderIconButton, Screen } from '@/components/screen';
+import { Screen } from '@/components/screen';
 import { StartCard } from '@/components/start-card';
 import { ThemedText } from '@/components/themed-text';
 import { timelineStatus } from '@/components/timeline-item';
+import { WaterCard } from '@/components/water-card';
 import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { groupIntoEpisodes } from '@/data/episodes';
@@ -25,6 +27,7 @@ import { formatToday, PERIOD_PHRASE, periodTitle, timeOfDay, type TimeOfDay } fr
 import { askOutcomeOnToday } from '@/data/outcomes';
 import { isActive, isoDateOf, memberDosesOn } from '@/data/schedule';
 import { greetingFor, tileFor } from '@/data/time-of-day';
+import { useWater } from '@/data/water-data';
 import { useNow } from '@/hooks/use-now';
 import { useTimeOfDay } from '@/hooks/use-time-of-day';
 
@@ -47,6 +50,7 @@ export default function TodayScreen() {
   const partOfDay = useTimeOfDay(now);
   const currentTile = tileFor(partOfDay);
   const me = useCurrentUser();
+  const waterOn = useWater().settings.enabled;
   const { medicines, prescriptions, logs, loaded, error, setDoseStatus } = useFamilyData();
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -93,11 +97,18 @@ export default function TodayScreen() {
 
   const firstName = me.name.trim().split(/\s+/)[0];
   // "Good morning," over your name, as big as it gets; just the greeting if there is no name.
+  // The "+" (Add prescription or Water reminder) sits level with the greeting.
   const headerProps = {
     title: firstName || greetingFor(partOfDay),
     kicker: firstName ? `${greetingFor(partOfDay)},` : undefined,
     large: true,
+    headerRight: (
+      <View style={styles.add}>
+        <AddMenuButton />
+      </View>
+    ),
   };
+  const water = waterOn ? <WaterCard /> : null;
   const date = formatToday(new Date(now));
 
   if (error || !loaded) {
@@ -110,8 +121,8 @@ export default function TodayScreen() {
     );
   }
 
-  // No active medicine: one big card instead of the tiles and list, and no "+" (the card
-  // has the button). A new medicine brings everything back on the next render.
+  // No active medicine: one big card instead of the tiles and list. Its button goes
+  // straight to Add prescription. A new medicine brings everything back on the next render.
   if (current.length === 0 && myDoses.length === 0) {
     return (
       <Screen {...headerProps} subtitle={date}>
@@ -121,6 +132,7 @@ export default function TodayScreen() {
           onAdd={addPrescription}
           onSeeHistory={seeHistory}
         />
+        {water}
       </Screen>
     );
   }
@@ -177,17 +189,6 @@ export default function TodayScreen() {
   return (
     <Screen
       {...headerProps}
-      headerRight={
-        // Level with the greeting, at the top of the title block.
-        <View style={styles.add}>
-          <HeaderIconButton
-            icon="add"
-            tone="ink"
-            accessibilityLabel="Add prescription"
-            onPress={addPrescription}
-          />
-        </View>
-      }
       header={
         <View style={styles.progress}>
           {sorted.length > 0 ? <DayProgress statuses={statuses} /> : null}
@@ -236,6 +237,8 @@ export default function TodayScreen() {
       )}
 
       <NotDueToday medicines={notToday} today={today} />
+
+      {water}
 
       <AnytimeStrip
         doses={anyTimeListed}

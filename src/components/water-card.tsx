@@ -1,0 +1,140 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+
+import { Radius, Spacing } from '@/constants/theme';
+import { dataErrorMessage } from '@/data/firebase-errors';
+import { litres } from '@/data/water';
+import { useWater } from '@/data/water-data';
+import { useFontScale, useTheme } from '@/hooks/use-theme';
+
+import { Button } from './button';
+import { FormError } from './form-error';
+import { Icon } from './icon';
+import { ThemedText } from './themed-text';
+
+/** A tumbler: filled with water once drunk, an outline while still to come. */
+function Glass({ full, size }: { full: boolean; size: number }) {
+  const theme = useTheme();
+  const outline = full ? theme.water : theme.borderStrong;
+  return (
+    <Svg width={size * 0.8} height={size} viewBox="0 0 24 30">
+      <Path
+        d="M3 3 L21 3 L18.6 27 L5.4 27 Z"
+        fill={full ? theme.waterSoft : 'none'}
+        stroke={outline}
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      {full ? <Path d="M4.6 10 L19.4 10 L18.6 27 L5.4 27 Z" fill={theme.water} /> : null}
+    </Svg>
+  );
+}
+
+/**
+ * Today's water: a glass per glass of the goal (filled once drunk), "5 of 8 glasses", a
+ * big "+1 glass" and a small undo for the last one. Once the goal is reached it says so,
+ * gently, and reminders stop for the day. Only shown while the water reminder is on.
+ */
+export function WaterCard() {
+  const theme = useTheme();
+  const scale = useFontScale();
+  const { settings, glasses, addGlass, undoGlass } = useWater();
+  const [error, setError] = useState<string | null>(null);
+  const goal = settings.goalGlasses;
+  const reached = glasses >= goal;
+  const glassSize = 30 * Math.min(scale, 1.2);
+
+  const run = (action: () => Promise<void>) => {
+    setError(null);
+    action().catch((e) => setError(dataErrorMessage(e)));
+  };
+
+  return (
+    <View
+      style={[styles.card, { backgroundColor: reached ? theme.successSoft : theme.waterSoft }]}>
+      <View style={styles.header}>
+        <Icon name="water" size={22} color={reached ? theme.success : theme.water} />
+        <ThemedText type="section" accessibilityRole="header" style={styles.flex}>
+          Water
+        </ThemedText>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Water reminder settings"
+          hitSlop={8}
+          onPress={() => router.push('/water')}
+          style={({ pressed }) => [styles.settings, pressed && styles.pressed]}>
+          <Icon name="settings" size={22} color={theme.textSecondary} />
+        </Pressable>
+      </View>
+
+      <View
+        style={styles.glasses}
+        accessible
+        accessibilityLabel={`${glasses} of ${goal} glasses today`}>
+        {Array.from({ length: Math.max(goal, glasses) }, (_, i) => (
+          <Glass key={i} full={i < glasses} size={glassSize} />
+        ))}
+      </View>
+
+      <View accessibilityLiveRegion="polite">
+        <ThemedText type="item">
+          {glasses} of {goal} {goal === 1 ? 'glass' : 'glasses'}
+        </ThemedText>
+        <ThemedText type="small" themeColor={reached ? 'successText' : 'textSecondary'}>
+          {reached
+            ? `Goal reached, ${litres(glasses)} today. Well done. No more reminders today.`
+            : `${litres(goal - glasses)} to go today, ${litres(goal)} in all.`}
+        </ThemedText>
+      </View>
+
+      <Button
+        label="+1 glass"
+        variant={reached ? 'secondary' : 'primary'}
+        accessibilityLabel="I drank a glass of water"
+        onPress={() => run(addGlass)}
+      />
+      {glasses > 0 ? (
+        <Button
+          label="Undo last glass"
+          variant="text"
+          accessibilityLabel={`Undo last glass, back to ${glasses - 1} of ${goal}`}
+          onPress={() => run(undoGlass)}
+        />
+      ) : null}
+      <FormError message={error} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    gap: Spacing.twoHalf,
+    padding: Spacing.gutter,
+    borderRadius: Radius.large,
+    marginTop: Spacing.two,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  flex: {
+    flex: 1,
+  },
+  settings: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: {
+    opacity: 0.6,
+  },
+  glasses: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.two,
+  },
+});

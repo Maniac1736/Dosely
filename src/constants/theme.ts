@@ -83,6 +83,10 @@ export const Colors = {
     successText: '#15803D',
     successSoft: '#EAF7EF',
     successSoftStrong: '#DDF3E5',
+    /** Water: the glasses on Today's water card. */
+    water: '#3B8FD9',
+    waterSoft: '#E6F2FC',
+    waterText: '#1D5F9A',
     /** Allergy and reaction warnings (saffron). Icons and edges. */
     warning: '#B85A00',
     warningText: '#9A4B00',
@@ -149,6 +153,9 @@ export const Colors = {
     successText: '#3CCB7F',
     successSoft: 'rgba(60, 203, 127, 0.14)',
     successSoftStrong: 'rgba(60, 203, 127, 0.22)',
+    water: '#6FB6F2',
+    waterSoft: 'rgba(111, 182, 242, 0.14)',
+    waterText: '#8CC6F5',
     warning: '#F0A040',
     warningText: '#F0A040',
     warningSoft: '#33240F',
