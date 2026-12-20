@@ -119,7 +119,9 @@ function TabButton({ children, isFocused, icon, ...props }: TabButtonProps) {
       accessibilityRole="tab"
       accessibilityState={{ selected: isFocused }}
       style={({ pressed }) => [styles.tabButton, pressed && styles.pressed]}>
-      <View style={[styles.pill, isFocused && { backgroundColor: theme.tabActive }]}>
+      {/* Always give the pill a background (transparent when inactive): on Android, adding
+          one later to a rounded view can drop the rounding and draw a square. */}
+      <View style={[styles.pill, { backgroundColor: isFocused ? theme.tabActive : 'transparent' }]}>
         <Icon name={icon} size={20} color={isFocused ? theme.onTabActive : theme.tabInactive} />
       </View>
       <ThemedText
@@ -169,7 +171,7 @@ const styles = StyleSheet.create({
   pill: {
     width: 48,
     height: 28,
-    borderRadius: Radius.pill,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
