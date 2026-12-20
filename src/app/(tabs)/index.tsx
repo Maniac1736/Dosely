@@ -21,17 +21,14 @@ import { useCurrentUser } from '@/data/current-user';
 import { groupIntoEpisodes } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
-import { formatToday, timeOfDay, toLocalIsoDateTime } from '@/data/format';
+import { formatToday, timeOfDay } from '@/data/format';
 import { askOutcomeOnToday } from '@/data/outcomes';
 import { isoDateOf, lastDueDate, memberDosesOn } from '@/data/schedule';
+import { greetingFor, tileFor } from '@/data/time-of-day';
 import { useNow } from '@/hooks/use-now';
+import { useTimeOfDay } from '@/hooks/use-time-of-day';
 
 const addPrescription = () => router.push('/prescription-new');
-
-function greeting(now: number): string {
-  const hour = new Date(now).getHours();
-  return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-}
 
 /**
  * The current user's own doses for today. The header greets you and answers "how am I
@@ -41,6 +38,7 @@ function greeting(now: number): string {
  */
 export default function TodayScreen() {
   const now = useNow();
+  const partOfDay = useTimeOfDay(now);
   const me = useCurrentUser();
   const { medicines, prescriptions, logs, loaded, error, setDoseStatus } = useFamilyData();
   const [actionError, setActionError] = useState<string | null>(null);
@@ -81,8 +79,8 @@ export default function TodayScreen() {
   const firstName = me.name.trim().split(/\s+/)[0];
   // "Good morning," over your name, as big as it gets; just the greeting if there is no name.
   const headerProps = {
-    title: firstName || greeting(now),
-    kicker: firstName ? `${greeting(now)},` : undefined,
+    title: firstName || greetingFor(partOfDay),
+    kicker: firstName ? `${greetingFor(partOfDay)},` : undefined,
     large: true,
   };
   const date = formatToday(new Date(now));
@@ -124,7 +122,7 @@ export default function TodayScreen() {
   const rest = urgent ? sorted.filter((d) => d.id !== urgent.id) : sorted;
 
   // "All done for this morning": the part of the day it is now had doses, and none is left.
-  const period = timeOfDay(toLocalIsoDateTime(new Date(now)));
+  const period = tileFor(partOfDay);
   const inPeriod = sorted.filter((d) => !d.medicine.anyTime && timeOfDay(d.scheduledAt) === period);
   const periodDone = inPeriod.length > 0 && inPeriod.every((d) => d.status !== 'pending');
   const next = sorted.find((_, i) => statuses[i] === 'upcoming') ?? null;
@@ -162,7 +160,12 @@ export default function TodayScreen() {
         </View>
       }>
       {sorted.length > 0 ? (
-        <PeriodTiles doses={sorted} now={now} graceMinutes={me.graceMinutes} />
+        <PeriodTiles
+          doses={sorted}
+          now={now}
+          current={period}
+          graceMinutes={me.graceMinutes}
+        />
       ) : null}
 
       {hero}

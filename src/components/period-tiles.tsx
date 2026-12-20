@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
-import { TIMES_OF_DAY, timeOfDay, toLocalIsoDateTime, type TimeOfDay } from '@/data/format';
+import { TIMES_OF_DAY, timeOfDay, type TimeOfDay } from '@/data/format';
 import type { Dose } from '@/data/types';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
@@ -13,12 +13,22 @@ import { timelineStatus } from './timeline-item';
 /**
  * Today as three tiles, Morning / Afternoon / Night, like the compartments of a medicine
  * box: how many doses each holds, with ✓ once they are all taken and ! if one was missed.
- * The part of the day it is now is marigold. Any-time doses are not in a compartment.
+ * `current`, the part of the day it is now (see getTimeOfDay), is marigold. Any-time
+ * doses are not in a compartment.
  */
-export function PeriodTiles({ doses, now, graceMinutes }: { doses: Dose[]; now: number; graceMinutes: number }) {
+export function PeriodTiles({
+  doses,
+  now,
+  current,
+  graceMinutes,
+}: {
+  doses: Dose[];
+  now: number;
+  current: TimeOfDay;
+  graceMinutes: number;
+}) {
   const theme = useTheme();
   const scale = useFontScale();
-  const current = timeOfDay(toLocalIsoDateTime(new Date(now)));
   const timed = doses.filter((d) => !d.medicine.anyTime);
 
   return (
