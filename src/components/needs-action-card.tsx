@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { PersonColors, Radius, Spacing } from '@/constants/theme';
-import { formatTime, timeOfDay, type TimeOfDay } from '@/data/format';
+import { formatTime, PERIOD_PHRASE, periodTitle, timeOfDay, type TimeOfDay } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
 import { useSession } from '@/data/session';
 import type { SkipDetails } from '@/data/skip-reasons';
@@ -25,15 +25,18 @@ type NeedsActionCardProps = {
   kind: 'missed' | 'due';
   /** How many other doses also need action. */
   more: number;
+  /** Where the dose is from when it is not in the tile being looked at, e.g. "From this morning". */
+  from?: string;
   onChangeStatus: (status: DoseStatus, skip?: SkipDetails | null) => void;
 };
 
 /**
  * The floating white card at the top of Today, shown only while a dose is missed or due
  * now: a capsule, "! Missed at 9:00 AM", the medicine and how to take it, then a big
- * "I took it" and "Skip".
+ * "I took it" and "Skip". It is always the most urgent dose of the day, so it can be from
+ * another part of the day than the tile chosen below; `from` then says which.
  */
-export function NeedsActionCard({ dose, kind, more, onChangeStatus }: NeedsActionCardProps) {
+export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: NeedsActionCardProps) {
   const theme = useTheme();
   const scale = useFontScale();
   const { members } = useSession();
@@ -72,6 +75,11 @@ export function NeedsActionCard({ dose, kind, more, onChangeStatus }: NeedsActio
             />
           </View>
           <View style={styles.grow}>
+            {from ? (
+              <ThemedText type="smallBold" themeColor="textSecondary">
+                {from}
+              </ThemedText>
+            ) : null}
             <StatusBadge status={kind} variant="pill" label={when} />
             <ThemedText type="hero" accessibilityRole="header">
               {title}
@@ -116,19 +124,13 @@ export function NeedsActionCard({ dose, kind, more, onChangeStatus }: NeedsActio
 
         {more > 0 ? (
           <ThemedText type="smallBold" themeColor="textSecondary" style={styles.more}>
-            +{more} more {more === 1 ? 'needs' : 'need'} action below
+            +{more} more {more === 1 ? 'needs' : 'need'} action today
           </ThemedText>
         ) : null}
       </Card>
     </View>
   );
 }
-
-const PERIOD_PHRASE: Record<TimeOfDay, string> = {
-  Morning: 'this morning',
-  Afternoon: 'this afternoon',
-  Night: 'tonight',
-};
 
 /** The person colour that tints the next-dose card: peach morning, butter afternoon, lavender night. */
 const PERIOD_TINT: Record<TimeOfDay, number> = { Morning: 0, Afternoon: 4, Night: 2 };
@@ -186,7 +188,7 @@ function NextDoseCard({ dose }: { dose: Dose }) {
   const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
   const when = medicine.anyTime
     ? 'Any time today'
-    : `${PERIOD_PHRASE[period].replace(/^./, (c) => c.toUpperCase())} at ${formatTime(dose.scheduledAt)}`;
+    : `${periodTitle(period)} at ${formatTime(dose.scheduledAt)}`;
   const detail = whenAndHow(when, medicine);
 
   return (

@@ -53,6 +53,19 @@ export function formatTime(isoDateTime: string): string {
 export type TimeOfDay = 'Morning' | 'Afternoon' | 'Night';
 export const TIMES_OF_DAY: TimeOfDay[] = ['Morning', 'Afternoon', 'Night'];
 
+/** "this morning", "this afternoon", "tonight": for "All done for …" and "From …". */
+export const PERIOD_PHRASE: Record<TimeOfDay, string> = {
+  Morning: 'this morning',
+  Afternoon: 'this afternoon',
+  Night: 'tonight',
+};
+
+/** "This morning", "This afternoon", "Tonight": headings. */
+export function periodTitle(period: TimeOfDay): string {
+  const phrase = PERIOD_PHRASE[period];
+  return phrase.charAt(0).toUpperCase() + phrase.slice(1);
+}
+
 /** Morning is before 12:00, Afternoon before 17:00, Night after that. */
 export function timeOfDay(isoDateTime: string): TimeOfDay {
   const hours = Number(isoDateTime.slice(11, 13));

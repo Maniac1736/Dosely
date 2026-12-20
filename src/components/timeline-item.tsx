@@ -9,6 +9,7 @@ import { doseTimeLabel, nextDueLabel, scheduleLabel } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { skippedLabel, type SkipDetails } from '@/data/skip-reasons';
 import type { Dose, DoseStatus, Medicine } from '@/data/types';
+import { useControlFill } from '@/hooks/use-surface';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
@@ -94,6 +95,8 @@ export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus 
   const theme = useTheme();
   const scale = useFontScale();
   const { members } = useSession();
+  // On a soft tile (e.g. Today's Anytime strip) the open row turns white instead.
+  const openFill = useControlFill('backgroundElement');
   const [open, setOpen] = useState(false);
   const [choosingReason, setChoosingReason] = useState(false);
   const { medicine } = dose;
@@ -175,7 +178,7 @@ export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus 
           onPress={() => setOpen((o) => !o)}
           style={({ pressed }) => [
             styles.row,
-            (pressed || open) && { backgroundColor: theme.backgroundElement },
+            (pressed || open) && { backgroundColor: theme[openFill] },
           ]}>
           {row}
         </Pressable>
