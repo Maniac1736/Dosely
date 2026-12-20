@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { HealthInfo } from '@/components/health-info';
+import { MemberAvatar } from '@/components/member-avatar';
 import { MyMedicines } from '@/components/my-medicines';
 import { HeaderIconButton, Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -12,10 +13,8 @@ import { useFamilyData } from '@/data/family-data';
 import { courseEndDate, isoDateOf } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { useNow } from '@/hooks/use-now';
-import { useTheme } from '@/hooks/use-theme';
 
 export default function ProfileScreen() {
-  const theme = useTheme();
   const member = useCurrentUser();
   const { family } = useSession();
   const { medicines } = useFamilyData();
@@ -34,16 +33,15 @@ export default function ProfileScreen() {
       title="Profile"
       titleNode={
         <View style={styles.identity} accessible accessibilityRole="header">
-          <View style={[styles.avatar, { backgroundColor: theme.avatarMe }]}>
-            <ThemedText type="title" themeColor="onAvatarMe">
-              {member.name.charAt(0).toUpperCase() || '?'}
-            </ThemedText>
-          </View>
+          <MemberAvatar
+            uid={member.uid}
+            initial={member.name.charAt(0).toUpperCase() || '?'}
+            isMe
+            size={72}
+          />
           <View style={styles.flex}>
-            <ThemedText type="hero" themeColor="headerAccent">
-              {member.name || 'No name yet'}
-            </ThemedText>
-            {family ? <ThemedText themeColor="onHeaderMuted">{family.name}</ThemedText> : null}
+            <ThemedText type="title">{member.name || 'No name yet'}</ThemedText>
+            {family ? <ThemedText themeColor="textSecondary">{family.name}</ThemedText> : null}
           </View>
         </View>
       }
@@ -74,13 +72,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
-  },
-  avatar: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   flex: {
     flex: 1,

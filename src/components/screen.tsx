@@ -150,7 +150,7 @@ export function HeaderIconButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.iconButton,
-        { backgroundColor: theme.surface },
+        { backgroundColor: theme.backgroundElement },
         pressed && styles.pressed,
       ]}>
       <Icon name={icon} size={24} color={theme.text} />
