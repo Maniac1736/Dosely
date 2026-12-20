@@ -17,7 +17,6 @@ import {
   validateMedicineDraft,
   withHowOften,
   type AmountUnit,
-  type CheckField,
   type CustomKind,
   type HowOften,
   type LengthKind,
@@ -108,11 +107,10 @@ export function MedicineBasicsFields({
   showProblem = false,
 }: StepFieldsProps & { showProblem?: boolean }) {
   const set = (fields: Partial<MedicineDraft>) => onChange(editDraft(draft, fields));
-  const flagged = (field: CheckField) => draft.check.includes(field);
 
   return (
     <>
-      <PleaseCheck active={flagged('name')}>
+      <PleaseCheck active={draft.check.includes('name')}>
         <TextField
           label="Medicine name"
           value={draft.name}
@@ -127,44 +125,40 @@ export function MedicineBasicsFields({
           The dose changes over the days: its amounts are in the dose steps.
         </ThemedText>
       ) : (
-        <PleaseCheck active={flagged('strength')}>
-          <View style={styles.amount}>
-            <TextField
-              label="Strength or amount"
-              hint={
-                draft.unit === 'other'
-                  ? 'Optional. Type it in words, e.g. 1 tablet or half a spoon'
-                  : 'Optional. mg for tablets, ml for syrups'
-              }
-              value={draft.amount}
-              onChangeText={(amount) => set({ amount })}
-              placeholder={
-                draft.unit === 'other' ? 'e.g. 1 tablet' : draft.unit === 'mg' ? 'e.g. 650' : 'e.g. 5'
-              }
-              keyboardType={draft.unit === 'other' ? 'default' : 'decimal-pad'}
-              maxLength={draft.unit === 'other' ? 40 : 8}
-            />
-            <ChoiceButtons
-              label="Unit"
-              options={UNIT_OPTIONS}
-              value={draft.unit}
-              onChange={(unit) => set({ unit })}
-            />
-          </View>
-        </PleaseCheck>
+        <View style={styles.amount}>
+          <TextField
+            label="Strength or amount"
+            hint={
+              draft.unit === 'other'
+                ? 'Optional. Type it in words, e.g. 1 tablet or half a spoon'
+                : 'Optional. mg for tablets, ml for syrups'
+            }
+            value={draft.amount}
+            onChangeText={(amount) => set({ amount })}
+            placeholder={
+              draft.unit === 'other' ? 'e.g. 1 tablet' : draft.unit === 'mg' ? 'e.g. 650' : 'e.g. 5'
+            }
+            keyboardType={draft.unit === 'other' ? 'default' : 'decimal-pad'}
+            maxLength={draft.unit === 'other' ? 40 : 8}
+          />
+          <ChoiceButtons
+            label="Unit (optional)"
+            options={UNIT_OPTIONS}
+            value={draft.unit}
+            onChange={(unit) => set({ unit })}
+          />
+        </View>
       )}
-      <PleaseCheck active={flagged('food')}>
-        <ChoiceButtons
-          label="Food"
-          options={FOOD_OPTIONS}
-          value={draft.withFood}
-          onChange={(withFood) => set({ withFood })}
-        />
-      </PleaseCheck>
+      <ChoiceButtons
+        label="Food (optional)"
+        options={FOOD_OPTIONS}
+        value={draft.withFood}
+        onChange={(withFood) => set({ withFood })}
+      />
       {showProblem ? (
         <TextField
           label="What is it for?"
-          hint="Medicines for the same problem are grouped together in History"
+          hint="Optional. Medicines for the same problem are grouped together in History"
           value={draft.problem}
           onChangeText={(problem) => set({ problem })}
           placeholder="e.g. Fever"
@@ -172,17 +166,15 @@ export function MedicineBasicsFields({
           maxLength={80}
         />
       ) : null}
-      <PleaseCheck active={flagged('notes')}>
-        <TextField
-          label="Notes"
-          hint="Optional"
-          value={draft.notes}
-          onChangeText={(notes) => set({ notes })}
-          placeholder="e.g. Stop if the rash comes back"
-          multiline
-          maxLength={1000}
-        />
-      </PleaseCheck>
+      <TextField
+        label="Notes"
+        hint="Optional"
+        value={draft.notes}
+        onChangeText={(notes) => set({ notes })}
+        placeholder="e.g. Stop if the rash comes back"
+        multiline
+        maxLength={1000}
+      />
     </>
   );
 }

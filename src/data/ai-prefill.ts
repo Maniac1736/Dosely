@@ -12,19 +12,13 @@ import {
   type MedicineDraft,
 } from './medicine-draft';
 import { isValidIsoDate } from './schedule';
-import type { WithFood } from './types';
-
-/** The prescription's own fields on step 2 that can need checking. */
-export type DetailsField = 'problem' | 'doctor' | 'date';
 
 /** A prescription photo's reading, turned into what the Add prescription steps edit. */
 export type Prefill = {
   problem: string;
   doctor: string;
-  /** YYYY-MM-DD, or empty if it could not be read. */
+  /** YYYY-MM-DD, or today if it could not be read. */
   date: string;
-  /** Step 2 fields to check: the ones the reader could not read. */
-  detailsCheck: DetailsField[];
   /** At least one; an empty one to type in when no medicine could be read. */
   drafts: MedicineDraft[];
   warnings: string[];
@@ -33,59 +27,45 @@ export type Prefill = {
 /** The longest text each field takes, as on the form and in the Firestore rules. */
 const MAX = { name: 80, strength: 40, notes: 1000, problem: 80, doctor: 80 };
 
-/**
- * Turns what the AI server read into the steps' fields. Nothing is guessed: anything it
- * could not read stays empty (or unchosen) and, with anything it was unsure of, gets a
- * "Please check" label. `today` is used as the start date when no date was read.
- */
+/** Only missing or uncertain required fields need an amber review label. */
 export function prefillFromReading(reading: PrescriptionReading, today: string): Prefill {
-  const date = reading.date && isValidIsoDate(reading.date) ? reading.date : '';
+  const date = reading.date && isValidIsoDate(reading.date) ? reading.date : today;
   const problem = (reading.problem ?? '').slice(0, MAX.problem);
   const doctor = (reading.doctor ?? '').slice(0, MAX.doctor);
-  const detailsCheck: DetailsField[] = [];
-  if (!problem) detailsCheck.push('problem');
-  if (!doctor) detailsCheck.push('doctor');
-  if (!date) detailsCheck.push('date');
-
   const warnings = [...reading.warnings];
-  const drafts = reading.medicines.map((m) => draftFromReading(m, date || today));
+  const drafts = reading.medicines.map((m) => draftFromReading(m, date));
   if (drafts.length === 0) {
     warnings.push("No medicines could be read from the photo. Please type them in.");
     // Nothing read, so nothing chosen for them either.
     drafts.push(
       newMedicineDraft({
-        startDate: date || today,
-        form: null,
+        startDate: date,
+        unit: null,
         withFood: null,
         how: null,
         countText: '',
-        check: ['name', 'strength', 'food', 'howOften', 'times', 'durationDays'],
+        check: ['name', 'howOften', 'times', 'durationDays'],
       })
     );
   }
-  return { problem, doctor, date, detailsCheck, drafts, warnings };
+  return { problem, doctor, date, drafts, warnings };
 }
 
 function draftFromReading(m: ReadMedicine, startDate: string): MedicineDraft {
   const check = new Set<CheckField>();
   const unsure = (field: string) => m.uncertain.includes(field);
-  const fields: CheckField[] = ['name', 'strength', 'food', 'notes', 'howOften', 'times', 'durationDays'];
-  for (const field of fields) if (unsure(field)) check.add(field);
-
-  // What it is.
-  const name = m.name.slice(0, MAX.name);
-  const strength = splitStrength((m.strength ?? '').slice(0, MAX.strength));
-  if (!strength.amount) check.add('strength');
+  const name = m.name.trim().slice(0, MAX.name);
+  if (!name || unsure('name')) check.add('name');
+  const strength = unsure('strength') || unsure('unit') ? '' : m.strength ?? '';
   const form = m.form === 'other' ? null : m.form;
-  const withFood: WithFood | null = m.food;
-  if (!withFood) check.add('food');
-  // The amount per dose ("1", "1/2") has no field of its own, so it goes in the notes as
-  // written, where the person can see and change it.
-  const notes = [m.amount ? `Amount per dose: ${m.amount}` : '', m.notes ?? '']
+  const withFood = unsure('food') ? null : m.food;
+  const notes = [
+    m.amount && !unsure('amount') ? `Amount per dose: ${m.amount}` : '',
+    unsure('notes') ? '' : m.notes,
+  ]
     .filter(Boolean)
     .join('\n')
     .slice(0, MAX.notes);
-  if (unsure('amount')) check.add('notes');
 
   // How often.
   const type = m.howOften.type;
@@ -115,25 +95,27 @@ function draftFromReading(m: ReadMedicine, startDate: string): MedicineDraft {
     weekdays = [...new Set(m.howOften.weekdays ?? [])].sort();
     if (weekdays.length === 0) check.add('howOften');
   }
-  if (!how) check.add('howOften');
+  if (!how || unsure('howOften')) check.add('howOften');
 
   const asNeeded = how === 'asNeeded';
   const readTimes = asNeeded ? [] : [...new Set(m.times ?? [])].sort();
   const times = readTimes.slice(0, MAX_TIMES);
-  if (!asNeeded && (times.length === 0 || readTimes.length > MAX_TIMES)) check.add('times');
+  if (!asNeeded && (!times.length || readTimes.length > MAX_TIMES || unsure('times'))) {
+    check.add('times');
+  }
 
   // How long.
   const days = m.durationDays;
-  if (days === null) check.add('durationDays');
+  if (days === null || unsure('durationDays')) check.add('durationDays');
   const length: MedicineDraft['length'] = asNeeded
     ? days === null
-      ? 'ongoing'
+      ? null
       : 'until'
     : 'count';
 
   return newMedicineDraft({
     name,
-    ...strength,
+    ...(strength ? splitStrength(strength.slice(0, MAX.strength)) : { unit: null }),
     form,
     withFood,
     notes,

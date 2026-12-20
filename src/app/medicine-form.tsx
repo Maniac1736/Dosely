@@ -71,7 +71,7 @@ const EDIT_TITLES: Record<EditStep, string> = { 1: 'The medicine', 2: 'How often
 
 /**
  * Edit a medicine in the same steps it was added with: 1. its part of "For what" (name,
- * amount, form, food, notes), 2. how often and 3. how long, with its summary and Save.
+ * amount, food, notes), 2. how often and 3. how long, with its summary and Save.
  * Next (or Save) stays at the bottom. Delete is on the first step.
  */
 function EditMedicineForm({ medicine }: { medicine: Medicine }) {
@@ -116,15 +116,6 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
   }, [step, saving]);
 
   const basicsDone = (confirmed: boolean) => {
-    const problem = checkBasics(draft);
-    if (problem) {
-      setError(problem);
-      return;
-    }
-    if (!medicine.prescriptionId && !draft.problem.trim()) {
-      setError('Please say what it is for, e.g. Fever.');
-      return;
-    }
     const matches = findHealthMatches(draft.name.trim(), me.allergies, me.flaggedMedicines);
     if (matches.length > 0 && !confirmed) {
       setError(null);
@@ -156,16 +147,11 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
       basicsDone(false);
       return;
     }
-    if (step === 2) {
-      const problem = checkHowOften(draft);
-      if (problem) setError(problem);
-      else goTo(3);
-      return;
-    }
-    const problem = checkHowLong(draft);
-    if (problem) setError(problem);
+    if (step === 2) goTo(3);
     else save();
   };
+
+  const missing = step === 1 ? checkBasics(draft) : step === 2 ? checkHowOften(draft) : checkHowLong(draft);
 
   return (
     <Screen
@@ -177,10 +163,12 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
         warnings ? null : (
           <>
             <FormError message={error} />
+            {missing ? <ThemedText type="small" themeColor="textSecondary">{missing}</ThemedText> : null}
             <Button
               label={step === 3 ? 'Save' : 'Next'}
               accessibilityLabel={step === 3 ? 'Save changes' : 'Next'}
               loading={saving}
+              disabled={!!missing}
               onPress={next}
             />
           </>

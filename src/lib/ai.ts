@@ -158,8 +158,9 @@ const HOW_OFTEN = ['daily', 'everyNDays', 'weekdays', 'asNeeded'] as const;
 
 function toMedicine(raw: unknown): ReadMedicine | null {
   const m = record(raw);
-  const name = text(m.name);
-  if (!name) return null;
+  // Keep a partial medicine even when the reader missed its name.
+  if (Object.keys(m).length === 0) return null;
+  const name = text(m.name) ?? '';
   const how = record(m.howOften);
   const weekdays = Array.isArray(how.weekdays)
     ? how.weekdays.map((d) => whole(d, 0, 6)).filter((d): d is number => d !== null)
@@ -190,10 +191,11 @@ function toMedicine(raw: unknown): ReadMedicine | null {
 function toReading(raw: unknown): PrescriptionReading | null {
   const r = record(raw);
   if (!Array.isArray(r.medicines)) return null;
+  const uncertain = Array.isArray(r.uncertain) ? r.uncertain : [];
   const date = text(r.date);
   return {
-    problem: text(r.problem),
-    doctor: text(r.doctor),
+    problem: uncertain.includes('problem') ? null : text(r.problem),
+    doctor: uncertain.includes('doctor') ? null : text(r.doctor),
     date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
     medicines: r.medicines.map(toMedicine).filter((m): m is ReadMedicine => m !== null),
     warnings: Array.isArray(r.warnings)

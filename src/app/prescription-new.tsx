@@ -17,7 +17,6 @@ import {
 } from '@/components/medicine-steps';
 import { PhotoChoiceButtons, PreparingPhoto } from '@/components/photo-choice-buttons';
 import { PillIcon } from '@/components/pill-icon';
-import { PleaseCheck } from '@/components/please-check';
 import { PrescriptionPhotos } from '@/components/prescription-photos';
 import {
   ReadFailed,
@@ -30,7 +29,7 @@ import { StepDots } from '@/components/step-dots';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
-import { prefillFromReading, type DetailsField, type Prefill } from '@/data/ai-prefill';
+import { prefillFromReading, type Prefill } from '@/data/ai-prefill';
 import { useCurrentUser } from '@/data/current-user';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
@@ -59,6 +58,19 @@ import { ReadPrescriptionError, readPrescription } from '@/lib/ai';
  */
 type Stage = { step: 1 } | { step: 2 } | { step: 3 | 4; index: number };
 
+function stepIssue(stage: Stage, drafts: MedicineDraft[]): string | null {
+  if (stage.step === 1) return null;
+  if (stage.step === 2) {
+    for (const [i, draft] of drafts.entries()) {
+      const issue = checkBasics(draft);
+      if (issue) return drafts.length > 1 ? `Medicine ${i + 1}: ${issue}` : issue;
+    }
+    return null;
+  }
+  const draft = drafts[stage.index];
+  return stage.step === 3 ? checkHowOften(draft) : checkHowLong(draft);
+}
+
 const STEP_TITLES = { 1: 'Photo', 2: 'For what', 3: 'How often', 4: 'How long' } as const;
 
 function close() {
@@ -73,7 +85,7 @@ function close() {
  * summary and Save. Next (or Save) stays at the bottom of the screen.
  *
  * With a photo, step 1 offers "Read my prescription": the Dosely AI server reads it and
- * steps 2 to 4 come pre-filled, with anything it could not read left empty and marked
+ * steps 2 to 4 come pre-filled, with missing or uncertain required fields marked
  * "Please check". Each medicine read that way must then be ticked as checked against the
  * prescription before Save. Any failure, or "I'll type it myself", leads to typing it in.
  */
@@ -93,8 +105,6 @@ export default function NewPrescriptionScreen() {
   const readAbort = useRef<AbortController | null>(null);
   // Set once the medicines were read from the photo; null when typed in.
   const [fromPhoto, setFromPhoto] = useState<{ warnings: string[] } | null>(null);
-  // Step 2 fields the reader could not read, until changed.
-  const [detailsCheck, setDetailsCheck] = useState<DetailsField[]>([]);
   // Keys of the medicines ticked as checked against the prescription.
   const [confirmed, setConfirmed] = useState<string[]>([]);
 
@@ -114,10 +124,6 @@ export default function NewPrescriptionScreen() {
     setDrafts(drafts.map((d) => (d.key === next.key ? next : d)));
     // A medicine changed after it was ticked needs checking again.
     setConfirmed((keys) => keys.filter((k) => k !== next.key));
-  };
-  const editDetail = (field: DetailsField, set: (value: string) => void) => (value: string) => {
-    set(value);
-    setDetailsCheck((fields) => fields.filter((f) => f !== field));
   };
   const allConfirmed = !fromPhoto || drafts.every((d) => confirmed.includes(d.key));
 
@@ -174,7 +180,6 @@ export default function NewPrescriptionScreen() {
     setDoctor(prefill.doctor);
     setDate(prefill.date);
     setDetailsDate(null);
-    setDetailsCheck(prefill.detailsCheck);
     setDraftsState(prefill.drafts);
     setConfirmed([]);
     setFromPhoto({ warnings: prefill.warnings });
@@ -220,22 +225,11 @@ export default function NewPrescriptionScreen() {
 
   /** Step 2 → 3: what it is for, the date, each medicine, then the allergy check. */
   const detailsDone = (confirmed: boolean) => {
-    if (!problem.trim()) {
-      setError('Please say what it is for, e.g. Fever.');
+    if (!isValidIsoDate(date)) {
+      setError('Choose a prescription date.');
       return;
     }
-    const day = date.trim();
-    if (!isValidIsoDate(day)) {
-      setError('Please enter the date as year-month-day, like 2026-12-18.');
-      return;
-    }
-    for (const [i, draft] of drafts.entries()) {
-      const problemText = checkBasics(draft);
-      if (problemText) {
-        setError(drafts.length > 1 ? `Medicine ${i + 1}: ${problemText}` : problemText);
-        return;
-      }
-    }
+    const day = date;
     setError(null);
     const found = drafts
       .map((d) => ({
@@ -284,7 +278,8 @@ export default function NewPrescriptionScreen() {
     try {
       await createPrescription(
         {
-          problem: problem.trim(),
+          // Firestore requires a nonempty title. Use History's generic label.
+          problem: problem.trim() || 'Prescription',
           doctor: doctor.trim(),
           date: date.trim(),
           source: fromPhoto ? 'ai' : 'manual',
@@ -300,6 +295,7 @@ export default function NewPrescriptionScreen() {
   };
 
   const next = () => {
+    if (missing) return;
     if (stage.step === 1) {
       goTo({ step: 2 });
       return;
@@ -308,16 +304,8 @@ export default function NewPrescriptionScreen() {
       detailsDone(false);
       return;
     }
-    const draft = drafts[stage.index];
     if (stage.step === 3) {
-      const problemText = checkHowOften(draft);
-      if (problemText) setError(problemText);
-      else goTo({ step: 4, index: stage.index });
-      return;
-    }
-    const problemText = checkHowLong(draft);
-    if (problemText) {
-      setError(problemText);
+      goTo({ step: 4, index: stage.index });
       return;
     }
     if (stage.index < drafts.length - 1) goTo({ step: 3, index: stage.index + 1 });
@@ -346,6 +334,8 @@ export default function NewPrescriptionScreen() {
         : draftTitle(current, 1)
       : null;
 
+  const missing = stepIssue(stage, drafts) ??
+    (isLast && !allConfirmed ? 'Check each medicine against your prescription and tick it.' : null);
   const footer = warnings ? null : (
     <>
       <FormError message={error} />
@@ -374,15 +364,15 @@ export default function NewPrescriptionScreen() {
         />
       ) : (
         <>
-          {isLast && !allConfirmed ? (
+          {missing ? (
             <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
-              Tick each medicine above once you’ve checked it, to save.
+              {missing}
             </ThemedText>
           ) : null}
           <Button
             label={isLast ? 'Save' : 'Next'}
             loading={saving}
-            disabled={picker.preparing || (isLast && !allConfirmed)}
+            disabled={picker.preparing || !!missing}
             accessibilityLabel={
               isLast
                 ? drafts.length > 1
@@ -495,39 +485,34 @@ export default function NewPrescriptionScreen() {
       {stage.step === 2 ? (
         <>
           {fromPhoto ? <ReadWarnings warnings={fromPhoto.warnings} /> : null}
-          <PleaseCheck active={detailsCheck.includes('problem')}>
-            <TextField
-              label="What is it for?"
-              value={problem}
-              onChangeText={editDetail('problem', setProblem)}
-              placeholder="e.g. Fever"
-              autoCapitalize="sentences"
-              maxLength={80}
-            />
-          </PleaseCheck>
+          <TextField
+            label="What is it for?"
+            hint="Optional"
+            value={problem}
+            onChangeText={setProblem}
+            placeholder="e.g. Fever"
+            autoCapitalize="sentences"
+            maxLength={80}
+          />
           <LastTimeCard problem={problem} />
-          <PleaseCheck active={detailsCheck.includes('doctor')}>
-            <TextField
-              label="Doctor's name"
-              hint="Optional"
-              value={doctor}
-              onChangeText={editDetail('doctor', setDoctor)}
-              placeholder="e.g. Dr. Mehta"
-              autoCapitalize="words"
-              maxLength={80}
-            />
-          </PleaseCheck>
-          <PleaseCheck active={detailsCheck.includes('date')}>
-            <TextField
-              label="Date"
-              hint={fromPhoto ? 'Year-month-day' : 'Year-month-day. Today is filled in.'}
-              value={date}
-              onChangeText={editDetail('date', setDate)}
-              placeholder="2026-12-18"
-              keyboardType="numbers-and-punctuation"
-              maxLength={10}
-            />
-          </PleaseCheck>
+          <TextField
+            label="Doctor's name"
+            hint="Optional"
+            value={doctor}
+            onChangeText={setDoctor}
+            placeholder="e.g. Dr. Mehta"
+            autoCapitalize="words"
+            maxLength={80}
+          />
+          <TextField
+            label="Date"
+            hint={fromPhoto ? 'Year-month-day' : 'Year-month-day. Today is filled in.'}
+            value={date}
+            onChangeText={setDate}
+            placeholder="2026-12-18"
+            keyboardType="numbers-and-punctuation"
+            maxLength={10}
+          />
 
           <ThemedText type="section" accessibilityRole="header" style={styles.sectionTitle}>
             Medicines on this prescription

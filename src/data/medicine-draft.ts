@@ -30,14 +30,7 @@ export type LengthKind = 'count' | 'ongoing' | 'until';
  * reader was not sure of it, or could not read it at all. It gets a "Please check" label
  * until the person changes it.
  */
-export type CheckField =
-  | 'name'
-  | 'strength'
-  | 'food'
-  | 'notes'
-  | 'howOften'
-  | 'times'
-  | 'durationDays';
+export type CheckField = 'name' | 'howOften' | 'times' | 'durationDays';
 
 /**
  * A medicine being typed in, in the order of the Add prescription steps: what it is (name,
@@ -55,7 +48,7 @@ export type MedicineDraft = {
   name: string;
   /** The number, e.g. "500" or "2.5". With unit "other", the whole text, e.g. "1 tablet". */
   amount: string;
-  unit: AmountUnit;
+  unit: AmountUnit | null;
   form: MedicineForm | null;
   withFood: WithFood | null;
   problem: string;
@@ -81,7 +74,7 @@ export type MedicineDraft = {
 
   // How long.
   startDate: string;
-  length: LengthKind;
+  length: LengthKind | null;
   countText: string;
   /** Weeks only for a custom schedule; every day is counted in days. */
   countUnit: 'days' | 'weeks';
@@ -115,7 +108,7 @@ export function newMedicineDraft(fields: Partial<Omit<MedicineDraft, 'key'>> = {
     amount: '',
     unit: 'mg',
     form: null,
-    withFood: 'after',
+    withFood: null,
     problem: '',
     notes: '',
     how: 'daily',
@@ -189,10 +182,6 @@ export function draftFromMedicine(medicine: Medicine): MedicineDraft {
 /** Which "Please check" label each draft field belongs to. */
 const CHECK_FIELD: Partial<Record<keyof MedicineDraft, CheckField>> = {
   name: 'name',
-  amount: 'strength',
-  unit: 'strength',
-  withFood: 'food',
-  notes: 'notes',
   how: 'howOften',
   custom: 'howOften',
   interval: 'howOften',
@@ -221,15 +210,14 @@ export function editDraft(draft: MedicineDraft, fields: Partial<MedicineDraft>):
 /** Moves a draft to another "How often", keeping "How long" sensible for it. */
 export function withHowOften(draft: MedicineDraft, how: HowOften): MedicineDraft {
   let { length, countUnit } = draft;
-  // Only when needed is ongoing unless an end date is given; the others have a length.
-  if (how === 'asNeeded' && length === 'count') length = 'ongoing';
-  if (how !== 'asNeeded' && length === 'until') length = 'count';
+  // A missing duration from a scan still needs an explicit choice for as-needed use.
+  if (how === 'asNeeded' && length === 'count') {
+    length = draft.check.includes('durationDays') || !draft.countText ? null : 'ongoing';
+  }
+  if (how !== 'asNeeded' && length !== 'ongoing') length = 'count';
   if (how === 'daily') countUnit = 'days';
-  const fields: Partial<MedicineDraft> = { how };
-  // Only what really changed counts as checked: "How long" stays flagged if it was.
-  if (length !== draft.length) fields.length = length;
-  if (countUnit !== draft.countUnit) fields.countUnit = countUnit;
-  return editDraft(draft, fields);
+  // Switching frequency does not confirm an uncertain course length.
+  return { ...editDraft(draft, { how }), length, countUnit };
 }
 
 /** Steps only apply to medicines with set doses, not "only when needed". */
@@ -276,7 +264,7 @@ export function draftSchedule(draft: MedicineDraft): Schedule | null {
 export function draftStrength(draft: MedicineDraft): string {
   const amount = draft.amount.trim();
   if (!amount) return '';
-  return draft.unit === 'other' ? amount : `${amount} ${draft.unit}`;
+  return !draft.unit || draft.unit === 'other' ? amount : `${amount} ${draft.unit}`;
 }
 
 /** Infer the icon only, never a dose or instruction. Specific names take priority over ml. */
@@ -305,10 +293,9 @@ export function checkBasics(draft: MedicineDraft): string | null {
   const name = draft.name.trim();
   if (!name) return 'Please enter the medicine name.';
   const amount = draft.amount.trim();
-  if (amount && draft.unit !== 'other' && !/^\d+([.,]\d+)?$/.test(amount)) {
+  if (amount && draft.unit && draft.unit !== 'other' && !/^\d+([.,]\d+)?$/.test(amount)) {
     return `Please enter how much ${name} as a number, like 500 or 2.5. Or choose Other to type it in words.`;
   }
-  if (!draft.withFood) return `Please choose when to take ${name}: before, after or with food, or any time.`;
   return null;
 }
 
@@ -325,7 +312,7 @@ export function checkHowOften(draft: MedicineDraft): string | null {
     }
   }
   if (draft.how !== 'asNeeded' && draft.timing === 'set' && draft.times.length === 0) {
-    return `Please add at least one time to take ${name}, or choose Any time of day.`;
+    return `Add a time or choose Any time of day.`;
   }
   if (usesSteps(draft)) {
     if (draft.steps.length === 0) {
@@ -358,6 +345,7 @@ export function draftDuration(draft: MedicineDraft): number | null | string {
     const steps = draftSteps(draft);
     return steps ? steps.reduce((sum, s) => sum + s.days, 0) : 'Please finish the dose steps first.';
   }
+  if (!draft.length) return 'Choose how long or select Ongoing.';
   if (draft.length === 'ongoing') return null;
   if (draft.length === 'until' && draft.how === 'asNeeded') {
     const until = draft.untilDate.trim();
@@ -373,7 +361,7 @@ export function draftDuration(draft: MedicineDraft): number | null | string {
   const count = Number(draft.countText.trim());
   const max = weeks ? Math.floor(MAX_DAYS / 7) : MAX_DAYS;
   if (!Number.isInteger(count) || count < 1 || count > max) {
-    return `Please enter how many ${weeks ? 'weeks' : 'days'} for ${name} as a whole number, like ${weeks ? 8 : 5}. Or choose Ongoing.`;
+    return `Enter 1–${max} ${weeks ? 'weeks' : 'days'} or choose Ongoing.`;
   }
   return weeks ? count * 7 : count;
 }
@@ -397,8 +385,7 @@ export function validateMedicineDraft(draft: MedicineDraft): MedicineInput | str
   if (problem) return problem;
   const schedule = draftSchedule(draft);
   const durationDays = draftDuration(draft);
-  const { withFood } = draft;
-  if (!schedule || typeof durationDays === 'string' || !withFood) {
+  if (!schedule || typeof durationDays === 'string') {
     return 'Please check the medicine again.';
   }
 
@@ -416,7 +403,7 @@ export function validateMedicineDraft(draft: MedicineDraft): MedicineInput | str
         ? anyTimeSlots(Math.min(3, Math.max(1, draft.anyCount)))
         : draft.times,
     anyTime,
-    withFood,
+    withFood: draft.withFood ?? 'any',
     startDate: draft.startDate.trim(),
     durationDays,
     schedule,
