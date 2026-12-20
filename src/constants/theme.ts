@@ -94,13 +94,13 @@ export const Colors = {
     warningText: '#9A4B00',
     warningSoft: '#FCEBD6',
     /** Missed: marks, dots and edges. */
-    danger: '#E5383B',
+    danger: '#D32F2F',
     /** Missed and errors, as text. */
     dangerText: '#B3261E',
     /** Missed, as a card tint. */
     dangerSoft: '#FFF5F5',
     /** Pending, next and skipped: marks and dots. */
-    neutral: '#8A8FA3',
+    neutral: '#6B7085',
     /** Skipped or no change, as a tint. */
     neutralSoft: '#F1F2F6',
     /** The symbol on a filled status mark. */
