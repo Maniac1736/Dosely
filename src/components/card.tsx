@@ -2,21 +2,22 @@ import type { PropsWithChildren } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
+import { SurfaceContext } from '@/hooks/use-surface';
 import { useShadows, useTheme } from '@/hooks/use-theme';
 
 /**
- * plain: white with a hairline. soft: soft marigold, for upcoming things. missed: soft red
- * with a red border. warning: saffron, for allergies and reactions. ink: the dark "needs
- * action" card, with a shadow.
+ * plain: a soft grey tile. soft: soft marigold, for highlights. missed: soft red.
+ * warning: saffron, for allergies and reactions. raised: the floating white card for the
+ * dose that needs you, the only card with a shadow. No card has an outline.
  */
-export type CardTone = 'plain' | 'soft' | 'missed' | 'warning' | 'ink';
+export type CardTone = 'plain' | 'soft' | 'missed' | 'warning' | 'raised';
 
-const TONES: Record<CardTone, { fill: ThemeColor; border: ThemeColor }> = {
-  plain: { fill: 'backgroundElement', border: 'border' },
-  soft: { fill: 'tintSoft', border: 'tintSoft' },
-  missed: { fill: 'dangerSoft', border: 'danger' },
-  warning: { fill: 'warningSoft', border: 'warning' },
-  ink: { fill: 'hero', border: 'hero' },
+const TONES: Record<CardTone, ThemeColor> = {
+  plain: 'backgroundElement',
+  soft: 'tintSoft',
+  missed: 'dangerSoft',
+  warning: 'warningSoft',
+  raised: 'surface',
 };
 
 type CardProps = PropsWithChildren<{
@@ -28,7 +29,10 @@ type CardProps = PropsWithChildren<{
   style?: StyleProp<ViewStyle>;
 }>;
 
-/** A rounded card (radius 20). Flat, except the ink card, which floats. */
+/**
+ * A rounded card (radius 24) on a soft fill. Controls inside it switch to a contrasting
+ * fill (see SurfaceContext); the raised card counts as the page.
+ */
 export function Card({
   tone = 'plain',
   onPress,
@@ -39,15 +43,16 @@ export function Card({
 }: CardProps) {
   const theme = useTheme();
   const shadows = useShadows();
-  const ui = TONES[tone];
+  const raised = tone === 'raised';
   const look = [
     styles.card,
-    { backgroundColor: theme[ui.fill], borderColor: theme[ui.border] },
-    tone === 'ink' && { borderRadius: Radius.box, boxShadow: shadows.object },
+    { backgroundColor: theme[TONES[tone]] },
+    raised && { borderRadius: Radius.box, boxShadow: shadows.object },
     style,
   ];
+  const inside = <SurfaceContext value={raised ? 'page' : 'tile'}>{children}</SurfaceContext>;
 
-  if (!onPress) return <View style={look}>{children}</View>;
+  if (!onPress) return <View style={look}>{inside}</View>;
   return (
     <Pressable
       accessibilityRole="button"
@@ -55,17 +60,16 @@ export function Card({
       accessibilityHint={accessibilityHint}
       onPress={onPress}
       style={({ pressed }) => [look, pressed && styles.pressed]}>
-      {children}
+      {inside}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    padding: Spacing.three,
+    padding: Spacing.three + 2,
     gap: Spacing.two,
     borderRadius: Radius.large,
-    borderWidth: 1.5,
   },
   pressed: {
     opacity: 0.8,

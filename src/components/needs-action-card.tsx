@@ -46,7 +46,7 @@ export function NeedsActionCard({ dose, kind, more, onChangeStatus }: NeedsActio
 
   return (
     <View accessibilityLiveRegion="polite">
-      <Card tone="ink" style={styles.card}>
+      <Card tone="raised" style={styles.card}>
         <View style={styles.top}>
           <StatusBadge status={kind} variant="pill" />
           <ThemedText type="smallBold" themeColor="onHeroMuted">
