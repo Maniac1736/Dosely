@@ -1,6 +1,6 @@
 import { toLocalIsoDate } from './format';
-import { anyTimeSlots, isValidIsoDate, weekdayOf } from './schedule';
-import type { DoseStep, Medicine, MedicineInput, Schedule, ScheduleType, WithFood } from './types';
+import { anyTimeSlots, isValidIsoDate } from './schedule';
+import type { DoseStep, Medicine, MedicineForm, MedicineInput, Schedule, ScheduleType, WithFood } from './types';
 
 /** How the amount is measured: mg for tablets, ml for syrups, drops, or typed in full. */
 export type AmountUnit = 'mg' | 'ml' | 'drops' | 'other';
@@ -26,6 +26,7 @@ export type MedicineDraft = {
   /** The number, e.g. "500" or "2.5". With unit "other", the whole text, e.g. "1 tablet". */
   amount: string;
   unit: AmountUnit;
+  form: MedicineForm;
 
   /** For how many days: a number of days, or ongoing (no end date). */
   length: 'days' | 'ongoing';
@@ -38,8 +39,6 @@ export type MedicineDraft = {
   intervalText: string;
   /** For "specific days of the week": 0 Sunday to 6 Saturday. */
   weekdays: number[];
-  /** For "once a week": the day, 0 Sunday to 6 Saturday. */
-  weeklyDay: number;
 
   /** "Does the dose change over the days?" With steps, the course is their total length. */
   stepsOn: boolean;
@@ -80,12 +79,12 @@ export function newMedicineDraft(fields: Partial<Omit<MedicineDraft, 'key'>> = {
     name: '',
     amount: '',
     unit: 'mg',
+    form: 'tablet',
     length: 'days',
     daysText: '5',
     how: 'daily',
     intervalText: '2',
     weekdays: [],
-    weeklyDay: isValidIsoDate(startDate) ? weekdayOf(startDate) : 0,
     stepsOn: false,
     steps: [newStepDraft(), newStepDraft()],
     timing: 'set',
@@ -116,13 +115,13 @@ export function draftFromMedicine(medicine: Medicine): MedicineDraft {
   return newMedicineDraft({
     name: medicine.name,
     ...splitStrength(stepsOn ? '' : medicine.strength),
+    form: medicine.form,
     length: medicine.durationDays === null ? 'ongoing' : 'days',
     daysText: medicine.durationDays ? String(medicine.durationDays) : '5',
     startDate: medicine.startDate,
     how: schedule.type,
     intervalText: String(schedule.type === 'everyNDays' ? schedule.interval : 2),
     weekdays: schedule.type === 'weekdays' ? schedule.weekdays : [],
-    weeklyDay: schedule.type === 'weekly' ? (schedule.weekdays[0] ?? 0) : weekdayOf(medicine.startDate),
     stepsOn,
     steps: stepsOn
       ? medicine.doseSteps.map((s) => newStepDraft({ daysText: String(s.days), amount: s.amount }))
@@ -173,8 +172,6 @@ export function draftSchedule(draft: MedicineDraft): Schedule | null {
     }
     case 'weekdays':
       return { type: 'weekdays', interval: 1, weekdays: [...new Set(draft.weekdays)].sort() };
-    case 'weekly':
-      return { type: 'weekly', interval: 1, weekdays: [draft.weeklyDay] };
   }
 }
 
@@ -242,6 +239,7 @@ export function validateMedicineDraft(draft: MedicineDraft): MedicineInput | str
   return {
     name,
     strength,
+    form: draft.form,
     times: asNeeded ? [] : anyTime ? anyTimeSlots(Math.min(3, Math.max(1, draft.anyCount))) : draft.times,
     anyTime,
     withFood: draft.withFood,

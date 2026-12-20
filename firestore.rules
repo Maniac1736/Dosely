@@ -1,10 +1,11 @@
 rules_version = '2';
 
 // Dosely Firestore security rules.
-// Version: 2026-12-20b (flexible schedules and changing doses: schedule, doseSteps, and
-// "only when needed" medicines with no times, logged whenever they are taken). If the
-// console does not show this line, it is running older rules, and saving such a medicine
-// fails with a permission error.
+// Version: 2026-12-20c (medicine form, e.g. tablet or liquid; "only when needed" doses
+// logged to the second, so several a day, even in the same minute; "weekly" still
+// accepted for medicines saved by older versions). If the console does not show this
+// line, it is running older rules, and saving a medicine with a form or tapping "Took one
+// now" twice in a minute fails with a permission error.
 // Paste this whole file into Firebase console → Firestore Database → Rules, then Publish.
 // Anything not matched below (including the old temporary "test" collection) is denied.
 
@@ -85,6 +86,11 @@ service cloud.firestore {
       return t is string && t.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$');
     }
 
+    // "HH:MM:SS": the moment an "only when needed" dose was taken.
+    function validSecondsTime(t) {
+      return t is string && t.matches('^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$');
+    }
+
     // 1 to 6 different times a day. Rules have no loops, so each slot is checked in turn.
     function validTimes(t) {
       return t is list && t.size() >= 1 && t.size() <= 6
@@ -108,7 +114,9 @@ service cloud.firestore {
     // { type, interval, weekdays, startDate, durationDays }.
     // - daily, asNeeded: interval 1, no weekdays
     // - everyNDays: every 2 to 30 days counting from the start date, no weekdays
-    // - weekdays: one or more days of the week; weekly: exactly one
+    // - weekdays: one or more days of the week (a weekly medicine has one)
+    // - weekly: exactly one day; only saved by older versions of the app, which may still
+    //   be in use, so it stays valid (the app now reads and saves it as weekdays)
     function validSchedule(d) {
       let s = d.schedule;
       let keys = ['type', 'interval', 'weekdays', 'startDate', 'durationDays'];
@@ -166,7 +174,8 @@ service cloud.firestore {
     function validMedicine(familyId, d) {
       let fields = ['ownerUid', 'name', 'strength', 'times', 'withFood', 'startDate',
                     'durationDays', 'problem', 'notes', 'createdAt'];
-      let optional = ['prescriptionId', 'everyDays', 'weekdays', 'anyTime', 'schedule', 'doseSteps'];
+      let optional = ['prescriptionId', 'everyDays', 'weekdays', 'anyTime', 'schedule', 'doseSteps',
+                      'form'];
       let prescriptionId = d.get('prescriptionId', '');
       let asNeeded = scheduleType(d) == 'asNeeded';
       return d.keys().hasAll(fields) && d.keys().hasOnly(fields.concat(optional))
@@ -186,6 +195,8 @@ service cloud.firestore {
             || getAfter(familyDocPath(familyId, 'prescriptions', prescriptionId)).data.ownerUid == request.auth.uid)
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 80
         && d.strength is string && d.strength.size() <= 40
+        && (!('form' in d)
+            || d.form in ['tablet', 'capsule', 'softgel', 'liquid', 'drops', 'inhaler', 'cream', 'injection'])
         && d.withFood in ['before', 'after', 'with', 'any']
         && validDate(d.startDate)
         && (d.durationDays == null
@@ -233,9 +244,10 @@ service cloud.firestore {
         && prescription.photoId == photoId;
     }
 
-    // A dose log is for one of the writer's OWN medicines, at one of its times (or at any
-    // time for an "only when needed" medicine: the moment "Took one now" was tapped), and
-    // its id is "{medicineId}_{date}_{time}" so there is only ever one log per dose.
+    // A dose log is for one of the writer's OWN medicines, at one of its times, and its id
+    // is "{medicineId}_{date}_{time}" so there is only ever one log per dose. For an "only
+    // when needed" medicine the time is the moment "Took one now" was tapped, at any time
+    // of day and as often as needed: "HH:MM:SS" (or "HH:MM" from older versions).
     // A skipped dose may say why (skipReason) and, for "other", a short note (skipNote).
     function validDoseLog(familyId, logId, d) {
       let fields = ['ownerUid', 'medicineId', 'date', 'time', 'status', 'confirmedAt'];
@@ -247,12 +259,13 @@ service cloud.firestore {
         && d.ownerUid == request.auth.uid
         && d.status in ['taken', 'skipped']
         && validDate(d.date)
-        && validTime(d.time)
+        && (validTime(d.time) || validSecondsTime(d.time))
         && d.medicineId is string
         && logId == d.medicineId + '_' + d.date + '_' + d.time
         && validCreatedAt(familyId, d.confirmedAt)
         && medicine.ownerUid == request.auth.uid
-        && (d.time in medicine.times || scheduleType(medicine) == 'asNeeded');
+        && ((validTime(d.time) && d.time in medicine.times)
+            || scheduleType(medicine) == 'asNeeded');
     }
 
     // users/{uid}: name, familyId, allergies, flaggedMedicines, graceMinutes

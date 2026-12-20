@@ -104,8 +104,8 @@ function medicineFields(
     schedule: {
       type: schedule.type,
       interval: schedule.type === 'everyNDays' ? schedule.interval : 1,
-      weekdays:
-        schedule.type === 'weekdays' || schedule.type === 'weekly' ? schedule.weekdays : [],
+      // A medicine read as "weekly" is saved as "weekdays" with its one day.
+      weekdays: schedule.type === 'weekdays' ? schedule.weekdays : [],
       startDate: rest.startDate,
       durationDays: rest.durationDays,
     },

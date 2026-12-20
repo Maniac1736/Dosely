@@ -40,11 +40,36 @@ export type Family = {
  * How often a medicine is taken:
  * - daily: every day
  * - everyNDays: every `interval` days, counting from the start date (2 = alternate days)
- * - weekdays: on the days in `weekdays` (0 Sunday to 6 Saturday)
- * - weekly: once a week, on the one day in `weekdays`
+ * - weekdays: on the days in `weekdays` (0 Sunday to 6 Saturday), one or more; a weekly
+ *   medicine is this with one day
  * - asNeeded: only when needed; no fixed times, never missed
+ *
+ * Medicines saved by an earlier version with type "weekly" are read as "weekdays" with
+ * their one day, and saved that way next time.
  */
-export type ScheduleType = 'daily' | 'everyNDays' | 'weekdays' | 'weekly' | 'asNeeded';
+export type ScheduleType = 'daily' | 'everyNDays' | 'weekdays' | 'asNeeded';
+
+/** What the medicine looks like, for its icon: tablet, capsule, softgel, liquid and so on. */
+export type MedicineForm =
+  | 'tablet'
+  | 'capsule'
+  | 'softgel'
+  | 'liquid'
+  | 'drops'
+  | 'inhaler'
+  | 'cream'
+  | 'injection';
+
+export const MEDICINE_FORMS: MedicineForm[] = [
+  'tablet',
+  'capsule',
+  'softgel',
+  'liquid',
+  'drops',
+  'inhaler',
+  'cream',
+  'injection',
+];
 
 /**
  * Stored on the medicine as `schedule`, together with a copy of its startDate and
@@ -54,7 +79,7 @@ export type Schedule = {
   type: ScheduleType;
   /** Days between doses for everyNDays (2 to 30); 1 otherwise. */
   interval: number;
-  /** Days of the week for weekdays (one or more) and weekly (exactly one); empty otherwise. */
+  /** Days of the week for weekdays (one or more); empty otherwise. */
   weekdays: number[];
 };
 
@@ -77,6 +102,8 @@ export type Medicine = {
    * first step's amount (so older versions of the app still show something sensible).
    */
   strength: string;
+  /** Tablet, capsule, liquid…: the icon it gets. Capsule for medicines saved before forms. */
+  form: MedicineForm;
   /**
    * 24-hour "HH:MM" times, earliest first, e.g. ["09:00", "21:00"]. For a medicine taken
    * any time of day, placeholder times at the end of the day (see ANY_TIME_SLOTS).
@@ -122,7 +149,10 @@ export type DoseLogEntry = {
   medicineId: string;
   /** ISO date, e.g. "2026-12-18". */
   date: string;
-  /** "HH:MM", one of the medicine's times. */
+  /**
+   * "HH:MM", one of the medicine's times. For "only when needed" medicines, the moment
+   * "Took one now" was tapped, to the second: "HH:MM:SS" (older logs have "HH:MM").
+   */
   time: string;
   status: 'taken' | 'skipped';
   /** Milliseconds since 1970 when the owner tapped the button. */

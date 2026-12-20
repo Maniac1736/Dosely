@@ -3,6 +3,7 @@ import { Timestamp, type DocumentSnapshot, type QueryDocumentSnapshot } from 'fi
 import { DEFAULT_GRACE_MINUTES, isGraceMinutes } from './dose-status';
 import { DATE_PATTERN, TIME_PATTERN } from './schedule';
 import { isSkipReason } from './skip-reasons';
+import { MEDICINE_FORMS } from './types';
 import type {
   DoseLogEntry,
   DoseStep,
@@ -72,7 +73,7 @@ function millis(value: unknown): number | null {
 // Server times not yet confirmed (just written on this phone) are read as an estimate.
 const ESTIMATE = { serverTimestamps: 'estimate' } as const;
 
-const SCHEDULE_TYPES: ScheduleType[] = ['daily', 'everyNDays', 'weekdays', 'weekly', 'asNeeded'];
+const SCHEDULE_TYPES: ScheduleType[] = ['daily', 'everyNDays', 'weekdays', 'asNeeded'];
 
 /** Whole numbers 0 to 6, without repeats, smallest first. */
 function weekdayList(value: unknown): number[] {
@@ -83,10 +84,17 @@ function weekdayList(value: unknown): number[] {
 /**
  * The medicine's schedule. Medicines saved before schedules existed count as daily; ones
  * saved by an early test version with top-level everyDays or weekdays are read from those.
+ * "weekly" (once a week, from an earlier version) is read as "weekdays" with its one day.
  */
 function toSchedule(data: Record<string, unknown>): Schedule {
   const raw = data.schedule as Record<string, unknown> | undefined;
   if (raw && typeof raw === 'object') {
+    if (raw.type === 'weekly') {
+      const day = weekdayList(raw.weekdays).slice(0, 1);
+      return day.length > 0
+        ? { type: 'weekdays', interval: 1, weekdays: day }
+        : { type: 'daily', interval: 1, weekdays: [] };
+    }
     const type = SCHEDULE_TYPES.find((t) => t === raw.type) ?? 'daily';
     const interval =
       typeof raw.interval === 'number' && Number.isInteger(raw.interval) && raw.interval >= 2
@@ -94,9 +102,7 @@ function toSchedule(data: Record<string, unknown>): Schedule {
         : 2;
     const weekdays = weekdayList(raw.weekdays);
     if (type === 'everyNDays') return { type, interval, weekdays: [] };
-    if ((type === 'weekdays' || type === 'weekly') && weekdays.length > 0) {
-      return { type, interval: 1, weekdays: type === 'weekly' ? weekdays.slice(0, 1) : weekdays };
-    }
+    if (type === 'weekdays' && weekdays.length > 0) return { type, interval: 1, weekdays };
     if (type === 'asNeeded') return { type, interval: 1, weekdays: [] };
     return { type: 'daily', interval: 1, weekdays: [] };
   }
@@ -140,6 +146,7 @@ export function toMedicine(snap: QueryDocumentSnapshot): Medicine | null {
     prescriptionId: str(data.prescriptionId),
     name,
     strength: str(data.strength),
+    form: MEDICINE_FORMS.find((f) => f === data.form) ?? 'capsule',
     times: schedule.type === 'asNeeded' ? [] : times,
     anyTime: data.anyTime === true && schedule.type !== 'asNeeded',
     withFood: WITH_FOOD.find((w) => w === data.withFood) ?? 'any',

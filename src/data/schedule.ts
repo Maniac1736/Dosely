@@ -3,6 +3,8 @@ import type { Dose, DoseLogEntry, DoseStep, Medicine, Schedule } from './types';
 
 /** "HH:MM" on a 24-hour clock. */
 export const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+/** A when-needed dose's moment, "HH:MM:SS". */
+export const SECONDS_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/;
 /** "YYYY-MM-DD". */
 export const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -84,7 +86,6 @@ export function isDueOn(medicine: DueFields, date: string): boolean {
     case 'everyNDays':
       return daysBetween(medicine.startDate, date) % Math.max(1, schedule.interval) === 0;
     case 'weekdays':
-    case 'weekly':
       return schedule.weekdays.includes(weekdayOf(date));
     case 'asNeeded':
       return false;
@@ -146,8 +147,6 @@ export function scheduleLabel(schedule: Schedule): string {
         ? `Every ${WEEKDAY_LONG[schedule.weekdays[0]]}`
         : `Every ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
     }
-    case 'weekly':
-      return `Every ${WEEKDAY_LONG[schedule.weekdays[0] ?? 0]}`;
     case 'asNeeded':
       return 'Only when needed';
   }
@@ -245,7 +244,8 @@ function toDose(medicine: Medicine, date: string, time: string, logs: LogIndex):
     medicine,
     date,
     time,
-    scheduledAt: `${date}T${time}:00`,
+    // "HH:MM" for set times, "HH:MM:SS" for the moment a when-needed dose was taken.
+    scheduledAt: `${date}T${time.length === 5 ? `${time}:00` : time}`,
     amount: amountOn(medicine, date) ?? medicine.strength,
     status: valid?.status ?? 'pending',
   };
@@ -295,12 +295,13 @@ export function loggedDoses(medicine: Medicine, logs: LogIndex, date?: string): 
 }
 
 /**
- * A dose of an "only when needed" medicine at this moment (today, this minute), for "Took
- * one now". Two taps in the same minute are the same dose.
+ * A dose of an "only when needed" medicine at this moment, to the second, for "Took one
+ * now": every tap is a dose of its own, however many there are in a day.
  */
 export function takenNowDose(medicine: Medicine, logs: LogIndex, now: number): Dose {
   const at = new Date(now);
-  return toDose(medicine, toLocalIsoDate(at), `${pad(at.getHours())}:${pad(at.getMinutes())}`, logs);
+  const time = `${pad(at.getHours())}:${pad(at.getMinutes())}:${pad(at.getSeconds())}`;
+  return toDose(medicine, toLocalIsoDate(at), time, logs);
 }
 
 /**

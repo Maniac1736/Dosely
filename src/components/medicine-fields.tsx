@@ -58,7 +58,6 @@ const HOW_OPTIONS: { value: ScheduleType; label: string }[] = [
   { value: 'daily', label: 'Every day' },
   { value: 'everyNDays', label: 'Every X days' },
   { value: 'weekdays', label: 'Specific days of the week' },
-  { value: 'weekly', label: 'Once a week' },
   { value: 'asNeeded', label: 'Only when needed' },
 ];
 
@@ -256,19 +255,6 @@ export function MedicineFields({ draft, onChange, showProblem = true }: Medicine
                 label={WEEKDAY_SHORT[day]}
                 selected={draft.weekdays.includes(day)}
                 onPress={() => toggleWeekday(day)}
-              />
-            ))}
-          </View>
-        ) : null}
-        {draft.how === 'weekly' ? (
-          <View style={styles.week} accessibilityRole="radiogroup" accessibilityLabel="Day of the week">
-            {WEEK.map((day) => (
-              <Chip
-                key={day}
-                label={WEEKDAY_SHORT[day]}
-                selected={draft.weeklyDay === day}
-                accessibilityRole="radio"
-                onPress={() => set({ weeklyDay: day })}
               />
             ))}
           </View>
