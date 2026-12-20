@@ -1,3 +1,4 @@
+import { isRunningInExpoGo } from 'expo';
 import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
@@ -13,6 +14,8 @@ import { notificationsSupported, setUpNotifications } from './notifications';
  * the app is open, the response listener in WaterProvider handles the same taps; each one
  * is only counted once.
  *
+ * Only local notifications: nothing here (or anywhere in Dosely) asks for a push token.
+ *
  * Also sets up the notification handler, channels and categories at start-up, so
  * reminders show even while the app is open.
  */
@@ -22,7 +25,10 @@ if (notificationsSupported) {
   setUpNotifications().catch((e) => console.warn('Could not set up notifications', e));
 }
 
-if (Platform.OS === 'android') {
+// Expo Go on Android has no background tasks (and its notification task module is tied to
+// push notifications, which Expo Go no longer has), so the task is only set up in a
+// development or store build.
+if (Platform.OS === 'android' && !isRunningInExpoGo()) {
   TaskManager.defineTask<Notifications.NotificationTaskPayload>(NOTIFICATION_TASK, async ({ data }) => {
     if (data && 'actionIdentifier' in data) {
       try {

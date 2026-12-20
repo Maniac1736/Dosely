@@ -14,7 +14,9 @@ import { db } from '@/lib/firebase';
 import {
   DRANK_ACTION,
   WATER_CATEGORY,
+  askForNotifications,
   dismissNotification,
+  notificationsSupported,
   replaceScheduled,
   type Reminder,
 } from '@/lib/notifications';
@@ -92,6 +94,43 @@ export async function scheduleWaterReminders(
     })
   );
   return replaceScheduled('water', reminders);
+}
+
+/**
+ * What happened when the reminders were set up after saving:
+ * - scheduled: allowed, and `count` reminders are waiting
+ * - unsupported: the web app, which has no local notifications
+ * - denied: the phone doesn't let Dosely show notifications
+ * - failed: something else went wrong; `message` says what
+ */
+export type ReminderSetup =
+  | { status: 'scheduled'; count: number }
+  | { status: 'unsupported' }
+  | { status: 'denied' }
+  | { status: 'failed'; message: string };
+
+/**
+ * After the settings are saved: asks for notification permission if needed, then
+ * schedules local reminders. Never throws, so it can never undo or block a save. Only
+ * local notifications; no push token is requested.
+ */
+export async function setUpWaterReminders(
+  settings: WaterSettings,
+  glassesByDay: Record<string, number>
+): Promise<ReminderSetup> {
+  if (!notificationsSupported) return { status: 'unsupported' };
+  try {
+    if (settings.enabled && !(await askForNotifications())) {
+      // Clear any left from before, so nothing stale fires if permission comes back.
+      await replaceScheduled('water', []);
+      return { status: 'denied' };
+    }
+    const count = await scheduleWaterReminders(settings, glassesByDay);
+    return { status: 'scheduled', count };
+  } catch (e) {
+    console.warn('Could not set up water reminders', e);
+    return { status: 'failed', message: e instanceof Error ? e.message : String(e) };
+  }
 }
 
 const HANDLED_KEY = 'dosely.water.handledActions';

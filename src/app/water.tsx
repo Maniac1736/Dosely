@@ -15,6 +15,7 @@ import { ThemedText } from '@/components/themed-text';
 import { useToast } from '@/components/toast';
 import { Spacing } from '@/constants/theme';
 import { dataErrorMessage } from '@/data/firebase-errors';
+import { setUpWaterReminders, type ReminderSetup } from '@/data/water-sync';
 import {
   INTERVAL_CHOICES,
   MAX_GOAL,
@@ -28,12 +29,13 @@ import {
   litres,
   toMinutes,
   waterPreview,
+  waterSummary,
   waterTimeLabel,
   type WaterSettings,
 } from '@/data/water';
 import { useWater } from '@/data/water-data';
 import { useTheme } from '@/hooks/use-theme';
-import { askForNotifications, notificationsAllowed, notificationsSupported } from '@/lib/notifications';
+import { notificationsAllowed, notificationsSupported } from '@/lib/notifications';
 
 /** From and To move in steps of this many minutes. */
 const TIME_STEP = 15;
@@ -45,9 +47,12 @@ function close() {
 
 /**
  * The optional water reminder: on or off, From and To (the window may run past midnight),
- * how often, and a daily goal in glasses, with a line saying what you'll get. Save turns
- * the reminders on (asking for notifications first); turning them off asks first and
- * takes effect straight away.
+ * how often, and a daily goal in glasses, with a line saying what you'll get.
+ *
+ * Save always writes the settings to Firestore first. Only then are the reminders set up
+ * (permission, then local notifications), and a problem there never undoes the save: on
+ * the web it just says reminders work in the phone app, and with notifications blocked it
+ * says how to turn them on. Turning reminders off asks first and takes effect straight away.
  */
 export default function WaterScreen() {
   const theme = useTheme();
@@ -60,6 +65,8 @@ export default function WaterScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [blocked, setBlocked] = useState(false);
+  // Set when the settings were saved but the reminders could not be set up.
+  const [reminderProblem, setReminderProblem] = useState<string | null>(null);
 
   // If reminders are on but the phone blocks Dosely's notifications, say so.
   useEffect(() => {
@@ -91,16 +98,22 @@ export default function WaterScreen() {
   const turnOff = async () => {
     setError(null);
     setSaving(true);
+    const off = { ...water.settings, enabled: false };
     try {
-      await water.saveSettings({ ...water.settings, enabled: false });
-      setDraft((d) => (d ? { ...d, enabled: false } : d));
-      setConfirmingOff(false);
-      toast('Water reminders off');
+      await water.saveSettings(off);
     } catch (e) {
-      setError(dataErrorMessage(e));
-    } finally {
+      setError(`Couldn't save your water settings. ${dataErrorMessage(e)}`);
       setSaving(false);
+      return;
     }
+    setDraft((d) => (d ? { ...d, enabled: false } : d));
+    setConfirmingOff(false);
+    setBlocked(false);
+    setReminderProblem(null);
+    setSaving(false);
+    toast('Water reminders off');
+    // Cancels the reminders; never throws.
+    void setUpWaterReminders(off, {});
   };
 
   const save = async () => {
@@ -110,21 +123,47 @@ export default function WaterScreen() {
       return;
     }
     setError(null);
+    setReminderProblem(null);
     setSaving(true);
+
+    // 1. Save to Firestore first: the settings are kept whatever happens next.
     try {
-      const allowed = settings.enabled ? await askForNotifications() : true;
       await water.saveSettings(settings);
-      setDraft(null);
-      if (!allowed && notificationsSupported) {
-        setBlocked(true);
-        setSaving(false);
-        return;
-      }
-      toast(settings.enabled ? 'Water reminder on' : 'Saved');
-      close();
     } catch (e) {
-      setError(dataErrorMessage(e));
+      setError(`Couldn't save your water settings. ${dataErrorMessage(e)}`);
       setSaving(false);
+      return;
+    }
+    setDraft(null);
+
+    if (!settings.enabled) {
+      setSaving(false);
+      toast('Water reminders off');
+      void setUpWaterReminders(settings, {});
+      close();
+      return;
+    }
+
+    // 2. Then the reminders, which never throw (see setUpWaterReminders).
+    const setup: ReminderSetup = await setUpWaterReminders(settings, { [water.day]: water.glasses });
+    setSaving(false);
+    const saved = `Water reminders on: ${waterSummary(settings)}`;
+    if (setup.status === 'scheduled') {
+      setBlocked(false);
+      toast(saved);
+      close();
+    } else if (setup.status === 'unsupported') {
+      toast(`${saved}. Reminders work in the phone app.`);
+      close();
+    } else if (setup.status === 'denied') {
+      // Saved; stay here so the note and Open settings can be seen.
+      setBlocked(true);
+      toast(saved);
+    } else {
+      setReminderProblem(
+        `Your settings are saved, but the reminders couldn't be set up: ${setup.message}`
+      );
+      toast(saved);
     }
   };
 
@@ -161,23 +200,26 @@ export default function WaterScreen() {
       </Card>
 
       {!notificationsSupported ? (
-        <ThemedText themeColor="textSecondary">
-          Reminders need the Dosely app on a phone. You can still count your glasses here.
-        </ThemedText>
+        <ThemedText themeColor="textSecondary">Reminders work in the phone app.</ThemedText>
       ) : null}
 
       {blocked ? (
         <Card tone="warning" style={styles.blocked}>
-          <ThemedText type="defaultBold">Notifications are off for Dosely</ThemedText>
-          <ThemedText>
-            Your settings are saved, but you won&apos;t get reminders until you allow
-            notifications in your phone&apos;s settings.
+          <ThemedText type="defaultBold">
+            Turn on notifications in phone settings to get reminders
           </ThemedText>
+          <ThemedText>Your water settings are saved.</ThemedText>
           <Button
             label="Open settings"
             variant="secondary"
             onPress={() => Linking.openSettings().catch(() => {})}
           />
+        </Card>
+      ) : null}
+
+      {reminderProblem ? (
+        <Card tone="warning" style={styles.blocked}>
+          <ThemedText>{reminderProblem}</ThemedText>
         </Card>
       ) : null}
 

@@ -110,6 +110,16 @@ export function intervalLabel(minutes: number): string {
   return minutes < 60 ? `${minutes} min` : `${Number((minutes / 60).toFixed(1))} h`;
 }
 
+/** "8 AM", "8:30 PM": for short summaries. */
+export function shortTimeLabel(time: string): string {
+  return waterTimeLabel(time).replace(':00 ', ' ');
+}
+
+/** "every hour, 8 AM–9 PM", e.g. for "Water reminders on: every hour, 8 AM–9 PM". */
+export function waterSummary(settings: WaterSettings): string {
+  return `${intervalPhrase(settings.intervalMin)}, ${shortTimeLabel(settings.from)}–${shortTimeLabel(settings.to)}`;
+}
+
 /** "You'll get 13 reminders a day, from 8:00 AM to 9:00 PM, every hour." */
 export function waterPreview(settings: WaterSettings): string {
   const count = slotMinutes(settings).length;
