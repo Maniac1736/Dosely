@@ -14,6 +14,7 @@ import { createContext, use, useEffect, useState, type PropsWithChildren } from 
 
 import { db } from '@/lib/firebase';
 
+import { useOneTimeCleanup } from './cleanup';
 import { dataErrorMessage } from './firebase-errors';
 import { toDoseLogEntry, toMedicine, toNickname, toPrescription } from './firestore-docs';
 import { MAX_OUTCOME_NOTE } from './outcomes';
@@ -125,6 +126,8 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
   const { status, user, family } = useSession();
   const uid = user?.uid ?? null;
   const familyId = status === 'ready' ? (family?.id ?? null) : null;
+  // Once per account and family: removes leftovers from older versions (see data/cleanup).
+  useOneTimeCleanup();
 
   const [medicinesSnap, setMedicinesSnap] = useState<Loaded<Medicine[]> | null>(null);
   const [logsSnap, setLogsSnap] = useState<Loaded<DoseLogEntry[]> | null>(null);
