@@ -1,3 +1,6 @@
+// First, so the notification task is defined before anything else (see the file).
+import '@/lib/notification-task';
+
 import {
   Nunito_600SemiBold,
   Nunito_700Bold,
@@ -16,6 +19,7 @@ import { SessionOverlay } from '@/components/session-overlay';
 import { ToastProvider } from '@/components/toast';
 import { Colors } from '@/constants/theme';
 import { FamilyDataProvider } from '@/data/family-data';
+import { WaterProvider } from '@/data/water-data';
 import { PreferencesProvider, usePreferences } from '@/data/preferences';
 import { SessionProvider, useSession } from '@/data/session';
 import { useResolvedScheme } from '@/hooks/use-theme';
@@ -70,10 +74,12 @@ function ThemedRoot() {
       <GestureHandlerRootView style={styles.root}>
         <SessionProvider>
           <FamilyDataProvider>
-            <ToastProvider>
-              <RootNavigator />
-              <SessionOverlay />
-            </ToastProvider>
+            <WaterProvider>
+              <ToastProvider>
+                <RootNavigator />
+                <SessionOverlay />
+              </ToastProvider>
+            </WaterProvider>
           </FamilyDataProvider>
         </SessionProvider>
       </GestureHandlerRootView>
@@ -105,6 +111,7 @@ function RootNavigator() {
         <Stack.Screen name="profile-edit" options={{ presentation: 'modal' }} />
         <Stack.Screen name="episode/[episodeId]" options={{ presentation: 'modal' }} />
         <Stack.Screen name="settings" />
+        <Stack.Screen name="water" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={loggedIn && !inFamily}>
         <Stack.Screen name="family-setup" />

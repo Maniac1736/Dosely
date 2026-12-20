@@ -1,0 +1,130 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type * as Notifications from 'expo-notifications';
+import {
+  doc,
+  getDoc,
+  increment,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore';
+
+import { auth } from '@/lib/firebase-auth';
+import { db } from '@/lib/firebase';
+import {
+  DRANK_ACTION,
+  WATER_CATEGORY,
+  dismissNotification,
+  replaceScheduled,
+  type Reminder,
+} from '@/lib/notifications';
+
+import {
+  DEFAULT_WATER,
+  upcomingReminders,
+  waterDay,
+  type WaterSettings,
+} from './water';
+
+/**
+ * Water data in Firestore and the water reminders, without React, so the "Drank a glass"
+ * button works from a notification while the app is closed. Private to the user:
+ * users/{uid}/water/settings and one users/{uid}/water/{YYYY-MM-DD} per day.
+ */
+
+/** At most this many water reminders are scheduled ahead (less if dose reminders need room). */
+const WATER_AHEAD = 36;
+
+export const waterSettingsRef = (uid: string) => doc(db, 'users', uid, 'water', 'settings');
+export const waterDayRef = (uid: string, day: string) => doc(db, 'users', uid, 'water', day);
+
+/** Reads saved settings, filling in defaults for anything missing. */
+export function toWaterSettings(data: Record<string, unknown> | undefined): WaterSettings {
+  if (!data) return DEFAULT_WATER;
+  const time = (v: unknown, fallback: string) =>
+    typeof v === 'string' && /^\d{2}:\d{2}$/.test(v) ? v : fallback;
+  const int = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isInteger(v) ? v : fallback);
+  return {
+    enabled: data.enabled === true,
+    from: time(data.from, DEFAULT_WATER.from),
+    to: time(data.to, DEFAULT_WATER.to),
+    intervalMin: int(data.intervalMin, DEFAULT_WATER.intervalMin),
+    goalGlasses: int(data.goalGlasses, DEFAULT_WATER.goalGlasses),
+  };
+}
+
+export async function saveWaterSettings(uid: string, settings: WaterSettings): Promise<void> {
+  await setDoc(waterSettingsRef(uid), { ...settings, updatedAt: serverTimestamp() });
+}
+
+export async function addGlass(uid: string, day: string): Promise<void> {
+  await setDoc(
+    waterDayRef(uid, day),
+    { glasses: increment(1), updatedAt: serverTimestamp() },
+    { merge: true }
+  );
+}
+
+/** Takes back the last glass of the day, never below 0. */
+export async function removeGlass(uid: string, day: string, current: number): Promise<void> {
+  if (current <= 0) return;
+  await updateDoc(waterDayRef(uid, day), { glasses: increment(-1), updatedAt: serverTimestamp() });
+}
+
+/**
+ * Replaces the water reminders with the ones still to come: each slot of the window, from
+ * now on, skipping the rest of a day once its goal is reached. None when it is off.
+ */
+export async function scheduleWaterReminders(
+  settings: WaterSettings,
+  glassesByDay: Record<string, number>,
+  now = new Date()
+): Promise<number> {
+  const reminders: Reminder[] = upcomingReminders(settings, now, glassesByDay, WATER_AHEAD).map(
+    ({ at, day }) => ({
+      id: `${day}-${String(at.getHours()).padStart(2, '0')}${String(at.getMinutes()).padStart(2, '0')}`,
+      at,
+      title: 'Time for a glass of water',
+      body: `Goal: ${settings.goalGlasses} ${settings.goalGlasses === 1 ? 'glass' : 'glasses'} today.`,
+      // So "Drank a glass" knows which day it counts for, even with the app closed.
+      data: { from: settings.from, to: settings.to },
+      categoryIdentifier: WATER_CATEGORY,
+    })
+  );
+  return replaceScheduled('water', reminders);
+}
+
+const HANDLED_KEY = 'dosely.water.handledActions';
+
+/** Remembers handled notifications, so a tap seen twice (listener and task) counts once. */
+async function firstTime(identifier: string): Promise<boolean> {
+  const saved = JSON.parse((await AsyncStorage.getItem(HANDLED_KEY)) ?? '[]') as string[];
+  if (saved.includes(identifier)) return false;
+  await AsyncStorage.setItem(HANDLED_KEY, JSON.stringify([...saved, identifier].slice(-40)));
+  return true;
+}
+
+/**
+ * Handles a tap on a water reminder's "Drank a glass": adds a glass to the day it counts
+ * for and reschedules (the rest of the day goes once the goal is reached). Anything else
+ * (another kind, or a tap on the reminder itself) is ignored. Works with the app closed.
+ */
+export async function handleWaterResponse(response: Notifications.NotificationResponse): Promise<void> {
+  if (response.actionIdentifier !== DRANK_ACTION) return;
+  const { request } = response.notification;
+  const data = (request.content.data ?? {}) as Record<string, unknown>;
+  if (data.kind !== 'water') return;
+  dismissNotification(request.identifier);
+  if (!(await firstTime(request.identifier))) return;
+
+  // With the app closed, the saved login is still being read.
+  await auth.authStateReady();
+  const uid = auth.currentUser?.uid;
+  if (!uid) return;
+
+  const settings = toWaterSettings((await getDoc(waterSettingsRef(uid))).data());
+  const day = waterDay(settings, new Date());
+  await addGlass(uid, day);
+  const glasses = (await getDoc(waterDayRef(uid, day))).data()?.glasses;
+  await scheduleWaterReminders(settings, { [day]: typeof glasses === 'number' ? glasses : 1 });
+}

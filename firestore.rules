@@ -1,12 +1,13 @@
 rules_version = '2';
 
 // Dosely Firestore security rules.
-// Version: 2026-12-20d (stoppedAt on medicines for "Stop taking"; medicine form, e.g.
+// Version: 2026-12-20e (private water reminder under users/{uid}/water; stoppedAt on
+// medicines for "Stop taking"; medicine form, e.g.
 // tablet or liquid; "only when needed" doses logged to the second, so several a day, even
 // in the same minute; "weekly" still accepted for medicines saved by older versions). If
-// the console does not show this line, it is running older rules, and "Stop taking", saving
-// a medicine with a form or tapping "Took one now" twice in a minute fails with a
-// permission error.
+// the console does not show this line, it is running older rules, and the water reminder,
+// "Stop taking", saving a medicine with a form or tapping "Took one now" twice in a minute
+// fail with a permission error.
 // Paste this whole file into Firebase console → Firestore Database → Rules, then Publish.
 // Anything not matched below (including the old temporary "test" collection) is denied.
 
@@ -271,6 +272,25 @@ service cloud.firestore {
             || scheduleType(medicine) == 'asNeeded');
     }
 
+    // A window of the day (it may run past midnight, so To can be before From), reminders
+    // every 15 minutes to 6 hours, and a goal of 1 to 20 glasses.
+    function validWaterSettings(d) {
+      let fields = ['enabled', 'from', 'to', 'intervalMin', 'goalGlasses', 'updatedAt'];
+      return d.keys().hasAll(fields) && d.keys().hasOnly(fields)
+        && d.enabled is bool
+        && validTime(d.from) && validTime(d.to) && d.from != d.to
+        && d.intervalMin is int && d.intervalMin >= 15 && d.intervalMin <= 360
+        && d.goalGlasses is int && d.goalGlasses >= 1 && d.goalGlasses <= 20
+        && d.updatedAt == request.time;
+    }
+
+    // Glasses drunk that day, never below 0.
+    function validWaterDay(d) {
+      return d.keys().hasAll(['glasses', 'updatedAt']) && d.keys().hasOnly(['glasses', 'updatedAt'])
+        && d.glasses is int && d.glasses >= 0 && d.glasses <= 100
+        && d.updatedAt == request.time;
+    }
+
     // users/{uid}: name, familyId, allergies, flaggedMedicines, graceMinutes
     match /users/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || inMyFamily());
@@ -287,6 +307,16 @@ service cloud.firestore {
           && request.resource.data.nickname is string
           && request.resource.data.nickname.size() >= 1
           && request.resource.data.nickname.size() <= 40;
+      }
+
+      // users/{uid}/water/settings: enabled, from, to, intervalMin, goalGlasses, updatedAt.
+      // users/{uid}/water/{YYYY-MM-DD}: glasses, updatedAt.
+      // The water reminder. Private: only the owner reads or writes, never the family.
+      match /water/{docId} {
+        allow read, delete: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && ((docId == 'settings' && validWaterSettings(request.resource.data))
+              || (docId != 'settings' && validDate(docId) && validWaterDay(request.resource.data)));
       }
 
       // users/{uid}/heldPrescriptions, heldPrescriptionPhotos, heldMedicines, heldDoseLogs:
