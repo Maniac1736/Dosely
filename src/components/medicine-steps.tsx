@@ -26,7 +26,7 @@ import {
 } from '@/data/medicine-draft';
 import { medicineSummary } from '@/data/medicine-summary';
 import { WEEKDAY_SHORT, parseTimeInput } from '@/data/schedule';
-import { MEDICINE_FORMS, type WithFood } from '@/data/types';
+import type { WithFood } from '@/data/types';
 import { SurfaceContext, useControlFill, useSurface } from '@/hooks/use-surface';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -36,7 +36,6 @@ import { ConfirmDialog } from './confirm-dialog';
 import { Chip } from './chip';
 import { FormError } from './form-error';
 import { Icon, type IconName } from './icon';
-import { FORM_LABEL, PillIcon } from './pill-icon';
 import { CheckedAgainstPrescription, PleaseCheck } from './please-check';
 import { RemovableChip } from './removable-chip';
 import { RepeatPreview } from './repeat-preview';
@@ -100,7 +99,7 @@ type StepFieldsProps = {
 };
 
 /**
- * Step 2, for one medicine: its name, how much, its form (tablet, capsule, liquid…),
+ * Step 2, for one medicine: its name, how much,
  * food and notes. "What is it for" only when there is no prescription to say it.
  */
 export function MedicineBasicsFields({
@@ -154,9 +153,6 @@ export function MedicineBasicsFields({
           </View>
         </PleaseCheck>
       )}
-      <PleaseCheck active={flagged('form')}>
-        <FormPicker value={draft.form} onChange={(form) => set({ form })} />
-      </PleaseCheck>
       <PleaseCheck active={flagged('food')}>
         <ChoiceButtons
           label="Food"
@@ -188,60 +184,6 @@ export function MedicineBasicsFields({
         />
       </PleaseCheck>
     </>
-  );
-}
-
-/** Tablet, capsule, softgel, liquid…: a tile with its picture for each. */
-function FormPicker({
-  value,
-  onChange,
-}: {
-  value: MedicineDraft['form'];
-  onChange: (form: MedicineDraft['form']) => void;
-}) {
-  const theme = useTheme();
-  const fill = theme[useControlFill('backgroundElement')];
-
-  return (
-    <View style={styles.field}>
-      <ThemedText type="defaultBold">Form</ThemedText>
-      <View style={styles.forms} accessibilityRole="radiogroup" accessibilityLabel="Form">
-        {MEDICINE_FORMS.map((form) => {
-          const selected = form === value;
-          return (
-            <Pressable
-              key={form}
-              accessibilityRole="radio"
-              accessibilityLabel={FORM_LABEL[form]}
-              accessibilityState={{ selected }}
-              onPress={() => onChange(form)}
-              style={({ pressed }) => [
-                styles.formTile,
-                {
-                  backgroundColor: selected ? theme.tintSoft : fill,
-                  borderColor: selected ? theme.primary : 'transparent',
-                },
-                pressed && styles.dim,
-              ]}>
-              <PillIcon
-                form={form}
-                size={30}
-                color={theme.primary}
-                light={theme.surface}
-                outline={theme.text}
-              />
-              <ThemedText
-                type={selected ? 'smallBold' : 'small'}
-                themeColor={selected ? 'onTintSoft' : 'text'}
-                numberOfLines={1}
-                adjustsFontSizeToFit>
-                {FORM_LABEL[form]}
-              </ThemedText>
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
   );
 }
 
@@ -941,21 +883,6 @@ const styles = StyleSheet.create({
   },
   amount: {
     gap: Spacing.twoHalf,
-  },
-  forms: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-  },
-  formTile: {
-    width: 76,
-    minHeight: 76,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.one,
-    padding: Spacing.one,
-    borderRadius: Radius.medium,
-    borderWidth: 2,
   },
   bigChoice: {
     flexDirection: 'row',

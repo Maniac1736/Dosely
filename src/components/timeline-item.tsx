@@ -15,7 +15,7 @@ import { useFontScale, useTheme } from '@/hooks/use-theme';
 import { Button } from './button';
 import { ConfirmDialog } from './confirm-dialog';
 import { MedicineWarningBadge } from './health-warning';
-import { Capsule } from './illustrations';
+import { PillIcon } from './pill-icon';
 import { MedicineMoreButton, useMedicineActions } from './medicine-actions';
 import { SkipReasonChoices } from './skip-reason-choices';
 import { STATUS_UI, StatusBadge, type BadgeStatus } from './status-badge';
@@ -89,7 +89,7 @@ type TimelineItemProps = {
 };
 
 /**
- * One dose in the day's list: a capsule in a soft circle, the medicine with its time and
+ * One dose in the day's list: a medicine icon in a soft circle, the medicine with its time and
  * how to take it, and a status mark (✓ taken, ! missed, – anything else). Taken doses are
  * struck through. Tapping your own dose opens its actions: I took it / Skip, or Undo (after
  * asking), and "…" for Edit, Stop taking and Delete. A long press opens "…" straight away.
@@ -138,7 +138,8 @@ export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus 
           styles.circle,
           { width: circle, height: circle, backgroundColor: theme[ui.circle] },
         ]}>
-        <Capsule
+        <PillIcon
+          form={medicine.form}
           size={circle * 0.52}
           color={theme[ui.capsule]}
           light={theme.surface}

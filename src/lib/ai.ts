@@ -1,3 +1,4 @@
+import { MEDICINE_FORMS, type MedicineForm } from '@/data/types';
 import { auth } from '@/lib/firebase-auth';
 
 /**
@@ -11,7 +12,7 @@ export type ReadMedicine = {
   name: string;
   /** As written, e.g. "650 mg". */
   strength: string | null;
-  form: 'tablet' | 'capsule' | 'softgel' | 'liquid' | 'drops' | 'injection' | 'other' | null;
+  form: MedicineForm | 'other' | null;
   /** Amount per dose, e.g. "1", "1/2", "5 ml". */
   amount: string | null;
   food: 'before' | 'after' | 'with' | 'any' | null;
@@ -151,7 +152,7 @@ const whole = (v: unknown, min: number, max: number): number | null =>
 const record = (v: unknown): Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 
-const FORMS = ['tablet', 'capsule', 'softgel', 'liquid', 'drops', 'injection', 'other'] as const;
+const FORMS = [...MEDICINE_FORMS, 'other'] as const;
 const FOODS = ['before', 'after', 'with', 'any'] as const;
 const HOW_OFTEN = ['daily', 'everyNDays', 'weekdays', 'asNeeded'] as const;
 

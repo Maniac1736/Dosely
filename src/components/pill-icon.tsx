@@ -3,17 +3,6 @@ import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 
 import type { MedicineForm } from '@/data/types';
 
-export const FORM_LABEL: Record<MedicineForm, string> = {
-  tablet: 'Tablet',
-  capsule: 'Capsule',
-  softgel: 'Softgel',
-  liquid: 'Liquid',
-  drops: 'Drops',
-  inhaler: 'Inhaler',
-  cream: 'Cream',
-  injection: 'Injection',
-};
-
 type PillIconProps = {
   form: MedicineForm;
   size?: number;

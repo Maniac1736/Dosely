@@ -33,7 +33,6 @@ export type LengthKind = 'count' | 'ongoing' | 'until';
 export type CheckField =
   | 'name'
   | 'strength'
-  | 'form'
   | 'food'
   | 'notes'
   | 'howOften'
@@ -46,9 +45,7 @@ export type CheckField =
  * data, so it can also be filled in by code: reading the prescription photo fills it in
  * (see ai-prefill) and the person only checks it.
  *
- * Form, food and how often are always set when typed in by hand; one read from a photo
- * leaves them null when it could not read them, so nothing is guessed. Each must be chosen
- * before going on.
+ * A saved or scanned form takes priority over the icon inferred from the draft.
  */
 export type MedicineDraft = {
   /** Stable key for lists of drafts. */
@@ -117,7 +114,7 @@ export function newMedicineDraft(fields: Partial<Omit<MedicineDraft, 'key'>> = {
     name: '',
     amount: '',
     unit: 'mg',
-    form: 'tablet',
+    form: null,
     withFood: 'after',
     problem: '',
     notes: '',
@@ -194,7 +191,6 @@ const CHECK_FIELD: Partial<Record<keyof MedicineDraft, CheckField>> = {
   name: 'name',
   amount: 'strength',
   unit: 'strength',
-  form: 'form',
   withFood: 'food',
   notes: 'notes',
   how: 'howOften',
@@ -283,6 +279,20 @@ export function draftStrength(draft: MedicineDraft): string {
   return draft.unit === 'other' ? amount : `${amount} ${draft.unit}`;
 }
 
+/** Infer the icon only, never a dose or instruction. Specific names take priority over ml. */
+export function draftForm(draft: MedicineDraft): MedicineForm {
+  if (draft.form) return draft.form;
+  const text = [draft.name, draft.amount, draft.unit].join(' ');
+  if (/\b(inhalers?|rotacaps?)\b/i.test(text)) return 'inhaler';
+  if (/\b(inj|injections?)\b/i.test(text)) return 'injection';
+  if (/\b(cream|gel|ointment)\b/i.test(text)) return 'cream';
+  if (/\bdrops?\b/i.test(text)) return 'drops';
+  if (/\bsoftgels?\b/i.test(text)) return 'softgel';
+  if (/\b(cap|caps|capsules?)\b/i.test(text)) return 'capsule';
+  if (/\b(syrup|liquid|suspension)\b|(?:\b|\d)ml\b/i.test(text)) return 'liquid';
+  return 'tablet';
+}
+
 /** "Paracetamol 650 mg", or "Medicine 2" while it has no name. */
 export function draftTitle(draft: MedicineDraft, number: number): string {
   const name = draft.name.trim();
@@ -298,7 +308,6 @@ export function checkBasics(draft: MedicineDraft): string | null {
   if (amount && draft.unit !== 'other' && !/^\d+([.,]\d+)?$/.test(amount)) {
     return `Please enter how much ${name} as a number, like 500 or 2.5. Or choose Other to type it in words.`;
   }
-  if (!draft.form) return `Please choose the form of ${name}, like Tablet or Liquid.`;
   if (!draft.withFood) return `Please choose when to take ${name}: before, after or with food, or any time.`;
   return null;
 }
@@ -388,8 +397,8 @@ export function validateMedicineDraft(draft: MedicineDraft): MedicineInput | str
   if (problem) return problem;
   const schedule = draftSchedule(draft);
   const durationDays = draftDuration(draft);
-  const { form, withFood } = draft;
-  if (!schedule || typeof durationDays === 'string' || !form || !withFood) {
+  const { withFood } = draft;
+  if (!schedule || typeof durationDays === 'string' || !withFood) {
     return 'Please check the medicine again.';
   }
 
@@ -400,7 +409,7 @@ export function validateMedicineDraft(draft: MedicineDraft): MedicineInput | str
   return {
     name: draft.name.trim(),
     strength: doseSteps.length > 0 ? doseSteps[0].amount : draftStrength(draft),
-    form,
+    form: draftForm(draft),
     times: asNeeded
       ? []
       : anyTime

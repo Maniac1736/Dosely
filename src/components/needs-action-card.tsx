@@ -12,7 +12,8 @@ import { useFontScale, useResolvedScheme, useTheme } from '@/hooks/use-theme';
 import { Button } from './button';
 import { Card } from './card';
 import { MedicineWarningBadge } from './health-warning';
-import { Capsule, DoneMedallion, PeriodIcon } from './illustrations';
+import { DoneMedallion, PeriodIcon } from './illustrations';
+import { PillIcon } from './pill-icon';
 import { SkipReasonChoices } from './skip-reason-choices';
 import { StatusBadge } from './status-badge';
 import { TaperNote } from './taper-note';
@@ -32,7 +33,7 @@ type NeedsActionCardProps = {
 
 /**
  * The floating white card at the top of Today, shown only while a dose is missed or due
- * now: a capsule, "! Missed at 9:00 AM", the medicine and how to take it, then a big
+ * now: a medicine icon, "! Missed at 9:00 AM", the medicine and how to take it, then a big
  * "I took it" and "Skip". It is always the most urgent dose of the day, so it can be from
  * another part of the day than the tile chosen below; `from` then says which.
  */
@@ -67,7 +68,8 @@ export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: Need
                 backgroundColor: kind === 'missed' ? theme.dangerSoft : theme.tintSoft,
               },
             ]}>
-            <Capsule
+            <PillIcon
+              form={medicine.form}
               size={circle * 0.5}
               color={kind === 'missed' ? theme.danger : theme.primary}
               light={theme.surface}

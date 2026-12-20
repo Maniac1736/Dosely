@@ -12,7 +12,7 @@ import {
   type MedicineDraft,
 } from './medicine-draft';
 import { isValidIsoDate } from './schedule';
-import type { MedicineForm, WithFood } from './types';
+import type { WithFood } from './types';
 
 /** The prescription's own fields on step 2 that can need checking. */
 export type DetailsField = 'problem' | 'doctor' | 'date';
@@ -28,16 +28,6 @@ export type Prefill = {
   /** At least one; an empty one to type in when no medicine could be read. */
   drafts: MedicineDraft[];
   warnings: string[];
-};
-
-/** The forms the app knows. "other" is not one of them, so it is left for the person. */
-const FORMS: Record<string, MedicineForm> = {
-  tablet: 'tablet',
-  capsule: 'capsule',
-  softgel: 'softgel',
-  liquid: 'liquid',
-  drops: 'drops',
-  injection: 'injection',
 };
 
 /** The longest text each field takes, as on the form and in the Firestore rules. */
@@ -69,7 +59,7 @@ export function prefillFromReading(reading: PrescriptionReading, today: string):
         withFood: null,
         how: null,
         countText: '',
-        check: ['name', 'strength', 'form', 'food', 'howOften', 'times', 'durationDays'],
+        check: ['name', 'strength', 'food', 'howOften', 'times', 'durationDays'],
       })
     );
   }
@@ -79,15 +69,14 @@ export function prefillFromReading(reading: PrescriptionReading, today: string):
 function draftFromReading(m: ReadMedicine, startDate: string): MedicineDraft {
   const check = new Set<CheckField>();
   const unsure = (field: string) => m.uncertain.includes(field);
-  const fields: CheckField[] = ['name', 'strength', 'form', 'food', 'notes', 'howOften', 'times', 'durationDays'];
+  const fields: CheckField[] = ['name', 'strength', 'food', 'notes', 'howOften', 'times', 'durationDays'];
   for (const field of fields) if (unsure(field)) check.add(field);
 
   // What it is.
   const name = m.name.slice(0, MAX.name);
   const strength = splitStrength((m.strength ?? '').slice(0, MAX.strength));
   if (!strength.amount) check.add('strength');
-  const form: MedicineForm | null = (m.form && FORMS[m.form]) || null;
-  if (!form) check.add('form');
+  const form = m.form === 'other' ? null : m.form;
   const withFood: WithFood | null = m.food;
   if (!withFood) check.add('food');
   // The amount per dose ("1", "1/2") has no field of its own, so it goes in the notes as

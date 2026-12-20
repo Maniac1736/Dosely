@@ -16,6 +16,7 @@ import {
   MedicineCheck,
 } from '@/components/medicine-steps';
 import { PhotoChoiceButtons, PreparingPhoto } from '@/components/photo-choice-buttons';
+import { PillIcon } from '@/components/pill-icon';
 import { PleaseCheck } from '@/components/please-check';
 import { PrescriptionPhotos } from '@/components/prescription-photos';
 import {
@@ -39,6 +40,7 @@ import {
   checkBasics,
   checkHowLong,
   checkHowOften,
+  draftForm,
   draftTitle,
   newMedicineDraft,
   validateMedicineDraft,
@@ -66,7 +68,7 @@ function close() {
 
 /**
  * Add prescription, in four steps with a dot for each: 1. photo (optional); 2. what it is
- * for, the doctor and date, and the medicines on it (name, amount, form, food, notes);
+ * for, the doctor and date, and the medicines on it (name, amount, food, notes);
  * 3. how often and 4. how long, for each medicine in turn, ending with every medicine's
  * summary and Save. Next (or Save) stays at the bottom of the screen.
  *
@@ -636,6 +638,7 @@ function MedicineCard({
         />
       ) : null}
       <View style={styles.cardHeader}>
+        <PillIcon form={draftForm(draft)} color={theme.primary} light={theme.surface} outline={theme.text} />
         <ThemedText type="cardName" accessibilityRole="header" style={styles.flex}>
           {title}
         </ThemedText>

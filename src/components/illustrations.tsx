@@ -11,7 +11,7 @@ import { useResolvedScheme, useTheme } from '@/hooks/use-theme';
 /**
  * Small drawings made of plain shapes, coloured from the theme: the sky in the corner of
  * a header (sun or moon, by the time of day), the marigold sun, the all-done medallion,
- * the morning / afternoon / night icons and a capsule for medicine rows. All are
+ * the morning / afternoon / night icons. All are
  * decoration: screen readers skip them.
  */
 
@@ -320,54 +320,6 @@ export function PeriodIcon({
             fill={color}
           />
         )}
-      </Svg>
-    </View>
-  );
-}
-
-/** A tilted two-tone capsule: one half `color`, the other `light`, outlined in `outline`. */
-export function Capsule({
-  size = 22,
-  color,
-  light,
-  outline,
-}: {
-  size?: number;
-  color: string;
-  light: string;
-  outline: string;
-}) {
-  const w = size * 0.42;
-  const h = size;
-  const sw = Math.max(1.2, size * 0.07);
-
-  return (
-    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-      <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <G transform={`rotate(45 ${size / 2} ${size / 2})`}>
-          <Rect
-            x={(size - w) / 2}
-            y={sw / 2}
-            width={w}
-            height={h - sw}
-            rx={w / 2}
-            fill={light}
-          />
-          <Path
-            d={`M${(size - w) / 2} ${h / 2} V${sw / 2 + w / 2} A${w / 2} ${w / 2} 0 0 1 ${(size + w) / 2} ${sw / 2 + w / 2} V${h / 2}Z`}
-            fill={color}
-          />
-          <Rect
-            x={(size - w) / 2}
-            y={sw / 2}
-            width={w}
-            height={h - sw}
-            rx={w / 2}
-            fill="none"
-            stroke={outline}
-            strokeWidth={sw}
-          />
-        </G>
       </Svg>
     </View>
   );

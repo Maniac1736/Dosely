@@ -17,7 +17,7 @@ import { ConfirmDialog } from './confirm-dialog';
 import { FormError } from './form-error';
 import { MedicineWarningBadge } from './health-warning';
 import { Icon } from './icon';
-import { Capsule } from './illustrations';
+import { PillIcon } from './pill-icon';
 import { MedicineMoreButton, useMedicineActions } from './medicine-actions';
 import { ThemedText } from './themed-text';
 
@@ -163,7 +163,7 @@ export function WhenNeededRow({
     <View style={styles.wrap}>
       <View style={styles.row}>
         <View style={[styles.circle, { width: circle, height: circle, backgroundColor: theme.onTile }]}>
-          <Capsule size={circle * 0.52} color={theme.primary} light={theme.surface} outline={theme.text} />
+          <PillIcon form={medicine.form} size={circle * 0.52} color={theme.primary} light={theme.surface} outline={theme.text} />
         </View>
         <View style={styles.grow}>
           <Pressable
