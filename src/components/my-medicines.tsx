@@ -1,23 +1,26 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { formatDay, withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
 import { courseEndDate, medicineTimesLabel, repeatLabel } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import type { Medicine } from '@/data/types';
-import { useTheme } from '@/hooks/use-theme';
+import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { Card } from './card';
 import { MedicineWarningBadge } from './health-warning';
+import { Icon } from './icon';
+import { Capsule } from './illustrations';
 import { ThemedText } from './themed-text';
 
 const editMedicine = (id: string) => router.push({ pathname: '/medicine-form', params: { id } });
 
 /**
- * "Your medicines": the medicines you are taking now or will start soon, each with its
- * times. Tap one to edit or delete it. Nothing is shown when the list is empty.
+ * "Your medicines": the medicines you are taking now or will start soon, each on a soft
+ * tile with its times, repeat and course. Tap one to edit or delete it. Nothing is shown
+ * when the list is empty.
  */
 export function MyMedicines({ medicines, today }: { medicines: Medicine[]; today: string }) {
   if (medicines.length === 0) return null;
@@ -27,26 +30,19 @@ export function MyMedicines({ medicines, today }: { medicines: Medicine[]; today
       <ThemedText type="section" accessibilityRole="header">
         Your medicines
       </ThemedText>
-      <Card style={styles.list}>
-        {medicines.map((medicine, i) => (
-          <MedicineRow key={medicine.id} medicine={medicine} today={today} first={i === 0} />
+      <View style={styles.list}>
+        {medicines.map((medicine) => (
+          <MedicineRow key={medicine.id} medicine={medicine} today={today} />
         ))}
-      </Card>
+      </View>
     </View>
   );
 }
 
 /** One of my medicines, with its times. Tap to edit or delete it. */
-function MedicineRow({
-  medicine,
-  today,
-  first,
-}: {
-  medicine: Medicine;
-  today: string;
-  first: boolean;
-}) {
+function MedicineRow({ medicine, today }: { medicine: Medicine; today: string }) {
   const theme = useTheme();
+  const scale = useFontScale();
   const { members } = useSession();
   const warnings = medicineWarnings(medicine, members);
   const times = medicineTimesLabel(medicine);
@@ -66,18 +62,17 @@ function MedicineRow({
     .join('. ')
     .concat('.');
   const details = `${dose}. ${course}`;
+  const circle = 44 * Math.min(scale, 1.15);
 
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Card
+      onPress={() => editMedicine(medicine.id)}
       accessibilityLabel={`${medicine.name}. ${details}${warnings.length > 0 ? '. Warning: matches your allergies or flagged medicines' : ''}`}
       accessibilityHint="Opens it to edit or delete"
-      onPress={() => editMedicine(medicine.id)}
-      style={({ pressed }) => [
-        styles.row,
-        !first && { borderTopWidth: 1, borderTopColor: theme.border },
-        pressed && { backgroundColor: theme.backgroundSelected },
-      ]}>
+      style={styles.row}>
+      <View style={[styles.circle, { width: circle, height: circle, backgroundColor: theme.onTile }]}>
+        <Capsule size={circle * 0.52} color={theme.primary} light={theme.surface} outline={theme.text} />
+      </View>
       <View style={styles.rowText}>
         <ThemedText type="item">{medicine.name}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
@@ -93,10 +88,13 @@ function MedicineRow({
           </ThemedText>
         ) : null}
       </View>
-      <ThemedText type="smallBold" themeColor="tint">
-        Edit
-      </ThemedText>
-    </Pressable>
+      <View style={styles.edit}>
+        <ThemedText type="smallBold" themeColor="tint">
+          Edit
+        </ThemedText>
+        <Icon name="chevron" size={18} color={theme.tint} />
+      </View>
+    </Card>
   );
 }
 
@@ -106,19 +104,25 @@ const styles = StyleSheet.create({
     marginTop: Spacing.two,
   },
   list: {
-    padding: 0,
-    gap: 0,
-    overflow: 'hidden',
+    gap: Spacing.two,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.three,
-    padding: Spacing.three,
-    minHeight: 56,
+    gap: Spacing.twoHalf,
+    minHeight: 72,
+  },
+  circle: {
+    borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   rowText: {
     flex: 1,
     gap: Spacing.half,
+  },
+  edit: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 });
