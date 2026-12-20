@@ -16,13 +16,21 @@ type HealthWarningPanelProps = {
   saving: boolean;
   onGoBack: () => void;
   onSaveAnyway: () => void;
+  /** The go-on button, "Save anyway" unless the check comes before the last step. */
+  continueLabel?: string;
 };
 
 /**
  * Shown in place of the Save button when a medicine matches an allergy or a flagged
- * medicine. Nothing is saved until "Save anyway" is tapped.
+ * medicine. Nothing is saved (or the form does not go on) until "Save anyway" is tapped.
  */
-export function HealthWarningPanel({ warnings, saving, onGoBack, onSaveAnyway }: HealthWarningPanelProps) {
+export function HealthWarningPanel({
+  warnings,
+  saving,
+  onGoBack,
+  onSaveAnyway,
+  continueLabel = 'Save anyway',
+}: HealthWarningPanelProps) {
   const theme = useTheme();
 
   return (
@@ -44,7 +52,7 @@ export function HealthWarningPanel({ warnings, saving, onGoBack, onSaveAnyway }:
         ))}
         <ThemedText type="defaultBold">Check with your doctor before taking this.</ThemedText>
         <Button label="Go back" disabled={saving} onPress={onGoBack} />
-        <Button label="Save anyway" variant="secondary" loading={saving} onPress={onSaveAnyway} />
+        <Button label={continueLabel} variant="secondary" loading={saving} onPress={onSaveAnyway} />
       </Card>
     </View>
   );
