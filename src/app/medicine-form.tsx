@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormError } from '@/components/form-error';
 import { HealthWarningPanel, type MedicineWarning } from '@/components/health-warning';
+import { useMedicineActions } from '@/components/medicine-actions';
 import {
   HowLongFields,
   HowOftenFields,
@@ -17,6 +17,7 @@ import { StepDots } from '@/components/step-dots';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
+import { canStop } from '@/data/delete';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
 import { findHealthMatches } from '@/data/health-warnings';
@@ -28,7 +29,9 @@ import {
   draftTitle,
   validateMedicineDraft,
 } from '@/data/medicine-draft';
+import { isoDateOf } from '@/data/schedule';
 import type { Medicine } from '@/data/types';
+import { useNow } from '@/hooks/use-now';
 
 function close() {
   if (router.canGoBack()) router.back();
@@ -73,15 +76,16 @@ const EDIT_TITLES: Record<EditStep, string> = { 1: 'The medicine', 2: 'How often
  */
 function EditMedicineForm({ medicine }: { medicine: Medicine }) {
   const me = useCurrentUser();
-  const { saveMedicine, deleteMedicine } = useFamilyData();
+  const { saveMedicine } = useFamilyData();
   const [step, setStep] = useState<EditStep>(1);
   const [draft, setDraft] = useState(() => draftFromMedicine(medicine));
   const [error, setError] = useState<string | null>(null);
   // Set when the name matches an allergy or flagged medicine; going on needs a second tap.
   const [warnings, setWarnings] = useState<MedicineWarning[] | null>(null);
   const [saving, setSaving] = useState(false);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  // Stop taking and Delete ask in a sheet, then close the form.
+  const actions = useMedicineActions({ onDone: () => close(), showEdit: false });
+  const stoppable = canStop(medicine, isoDateOf(useNow()));
 
   const changeDraft = (next: typeof draft) => {
     setDraft(next);
@@ -163,20 +167,6 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
     else save();
   };
 
-  const remove = async () => {
-    setError(null);
-    setDeleting(true);
-    try {
-      await deleteMedicine(medicine.id);
-      close();
-    } catch (e) {
-      setError(dataErrorMessage(e));
-      setDeleting(false);
-    }
-  };
-
-  const busy = saving || deleting;
-
   return (
     <Screen
       title="Edit medicine"
@@ -184,14 +174,13 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
       header={<StepDots step={step} count={3} />}
       back={{ label: 'Back', onPress: back }}
       footer={
-        warnings || confirmingDelete ? null : (
+        warnings ? null : (
           <>
             <FormError message={error} />
             <Button
               label={step === 3 ? 'Save' : 'Next'}
               accessibilityLabel={step === 3 ? 'Save changes' : 'Next'}
               loading={saving}
-              disabled={deleting}
               onPress={next}
             />
           </>
@@ -215,29 +204,25 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
             />
           ) : null}
 
-          {confirmingDelete ? (
-            <ConfirmDialog
-              question={`Delete ${medicine.name} and its dose history?`}
-              detail="This cannot be undone."
-              confirmLabel="Yes, delete"
-              cancelLabel="Keep it"
-              tone="danger"
-              loading={deleting}
-              disabled={saving}
-              onConfirm={remove}
-              onCancel={() => setConfirmingDelete(false)}
-            />
-          ) : (
-            <View style={styles.danger}>
+          <View style={styles.danger}>
+            {stoppable ? (
               <Button
-                label="Delete medicine"
-                variant="danger"
-                disabled={busy}
-                onPress={() => setConfirmingDelete(true)}
+                label="Stop taking"
+                icon="stop"
+                variant="secondary"
+                disabled={saving}
+                onPress={() => actions.open(medicine, 'stop')}
               />
-            </View>
-          )}
-          {confirmingDelete ? <FormError message={error} /> : null}
+            ) : null}
+            <Button
+              label="Delete medicine"
+              icon="trash"
+              variant="danger"
+              disabled={saving}
+              onPress={() => actions.open(medicine, 'delete')}
+            />
+          </View>
+          {actions.sheet}
         </>
       ) : (
         <>
@@ -260,6 +245,7 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
 
 const styles = StyleSheet.create({
   danger: {
+    gap: Spacing.two,
     marginTop: Spacing.four,
   },
 });

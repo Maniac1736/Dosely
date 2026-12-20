@@ -9,7 +9,6 @@ import {
   setDoc,
   updateDoc,
   writeBatch,
-  type DocumentReference,
 } from 'firebase/firestore';
 import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
 
@@ -18,7 +17,7 @@ import { db } from '@/lib/firebase';
 import { dataErrorMessage } from './firebase-errors';
 import { toDoseLogEntry, toMedicine, toNickname, toPrescription } from './firestore-docs';
 import { MAX_OUTCOME_NOTE } from './outcomes';
-import { doseLogId, indexLogs, type LogIndex } from './schedule';
+import { courseEndDate, doseLogId, indexLogs, stoppedOn, type LogIndex } from './schedule';
 import { MAX_SKIP_NOTE, type SkipDetails } from './skip-reasons';
 import { useSession } from './session';
 import type {
@@ -47,7 +46,11 @@ type FamilyData = {
   prescriptions: Prescription[];
   /** The current user's private nicknames for other members, by their uid. */
   nicknames: Record<string, string>;
-  /** Changes one of the current user's medicines (its prescription stays the same). */
+  /**
+   * Changes one of the current user's medicines (its prescription stays the same). A
+   * stopped medicine whose course now goes past its stop day is no longer stopped.
+   * (Deleting and stopping are in data/delete.)
+   */
   saveMedicine: (input: MedicineInput, id: string) => Promise<void>;
   /** Saves a prescription, its photo (if any) and all its medicines in one go. Returns its id. */
   createPrescription: (
@@ -66,8 +69,6 @@ type FamilyData = {
     answer: { outcome: Outcome; note: string; reactionMedicine: string },
     flag: FlaggedMedicineNote | null
   ) => Promise<void>;
-  /** Deletes one of the current user's medicines and its dose logs. */
-  deleteMedicine: (id: string) => Promise<void>;
   /**
    * Taken / Skip writes a dose log (a skip can say why); back to pending (Undo) deletes it.
    * Owner only.
@@ -79,9 +80,6 @@ type FamilyData = {
 
 /** A live Firestore value, tagged with what it was loaded for so stale values are ignored. */
 type Loaded<T> = { key: string; value: T; error: string | null };
-
-/** Firestore allows up to 500 writes in one batch. */
-const BATCH_LIMIT = 450;
 
 const FamilyDataContext = createContext<FamilyData | null>(null);
 
@@ -204,8 +202,15 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
 
   const saveMedicine = async (input: MedicineInput, id: string) => {
     const { familyId } = requireFamily();
+    const existing = medicines.find((m) => m.id === id);
+    const stopDay = existing ? stoppedOn(existing) : null;
+    const end = courseEndDate(input);
+    const restarted = stopDay !== null && (end === null || end > stopDay);
     // ownerUid, prescriptionId and createdAt never change.
-    await updateDoc(doc(db, 'families', familyId, 'medicines', id), medicineFields(input, true));
+    await updateDoc(doc(db, 'families', familyId, 'medicines', id), {
+      ...medicineFields(input, true),
+      ...(restarted ? { stoppedAt: deleteField() } : {}),
+    });
   };
 
   const photoFields = (uid: string, prescriptionId: string, photo: PrescriptionPhoto) => ({
@@ -280,22 +285,6 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
     await batch.commit();
   };
 
-  const deleteMedicine = async (id: string) => {
-    const { uid, familyId } = requireFamily();
-    // The medicine first, so it disappears even if removing old logs fails part-way.
-    const refs: DocumentReference[] = [doc(db, 'families', familyId, 'medicines', id)];
-    for (const log of logs.values()) {
-      if (log.medicineId === id && log.ownerUid === uid) {
-        refs.push(doc(db, 'families', familyId, 'doseLogs', log.id));
-      }
-    }
-    for (let i = 0; i < refs.length; i += BATCH_LIMIT) {
-      const batch = writeBatch(db);
-      refs.slice(i, i + BATCH_LIMIT).forEach((ref) => batch.delete(ref));
-      await batch.commit();
-    }
-  };
-
   const setDoseStatus = async (dose: Dose, status: DoseStatus, skip?: SkipDetails | null) => {
     const { uid, familyId } = requireFamily();
     // The rules enforce this too; checking here gives a clear message.
@@ -357,7 +346,6 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
     createPrescription,
     addPrescriptionPhoto,
     saveOutcome,
-    deleteMedicine,
     setDoseStatus,
     setNickname,
   };

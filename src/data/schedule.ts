@@ -227,6 +227,38 @@ export function stepProgress(
   return { line, change };
 }
 
+/** The day "Stop taking" was tapped (local date), or null if it was never stopped. */
+export function stoppedOn(medicine: Pick<Medicine, 'stoppedAt'>): string | null {
+  return medicine.stoppedAt === null ? null : toLocalIsoDate(new Date(medicine.stoppedAt));
+}
+
+/** True once a stopped medicine's stop day has come. */
+export function isStopped(medicine: Pick<Medicine, 'stoppedAt'>, today: string): boolean {
+  const day = stoppedOn(medicine);
+  return day !== null && day <= today;
+}
+
+/**
+ * Still being taken (or not started yet): not stopped, and its course has not ended. A
+ * course ends on its last due day. What Today, Profile and Family count as current.
+ */
+export function isActive(medicine: Medicine, today: string): boolean {
+  if (isStopped(medicine, today)) return false;
+  const end = lastDueDate(medicine);
+  return end === null || end >= today;
+}
+
+/**
+ * A dose a stopped medicine no longer has: one still to take on or after its stop day
+ * (doses already taken or skipped that day stay in its history).
+ */
+function droppedByStop(medicine: Medicine, date: string, logs: LogIndex, time: string): boolean {
+  const day = stoppedOn(medicine);
+  if (day === null || date < day) return false;
+  const log = logs.get(doseLogId(medicine.id, date, time));
+  return !log || log.ownerUid !== medicine.ownerUid;
+}
+
 /** Logs looked up by dose id. */
 export type LogIndex = Map<string, DoseLogEntry>;
 
@@ -260,7 +292,11 @@ function toDose(medicine: Medicine, date: string, time: string, logs: LogIndex):
 export function dosesOn(medicines: Medicine[], logs: LogIndex, date: string): Dose[] {
   return medicines
     .filter((m) => isDueOn(m, date))
-    .flatMap((m) => m.times.map((time) => toDose(m, date, time, logs)))
+    .flatMap((m) =>
+      m.times
+        .filter((time) => !droppedByStop(m, date, logs, time))
+        .map((time) => toDose(m, date, time, logs))
+    )
     .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
 }
 
@@ -318,7 +354,9 @@ export function courseDoses(medicine: Medicine, logs: LogIndex, untilDate: strin
   const doses: Dose[] = [];
   for (let date = medicine.startDate; date <= last; date = addDays(date, 1)) {
     if (isDueOn(medicine, date)) {
-      for (const time of medicine.times) doses.push(toDose(medicine, date, time, logs));
+      for (const time of medicine.times) {
+        if (!droppedByStop(medicine, date, logs, time)) doses.push(toDose(medicine, date, time, logs));
+      }
     }
   }
   const ids = new Set(doses.map((d) => d.id));

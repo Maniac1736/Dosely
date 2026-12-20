@@ -158,6 +158,7 @@ export function toMedicine(snap: QueryDocumentSnapshot): Medicine | null {
     problem: str(data.problem).trim(),
     notes: str(data.notes),
     createdAt: millis(data.createdAt),
+    stoppedAt: millis(data.stoppedAt),
   };
 }
 

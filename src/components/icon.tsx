@@ -32,6 +32,11 @@ const ICONS = {
   back: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },
   up: { ios: 'chevron.up', android: 'keyboard_arrow_up', web: 'keyboard_arrow_up' },
   down: { ios: 'chevron.down', android: 'keyboard_arrow_down', web: 'keyboard_arrow_down' },
+  edit: { ios: 'pencil', android: 'edit', web: 'edit' },
+  more: { ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' },
+  trash: { ios: 'trash', android: 'delete', web: 'delete' },
+  stop: { ios: 'stop.circle', android: 'stop_circle', web: 'stop_circle' },
+  water: { ios: 'drop.fill', android: 'water_drop', web: 'water_drop' },
 } as const;
 
 export type IconName = keyof typeof ICONS;

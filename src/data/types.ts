@@ -134,10 +134,19 @@ export type Medicine = {
   notes: string;
   /** Milliseconds since 1970. Null only for a moment, before the server sets it. */
   createdAt: number | null;
+  /**
+   * When "Stop taking" was tapped, in ms; null if it was never stopped. A stopped course
+   * ends that day: it leaves Today (with that day's doses still to take) and stays in
+   * History as "Stopped".
+   */
+  stoppedAt: number | null;
 };
 
 /** The fields a user fills in on the medicine form. */
-export type MedicineInput = Omit<Medicine, 'id' | 'ownerUid' | 'createdAt' | 'prescriptionId'>;
+export type MedicineInput = Omit<
+  Medicine,
+  'id' | 'ownerUid' | 'createdAt' | 'prescriptionId' | 'stoppedAt'
+>;
 
 /**
  * Firestore families/{familyId}/doseLogs/{medicineId}_{date}_{time}. Written only when

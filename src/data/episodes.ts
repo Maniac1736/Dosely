@@ -1,5 +1,5 @@
 import { addDays, formatMonthYear } from './format';
-import { lastDueDate } from './schedule';
+import { isActive, isStopped, lastDueDate } from './schedule';
 import type { Medicine, Prescription } from './types';
 
 /**
@@ -28,7 +28,8 @@ export type Episode = {
   medicines: Medicine[];
 };
 
-export type EpisodeState = 'upcoming' | 'ongoing' | 'finished';
+/** stopped: nothing left to take, and at least one medicine was stopped early. */
+export type EpisodeState = 'upcoming' | 'ongoing' | 'finished' | 'stopped';
 
 const NO_PROBLEM = 'Other medicines';
 
@@ -123,6 +124,11 @@ export function groupIntoEpisodes(
 
 export function episodeState(episode: Episode, today: string): EpisodeState {
   if (today < episode.startDate) return 'upcoming';
+  const stopped = episode.medicines.some((m) => isStopped(m, today));
+  if (episode.medicines.length > 0) {
+    if (episode.medicines.some((m) => isActive(m, today))) return 'ongoing';
+    return stopped ? 'stopped' : 'finished';
+  }
   if (episode.endDate === null || episode.endDate >= today) return 'ongoing';
   return 'finished';
 }
