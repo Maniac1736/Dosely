@@ -156,6 +156,7 @@ export default function FamilySetupScreen() {
 
   return (
     <Screen
+      large
       title={firstName ? `Welcome, ${firstName}!` : 'Welcome!'}
       subtitle="Dosely works best with your family. Choose one:">
       {heldNote}

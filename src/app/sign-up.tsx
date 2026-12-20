@@ -36,7 +36,7 @@ export default function SignUpScreen() {
   };
 
   return (
-    <Screen title="Create an account" subtitle="It only takes a minute.">
+    <Screen large title="Create an account" subtitle="It only takes a minute.">
       <Card style={styles.form}>
         <TextField
           label="Your name"

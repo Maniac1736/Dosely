@@ -34,7 +34,7 @@ export default function SignInScreen() {
   };
 
   return (
-    <Screen title="Log in" subtitle="Welcome to Dosely, your family's medicine tracker.">
+    <Screen large title="Log in" subtitle="Welcome to Dosely, your family's medicine tracker.">
       <Card style={styles.form}>
         <TextField
           label="Email"
