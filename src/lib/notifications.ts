@@ -46,8 +46,30 @@ export type Reminder = {
 let setup: Promise<void> | null = null;
 
 /**
- * Shows reminders even while the app is open, and creates the channels and the water
- * category. Safe to call often: it only runs once.
+ * A short reason for a failed notification call. Native errors come with a long Java
+ * trace ("Call to function ... has been rejected. → Caused by: ..."); the first line is enough.
+ */
+export function shortReason(error: unknown): string {
+  const text = error instanceof Error ? error.message : String(error);
+  const first = text.split(/\n|→|Caused by/)[0].trim();
+  return first.length > 140 ? `${first.slice(0, 137)}…` : first;
+}
+
+/** Runs one setup step; a failure is logged and never stops the others or the reminders. */
+async function tryStep(what: string, step: () => Promise<unknown>): Promise<void> {
+  try {
+    await step();
+  } catch (e) {
+    console.warn(`Notifications: could not ${what}. ${shortReason(e)}`);
+  }
+}
+
+/**
+ * Shows reminders even while the app is open, and creates the Android channels and the
+ * water category. Safe to call often: it only runs once, and it never fails. If a channel
+ * can't be created (expo-notifications can throw a NullPointerException while reading a
+ * new channel back, e.g. in Expo Go), Android shows the reminders in Expo's default
+ * channel instead, so they still arrive.
  */
 export function setUpNotifications(): Promise<void> {
   if (!notificationsSupported) return Promise.resolve();
@@ -62,31 +84,33 @@ export function setUpNotifications(): Promise<void> {
     });
     setup = (async () => {
       if (Platform.OS === 'android') {
-        // Android 13+ only asks for permission once a channel exists.
-        await Notifications.setNotificationChannelAsync(CHANNELS.dose, {
-          name: 'Dose reminders',
-          importance: AndroidImportance.HIGH,
-          sound: 'default',
-        });
-        await Notifications.setNotificationChannelAsync(CHANNELS.water, {
-          name: 'Water reminders',
-          description: 'A gentle reminder to drink a glass of water',
-          importance: AndroidImportance.DEFAULT,
-          sound: 'default',
-        });
+        // No `sound` key: leaving it out gives the phone's default sound. ('default' is
+        // read as the name of a bundled sound file, which doesn't exist.)
+        await tryStep('create the dose reminder channel', () =>
+          Notifications.setNotificationChannelAsync(CHANNELS.dose, {
+            name: 'Dose reminders',
+            importance: AndroidImportance.HIGH,
+          })
+        );
+        await tryStep('create the water reminder channel', () =>
+          Notifications.setNotificationChannelAsync(CHANNELS.water, {
+            name: 'Water reminders',
+            description: 'A gentle reminder to drink a glass of water',
+            importance: AndroidImportance.DEFAULT,
+          })
+        );
       }
-      await Notifications.setNotificationCategoryAsync(WATER_CATEGORY, [
-        {
-          identifier: DRANK_ACTION,
-          buttonTitle: 'Drank a glass',
-          // Adds the glass without opening the app.
-          options: { opensAppToForeground: false },
-        },
-      ]);
-    })().catch((e) => {
-      setup = null;
-      throw e;
-    });
+      await tryStep('add the "Drank a glass" button', () =>
+        Notifications.setNotificationCategoryAsync(WATER_CATEGORY, [
+          {
+            identifier: DRANK_ACTION,
+            buttonTitle: 'Drank a glass',
+            // Adds the glass without opening the app.
+            options: { opensAppToForeground: false },
+          },
+        ])
+      );
+    })();
   }
   return setup;
 }

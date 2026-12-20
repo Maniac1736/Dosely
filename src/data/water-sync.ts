@@ -18,6 +18,7 @@ import {
   dismissNotification,
   notificationsSupported,
   replaceScheduled,
+  shortReason,
   type Reminder,
 } from '@/lib/notifications';
 
@@ -129,7 +130,7 @@ export async function setUpWaterReminders(
     return { status: 'scheduled', count };
   } catch (e) {
     console.warn('Could not set up water reminders', e);
-    return { status: 'failed', message: e instanceof Error ? e.message : String(e) };
+    return { status: 'failed', message: shortReason(e) };
   }
 }
 
