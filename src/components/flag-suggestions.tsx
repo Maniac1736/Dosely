@@ -64,7 +64,7 @@ function SuggestionCard({ medicine, count }: { medicine: Medicine; count: number
     <View
       style={[
         styles.card,
-        { backgroundColor: theme.warningSoft, borderColor: theme.warning },
+        { backgroundColor: theme.warningSoft },
       ]}>
       <View style={styles.titleRow}>
         <Icon name="warning" size={28} color={theme.warning} />
@@ -91,10 +91,8 @@ function SuggestionCard({ medicine, count }: { medicine: Medicine; count: number
 const styles = StyleSheet.create({
   card: {
     gap: Spacing.two,
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    borderWidth: 1,
-    borderLeftWidth: 6,
+    padding: Spacing.three + 2,
+    borderRadius: Radius.large,
   },
   titleRow: {
     flexDirection: 'row',

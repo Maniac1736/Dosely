@@ -15,7 +15,7 @@ export function FormError({ message }: { message: string | null }) {
     <View
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
-      style={[styles.box, { backgroundColor: theme.dangerSoft, borderColor: theme.danger }]}>
+      style={[styles.box, { backgroundColor: theme.dangerSoft }]}>
       <StatusBadge status="missed" variant="mark" size={22} label="Error" />
       <ThemedText type="defaultBold" themeColor="dangerText" style={styles.text}>
         {message}
@@ -30,8 +30,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: Spacing.twoHalf,
     padding: Spacing.three,
-    borderRadius: Radius.medium,
-    borderWidth: 1.5,
+    borderRadius: Radius.large,
   },
   text: {
     flex: 1,

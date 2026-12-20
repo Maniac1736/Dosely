@@ -42,7 +42,7 @@ export function LastTimeCard({ problem }: { problem: string }) {
       }
       style={({ pressed }) => [
         styles.card,
-        { backgroundColor: theme.tintSoft, borderColor: theme.primary },
+        { backgroundColor: theme.tintSoft },
         pressed && styles.pressed,
       ]}>
       <View style={styles.titleRow}>
@@ -73,9 +73,8 @@ export function LastTimeCard({ problem }: { problem: string }) {
 const styles = StyleSheet.create({
   card: {
     gap: Spacing.two,
-    padding: Spacing.three,
+    padding: Spacing.three + 2,
     borderRadius: Radius.large,
-    borderWidth: 1.5,
   },
   titleRow: {
     flexDirection: 'row',
