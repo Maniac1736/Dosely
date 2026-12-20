@@ -5,7 +5,10 @@ import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { ThemedText } from './themed-text';
 
-/** taken ✓, missed !, due now !, skipped –, pending (upcoming or nothing due) –. */
+/**
+ * taken ✓ green, missed ! red, and – grey for everything else (due now, skipped, pending).
+ * Due now is still pending, so it stays grey like the rest: only its words say "Due now".
+ */
 export type BadgeStatus = 'taken' | 'missed' | 'due' | 'skipped' | 'pending';
 
 export const STATUS_UI: Record<
@@ -23,7 +26,7 @@ export const STATUS_UI: Record<
 > = {
   taken: { color: 'success', onColor: 'onStatus', textColor: 'successText', symbol: '✓', label: 'Taken' },
   missed: { color: 'danger', onColor: 'onStatus', textColor: 'dangerText', symbol: '!', label: 'Missed' },
-  due: { color: 'primary', onColor: 'onPrimary', textColor: 'text', symbol: '!', label: 'Due now' },
+  due: { color: 'neutral', onColor: 'onStatus', textColor: 'text', symbol: '–', label: 'Due now' },
   skipped: { color: 'neutral', onColor: 'onStatus', textColor: 'textSecondary', symbol: '–', label: 'Skipped' },
   pending: { color: 'neutral', onColor: 'onStatus', textColor: 'textSecondary', symbol: '–', label: 'Pending' },
 };

@@ -36,8 +36,8 @@ const ROW_UI: Record<TimelineStatus, { dot: ThemeColor; hollow: boolean; card: C
   taken: { dot: 'success', hollow: false, card: 'plain', badge: 'taken' },
   skipped: { dot: 'neutral', hollow: false, card: 'plain', badge: 'skipped' },
   missed: { dot: 'danger', hollow: false, card: 'missed', badge: 'missed' },
-  due: { dot: 'primary', hollow: false, card: 'soft', badge: 'due' },
-  upcoming: { dot: 'primary', hollow: true, card: 'soft', badge: 'pending' },
+  due: { dot: 'neutral', hollow: false, card: 'soft', badge: 'due' },
+  upcoming: { dot: 'neutral', hollow: true, card: 'soft', badge: 'pending' },
 };
 
 type TimelineItemProps = {
@@ -55,7 +55,7 @@ type TimelineItemProps = {
 
 /**
  * One dose on the day's timeline: the time on the left, a dot on the line (green taken,
- * red missed, hollow marigold upcoming), and a card with the medicine and its status.
+ * red missed, grey due now, hollow grey upcoming), and a card with the medicine and its status.
  * Tapping your own dose opens its actions: I took it / Skip, or Undo.
  */
 export function TimelineItem({
