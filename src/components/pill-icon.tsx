@@ -1,3 +1,5 @@
+// Iconify gives these distinct SVG modules the same data.d.ts declaration.
+/* eslint-disable import/no-duplicates */
 import inhaler from '@iconify-icons/healthicons/asthma-inhaler';
 import drops from '@iconify-icons/healthicons/drop-medicine';
 import liquid from '@iconify-icons/healthicons/liquid-medicine';
@@ -5,6 +7,7 @@ import medicines from '@iconify-icons/healthicons/medicines';
 import tablets from '@iconify-icons/healthicons/pills-2';
 import injection from '@iconify-icons/healthicons/syringe';
 import cream from '@iconify-icons/healthicons/topical-medicine';
+/* eslint-enable import/no-duplicates */
 import { StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
