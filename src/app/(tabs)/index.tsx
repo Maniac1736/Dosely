@@ -3,13 +3,14 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { DayProgress } from '@/components/day-progress';
 import { DoseTimeline } from '@/components/dose-timeline';
 import { EmptyState } from '@/components/empty-state';
 import { FlagSuggestions } from '@/components/flag-suggestions';
 import { FormError } from '@/components/form-error';
-import { AllDoneCard, NeedsActionCard } from '@/components/needs-action-card';
+import { AllDone, NeedsActionCard } from '@/components/needs-action-card';
 import { OutcomeForm } from '@/components/outcome';
-import { ProgressRing } from '@/components/progress-ring';
+import { PeriodTiles } from '@/components/period-tiles';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { timelineStatus } from '@/components/timeline-item';
@@ -18,7 +19,7 @@ import { useCurrentUser } from '@/data/current-user';
 import { groupIntoEpisodes } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
-import { formatToday } from '@/data/format';
+import { formatToday, timeOfDay, toLocalIsoDateTime } from '@/data/format';
 import { askOutcomeOnToday } from '@/data/outcomes';
 import { courseEndDate, isoDateOf, memberDosesOn } from '@/data/schedule';
 import { useNow } from '@/hooks/use-now';
@@ -31,9 +32,10 @@ function greeting(now: number): string {
 }
 
 /**
- * The current user's own doses for today. The header answers "how am I doing?" with a
- * progress ring; a dark card overlapping it shows the most urgent dose while one is missed
- * or due; the rest of the day is a timeline. Your medicines list is on Profile.
+ * The current user's own doses for today. The header greets you and answers "how am I
+ * doing?" with a bar per dose; three tiles show the morning, afternoon and night; a
+ * floating card shows the most urgent dose while one is missed or due, or the all-done
+ * medallion once nothing is left; then the day's doses. Your medicines list is on Profile.
  */
 export default function TodayScreen() {
   const now = useNow();
@@ -65,12 +67,17 @@ export default function TodayScreen() {
   );
 
   const firstName = me.name.trim().split(/\s+/)[0];
-  const hello = firstName ? `${greeting(now)}, ${firstName}` : greeting(now);
+  // "Good morning," over your name, as big as it gets; just the greeting if there is no name.
+  const headerProps = {
+    title: firstName || greeting(now),
+    kicker: firstName ? `${greeting(now)},` : undefined,
+    large: true,
+  };
   const date = formatToday(new Date(now));
 
   if (error || !loaded) {
     return (
-      <Screen title={hello} kicker={date}>
+      <Screen {...headerProps} subtitle={date}>
         <ThemedText themeColor={error ? 'dangerText' : 'textSecondary'}>
           {error ?? 'Loading your medicines…'}
         </ThemedText>
@@ -80,7 +87,7 @@ export default function TodayScreen() {
 
   if (current.length === 0 && myDoses.length === 0) {
     return (
-      <Screen title={hello} kicker={date}>
+      <Screen {...headerProps} subtitle={date}>
         {outcomeCards}
         <EmptyState
           icon="pill"
@@ -104,7 +111,13 @@ export default function TodayScreen() {
   const allSettled = sorted.length > 0 && sorted.every((d) => d.status !== 'pending');
   const rest = urgent ? sorted.filter((d) => d.id !== urgent.id) : sorted;
 
-  const overlap = urgent ? (
+  // "All done for this morning": the part of the day it is now had doses, and none is left.
+  const period = timeOfDay(toLocalIsoDateTime(new Date(now)));
+  const inPeriod = sorted.filter((d) => !d.medicine.anyTime && timeOfDay(d.scheduledAt) === period);
+  const periodDone = inPeriod.length > 0 && inPeriod.every((d) => d.status !== 'pending');
+  const next = sorted.find((_, i) => statuses[i] === 'upcoming') ?? null;
+
+  const hero = urgent ? (
     <NeedsActionCard
       key={urgent.id}
       dose={urgent}
@@ -115,19 +128,32 @@ export default function TodayScreen() {
         setDoseStatus(urgent, status, skip).catch((e) => setActionError(dataErrorMessage(e)));
       }}
     />
-  ) : allSettled ? (
-    <AllDoneCard taken={taken} total={sorted.length} />
-  ) : undefined;
+  ) : allSettled || periodDone ? (
+    <AllDone
+      scope={allSettled ? 'today' : 'period'}
+      period={period}
+      taken={taken}
+      total={sorted.length}
+      next={allSettled ? null : next}
+    />
+  ) : null;
 
   return (
     <Screen
-      title={hello}
-      kicker={date}
-      headerRight={
-        sorted.length > 0 ? <ProgressRing value={taken} total={sorted.length} caption="taken" /> : null
-      }
-      >
-      {overlap}
+      {...headerProps}
+      header={
+        <View style={styles.progress}>
+          {sorted.length > 0 ? <DayProgress statuses={statuses} /> : null}
+          <ThemedText type="small" themeColor="textSecondary">
+            {date}
+          </ThemedText>
+        </View>
+      }>
+      {sorted.length > 0 ? (
+        <PeriodTiles doses={sorted} now={now} graceMinutes={me.graceMinutes} />
+      ) : null}
+
+      {hero}
       <FormError message={actionError} />
 
       {outcomeCards}
@@ -146,14 +172,15 @@ export default function TodayScreen() {
       ) : null}
 
       <Button label="Add prescription" icon="add" variant="secondary" onPress={addPrescription} />
-
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  progress: {
+    gap: Spacing.one,
+  },
   section: {
-    gap: Spacing.twoHalf,
     marginTop: Spacing.two,
   },
 });

@@ -44,6 +44,19 @@ export function lowerFirst(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
+/**
+ * When, then how: "8:00 AM, before food". An any-time medicine that also doesn't mind food
+ * says "Any time" once, not "Any time, any time".
+ */
+export function whenAndHow(when: string, medicine: Medicine): string {
+  const how = medicineDetail(medicine);
+  if (when.startsWith('Any time') && how.startsWith('Any time')) {
+    const rest = how.slice('Any time'.length);
+    return `${when}${rest}`;
+  }
+  return `${when}, ${lowerFirst(how)}`;
+}
+
 const ROW_UI: Record<TimelineStatus, { circle: ThemeColor; capsule: ThemeColor; badge: BadgeStatus }> = {
   taken: { circle: 'successSoft', capsule: 'success', badge: 'taken' },
   skipped: { circle: 'backgroundElement', capsule: 'textFaint', badge: 'skipped' },
@@ -86,7 +99,7 @@ export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus 
         : status === 'due'
           ? 'Due now'
           : null;
-  const detail = `${time}, ${lowerFirst(medicineDetail(medicine))}`;
+  const detail = whenAndHow(time, medicine);
   const warnings = medicineWarnings(medicine, members);
   const pending = dose.status === 'pending';
   const circle = 44 * Math.min(scale, 1.15);

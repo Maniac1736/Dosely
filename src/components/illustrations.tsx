@@ -160,7 +160,7 @@ export function Capsule({
   return (
     <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <G rotation={45} origin={`${size / 2}, ${size / 2}`}>
+        <G transform={`rotate(45 ${size / 2} ${size / 2})`}>
           <Rect
             x={(size - w) / 2}
             y={sw / 2}
