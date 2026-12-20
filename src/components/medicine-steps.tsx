@@ -10,12 +10,14 @@ import {
   draftEndDate,
   draftSchedule,
   draftStrength,
+  editDraft,
   newStepDraft,
   stepTotal,
   usesSteps,
   validateMedicineDraft,
   withHowOften,
   type AmountUnit,
+  type CheckField,
   type CustomKind,
   type HowOften,
   type LengthKind,
@@ -35,6 +37,7 @@ import { Chip } from './chip';
 import { FormError } from './form-error';
 import { Icon, type IconName } from './icon';
 import { FORM_LABEL, PillIcon } from './pill-icon';
+import { CheckedAgainstPrescription, PleaseCheck } from './please-check';
 import { RemovableChip } from './removable-chip';
 import { RepeatPreview } from './repeat-preview';
 import { TextField } from './text-field';
@@ -105,54 +108,63 @@ export function MedicineBasicsFields({
   onChange,
   showProblem = false,
 }: StepFieldsProps & { showProblem?: boolean }) {
-  const set = (fields: Partial<MedicineDraft>) => onChange({ ...draft, ...fields });
+  const set = (fields: Partial<MedicineDraft>) => onChange(editDraft(draft, fields));
+  const flagged = (field: CheckField) => draft.check.includes(field);
 
   return (
     <>
-      <TextField
-        label="Medicine name"
-        value={draft.name}
-        onChangeText={(name) => set({ name })}
-        placeholder="e.g. Paracetamol"
-        autoCapitalize="words"
-        maxLength={80}
-      />
+      <PleaseCheck active={flagged('name')}>
+        <TextField
+          label="Medicine name"
+          value={draft.name}
+          onChangeText={(name) => set({ name })}
+          placeholder="e.g. Paracetamol"
+          autoCapitalize="words"
+          maxLength={80}
+        />
+      </PleaseCheck>
       {usesSteps(draft) ? (
         <ThemedText type="small" themeColor="textSecondary">
           The dose changes over the days: its amounts are in the dose steps.
         </ThemedText>
       ) : (
-        <View style={styles.amount}>
-          <TextField
-            label="Strength or amount"
-            hint={
-              draft.unit === 'other'
-                ? 'Optional. Type it in words, e.g. 1 tablet or half a spoon'
-                : 'Optional. mg for tablets, ml for syrups'
-            }
-            value={draft.amount}
-            onChangeText={(amount) => set({ amount })}
-            placeholder={
-              draft.unit === 'other' ? 'e.g. 1 tablet' : draft.unit === 'mg' ? 'e.g. 650' : 'e.g. 5'
-            }
-            keyboardType={draft.unit === 'other' ? 'default' : 'decimal-pad'}
-            maxLength={draft.unit === 'other' ? 40 : 8}
-          />
-          <ChoiceButtons
-            label="Unit"
-            options={UNIT_OPTIONS}
-            value={draft.unit}
-            onChange={(unit) => set({ unit })}
-          />
-        </View>
+        <PleaseCheck active={flagged('strength')}>
+          <View style={styles.amount}>
+            <TextField
+              label="Strength or amount"
+              hint={
+                draft.unit === 'other'
+                  ? 'Optional. Type it in words, e.g. 1 tablet or half a spoon'
+                  : 'Optional. mg for tablets, ml for syrups'
+              }
+              value={draft.amount}
+              onChangeText={(amount) => set({ amount })}
+              placeholder={
+                draft.unit === 'other' ? 'e.g. 1 tablet' : draft.unit === 'mg' ? 'e.g. 650' : 'e.g. 5'
+              }
+              keyboardType={draft.unit === 'other' ? 'default' : 'decimal-pad'}
+              maxLength={draft.unit === 'other' ? 40 : 8}
+            />
+            <ChoiceButtons
+              label="Unit"
+              options={UNIT_OPTIONS}
+              value={draft.unit}
+              onChange={(unit) => set({ unit })}
+            />
+          </View>
+        </PleaseCheck>
       )}
-      <FormPicker value={draft.form} onChange={(form) => set({ form })} />
-      <ChoiceButtons
-        label="Food"
-        options={FOOD_OPTIONS}
-        value={draft.withFood}
-        onChange={(withFood) => set({ withFood })}
-      />
+      <PleaseCheck active={flagged('form')}>
+        <FormPicker value={draft.form} onChange={(form) => set({ form })} />
+      </PleaseCheck>
+      <PleaseCheck active={flagged('food')}>
+        <ChoiceButtons
+          label="Food"
+          options={FOOD_OPTIONS}
+          value={draft.withFood}
+          onChange={(withFood) => set({ withFood })}
+        />
+      </PleaseCheck>
       {showProblem ? (
         <TextField
           label="What is it for?"
@@ -164,15 +176,17 @@ export function MedicineBasicsFields({
           maxLength={80}
         />
       ) : null}
-      <TextField
-        label="Notes"
-        hint="Optional"
-        value={draft.notes}
-        onChangeText={(notes) => set({ notes })}
-        placeholder="e.g. Stop if the rash comes back"
-        multiline
-        maxLength={1000}
-      />
+      <PleaseCheck active={flagged('notes')}>
+        <TextField
+          label="Notes"
+          hint="Optional"
+          value={draft.notes}
+          onChangeText={(notes) => set({ notes })}
+          placeholder="e.g. Stop if the rash comes back"
+          multiline
+          maxLength={1000}
+        />
+      </PleaseCheck>
     </>
   );
 }
@@ -237,7 +251,7 @@ function FormPicker({
  * the days (steps, not when needed).
  */
 export function HowOftenFields({ draft, onChange }: StepFieldsProps) {
-  const set = (fields: Partial<MedicineDraft>) => onChange({ ...draft, ...fields });
+  const set = (fields: Partial<MedicineDraft>) => onChange(editDraft(draft, fields));
   const asNeeded = draft.how === 'asNeeded';
 
   const toggleWeekday = (day: number) =>
@@ -249,57 +263,59 @@ export function HowOftenFields({ draft, onChange }: StepFieldsProps) {
 
   return (
     <>
-      <View style={styles.field} accessibilityRole="radiogroup" accessibilityLabel="How often">
-        {HOW_OPTIONS.map((option) => (
-          <BigChoice
-            key={option.value}
-            icon={option.icon}
-            title={option.title}
-            detail={option.detail}
-            selected={draft.how === option.value}
-            onPress={() => onChange(withHowOften(draft, option.value))}
-          />
-        ))}
-      </View>
-
-      {draft.how === 'custom' ? (
-        <FieldGroup>
-          <ChoiceButtons
-            label="Which days?"
-            options={CUSTOM_OPTIONS}
-            value={draft.custom}
-            onChange={(custom) => set({ custom })}
-          />
-          {draft.custom === 'everyNDays' ? (
-            <NumberStepper
-              label="Every how many days?"
-              value={draft.interval}
-              min={2}
-              max={MAX_INTERVAL}
-              describe={(n) => (n === 2 ? 'Every 2 days (alternate days)' : `Every ${n} days`)}
-              onChange={(interval) => set({ interval })}
+      <PleaseCheck active={draft.check.includes('howOften')}>
+        <View style={styles.field} accessibilityRole="radiogroup" accessibilityLabel="How often">
+          {HOW_OPTIONS.map((option) => (
+            <BigChoice
+              key={option.value}
+              icon={option.icon}
+              title={option.title}
+              detail={option.detail}
+              selected={draft.how === option.value}
+              onPress={() => onChange(withHowOften(draft, option.value))}
             />
-          ) : null}
-          {draft.custom === 'weekdays' ? (
-            <>
-              <ThemedText type="defaultBold">On which days?</ThemedText>
-              <View style={styles.week} accessibilityLabel="Days of the week">
-                {WEEK.map((day) => (
-                  <Chip
-                    key={day}
-                    label={WEEKDAY_SHORT[day]}
-                    selected={draft.weekdays.includes(day)}
-                    onPress={() => toggleWeekday(day)}
-                  />
-                ))}
-              </View>
-              <ThemedText type="small" themeColor="textSecondary">
-                One or more. For a weekly medicine, choose just its day.
-              </ThemedText>
-            </>
-          ) : null}
-        </FieldGroup>
-      ) : null}
+          ))}
+        </View>
+
+        {draft.how === 'custom' ? (
+          <FieldGroup>
+            <ChoiceButtons
+              label="Which days?"
+              options={CUSTOM_OPTIONS}
+              value={draft.custom}
+              onChange={(custom) => set({ custom })}
+            />
+            {draft.custom === 'everyNDays' ? (
+              <NumberStepper
+                label="Every how many days?"
+                value={draft.interval}
+                min={2}
+                max={MAX_INTERVAL}
+                describe={(n) => (n === 2 ? 'Every 2 days (alternate days)' : `Every ${n} days`)}
+                onChange={(interval) => set({ interval })}
+              />
+            ) : null}
+            {draft.custom === 'weekdays' ? (
+              <>
+                <ThemedText type="defaultBold">On which days?</ThemedText>
+                <View style={styles.week} accessibilityLabel="Days of the week">
+                  {WEEK.map((day) => (
+                    <Chip
+                      key={day}
+                      label={WEEKDAY_SHORT[day]}
+                      selected={draft.weekdays.includes(day)}
+                      onPress={() => toggleWeekday(day)}
+                    />
+                  ))}
+                </View>
+                <ThemedText type="small" themeColor="textSecondary">
+                  One or more. For a weekly medicine, choose just its day.
+                </ThemedText>
+              </>
+            ) : null}
+          </FieldGroup>
+        ) : null}
+      </PleaseCheck>
 
       {asNeeded ? (
         <ThemedText type="small" themeColor="textSecondary">
@@ -308,7 +324,9 @@ export function HowOftenFields({ draft, onChange }: StepFieldsProps) {
         </ThemedText>
       ) : (
         <>
-          <TimesFields draft={draft} onChange={onChange} />
+          <PleaseCheck active={draft.check.includes('times')}>
+            <TimesFields draft={draft} onChange={onChange} />
+          </PleaseCheck>
           <DoseStepsFields draft={draft} onChange={onChange} />
         </>
       )}
@@ -443,7 +461,7 @@ function StepperButton({
 function TimesFields({ draft, onChange }: StepFieldsProps) {
   const [timeText, setTimeText] = useState('');
   const [timeError, setTimeError] = useState<string | null>(null);
-  const set = (fields: Partial<MedicineDraft>) => onChange({ ...draft, ...fields });
+  const set = (fields: Partial<MedicineDraft>) => onChange(editDraft(draft, fields));
 
   const addTime = (raw: string) => {
     const time = parseTimeInput(raw);
@@ -630,7 +648,7 @@ const UNIT_CHOICES: { value: 'days' | 'weeks'; label: string }[] = [
  */
 export function HowLongFields({ draft, onChange }: StepFieldsProps) {
   const theme = useTheme();
-  const set = (fields: Partial<MedicineDraft>) => onChange({ ...draft, ...fields });
+  const set = (fields: Partial<MedicineDraft>) => onChange(editDraft(draft, fields));
   const end = draftEndDate(draft);
   const steps = usesSteps(draft);
   const total = stepTotal(draft);
@@ -654,7 +672,7 @@ export function HowLongFields({ draft, onChange }: StepFieldsProps) {
             </ThemedText>
           </View>
         ) : draft.how === 'asNeeded' ? (
-          <>
+          <PleaseCheck active={draft.check.includes('durationDays')}>
             <ChoiceButtons
               label="How long"
               options={AS_NEEDED_LENGTH}
@@ -672,9 +690,9 @@ export function HowLongFields({ draft, onChange }: StepFieldsProps) {
                 maxLength={10}
               />
             ) : null}
-          </>
+          </PleaseCheck>
         ) : (
-          <>
+          <PleaseCheck active={draft.check.includes('durationDays')}>
             <ChoiceButtons
               label="How long"
               options={draft.how === 'daily' ? DAILY_LENGTH : CUSTOM_LENGTH}
@@ -708,7 +726,7 @@ export function HowLongFields({ draft, onChange }: StepFieldsProps) {
                 ) : null}
               </View>
             ) : null}
-          </>
+          </PleaseCheck>
         )}
         <TextField
           label="Start date"
@@ -731,9 +749,18 @@ export function HowLongFields({ draft, onChange }: StepFieldsProps) {
 
 /**
  * The medicine as one plain sentence and, unless it is only taken when needed, the next
- * two weeks as a calendar, to check before saving.
+ * two weeks as a calendar, to check before saving. With `confirm` (a medicine read from a
+ * photo), a tick box to say it was checked against the prescription.
  */
-export function MedicineCheck({ draft, title }: { draft: MedicineDraft; title?: string }) {
+export function MedicineCheck({
+  draft,
+  title,
+  confirm,
+}: {
+  draft: MedicineDraft;
+  title?: string;
+  confirm?: { checked: boolean; onChange: (checked: boolean) => void };
+}) {
   const input = validateMedicineDraft(draft);
   const schedule = draftSchedule(draft);
   const ready = typeof input !== 'string';
@@ -752,6 +779,7 @@ export function MedicineCheck({ draft, title }: { draft: MedicineDraft; title?: 
           schedule={{ startDate: input.startDate, durationDays: input.durationDays, schedule }}
         />
       ) : null}
+      {confirm ? <CheckedAgainstPrescription {...confirm} /> : null}
     </FieldGroup>
   );
 }
