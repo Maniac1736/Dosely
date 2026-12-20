@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -16,16 +16,24 @@ import {
   MedicineCheck,
 } from '@/components/medicine-steps';
 import { PhotoChoiceButtons, PreparingPhoto } from '@/components/photo-choice-buttons';
+import { PleaseCheck } from '@/components/please-check';
 import { PrescriptionPhotos } from '@/components/prescription-photos';
+import {
+  ReadFailed,
+  ReadFromPhotoBanner,
+  ReadingPrescription,
+  ReadWarnings,
+} from '@/components/prescription-reading';
 import { Screen } from '@/components/screen';
 import { StepDots } from '@/components/step-dots';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { prefillFromReading, type DetailsField, type Prefill } from '@/data/ai-prefill';
 import { useCurrentUser } from '@/data/current-user';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
-import { toLocalIsoDate } from '@/data/format';
+import { addDays, daysBetween, toLocalIsoDate } from '@/data/format';
 import { findHealthMatches } from '@/data/health-warnings';
 import {
   checkBasics,
@@ -41,6 +49,7 @@ import { isValidIsoDate } from '@/data/schedule';
 import type { MedicineInput, PrescriptionPhoto } from '@/data/types';
 import { usePhotoPicker } from '@/hooks/use-photo-picker';
 import { useTheme } from '@/hooks/use-theme';
+import { ReadPrescriptionError, readPrescription } from '@/lib/ai';
 
 /**
  * Where the flow is: 1 photo, 2 what it is for and its medicines, then for each medicine
@@ -61,8 +70,10 @@ function close() {
  * 3. how often and 4. how long, for each medicine in turn, ending with every medicine's
  * summary and Save. Next (or Save) stays at the bottom of the screen.
  *
- * The photo stays in this screen's state through every step, so a later AI step can read
- * `photo.base64` when leaving step 1 and fill in the medicine drafts.
+ * With a photo, step 1 offers "Read my prescription": the Dosely AI server reads it and
+ * steps 2 to 4 come pre-filled, with anything it could not read left empty and marked
+ * "Please check". Each medicine read that way must then be ticked as checked against the
+ * prescription before Save. Any failure, or "I'll type it myself", leads to typing it in.
  */
 export default function NewPrescriptionScreen() {
   const me = useCurrentUser();
@@ -74,6 +85,16 @@ export default function NewPrescriptionScreen() {
   const [photoSource, setPhotoSource] = useState<PhotoSource>('camera');
   const [confirmingPhoto, setConfirmingPhoto] = useState(false);
   const picker = usePhotoPicker();
+  const [reading, setReading] = useState(false);
+  const [readError, setReadError] = useState<string | null>(null);
+  const [confirmingReread, setConfirmingReread] = useState(false);
+  const readAbort = useRef<AbortController | null>(null);
+  // Set once the medicines were read from the photo; null when typed in.
+  const [fromPhoto, setFromPhoto] = useState<{ warnings: string[] } | null>(null);
+  // Step 2 fields the reader could not read, until changed.
+  const [detailsCheck, setDetailsCheck] = useState<DetailsField[]>([]);
+  // Keys of the medicines ticked as checked against the prescription.
+  const [confirmed, setConfirmed] = useState<string[]>([]);
 
   // Step 2
   const [problem, setProblem] = useState('');
@@ -87,8 +108,16 @@ export default function NewPrescriptionScreen() {
     setDraftsState(next);
     setWarnings(null);
   };
-  const changeDraft = (next: MedicineDraft) =>
+  const changeDraft = (next: MedicineDraft) => {
     setDrafts(drafts.map((d) => (d.key === next.key ? next : d)));
+    // A medicine changed after it was ticked needs checking again.
+    setConfirmed((keys) => keys.filter((k) => k !== next.key));
+  };
+  const editDetail = (field: DetailsField, set: (value: string) => void) => (value: string) => {
+    set(value);
+    setDetailsCheck((fields) => fields.filter((f) => f !== field));
+  };
+  const allConfirmed = !fromPhoto || drafts.every((d) => confirmed.includes(d.key));
 
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -131,7 +160,60 @@ export default function NewPrescriptionScreen() {
     if (picked) {
       setPhoto(picked);
       setPhotoSource(source);
+      setReadError(null);
     }
+  };
+
+  // Leaving the screen stops a read that is still going.
+  useEffect(() => () => readAbort.current?.abort(), []);
+
+  const applyPrefill = (prefill: Prefill) => {
+    setProblem(prefill.problem);
+    setDoctor(prefill.doctor);
+    setDate(prefill.date);
+    setDetailsDate(null);
+    setDetailsCheck(prefill.detailsCheck);
+    setDraftsState(prefill.drafts);
+    setConfirmed([]);
+    setFromPhoto({ warnings: prefill.warnings });
+    goTo({ step: 2 });
+  };
+
+  /** Sends the photo to the AI server. On success, on to step 2 filled in. */
+  const readPhoto = async () => {
+    if (!photo || reading) return;
+    const controller = new AbortController();
+    readAbort.current = controller;
+    setReadError(null);
+    setError(null);
+    setReading(true);
+    try {
+      const result = await readPrescription(photo.base64, 'image/jpeg', {
+        signal: controller.signal,
+      });
+      if (!controller.signal.aborted) {
+        applyPrefill(prefillFromReading(result, toLocalIsoDate(new Date())));
+      }
+    } catch (e) {
+      if (!controller.signal.aborted) {
+        setReadError(
+          e instanceof ReadPrescriptionError && e.message
+            ? e.message
+            : "Couldn't read the prescription right now. You can type it in."
+        );
+      }
+    } finally {
+      if (readAbort.current === controller) {
+        readAbort.current = null;
+        setReading(false);
+      }
+    }
+  };
+
+  const cancelRead = () => {
+    readAbort.current?.abort();
+    readAbort.current = null;
+    setReading(false);
   };
 
   /** Step 2 → 3: what it is for, the date, each medicine, then the allergy check. */
@@ -164,16 +246,28 @@ export default function NewPrescriptionScreen() {
       return;
     }
     // New medicines start on the prescription's date; if it changed, move those that
-    // started on the old one.
-    const moved = drafts.map((d) =>
-      !detailsDate || d.startDate === detailsDate ? { ...d, startDate: day } : d
-    );
+    // started on the old one. A medicine read from the photo "until" a date keeps its
+    // number of days.
+    const moved = drafts.map((d) => {
+      if (detailsDate && d.startDate !== detailsDate) return d;
+      const keepsDays =
+        fromPhoto !== null &&
+        d.length === 'until' &&
+        isValidIsoDate(d.untilDate) &&
+        isValidIsoDate(d.startDate);
+      const shift = keepsDays ? daysBetween(d.startDate, day) : 0;
+      return { ...d, startDate: day, untilDate: shift ? addDays(d.untilDate, shift) : d.untilDate };
+    });
     setDraftsState(moved);
     setDetailsDate(day);
     goTo({ step: 3, index: 0 });
   };
 
   const save = async () => {
+    if (!allConfirmed) {
+      setError("Please tick each medicine once you've checked it against your prescription.");
+      return;
+    }
     const medicines: MedicineInput[] = [];
     for (const [i, draft] of drafts.entries()) {
       const result = validateMedicineDraft(draft);
@@ -187,7 +281,12 @@ export default function NewPrescriptionScreen() {
     setSaving(true);
     try {
       await createPrescription(
-        { problem: problem.trim(), doctor: doctor.trim(), date: date.trim(), source: 'manual' },
+        {
+          problem: problem.trim(),
+          doctor: doctor.trim(),
+          date: date.trim(),
+          source: fromPhoto ? 'ai' : 'manual',
+        },
         medicines,
         photo
       );
@@ -224,6 +323,19 @@ export default function NewPrescriptionScreen() {
   };
 
   const isLast = stage.step === 4 && stage.index === drafts.length - 1;
+  /** The "I've checked this" tick box on the last step, for medicines read from the photo. */
+  const confirmFor = (draft: MedicineDraft) =>
+    isLast && fromPhoto
+      ? {
+          checked: confirmed.includes(draft.key),
+          onChange: (checked: boolean) => {
+            setError(null);
+            setConfirmed((keys) =>
+              checked ? [...keys, draft.key] : keys.filter((k) => k !== draft.key)
+            );
+          },
+        }
+      : undefined;
   const current = stage.step >= 3 && 'index' in stage ? drafts[stage.index] : null;
   const medicineHeader =
     current && 'index' in stage
@@ -235,7 +347,23 @@ export default function NewPrescriptionScreen() {
   const footer = warnings ? null : (
     <>
       <FormError message={error} />
-      {stage.step === 1 && !photo ? (
+      {stage.step === 1 && reading ? (
+        <Button label="Cancel" variant="secondary" onPress={cancelRead} />
+      ) : stage.step === 1 && photo && !fromPhoto ? (
+        <>
+          <Button
+            label={readError ? 'Try reading again' : 'Read my prescription'}
+            disabled={picker.preparing}
+            onPress={readPhoto}
+          />
+          <Button
+            label="I'll type it myself"
+            variant="secondary"
+            disabled={picker.preparing}
+            onPress={() => goTo({ step: 2 })}
+          />
+        </>
+      ) : stage.step === 1 && !photo ? (
         <Button
           label="Skip, no photo"
           variant="secondary"
@@ -243,19 +371,34 @@ export default function NewPrescriptionScreen() {
           onPress={() => goTo({ step: 2 })}
         />
       ) : (
-        <Button
-          label={isLast ? 'Save' : 'Next'}
-          loading={saving}
-          disabled={picker.preparing}
-          accessibilityLabel={
-            isLast
-              ? drafts.length > 1
-                ? `Save prescription and ${drafts.length} medicines`
-                : 'Save prescription'
-              : 'Next'
-          }
-          onPress={next}
-        />
+        <>
+          {isLast && !allConfirmed ? (
+            <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+              Tick each medicine above once you’ve checked it, to save.
+            </ThemedText>
+          ) : null}
+          <Button
+            label={isLast ? 'Save' : 'Next'}
+            loading={saving}
+            disabled={picker.preparing || (isLast && !allConfirmed)}
+            accessibilityLabel={
+              isLast
+                ? drafts.length > 1
+                  ? `Save prescription and ${drafts.length} medicines`
+                  : 'Save prescription'
+                : 'Next'
+            }
+            onPress={next}
+          />
+          {stage.step === 1 && photo && fromPhoto ? (
+            <Button
+              label="Read it again"
+              variant="secondary"
+              disabled={picker.preparing}
+              onPress={() => setConfirmingReread(true)}
+            />
+          ) : null}
+        </>
       )}
     </>
   );
@@ -276,25 +419,50 @@ export default function NewPrescriptionScreen() {
 
           {photo ? (
             <>
-              <PrescriptionPhotos photos={[photo.uri]} large />
-              <View style={styles.row}>
-                <View style={styles.flex}>
-                  <Button
-                    label="Retake"
-                    variant="secondary"
-                    loading={picker.preparing}
-                    onPress={() => takeOrChoose(photoSource)}
-                  />
-                </View>
-                <View style={styles.flex}>
-                  <Button
-                    label="Remove"
-                    variant="danger"
-                    disabled={picker.preparing}
-                    onPress={() => setConfirmingPhoto(true)}
-                  />
-                </View>
-              </View>
+              {reading ? (
+                <ReadingPrescription />
+              ) : (
+                <>
+                  <PrescriptionPhotos photos={[photo.uri]} large />
+                  {readError ? <ReadFailed message={readError} /> : null}
+                  {!fromPhoto ? (
+                    <ThemedText themeColor="textSecondary">
+                      Dosely can read the medicines from this photo and fill them in. You’ll
+                      check every one before saving.
+                    </ThemedText>
+                  ) : null}
+                  <View style={styles.row}>
+                    <View style={styles.flex}>
+                      <Button
+                        label="Retake"
+                        variant="secondary"
+                        loading={picker.preparing}
+                        onPress={() => takeOrChoose(photoSource)}
+                      />
+                    </View>
+                    <View style={styles.flex}>
+                      <Button
+                        label="Remove"
+                        variant="danger"
+                        disabled={picker.preparing}
+                        onPress={() => setConfirmingPhoto(true)}
+                      />
+                    </View>
+                  </View>
+                </>
+              )}
+              {confirmingReread ? (
+                <ConfirmDialog
+                  question="Read the photo again?"
+                  detail="What is filled in now, and anything you changed, will be replaced by a new reading."
+                  confirmLabel="Read again"
+                  onConfirm={() => {
+                    setConfirmingReread(false);
+                    readPhoto();
+                  }}
+                  onCancel={() => setConfirmingReread(false)}
+                />
+              ) : null}
               {confirmingPhoto ? (
                 <ConfirmDialog
                   question="Remove this photo?"
@@ -304,6 +472,7 @@ export default function NewPrescriptionScreen() {
                   onConfirm={() => {
                     setConfirmingPhoto(false);
                     setPhoto(null);
+                    setReadError(null);
                   }}
                   onCancel={() => setConfirmingPhoto(false)}
                 />
@@ -319,35 +488,44 @@ export default function NewPrescriptionScreen() {
         </>
       ) : null}
 
+      {stage.step >= 2 && fromPhoto ? <ReadFromPhotoBanner /> : null}
+
       {stage.step === 2 ? (
         <>
-          <TextField
-            label="What is it for?"
-            value={problem}
-            onChangeText={setProblem}
-            placeholder="e.g. Fever"
-            autoCapitalize="sentences"
-            maxLength={80}
-          />
+          {fromPhoto ? <ReadWarnings warnings={fromPhoto.warnings} /> : null}
+          <PleaseCheck active={detailsCheck.includes('problem')}>
+            <TextField
+              label="What is it for?"
+              value={problem}
+              onChangeText={editDetail('problem', setProblem)}
+              placeholder="e.g. Fever"
+              autoCapitalize="sentences"
+              maxLength={80}
+            />
+          </PleaseCheck>
           <LastTimeCard problem={problem} />
-          <TextField
-            label="Doctor's name"
-            hint="Optional"
-            value={doctor}
-            onChangeText={setDoctor}
-            placeholder="e.g. Dr. Mehta"
-            autoCapitalize="words"
-            maxLength={80}
-          />
-          <TextField
-            label="Date"
-            hint="Year-month-day. Today is filled in."
-            value={date}
-            onChangeText={setDate}
-            placeholder="2026-12-18"
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
-          />
+          <PleaseCheck active={detailsCheck.includes('doctor')}>
+            <TextField
+              label="Doctor's name"
+              hint="Optional"
+              value={doctor}
+              onChangeText={editDetail('doctor', setDoctor)}
+              placeholder="e.g. Dr. Mehta"
+              autoCapitalize="words"
+              maxLength={80}
+            />
+          </PleaseCheck>
+          <PleaseCheck active={detailsCheck.includes('date')}>
+            <TextField
+              label="Date"
+              hint={fromPhoto ? 'Year-month-day' : 'Year-month-day. Today is filled in.'}
+              value={date}
+              onChangeText={editDetail('date', setDate)}
+              placeholder="2026-12-18"
+              keyboardType="numbers-and-punctuation"
+              maxLength={10}
+            />
+          </PleaseCheck>
 
           <ThemedText type="section" accessibilityRole="header" style={styles.sectionTitle}>
             Medicines on this prescription
@@ -399,14 +577,21 @@ export default function NewPrescriptionScreen() {
           ) : (
             <>
               <HowLongFields draft={current} onChange={changeDraft} />
-              {isLast && drafts.length > 1 ? null : <MedicineCheck draft={current} />}
+              {isLast && drafts.length > 1 ? null : (
+                <MedicineCheck draft={current} confirm={confirmFor(current)} />
+              )}
               {isLast && drafts.length > 1 ? (
                 <View style={styles.all}>
                   <ThemedText type="section" accessibilityRole="header">
                     All medicines
                   </ThemedText>
                   {drafts.map((draft, i) => (
-                    <MedicineCheck key={draft.key} draft={draft} title={draftTitle(draft, i + 1)} />
+                    <MedicineCheck
+                      key={draft.key}
+                      draft={draft}
+                      title={draftTitle(draft, i + 1)}
+                      confirm={confirmFor(draft)}
+                    />
                   ))}
                 </View>
               ) : null}
@@ -483,6 +668,9 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.6,
+  },
+  center: {
+    textAlign: 'center',
   },
   sectionTitle: {
     marginTop: Spacing.two,
