@@ -67,7 +67,7 @@ export default function HistoryScreen() {
         <View
           style={[
             styles.searchBox,
-            { backgroundColor: theme.backgroundElement, borderColor: theme.borderStrong },
+            { backgroundColor: theme.backgroundElement },
           ]}>
           <Icon name="search" size={22} color={theme.textSecondary} />
           <TextInput
@@ -159,9 +159,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.two,
     minHeight: ButtonHeight,
-    paddingLeft: Spacing.three,
-    borderRadius: Radius.medium,
-    borderWidth: 1.5,
+    paddingLeft: Spacing.gutter,
+    borderRadius: Radius.pill,
   },
   searchInput: {
     flex: 1,
