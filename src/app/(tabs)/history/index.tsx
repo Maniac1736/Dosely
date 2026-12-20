@@ -83,7 +83,7 @@ export default function HistoryScreen() {
               styles.searchInput,
               {
                 color: theme.text,
-                fontFamily: FontFamilies.medium,
+                fontFamily: FontFamilies.semiBold,
                 fontSize: FontSizes.input.fontSize * scale,
               },
             ]}

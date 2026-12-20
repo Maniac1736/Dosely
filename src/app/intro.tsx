@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
     maxWidth: 480,
     flexShrink: 1,
     minHeight: 280,
-    borderRadius: Radius.header,
+    borderRadius: Radius.large,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',

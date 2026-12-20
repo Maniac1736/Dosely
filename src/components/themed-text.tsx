@@ -5,6 +5,7 @@ import { DEVANAGARI, FontSizes, fontFor, type ThemeColor } from '@/constants/the
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextType =
+  | 'display'
   | 'title'
   | 'hero'
   | 'cardName'
@@ -26,17 +27,18 @@ type Spec = { size: { fontSize: number; lineHeight: number }; weight: number };
 
 /** Size and weight of each text type (see FontSizes). */
 const TYPES: Record<ThemedTextType, Spec> = {
-  title: { size: FontSizes.title, weight: 800 },
-  hero: { size: FontSizes.hero, weight: 800 },
-  cardName: { size: FontSizes.cardName, weight: 800 },
-  section: { size: FontSizes.section, weight: 800 },
-  item: { size: FontSizes.item, weight: 700 },
-  default: { size: FontSizes.body, weight: 500 },
-  defaultBold: { size: FontSizes.body, weight: 700 },
-  small: { size: FontSizes.small, weight: 500 },
-  smallBold: { size: FontSizes.small, weight: 700 },
-  button: { size: FontSizes.button, weight: 700 },
-  tabLabel: { size: FontSizes.tabLabel, weight: 600 },
+  display: { size: FontSizes.display, weight: 900 },
+  title: { size: FontSizes.title, weight: 900 },
+  hero: { size: FontSizes.hero, weight: 900 },
+  cardName: { size: FontSizes.cardName, weight: 900 },
+  section: { size: FontSizes.section, weight: 900 },
+  item: { size: FontSizes.item, weight: 800 },
+  default: { size: FontSizes.body, weight: 600 },
+  defaultBold: { size: FontSizes.body, weight: 800 },
+  small: { size: FontSizes.small, weight: 700 },
+  smallBold: { size: FontSizes.small, weight: 800 },
+  button: { size: FontSizes.button, weight: 800 },
+  tabLabel: { size: FontSizes.tabLabel, weight: 700 },
 };
 
 function weightOf(value: unknown, fallback: number): number {
@@ -54,9 +56,9 @@ function hasDevanagari(children: ReactNode): boolean {
 }
 
 /**
- * Text in the theme's colours, Figtree weights and sizes, enlarged by the Text size
+ * Text in the theme's colours, Nunito weights and sizes, enlarged by the Text size
  * setting. A fontWeight in `style` picks the matching font file instead of faking bold.
- * Hindi (Devanagari) text uses the system font, since Figtree has no Devanagari.
+ * Hindi (Devanagari) text uses the system font, since Nunito has no Devanagari.
  */
 export function ThemedText({ style, type = 'default', themeColor, children, ...rest }: ThemedTextProps) {
   const theme = useTheme();

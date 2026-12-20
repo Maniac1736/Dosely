@@ -63,7 +63,7 @@ export function TextField({ label, hint, secret = false, onInk = false, ...input
             {
               color: theme.text,
               fontSize: FontSizes.input.fontSize * scale,
-              fontFamily: FontFamilies.medium,
+              fontFamily: FontFamilies.semiBold,
             },
           ]}
         />

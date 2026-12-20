@@ -178,8 +178,8 @@ const styles = StyleSheet.create({
   headerBand: {
     paddingTop: Spacing.three,
     paddingHorizontal: Spacing.gutter,
-    borderBottomLeftRadius: Radius.header,
-    borderBottomRightRadius: Radius.header,
+    borderBottomLeftRadius: Radius.large,
+    borderBottomRightRadius: Radius.large,
   },
   headerCard: {
     marginHorizontal: Spacing.three,

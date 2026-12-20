@@ -2,11 +2,12 @@
  * Dosely design tokens: every colour, size, radius and shadow lives here. Screens use
  * these through useTheme() and never hard-code colours.
  *
- * Marigold and ink. Light mode: a marigold header band (the brand), ink text and dark
- * "needs action" cards, white pages. Dark mode keeps marigold only for buttons and
- * accents; the header becomes a dark card with a marigold ring. Status colours (green
- * taken, red missed, grey pending or skipped) always come with a symbol (✓ ! –), and
- * text meets WCAG AA (4.5:1 or better) on the surface it sits on.
+ * "Warm and clear": white pages warmed by a marigold sun in the corner, ink text, soft
+ * filled tiles instead of outlines, and one floating white card for the dose that needs
+ * you. Each family member has their own soft colour. Dark mode is its own palette, not an
+ * inversion: deep navy surfaces, the same marigold, and dimmed glows and person colours.
+ * Status colours (green taken, red missed, grey pending or skipped) always come with a
+ * symbol (✓ ! –), and text meets WCAG AA (4.5:1 or better) on the surface it sits on.
  */
 
 import '@/global.css';
@@ -15,206 +16,240 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    /** Ink: text, dark cards and text on marigold. */
-    text: '#1B1F3B',
+    /** Ink: text, and the Invite button. */
+    text: '#22243A',
     /** Muted text. */
-    textSecondary: '#5B6178',
-    /** The page behind everything. */
+    textSecondary: '#6A6C80',
+    /** Faint grey for icons and lines only, never for text (3.3:1 on white). */
+    textFaint: '#8A8CA0',
+    /** The page. */
     background: '#FFFFFF',
-    /** Cards, sheets and fields. */
-    backgroundElement: '#FFFFFF',
-    /** A pressed row or a quiet fill. */
-    backgroundSelected: '#F3F4F8',
-    border: '#E4E6EE',
-    /** Outlines that must be seen, e.g. a secondary button. */
-    borderStrong: '#C5C9D8',
-    /** Marigold: primary buttons, the active tab pill. */
+    /** Tiles, cards and fields: a soft fill instead of an outline. */
+    backgroundElement: '#F5F5F9',
+    /** Pressed rows and secondary buttons: one step darker than a tile. */
+    backgroundSelected: '#ECEDF3',
+    /** The floating card for the dose that needs you, and sheets. */
+    surface: '#FFFFFF',
+    /** Small chips sitting on a coloured tile. */
+    onTile: '#FFFFFF',
+    /** Dividers. */
+    border: '#E7E8EE',
+    /** Outlines that must be seen, e.g. dashed photo tiles and focused fields. */
+    borderStrong: '#C9CBD6',
+    /** Marigold: primary buttons, the active tab pill, selected tiles. */
     primary: '#FFC42E',
     /** Text and icons on `primary`. */
-    onPrimary: '#1B1F3B',
-    /** Brand colour for text, links, icons and focus outlines (ink on white). */
-    tint: '#1B1F3B',
-    /** Soft marigold: upcoming items, selected choices, avatars. */
+    onPrimary: '#22243A',
+    /** Brand colour for links and icons (ink on white, marigold in dark mode). */
+    tint: '#22243A',
+    /** Soft marigold: selected choices and highlights. */
     tintSoft: '#FFF8E1',
     /** Text on `tintSoft`. */
     onTintSoft: '#6B5200',
 
-    /** Screen header band. */
-    header: '#FFC42E',
-    /** The ring around the header (same as the band in light mode). */
-    headerBorder: '#FFC42E',
-    onHeader: '#1B1F3B',
-    /** Muted text on the header, e.g. the date. */
-    onHeaderMuted: '#4A3A00',
-    /** The title on the header. */
-    headerAccent: '#1B1F3B',
-    /** Small buttons on the header (Invite, Settings). */
-    headerButton: '#1B1F3B',
-    onHeaderButton: '#FFFFFF',
-    /** Icon on a header button. */
-    headerButtonIcon: '#FFC42E',
-    /** The progress ring on Today. */
-    ringTrack: '#FFE7A0',
-    ringFill: '#1B1F3B',
-    ringInner: '#FFF1C4',
-    /** A white strip on the header, e.g. "2 people have a missed dose". */
-    headerStrip: '#FFFFFF',
+    /** The sun in the corner of the header and the all-done medallion. */
+    sun: '#FFC42E',
+    glowInner: '#FFE39A',
+    glowOuter: '#FFF3CF',
 
-    /** Avatars: your own (ink), and everyone else's (marigold). */
-    avatarMe: '#1B1F3B',
+    /** Ink buttons, e.g. Invite. */
+    ink: '#22243A',
+    onInk: '#FFFFFF',
+
+    /** Your own avatar (everyone else has their person colour). */
+    avatarMe: '#22243A',
     onAvatarMe: '#FFC42E',
-    avatar: '#FFE29A',
-    onAvatar: '#1B1F3B',
-
-    /** The dark "needs action" card. */
-    hero: '#1B1F3B',
-    onHero: '#FFFFFF',
-    onHeroMuted: '#C9CCDB',
-    heroBorder: '#3A3F5E',
 
     /** Floating tab bar. */
-    tabBar: '#1B1F3B',
-    tabBarBorder: '#1B1F3B',
+    tabBar: '#FFFFFF',
     tabActive: '#FFC42E',
     /** Icon on the active tab's marigold pill. */
-    onTabActive: '#1B1F3B',
-    tabInactive: '#A9ADC2',
+    onTabActive: '#22243A',
+    tabLabelActive: '#22243A',
+    tabInactive: '#6A6C80',
 
-    /** The vertical line of the Today timeline. */
-    timeline: '#ECE3C7',
-
-    /** Taken: marks, dots and edges. */
-    success: '#12854A',
-    /** Taken, as text. */
-    successText: '#12854A',
-    /** Taken, as a tint. */
-    successSoft: '#E3F6EA',
+    /** Taken: rings, dots and progress. */
+    success: '#1F9D55',
+    /** Taken, as text, and filled ✓ marks (white ✓ passes AA on it). */
+    successText: '#15803D',
+    successSoft: '#EAF7EF',
+    successSoftStrong: '#DDF3E5',
     /** Allergy and reaction warnings (saffron). Icons and edges. */
     warning: '#B85A00',
     warningText: '#9A4B00',
     warningSoft: '#FCEBD6',
-    /** Missed: marks, dots and edges. */
-    danger: '#D32F2F',
-    /** Missed and errors, as text. */
-    dangerText: '#B3261E',
-    /** Missed, as a card tint. */
-    dangerSoft: '#FFF5F5',
-    /** Pending, next and skipped: marks and dots. */
-    neutral: '#6B7085',
-    /** Skipped or no change, as a tint. */
-    neutralSoft: '#F1F2F6',
+    /** Missed: rings, dots and progress. */
+    danger: '#E5484D',
+    /** Missed and errors, as text, and filled ! marks. */
+    dangerText: '#B4232A',
+    dangerSoft: '#FDEBEC',
+    /** Next, pending and skipped: text and filled – marks. */
+    neutral: '#4A4C60',
+    neutralSoft: '#F5F5F9',
     /** The symbol on a filled status mark. */
     onStatus: '#FFFFFF',
 
     /** Dims the screen behind a sheet or popup. */
-    scrim: 'rgba(27, 31, 59, 0.5)',
+    scrim: 'rgba(34, 36, 58, 0.45)',
     /** Full-screen photo viewer: always dark, so photos look true. */
     photoBackground: '#000000',
     onPhoto: '#FFFFFF',
+
+    // Older names, kept only until every screen has moved to the tokens above.
+    header: '#FFFFFF',
+    headerBorder: '#FFFFFF',
+    onHeader: '#22243A',
+    onHeaderMuted: '#6A6C80',
+    headerAccent: '#22243A',
+    headerButton: '#22243A',
+    onHeaderButton: '#FFFFFF',
+    headerButtonIcon: '#FFC42E',
+    headerStrip: '#FDEBEC',
+    ringTrack: '#E7E8EE',
+    ringFill: '#1F9D55',
+    ringInner: '#FFFFFF',
+    avatar: '#FFE39A',
+    onAvatar: '#22243A',
+    hero: '#FFFFFF',
+    onHero: '#22243A',
+    onHeroMuted: '#6A6C80',
+    heroBorder: '#E7E8EE',
+    tabBarBorder: '#FFFFFF',
+    timeline: '#E7E8EE',
   },
   dark: {
     text: '#F3F4F8',
-    textSecondary: '#A9ADC2',
-    background: '#12141F',
-    backgroundElement: '#1C1F2E',
-    backgroundSelected: '#262A3D',
-    border: '#2C3045',
-    borderStrong: '#444A66',
+    textSecondary: '#A6A8BC',
+    textFaint: '#7C7E94',
+    background: '#14151F',
+    backgroundElement: '#1E2030',
+    backgroundSelected: '#2A2D42',
+    surface: '#1E2030',
+    onTile: '#14151F',
+    border: '#2C2E42',
+    borderStrong: '#44475F',
     primary: '#FFC42E',
-    onPrimary: '#1B1F3B',
+    onPrimary: '#22243A',
     tint: '#FFC42E',
-    tintSoft: '#272315',
+    tintSoft: 'rgba(255, 196, 46, 0.12)',
     onTintSoft: '#FFD467',
 
-    header: '#1C1F2E',
-    headerBorder: '#FFC42E',
-    onHeader: '#F3F4F8',
-    onHeaderMuted: '#A9ADC2',
-    headerAccent: '#FFC42E',
-    headerButton: '#FFC42E',
-    onHeaderButton: '#1B1F3B',
-    headerButtonIcon: '#1B1F3B',
-    ringTrack: '#2C3045',
-    ringFill: '#FFC42E',
-    ringInner: '#1C1F2E',
-    headerStrip: '#262A3D',
+    sun: '#FFC42E',
+    glowInner: 'rgba(255, 196, 46, 0.20)',
+    glowOuter: 'rgba(255, 196, 46, 0.12)',
+
+    ink: '#F3F4F8',
+    onInk: '#22243A',
 
     avatarMe: '#FFC42E',
-    onAvatarMe: '#1B1F3B',
-    avatar: '#3D3519',
-    onAvatar: '#FFD467',
+    onAvatarMe: '#22243A',
 
-    hero: '#242840',
-    onHero: '#F3F4F8',
-    onHeroMuted: '#A9ADC2',
-    heroBorder: '#3A3F5E',
-
-    tabBar: '#1C1F2E',
-    tabBarBorder: '#2C3045',
+    tabBar: '#1E2030',
     tabActive: '#FFC42E',
-    onTabActive: '#1B1F3B',
-    tabInactive: '#A9ADC2',
-
-    timeline: '#3A3628',
+    onTabActive: '#22243A',
+    tabLabelActive: '#F3F4F8',
+    tabInactive: '#A6A8BC',
 
     success: '#3CCB7F',
     successText: '#3CCB7F',
-    successSoft: '#15291F',
+    successSoft: 'rgba(60, 203, 127, 0.14)',
+    successSoftStrong: 'rgba(60, 203, 127, 0.22)',
     warning: '#F0A040',
     warningText: '#F0A040',
     warningSoft: '#33240F',
     danger: '#FF6B6E',
     dangerText: '#FF6B6E',
-    dangerSoft: '#2E1A1E',
-    neutral: '#8A8FA3',
-    neutralSoft: '#23263A',
-    onStatus: '#12141F',
+    dangerSoft: 'rgba(255, 107, 110, 0.14)',
+    neutral: '#A6A8BC',
+    neutralSoft: '#2A2D42',
+    onStatus: '#14151F',
 
     scrim: 'rgba(0, 0, 0, 0.6)',
     photoBackground: '#000000',
     onPhoto: '#FFFFFF',
+
+    header: '#14151F',
+    headerBorder: '#14151F',
+    onHeader: '#F3F4F8',
+    onHeaderMuted: '#A6A8BC',
+    headerAccent: '#F3F4F8',
+    headerButton: '#F3F4F8',
+    onHeaderButton: '#22243A',
+    headerButtonIcon: '#22243A',
+    headerStrip: 'rgba(255, 107, 110, 0.14)',
+    ringTrack: '#2C2E42',
+    ringFill: '#3CCB7F',
+    ringInner: '#14151F',
+    avatar: 'rgba(255, 196, 46, 0.25)',
+    onAvatar: '#FFD467',
+    hero: '#1E2030',
+    onHero: '#F3F4F8',
+    onHeroMuted: '#A6A8BC',
+    heroBorder: '#2C2E42',
+    tabBarBorder: '#1E2030',
+    timeline: '#2C2E42',
   },
 } as const;
 
 /**
- * Only things that float cast a shadow: the tab bar and the "needs action" card. Everything
- * else sits flat with a hairline border.
+ * Each family member's own colour, given by the order they joined: peach, mint, lavender,
+ * sky, butter, then round again. `circle` is their avatar, `tile` their Family tile, and
+ * `onCircle` the initial on the avatar. In dark mode they are dimmed to about 25%.
+ */
+export const PersonColors = {
+  light: [
+    { circle: '#FFD8C2', tile: '#FFF1EA', onCircle: '#22243A' },
+    { circle: '#CDEFD9', tile: '#EAF7EF', onCircle: '#22243A' },
+    { circle: '#DCD6FF', tile: '#F1EEFF', onCircle: '#22243A' },
+    { circle: '#CFE8FF', tile: '#EAF4FF', onCircle: '#22243A' },
+    { circle: '#FFE39A', tile: '#FFF8E1', onCircle: '#22243A' },
+  ],
+  dark: [
+    { circle: 'rgba(255, 159, 107, 0.25)', tile: 'rgba(255, 159, 107, 0.10)', onCircle: '#FFD8C2' },
+    { circle: 'rgba(78, 211, 138, 0.25)', tile: 'rgba(78, 211, 138, 0.10)', onCircle: '#CDEFD9' },
+    { circle: 'rgba(156, 140, 255, 0.25)', tile: 'rgba(156, 140, 255, 0.10)', onCircle: '#DCD6FF' },
+    { circle: 'rgba(91, 176, 255, 0.25)', tile: 'rgba(91, 176, 255, 0.10)', onCircle: '#CFE8FF' },
+    { circle: 'rgba(255, 196, 46, 0.25)', tile: 'rgba(255, 196, 46, 0.10)', onCircle: '#FFE39A' },
+  ],
+} as const;
+
+export type PersonColor = (typeof PersonColors.light)[number] | (typeof PersonColors.dark)[number];
+
+/**
+ * Only things that float cast a shadow: the tab bar and the card for the dose that needs
+ * you. Everything else sits flat on a soft fill.
  */
 export const Shadows = {
   light: {
-    card: 'none',
-    object: '0px 10px 24px rgba(27, 31, 59, 0.22)',
-    tabBar: '0px 8px 24px rgba(27, 31, 59, 0.28)',
+    object: '0px 10px 30px rgba(34, 36, 58, 0.12)',
+    tabBar: '0px 10px 30px rgba(34, 36, 58, 0.12)',
   },
   dark: {
-    card: 'none',
-    object: '0px 10px 24px rgba(0, 0, 0, 0.45)',
-    tabBar: '0px 8px 24px rgba(0, 0, 0, 0.5)',
+    object: '0px 10px 30px rgba(0, 0, 0, 0.45)',
+    tabBar: '0px 10px 30px rgba(0, 0, 0, 0.5)',
   },
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 /**
- * Figtree, loaded in the root layout with @expo-google-fonts/figtree. Each weight is its
- * own font file, so pick the family by weight (see fontFor) instead of setting fontWeight.
- * Figtree has no Devanagari, so Hindi text uses the system font (see ThemedText).
+ * Nunito, loaded in the root layout with @expo-google-fonts/nunito. Each weight is its own
+ * font file, so pick the family by weight (see fontFor) instead of setting fontWeight.
+ * Nunito has no Devanagari, so Hindi text uses the system font (see ThemedText).
  */
 export const FontFamilies = {
-  regular: 'Figtree_400Regular',
-  medium: 'Figtree_500Medium',
-  semiBold: 'Figtree_600SemiBold',
-  bold: 'Figtree_700Bold',
-  extraBold: 'Figtree_800ExtraBold',
+  semiBold: 'Nunito_600SemiBold',
+  bold: 'Nunito_700Bold',
+  extraBold: 'Nunito_800ExtraBold',
+  black: 'Nunito_900Black',
 } as const;
 
-/** The font file for a weight. */
+/** The font file for a weight. 600 is the lightest weight the app uses. */
 export function fontFor(weight: number): string {
+  if (weight >= 900) return FontFamilies.black;
   if (weight >= 800) return FontFamilies.extraBold;
   if (weight >= 700) return FontFamilies.bold;
-  if (weight >= 600) return FontFamilies.semiBold;
-  if (weight >= 500) return FontFamilies.medium;
-  return FontFamilies.regular;
+  return FontFamilies.semiBold;
 }
 
 /** Hindi and other Devanagari text. */
@@ -248,45 +283,47 @@ export const MaxContentWidth = 640;
 export const MinTapTarget = 48;
 
 /** Height of a full button. */
-export const ButtonHeight = 54;
+export const ButtonHeight = 56;
 
 /** The floating tab bar: its height, and its gap from the screen edges and bottom. */
-export const TabBarHeight = 68;
+export const TabBarHeight = 70;
 export const TabBarMargin = 16;
 
 export const Radius = {
-  small: 10,
-  /** Buttons and fields. */
-  medium: 16,
+  /** Chips and small tags. */
+  small: 12,
+  /** Fields. */
+  medium: 18,
   /** Cards and tiles. */
-  large: 20,
-  /** The "needs action" card. */
-  box: 22,
+  large: 24,
+  /** The floating card for the dose that needs you. */
+  box: 26,
   /** The tab bar. */
-  tabBar: 24,
-  /** The bottom corners of the header band. */
-  header: 32,
+  tabBar: 35,
+  /** Buttons are full pills. */
   pill: 999,
 } as const;
 
 /**
  * Text sizes before the user's text size setting is applied (see TextScale), as
- * size/weight: 30/800 screen titles, 24/800 the hero card, 19/800 card names, 18/800
- * section titles, 16/700 item names, 15/500 body, 13/500 secondary, 11/600 tab labels.
+ * size/weight: 36/900 your name and big titles, 28/900 screen titles, 21/900 the card
+ * that needs you, 19/900 section titles and member names, 17/800 item names, 16/600 body,
+ * 13/700 chips and labels, 12/700 tab labels.
  */
 export const FontSizes = {
-  title: { fontSize: 30, lineHeight: 36 },
-  hero: { fontSize: 24, lineHeight: 30 },
-  cardName: { fontSize: 19, lineHeight: 24 },
-  section: { fontSize: 18, lineHeight: 24 },
-  item: { fontSize: 16, lineHeight: 22 },
+  display: { fontSize: 36, lineHeight: 42 },
+  title: { fontSize: 28, lineHeight: 34 },
+  hero: { fontSize: 21, lineHeight: 27 },
+  section: { fontSize: 19, lineHeight: 25 },
+  cardName: { fontSize: 19, lineHeight: 25 },
+  item: { fontSize: 17, lineHeight: 23 },
   button: { fontSize: 16, lineHeight: 22 },
   input: { fontSize: 16, lineHeight: 22 },
-  body: { fontSize: 15, lineHeight: 22 },
+  body: { fontSize: 16, lineHeight: 23 },
   small: { fontSize: 13, lineHeight: 18 },
-  tabLabel: { fontSize: 11, lineHeight: 14 },
+  tabLabel: { fontSize: 12, lineHeight: 16 },
   /** The invite code. */
-  display: { fontSize: 30, lineHeight: 36 },
+  code: { fontSize: 30, lineHeight: 36 },
 } as const;
 
 export type TextSize = 'normal' | 'large' | 'extraLarge';

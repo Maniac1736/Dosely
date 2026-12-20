@@ -78,8 +78,8 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
           style={[
             styles.code,
             {
-              fontSize: FontSizes.display.fontSize * scale,
-              lineHeight: FontSizes.display.lineHeight * scale,
+              fontSize: FontSizes.code.fontSize * scale,
+              lineHeight: FontSizes.code.lineHeight * scale,
             },
           ]}>
           {code}
