@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
@@ -13,6 +13,7 @@ import {
 } from '@/data/medicine-draft';
 import { WEEKDAY_SHORT, parseTimeInput } from '@/data/schedule';
 import type { WithFood } from '@/data/types';
+import { SurfaceContext, useSurface } from '@/hooks/use-surface';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
@@ -75,7 +76,6 @@ type MedicineFieldsProps = {
 
 /** Name, amount, times, food, start date, which days, how long, notes. Used to add and to edit. */
 export function MedicineFields({ draft, onChange, showProblem = true }: MedicineFieldsProps) {
-  const theme = useTheme();
   const [timeText, setTimeText] = useState('');
   const [timeError, setTimeError] = useState<string | null>(null);
   const set = (fields: Partial<MedicineDraft>) => onChange({ ...draft, ...fields });
@@ -146,7 +146,7 @@ export function MedicineFields({ draft, onChange, showProblem = true }: Medicine
         />
       </View>
 
-      <View style={[styles.group, { backgroundColor: theme.backgroundSelected }]}>
+      <FieldGroup>
         <ChoiceButtons
           label="When to take it"
           options={TIMING_OPTIONS}
@@ -166,10 +166,10 @@ export function MedicineFields({ draft, onChange, showProblem = true }: Medicine
             </ThemedText>
           </>
         ) : null}
-      </View>
+      </FieldGroup>
 
       {draft.timing === 'set' ? (
-        <View style={[styles.group, { backgroundColor: theme.backgroundSelected }]}>
+        <FieldGroup>
           <ThemedText type="item">Times to take it</ThemedText>
           {draft.times.length === 0 ? (
             <ThemedText themeColor="textSecondary">No times added yet.</ThemedText>
@@ -207,7 +207,7 @@ export function MedicineFields({ draft, onChange, showProblem = true }: Medicine
           />
           <Button label="Add time" variant="secondary" onPress={() => addTime(timeText)} />
           <FormError message={timeError} />
-        </View>
+        </FieldGroup>
       ) : null}
 
       <ChoiceButtons
@@ -227,7 +227,7 @@ export function MedicineFields({ draft, onChange, showProblem = true }: Medicine
         maxLength={10}
       />
 
-      <View style={[styles.group, { backgroundColor: theme.backgroundSelected }]}>
+      <FieldGroup>
         <ChoiceButtons
           label="Which days"
           options={REPEAT_OPTIONS}
@@ -261,7 +261,7 @@ export function MedicineFields({ draft, onChange, showProblem = true }: Medicine
             schedule={{ startDate: draft.startDate.trim(), durationDays, ...repeat }}
           />
         ) : null}
-      </View>
+      </FieldGroup>
 
       <ChoiceButtons
         label="How long"
@@ -323,3 +323,23 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
 });
+
+/**
+ * A soft box that keeps related choices together. Inside a card it is one step darker
+ * than the card; on the page it is a soft tile. Fields and chips inside turn white.
+ */
+function FieldGroup({ children }: { children: ReactNode }) {
+  const theme = useTheme();
+  const onTile = useSurface() === 'tile';
+  return (
+    <SurfaceContext value="tile">
+      <View
+        style={[
+          styles.group,
+          { backgroundColor: onTile ? theme.backgroundSelected : theme.backgroundElement },
+        ]}>
+        {children}
+      </View>
+    </SurfaceContext>
+  );
+}
