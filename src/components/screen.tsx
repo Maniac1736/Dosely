@@ -37,6 +37,11 @@ type ScreenProps = PropsWithChildren<{
   back?: { label: string; fallbackHref?: Href; onPress?: () => void };
   /** A small action at the top right, next to the title, e.g. an Invite button. */
   headerRight?: ReactNode;
+  /**
+   * Stays at the bottom of the screen while the page scrolls, e.g. the marigold Next
+   * button of a form with steps.
+   */
+  footer?: ReactNode;
 }>;
 
 /**
@@ -56,6 +61,7 @@ export function Screen({
   sun = 'right',
   back,
   headerRight,
+  footer,
   children,
 }: ScreenProps) {
   const theme = useTheme();
@@ -89,7 +95,7 @@ export function Screen({
         style={[styles.scroll, { marginTop: insets.top }]}
         stickyHeaderIndices={sticky ? [1] : undefined}
         contentContainerStyle={{
-          paddingBottom: (tabInset || insets.bottom) + Spacing.five,
+          paddingBottom: footer ? Spacing.four : (tabInset || insets.bottom) + Spacing.five,
         }}
         keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
@@ -130,6 +136,19 @@ export function Screen({
         ) : null}
         <View style={[styles.column, sticky ? styles.afterSticky : null]}>{children}</View>
       </ScrollView>
+      {footer ? (
+        <View
+          style={[
+            styles.footer,
+            {
+              backgroundColor: theme.background,
+              borderTopColor: theme.border,
+              paddingBottom: (tabInset || insets.bottom) + Spacing.three,
+            },
+          ]}>
+          <View style={styles.footerColumn}>{footer}</View>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -229,6 +248,17 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: Spacing.gutter,
     gap: Spacing.three,
+  },
+  footer: {
+    paddingTop: Spacing.three,
+    paddingHorizontal: Spacing.gutter,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  footerColumn: {
+    width: '100%',
+    maxWidth: MaxContentWidth - 2 * Spacing.gutter,
+    alignSelf: 'center',
+    gap: Spacing.two,
   },
   afterSticky: {
     marginTop: Spacing.two,
