@@ -187,7 +187,7 @@ export default function NewPrescriptionScreen() {
     setSaving(true);
     try {
       await createPrescription(
-        { problem: problem.trim(), doctor: doctor.trim(), date: date.trim() },
+        { problem: problem.trim(), doctor: doctor.trim(), date: date.trim(), source: 'manual' },
         medicines,
         photo
       );

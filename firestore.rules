@@ -1,13 +1,14 @@
 rules_version = '2';
 
 // Dosely Firestore security rules.
-// Version: 2026-12-20e (private water reminder under users/{uid}/water; stoppedAt on
-// medicines for "Stop taking"; medicine form, e.g.
+// Version: 2026-12-21a (prescriptions say how their medicines were entered: source "ai"
+// when read from the photo, "manual" when typed in; private water reminder under
+// users/{uid}/water; stoppedAt on medicines for "Stop taking"; medicine form, e.g.
 // tablet or liquid; "only when needed" doses logged to the second, so several a day, even
 // in the same minute; "weekly" still accepted for medicines saved by older versions). If
-// the console does not show this line, it is running older rules, and the water reminder,
-// "Stop taking", saving a medicine with a form or tapping "Took one now" twice in a minute
-// fail with a permission error.
+// the console does not show this line, it is running older rules, and saving a prescription,
+// the water reminder, "Stop taking", saving a medicine with a form or tapping "Took one
+// now" twice in a minute fail with a permission error.
 // Paste this whole file into Firebase console → Firestore Database → Rules, then Publish.
 // Anything not matched below (including the old temporary "test" collection) is denied.
 
@@ -212,10 +213,13 @@ service cloud.firestore {
 
     // The outcome fields are added when the course ends ("How did it go?"); older
     // prescriptions and new ones do not have them.
+    // source says how the medicines were entered: "ai" (read from the photo by the Dosely
+    // AI server, then checked by the person) or "manual". Older prescriptions have none.
     function validPrescription(familyId, prescriptionId, d) {
       let fields = ['ownerUid', 'problem', 'doctor', 'date', 'photoId', 'createdAt'];
-      let outcomeFields = ['outcome', 'outcomeNote', 'reactionMedicine', 'outcomeAt'];
-      return d.keys().hasAll(fields) && d.keys().hasOnly(fields.concat(outcomeFields))
+      let optional = ['source', 'outcome', 'outcomeNote', 'reactionMedicine', 'outcomeAt'];
+      return d.keys().hasAll(fields) && d.keys().hasOnly(fields.concat(optional))
+        && d.get('source', 'manual') in ['ai', 'manual']
         && d.get('outcome', 'recovered') in ['recovered', 'partly', 'noChange', 'reaction']
         && d.get('outcomeNote', '') is string && d.get('outcomeNote', '').size() <= 500
         // The medicine that caused a reaction, only with "Had a reaction".
@@ -406,8 +410,9 @@ service cloud.firestore {
       }
 
       // families/{familyId}/prescriptions/{prescriptionId}: ownerUid, problem, doctor, date,
-      // photoId, createdAt, and once answered outcome, outcomeNote, reactionMedicine, outcomeAt.
-      // Everyone in the family can read; only the owner can add, change or delete theirs.
+      // photoId, source, createdAt, and once answered outcome, outcomeNote, reactionMedicine,
+      // outcomeAt. Everyone in the family can read; only the owner can add, change or delete
+      // theirs. How it was entered (source) never changes.
       match /prescriptions/{prescriptionId} {
         allow read: if signedIn() && isFamilyMember(familyId);
         allow create: if signedIn() && isFamilyMember(familyId)
@@ -416,6 +421,7 @@ service cloud.firestore {
         allow update: if signedIn() && isFamilyMember(familyId)
           && resource.data.ownerUid == request.auth.uid
           && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.get('source', 'manual') == resource.data.get('source', 'manual')
           && validPrescription(familyId, prescriptionId, request.resource.data);
         allow delete: if signedIn() && isFamilyMember(familyId)
           && resource.data.ownerUid == request.auth.uid;

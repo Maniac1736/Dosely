@@ -198,6 +198,7 @@ export function toPrescription(snap: QueryDocumentSnapshot): Prescription | null
     doctor: str(data.doctor).trim(),
     date,
     photoId: str(data.photoId),
+    source: data.source === 'ai' ? 'ai' : 'manual',
     createdAt: millis(data.createdAt),
     outcome: OUTCOMES.find((o) => o === data.outcome) ?? null,
     outcomeNote: str(data.outcomeNote).trim(),

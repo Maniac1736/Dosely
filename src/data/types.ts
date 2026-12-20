@@ -207,6 +207,11 @@ export type Prescription = {
   date: string;
   /** The id of its families/{familyId}/prescriptionPhotos document, or empty if no photo. */
   photoId: string;
+  /**
+   * How its medicines were entered: read from the photo by the AI server ("ai", and then
+   * checked by the person) or typed in ("manual"). Older prescriptions count as manual.
+   */
+  source: PrescriptionSource;
   createdAt: number | null;
   /** How the treatment went, asked when the course ends. Null until answered. */
   outcome: Outcome | null;
@@ -218,11 +223,13 @@ export type Prescription = {
   outcomeAt: number | null;
 };
 
+export type PrescriptionSource = 'ai' | 'manual';
+
 /** Answer to "How did your Fever treatment go?". */
 export type Outcome = 'recovered' | 'partly' | 'noChange' | 'reaction';
 
-/** The fields a user fills in on the prescription details step. */
-export type PrescriptionInput = Pick<Prescription, 'problem' | 'doctor' | 'date'>;
+/** The fields a user fills in on the prescription details step, and how they were entered. */
+export type PrescriptionInput = Pick<Prescription, 'problem' | 'doctor' | 'date' | 'source'>;
 
 /**
  * A prescription photo, already resized and compressed, ready to show and to save.
