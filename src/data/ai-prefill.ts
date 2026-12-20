@@ -61,7 +61,17 @@ export function prefillFromReading(reading: PrescriptionReading, today: string):
   const drafts = reading.medicines.map((m) => draftFromReading(m, date || today));
   if (drafts.length === 0) {
     warnings.push("No medicines could be read from the photo. Please type them in.");
-    drafts.push(newMedicineDraft({ startDate: date || today, check: ['name'] }));
+    // Nothing read, so nothing chosen for them either.
+    drafts.push(
+      newMedicineDraft({
+        startDate: date || today,
+        form: null,
+        withFood: null,
+        how: null,
+        countText: '',
+        check: ['name', 'strength', 'form', 'food', 'howOften', 'times', 'durationDays'],
+      })
+    );
   }
   return { problem, doctor, date, detailsCheck, drafts, warnings };
 }
