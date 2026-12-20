@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { useControlFill } from '@/hooks/use-surface';
 import { useTheme } from '@/hooks/use-theme';
 
 import { ConfirmDialog } from './confirm-dialog';
@@ -23,6 +24,7 @@ type RemovableChipProps = {
 /** A row with a label and a large × button to remove it. */
 export function RemovableChip({ label, detail, onRemove, confirmQuestion }: RemovableChipProps) {
   const theme = useTheme();
+  const fill = useControlFill('backgroundElement');
   const [confirming, setConfirming] = useState(false);
 
   if (confirming && confirmQuestion) {
@@ -43,7 +45,7 @@ export function RemovableChip({ label, detail, onRemove, confirmQuestion }: Remo
   }
 
   return (
-    <View style={[styles.chip, { backgroundColor: theme.backgroundSelected }]}>
+    <View style={[styles.chip, { backgroundColor: theme[fill] }]}>
       <View style={styles.text}>
         <ThemedText type="item">{label}</ThemedText>
         {detail ? (
@@ -70,7 +72,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.two,
     paddingLeft: Spacing.three,
-    borderRadius: Radius.medium,
+    borderRadius: Radius.large,
     minHeight: MinTapTarget + 4,
   },
   text: {
