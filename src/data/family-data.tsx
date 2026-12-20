@@ -91,11 +91,16 @@ const FamilyDataContext = createContext<FamilyData | null>(null);
  */
 /**
  * A medicine's fields as saved. everyDays and weekdays are left out when it is taken every
- * day, so every-day medicines look exactly as they did before repeat patterns existed. On
- * an update they are deleted instead, in case the medicine had a pattern before.
+ * day, and anyTime when it has set times, so such medicines look exactly as they did before
+ * these options existed. On an update they are deleted instead, in case they were set before.
  */
-function medicineFields({ everyDays, weekdays, ...rest }: MedicineInput, update: boolean) {
+function medicineFields(
+  { everyDays, weekdays, anyTime, ...rest }: MedicineInput,
+  update: boolean
+) {
   const fields: Record<string, unknown> = { ...rest };
+  if (anyTime) fields.anyTime = true;
+  else if (update) fields.anyTime = deleteField();
   if (weekdays.length > 0) fields.weekdays = weekdays;
   else if (update) fields.weekdays = deleteField();
   if (weekdays.length === 0 && everyDays > 1) fields.everyDays = everyDays;

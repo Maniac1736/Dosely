@@ -1,4 +1,4 @@
-import { addDays, daysBetween, toLocalIsoDate } from './format';
+import { addDays, daysBetween, formatTime, toLocalIsoDate } from './format';
 import type { Dose, DoseLogEntry, Medicine } from './types';
 
 /** "HH:MM" on a 24-hour clock. */
@@ -16,6 +16,31 @@ export function courseEndDate(medicine: Medicine): string | null {
   return medicine.durationDays === null
     ? null
     : addDays(medicine.startDate, medicine.durationDays - 1);
+}
+
+/**
+ * Times saved for a medicine taken "any time of day": the last minutes of the day, one per
+ * dose, so its doses stay "to take" all day and only count as missed once the day is over.
+ */
+export const ANY_TIME_SLOTS = ['23:57', '23:58', '23:59'];
+
+/** The placeholder times for taking it any time of day, `count` times (1 to 3). */
+export function anyTimeSlots(count: number): string[] {
+  return ANY_TIME_SLOTS.slice(ANY_TIME_SLOTS.length - count);
+}
+
+/** A dose's time for people: "9:00 PM", or "Any time" for an any-time medicine. */
+export function doseTimeLabel(dose: Dose): string {
+  return dose.medicine.anyTime ? 'Any time' : formatTime(dose.scheduledAt);
+}
+
+/** "8:00 AM, 9:00 PM", or "Any time of day" / "Twice a day, any time". */
+export function medicineTimesLabel(medicine: Pick<Medicine, 'anyTime' | 'times'>): string {
+  if (medicine.anyTime) {
+    const n = medicine.times.length;
+    return n <= 1 ? 'Any time of day' : `${n === 2 ? 'Twice' : `${n} times`} a day, any time`;
+  }
+  return medicine.times.map((t) => formatTime(`0000-00-00T${t}`)).join(', ');
 }
 
 /** Day of the week of an ISO date: 0 Sunday to 6 Saturday. */

@@ -2,9 +2,9 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
-import { formatDay, formatTime, withFoodLabel } from '@/data/format';
+import { formatDay, withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
-import { courseEndDate, repeatLabel } from '@/data/schedule';
+import { courseEndDate, medicineTimesLabel, repeatLabel } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import type { Medicine } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -49,7 +49,7 @@ function MedicineRow({
   const theme = useTheme();
   const { members } = useSession();
   const warnings = medicineWarnings(medicine, members);
-  const times = medicine.times.map((t) => formatTime(`0000-00-00T${t}`)).join(', ');
+  const times = medicineTimesLabel(medicine);
   const end = courseEndDate(medicine);
   const when =
     medicine.startDate > today
@@ -57,7 +57,9 @@ function MedicineRow({
       : end === null
         ? 'Ongoing'
         : `Until ${formatDay(end)}`;
-  const dose = [medicine.strength, `at ${times}`].filter(Boolean).join(' ');
+  const dose = [medicine.strength, medicine.anyTime ? times.toLowerCase() : `at ${times}`]
+    .filter(Boolean)
+    .join(' ');
   const repeat = repeatLabel(medicine);
   const course = [withFoodLabel(medicine.withFood), repeat === 'Every day' ? '' : repeat, when]
     .filter(Boolean)

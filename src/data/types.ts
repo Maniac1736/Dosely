@@ -45,8 +45,16 @@ export type Medicine = {
   name: string;
   /** e.g. "500 mg". Empty if not given. */
   strength: string;
-  /** 24-hour "HH:MM" times, earliest first, e.g. ["09:00", "21:00"]. */
+  /**
+   * 24-hour "HH:MM" times, earliest first, e.g. ["09:00", "21:00"]. For a medicine taken
+   * any time of day, placeholder times at the end of the day (see ANY_TIME_SLOTS).
+   */
   times: string[];
+  /**
+   * True when it can be taken any time of day: its doses show "Any time" and only count as
+   * missed once the day is over. Stored only when true.
+   */
+  anyTime: boolean;
   withFood: WithFood;
   /** ISO date the course starts, e.g. "2026-12-18". */
   startDate: string;

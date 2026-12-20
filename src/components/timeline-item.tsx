@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { doseDisplayStatus } from '@/data/dose-status';
 import { formatTime, timeOfDay, withFoodLabel, type TimeOfDay } from '@/data/format';
+import { doseTimeLabel } from '@/data/schedule';
 import { medicineWarnings } from '@/data/health-warnings';
 import { useSession } from '@/data/session';
 import { skippedLabel, type SkipDetails } from '@/data/skip-reasons';
@@ -76,14 +77,17 @@ export function TimelineItem({
   const { medicine } = dose;
   const status = timelineStatus(dose, now, graceMinutes);
   const ui = ROW_UI[status];
-  const [clock, meridiem] = formatTime(dose.scheduledAt).split(' ');
+  // "9:00" over "PM", or "Any" over "time" for a medicine taken any time of day.
+  const [clock, meridiem] = medicine.anyTime ? ['Any', 'time'] : formatTime(dose.scheduledAt).split(' ');
   const later = new Date(dose.scheduledAt).getTime() > now;
   const title = [medicine.name, medicine.strength].filter(Boolean).join(' ');
   const statusWord =
     status === 'skipped'
       ? skippedLabel(dose.skipReason, dose.skipNote)
       : status === 'upcoming'
-        ? UPCOMING_WORD[timeOfDay(dose.scheduledAt)]
+        ? medicine.anyTime
+          ? 'Any time today'
+          : UPCOMING_WORD[timeOfDay(dose.scheduledAt)]
         : undefined;
   const warnings = medicineWarnings(medicine, members);
   const pending = dose.status === 'pending';
@@ -137,7 +141,7 @@ export function TimelineItem({
         <Card
           tone={ui.card}
           onPress={canEdit ? () => setOpen((o) => !o) : undefined}
-          accessibilityLabel={`${formatTime(dose.scheduledAt)}, ${title}, ${withFoodLabel(medicine.withFood)}. ${statusWord ?? STATUS_UI[ui.badge].label}.`}
+          accessibilityLabel={`${doseTimeLabel(dose)}, ${title}, ${withFoodLabel(medicine.withFood)}. ${statusWord ?? STATUS_UI[ui.badge].label}.`}
           accessibilityHint={
             canEdit ? (pending ? 'Shows I took it and Skip' : 'Shows Undo') : undefined
           }

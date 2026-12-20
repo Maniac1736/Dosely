@@ -35,6 +35,14 @@ export function NeedsActionCard({ dose, kind, more, onChangeStatus }: NeedsActio
   const { medicine } = dose;
   const title = [medicine.name, medicine.strength].filter(Boolean).join(' ');
   const time = formatTime(dose.scheduledAt);
+  // An any-time dose has no clock time to show, only its day.
+  const when = medicine.anyTime
+    ? kind === 'missed'
+      ? 'Was due today, any time'
+      : 'Due today, any time'
+    : kind === 'missed'
+      ? `Was due ${time}`
+      : `Due ${time}`;
 
   return (
     <View accessibilityLiveRegion="polite">
@@ -42,7 +50,7 @@ export function NeedsActionCard({ dose, kind, more, onChangeStatus }: NeedsActio
         <View style={styles.top}>
           <StatusBadge status={kind} variant="pill" />
           <ThemedText type="smallBold" themeColor="onHeroMuted">
-            {kind === 'missed' ? `Was due ${time}` : `Due ${time}`}
+            {when}
           </ThemedText>
         </View>
         <ThemedText type="hero" themeColor="onHero" accessibilityRole="header">

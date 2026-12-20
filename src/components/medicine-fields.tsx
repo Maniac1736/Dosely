@@ -35,6 +35,17 @@ const UNIT_OPTIONS: { value: AmountUnit; label: string }[] = [
   { value: 'other', label: 'Other' },
 ];
 
+const TIMING_OPTIONS: { value: MedicineDraft['timing']; label: string }[] = [
+  { value: 'set', label: 'At set times' },
+  { value: 'any', label: 'Any time of day' },
+];
+
+const ANY_COUNT_OPTIONS: { value: '1' | '2' | '3'; label: string }[] = [
+  { value: '1', label: 'Once' },
+  { value: '2', label: 'Twice' },
+  { value: '3', label: '3 times' },
+];
+
 const REPEAT_OPTIONS: { value: RepeatChoice; label: string }[] = [
   { value: 'daily', label: 'Every day' },
   { value: 'alternate', label: 'Every other day' },
@@ -136,44 +147,68 @@ export function MedicineFields({ draft, onChange, showProblem = true }: Medicine
       </View>
 
       <View style={[styles.group, { backgroundColor: theme.backgroundSelected }]}>
-        <ThemedText type="item">Times to take it</ThemedText>
-        {draft.times.length === 0 ? (
-          <ThemedText themeColor="textSecondary">No times added yet.</ThemedText>
-        ) : (
-          draft.times.map((time) => (
-            <RemovableChip
-              key={time}
-              label={timeLabel(time)}
-              onRemove={() => set({ times: draft.times.filter((t) => t !== time) })}
-            />
-          ))
-        )}
-        <View style={styles.quickTimes}>
-          {COMMON_TIMES.filter((t) => !draft.times.includes(t)).map((time) => (
-            <Chip
-              key={time}
-              label={`+ ${timeLabel(time)}`}
-              accessibilityLabel={`Add ${timeLabel(time)}`}
-              onPress={() => addTime(time)}
-            />
-          ))}
-        </View>
-        <TextField
-          label="Another time"
-          hint="Type a time like 9:00 or 21:30, then tap Add time"
-          value={timeText}
-          onChangeText={(text) => {
-            setTimeText(text);
-            setTimeError(null);
-          }}
-          onSubmitEditing={() => addTime(timeText)}
-          placeholder="e.g. 7:30 or 7:30 pm"
-          returnKeyType="done"
-          maxLength={10}
+        <ChoiceButtons
+          label="When to take it"
+          options={TIMING_OPTIONS}
+          value={draft.timing}
+          onChange={(timing) => set({ timing })}
         />
-        <Button label="Add time" variant="secondary" onPress={() => addTime(timeText)} />
-        <FormError message={timeError} />
+        {draft.timing === 'any' ? (
+          <>
+            <ChoiceButtons
+              label="How many times a day"
+              options={ANY_COUNT_OPTIONS}
+              value={String(draft.anyCount) as '1' | '2' | '3'}
+              onChange={(count) => set({ anyCount: Number(count) })}
+            />
+            <ThemedText type="small" themeColor="textSecondary">
+              Take it whenever suits you. A dose only counts as missed if the day ends without it.
+            </ThemedText>
+          </>
+        ) : null}
       </View>
+
+      {draft.timing === 'set' ? (
+        <View style={[styles.group, { backgroundColor: theme.backgroundSelected }]}>
+          <ThemedText type="item">Times to take it</ThemedText>
+          {draft.times.length === 0 ? (
+            <ThemedText themeColor="textSecondary">No times added yet.</ThemedText>
+          ) : (
+            draft.times.map((time) => (
+              <RemovableChip
+                key={time}
+                label={timeLabel(time)}
+                onRemove={() => set({ times: draft.times.filter((t) => t !== time) })}
+              />
+            ))
+          )}
+          <View style={styles.quickTimes}>
+            {COMMON_TIMES.filter((t) => !draft.times.includes(t)).map((time) => (
+              <Chip
+                key={time}
+                label={`+ ${timeLabel(time)}`}
+                accessibilityLabel={`Add ${timeLabel(time)}`}
+                onPress={() => addTime(time)}
+              />
+            ))}
+          </View>
+          <TextField
+            label="Another time"
+            hint="Type a time like 9:00 or 21:30, then tap Add time"
+            value={timeText}
+            onChangeText={(text) => {
+              setTimeText(text);
+              setTimeError(null);
+            }}
+            onSubmitEditing={() => addTime(timeText)}
+            placeholder="e.g. 7:30 or 7:30 pm"
+            returnKeyType="done"
+            maxLength={10}
+          />
+          <Button label="Add time" variant="secondary" onPress={() => addTime(timeText)} />
+          <FormError message={timeError} />
+        </View>
+      ) : null}
 
       <ChoiceButtons
         label="Food"

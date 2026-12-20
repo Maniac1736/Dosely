@@ -76,9 +76,11 @@ export function dabbaAnswer(
   // Past its time but still inside the grace period: due now, not missed yet.
   const dueNow = nextDose !== undefined && new Date(nextDose.scheduledAt).getTime() <= now;
   const next = nextDose
-    ? dueNow
-      ? `Due now: ${nextDose.medicine.name} (${formatTime(nextDose.scheduledAt)}).`
-      : `Next: ${nextDose.medicine.name} at ${formatTime(nextDose.scheduledAt)}.`
+    ? nextDose.medicine.anyTime
+      ? `To take today: ${nextDose.medicine.name}, any time.`
+      : dueNow
+        ? `Due now: ${nextDose.medicine.name} (${formatTime(nextDose.scheduledAt)}).`
+        : `Next: ${nextDose.medicine.name} at ${formatTime(nextDose.scheduledAt)}.`
     : null;
   const hasTaken = statuses.includes('taken');
   const hasSkipped = statuses.includes('skipped');

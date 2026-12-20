@@ -100,7 +100,8 @@ export function memberDayLine(summary: MemberDaySummary): string {
           ? `skipped (${skipReasonText(first.skipReason, first.skipNote)})`
           : 'skipped';
     const more = rest.length > 0 ? ` (+${rest.length} more)` : '';
-    return `${name} ${formatTime(first.scheduledAt)} ${what}${more}`;
+    const at = first.medicine.anyTime ? '(any time)' : formatTime(first.scheduledAt);
+    return `${name} ${at} ${what}${more}`;
   }
   if (summary.total === 0) return 'No medicines today';
   return `${summary.taken} of ${summary.total} taken today`;

@@ -84,6 +84,7 @@ export function toMedicine(snap: QueryDocumentSnapshot): Medicine | null {
     name,
     strength: str(data.strength),
     times,
+    anyTime: data.anyTime === true,
     withFood: WITH_FOOD.find((w) => w === data.withFood) ?? 'any',
     startDate,
     durationDays: typeof days === 'number' && Number.isInteger(days) && days > 0 ? days : null,

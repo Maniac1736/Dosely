@@ -4,7 +4,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { courseProgress } from '@/data/dose-status';
 import { formatCourseRange, formatDay, formatTime, withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
-import { courseEndDate, repeatLabel } from '@/data/schedule';
+import { courseEndDate, medicineTimesLabel, repeatLabel } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { skippedLabel } from '@/data/skip-reasons';
 import type { Dose, Medicine } from '@/data/types';
@@ -35,7 +35,7 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
     end === null || days === null
       ? `Ongoing, since ${formatDay(start)}`
       : `${days} ${days === 1 ? 'day' : 'days'}, ${formatCourseRange(start, end)}`;
-  const times = medicine.times.map((t) => formatTime(`0000-00-00T${t}`)).join(', ');
+  const times = medicineTimesLabel(medicine);
   const repeat = repeatLabel(medicine);
   const { taken, due } = courseProgress(doses, now);
   const ratio = due === 0 ? 0 : taken / due;
@@ -87,7 +87,9 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
           {shownSkips.map((d) => (
             <ThemedText key={d.id} type="small">
               <ThemedText type="small" themeColor="textSecondary">
-                {formatDay(d.date)} at {formatTime(d.scheduledAt)}:{' '}
+                {medicine.anyTime
+                  ? `${formatDay(d.date)}: `
+                  : `${formatDay(d.date)} at ${formatTime(d.scheduledAt)}: `}
               </ThemedText>
               {skippedLabel(d.skipReason, d.skipNote)}
             </ThemedText>

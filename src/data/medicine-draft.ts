@@ -1,5 +1,5 @@
 import { toLocalIsoDate } from './format';
-import { isValidIsoDate } from './schedule';
+import { anyTimeSlots, isValidIsoDate } from './schedule';
 import type { Medicine, MedicineInput, WithFood } from './types';
 
 /** How the amount is measured: mg for tablets, ml for syrups, drops, or typed in full. */
@@ -20,8 +20,12 @@ export type MedicineDraft = {
   /** The number, e.g. "500" or "2.5". With unit "other", the whole text, e.g. "1 tablet". */
   amount: string;
   unit: AmountUnit;
-  /** "HH:MM", earliest first. */
+  /** set: at the times below. any: any time of day, `anyCount` times a day. */
+  timing: 'set' | 'any';
+  /** "HH:MM", earliest first. Only used with timing "set". */
   times: string[];
+  /** How many times a day, 1 to 3, with timing "any". */
+  anyCount: number;
   withFood: WithFood;
   startDate: string;
   repeat: RepeatChoice;
@@ -47,6 +51,8 @@ export function newMedicineDraft(fields: Partial<Omit<MedicineDraft, 'key'>> = {
     name: '',
     amount: '',
     unit: 'mg',
+    timing: 'set',
+    anyCount: 1,
     withFood: 'after',
     startDate: toLocalIsoDate(new Date()),
     repeat: 'daily',
@@ -76,7 +82,9 @@ export function draftFromMedicine(medicine: Medicine): MedicineDraft {
   return newMedicineDraft({
     name: medicine.name,
     ...splitStrength(medicine.strength),
-    times: medicine.times,
+    ...(medicine.anyTime
+      ? { timing: 'any' as const, times: [], anyCount: Math.min(3, Math.max(1, medicine.times.length)) }
+      : { timing: 'set' as const, times: medicine.times }),
     withFood: medicine.withFood,
     startDate: medicine.startDate,
     ...repeatFromMedicine(medicine),
@@ -126,7 +134,10 @@ export function validateMedicineDraft(draft: MedicineDraft): MedicineInput | str
   if (amount && draft.unit !== 'other' && !/^\d+([.,]\d+)?$/.test(amount)) {
     return `Please enter how much ${name} as a number, like 500 or 2.5. Or choose Other to type it in words.`;
   }
-  if (draft.times.length === 0) return `Please add at least one time to take ${name}.`;
+  const anyTime = draft.timing === 'any';
+  if (!anyTime && draft.times.length === 0) {
+    return `Please add at least one time to take ${name}, or choose Any time of day.`;
+  }
   if (!isValidIsoDate(draft.startDate.trim())) {
     return `Please enter the start date for ${name} as year-month-day, like 2026-12-18.`;
   }
@@ -147,7 +158,8 @@ export function validateMedicineDraft(draft: MedicineDraft): MedicineInput | str
   return {
     name,
     strength: !amount ? '' : draft.unit === 'other' ? amount : `${amount} ${draft.unit}`,
-    times: draft.times,
+    times: anyTime ? anyTimeSlots(Math.min(3, Math.max(1, draft.anyCount))) : draft.times,
+    anyTime,
     withFood: draft.withFood,
     startDate: draft.startDate.trim(),
     durationDays,

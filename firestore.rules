@@ -1,9 +1,9 @@
 rules_version = '2';
 
 // Dosely Firestore security rules.
-// Version: 2026-12-20 (medicines on some days only: everyDays, weekdays). If the console
-// does not show this line, it is running older rules, and saving a medicine that is not taken
-// every day fails with a permission error.
+// Version: 2026-12-20 (medicines on some days only, or any time of day: everyDays, weekdays,
+// anyTime). If the console does not show this line, it is running older rules, and saving
+// such a medicine fails with a permission error.
 // Paste this whole file into Firebase console → Firestore Database → Rules, then Publish.
 // Anything not matched below (including the old temporary "test" collection) is denied.
 
@@ -101,10 +101,12 @@ service cloud.firestore {
     // same batch, hence getAfter).
     // everyDays and weekdays are optional too, and only saved when the medicine is not taken
     // every day: every 2 to 30 days, or on some days of the week (0 Sunday to 6 Saturday).
+    // anyTime is only saved (as true) for a medicine taken any time of day; its times are
+    // then placeholders at the end of the day, 23:57 to 23:59.
     function validMedicine(familyId, d) {
       let fields = ['ownerUid', 'name', 'strength', 'times', 'withFood', 'startDate',
                     'durationDays', 'problem', 'notes', 'createdAt'];
-      let optional = ['prescriptionId', 'everyDays', 'weekdays'];
+      let optional = ['prescriptionId', 'everyDays', 'weekdays', 'anyTime'];
       let prescriptionId = d.get('prescriptionId', '');
       return d.keys().hasAll(fields) && d.keys().hasOnly(fields.concat(optional))
         && (!('everyDays' in d)
@@ -113,6 +115,8 @@ service cloud.firestore {
             || (d.weekdays is list && d.weekdays.size() >= 1 && d.weekdays.size() <= 7
                 && d.weekdays.toSet().size() == d.weekdays.size()
                 && d.weekdays.hasOnly([0, 1, 2, 3, 4, 5, 6])))
+        && (!('anyTime' in d)
+            || (d.anyTime == true && d.times.hasOnly(['23:57', '23:58', '23:59'])))
         && prescriptionId is string
         && (prescriptionId == ''
             || getAfter(familyDocPath(familyId, 'prescriptions', prescriptionId)).data.ownerUid == request.auth.uid)

@@ -23,8 +23,9 @@ export function memberTileLine(
   if (first) {
     const word = first.status === 'skipped' ? 'Skipped' : 'Missed';
     const more = rest.length > 0 ? ` (+${rest.length})` : '';
+    const at = first.medicine.anyTime ? 'any-time dose' : formatTime(first.scheduledAt);
     return {
-      text: `${word} ${formatTime(first.scheduledAt)}${more}`,
+      text: `${word} ${at}${more}`,
       color: word === 'Missed' ? 'dangerText' : 'textSecondary',
     };
   }
@@ -35,6 +36,7 @@ export function memberTileLine(
   if (next) {
     const time = formatTime(next.scheduledAt);
     const due = new Date(next.scheduledAt).getTime() <= now;
+    if (next.medicine.anyTime) return { text: 'Any time today', color: 'text' };
     return { text: due ? `Due now, ${time}` : `Next at ${time}`, color: 'text' };
   }
   if (summary.taken === summary.total) return { text: 'All taken', color: 'successText' };
