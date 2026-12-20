@@ -26,10 +26,29 @@ export type CustomKind = 'everyNDays' | 'weekdays';
 export type LengthKind = 'count' | 'ongoing' | 'until';
 
 /**
+ * A field of a medicine read from a prescription photo that the person should check: the
+ * reader was not sure of it, or could not read it at all. It gets a "Please check" label
+ * until the person changes it.
+ */
+export type CheckField =
+  | 'name'
+  | 'strength'
+  | 'form'
+  | 'food'
+  | 'notes'
+  | 'howOften'
+  | 'times'
+  | 'durationDays';
+
+/**
  * A medicine being typed in, in the order of the Add prescription steps: what it is (name,
  * amount, form, food, notes), how often (with times and dose steps) and how long. Plain
- * data, so it can also be filled in by code: a later step that reads the prescription
- * photo can pass its guesses to newMedicineDraft() and the person only checks them.
+ * data, so it can also be filled in by code: reading the prescription photo fills it in
+ * (see ai-prefill) and the person only checks it.
+ *
+ * Form, food and how often are always set when typed in by hand; one read from a photo
+ * leaves them null when it could not read them, so nothing is guessed. Each must be chosen
+ * before going on.
  */
 export type MedicineDraft = {
   /** Stable key for lists of drafts. */
@@ -40,13 +59,13 @@ export type MedicineDraft = {
   /** The number, e.g. "500" or "2.5". With unit "other", the whole text, e.g. "1 tablet". */
   amount: string;
   unit: AmountUnit;
-  form: MedicineForm;
-  withFood: WithFood;
+  form: MedicineForm | null;
+  withFood: WithFood | null;
   problem: string;
   notes: string;
 
   // How often.
-  how: HowOften;
+  how: HowOften | null;
   /** For Custom: which of the two, or null until one is picked. */
   custom: CustomKind | null;
   /** For every X days: 2 (alternate days) to MAX_INTERVAL. */
@@ -70,6 +89,9 @@ export type MedicineDraft = {
   /** Weeks only for a custom schedule; every day is counted in days. */
   countUnit: 'days' | 'weeks';
   untilDate: string;
+
+  /** Fields to check, for a medicine read from a photo. Empty when typed in by hand. */
+  check: CheckField[];
 };
 
 export const MAX_TIMES = 6;
@@ -111,6 +133,7 @@ export function newMedicineDraft(fields: Partial<Omit<MedicineDraft, 'key'>> = {
     countText: '5',
     countUnit: 'days',
     untilDate: '',
+    check: [],
     ...fields,
     startDate,
     times: [...new Set(fields.times ?? [])].sort(),
@@ -166,6 +189,39 @@ export function draftFromMedicine(medicine: Medicine): MedicineDraft {
   });
 }
 
+/** Which "Please check" label each draft field belongs to. */
+const CHECK_FIELD: Partial<Record<keyof MedicineDraft, CheckField>> = {
+  name: 'name',
+  amount: 'strength',
+  unit: 'strength',
+  form: 'form',
+  withFood: 'food',
+  notes: 'notes',
+  how: 'howOften',
+  custom: 'howOften',
+  interval: 'howOften',
+  weekdays: 'howOften',
+  timing: 'times',
+  times: 'times',
+  anyCount: 'times',
+  length: 'durationDays',
+  countText: 'durationDays',
+  countUnit: 'durationDays',
+  untilDate: 'durationDays',
+};
+
+/**
+ * The draft with `fields` changed by the person. A field they change no longer needs a
+ * "Please check" label.
+ */
+export function editDraft(draft: MedicineDraft, fields: Partial<MedicineDraft>): MedicineDraft {
+  const touched = new Set(
+    Object.keys(fields).map((key) => CHECK_FIELD[key as keyof MedicineDraft])
+  );
+  const check = draft.check.filter((f) => !touched.has(f));
+  return { ...draft, ...fields, check };
+}
+
 /** Moves a draft to another "How often", keeping "How long" sensible for it. */
 export function withHowOften(draft: MedicineDraft, how: HowOften): MedicineDraft {
   let { length, countUnit } = draft;
@@ -173,7 +229,11 @@ export function withHowOften(draft: MedicineDraft, how: HowOften): MedicineDraft
   if (how === 'asNeeded' && length === 'count') length = 'ongoing';
   if (how !== 'asNeeded' && length === 'until') length = 'count';
   if (how === 'daily') countUnit = 'days';
-  return { ...draft, how, length, countUnit };
+  const fields: Partial<MedicineDraft> = { how };
+  // Only what really changed counts as checked: "How long" stays flagged if it was.
+  if (length !== draft.length) fields.length = length;
+  if (countUnit !== draft.countUnit) fields.countUnit = countUnit;
+  return editDraft(draft, fields);
 }
 
 /** Steps only apply to medicines with set doses, not "only when needed". */
@@ -202,6 +262,7 @@ export function stepTotal(draft: MedicineDraft): number {
 
 /** The schedule a draft stands for, or null while Custom has nothing chosen. */
 export function draftSchedule(draft: MedicineDraft): Schedule | null {
+  if (!draft.how) return null;
   if (draft.how === 'daily' || draft.how === 'asNeeded') {
     return { type: draft.how, interval: 1, weekdays: [] };
   }
@@ -237,12 +298,15 @@ export function checkBasics(draft: MedicineDraft): string | null {
   if (amount && draft.unit !== 'other' && !/^\d+([.,]\d+)?$/.test(amount)) {
     return `Please enter how much ${name} as a number, like 500 or 2.5. Or choose Other to type it in words.`;
   }
+  if (!draft.form) return `Please choose the form of ${name}, like Tablet or Liquid.`;
+  if (!draft.withFood) return `Please choose when to take ${name}: before, after or with food, or any time.`;
   return null;
 }
 
 /** Step 3: how often, its times and dose steps. A message saying what to fix, or null. */
 export function checkHowOften(draft: MedicineDraft): string | null {
   const name = draft.name.trim() || 'this medicine';
+  if (!draft.how) return `Please choose how often to take ${name}.`;
   if (draft.how === 'custom') {
     if (!draft.custom) return `Please choose Every X days or Specific days of the week for ${name}.`;
     const schedule = draftSchedule(draft);
@@ -324,7 +388,10 @@ export function validateMedicineDraft(draft: MedicineDraft): MedicineInput | str
   if (problem) return problem;
   const schedule = draftSchedule(draft);
   const durationDays = draftDuration(draft);
-  if (!schedule || typeof durationDays === 'string') return 'Please check the medicine again.';
+  const { form, withFood } = draft;
+  if (!schedule || typeof durationDays === 'string' || !form || !withFood) {
+    return 'Please check the medicine again.';
+  }
 
   const doseSteps = usesSteps(draft) ? (draftSteps(draft) ?? []) : [];
   const asNeeded = schedule.type === 'asNeeded';
@@ -333,14 +400,14 @@ export function validateMedicineDraft(draft: MedicineDraft): MedicineInput | str
   return {
     name: draft.name.trim(),
     strength: doseSteps.length > 0 ? doseSteps[0].amount : draftStrength(draft),
-    form: draft.form,
+    form,
     times: asNeeded
       ? []
       : anyTime
         ? anyTimeSlots(Math.min(3, Math.max(1, draft.anyCount)))
         : draft.times,
     anyTime,
-    withFood: draft.withFood,
+    withFood,
     startDate: draft.startDate.trim(),
     durationDays,
     schedule,
