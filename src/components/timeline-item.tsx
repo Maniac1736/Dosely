@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { doseDisplayStatus } from '@/data/dose-status';
+import { canMarkDose, needsEarlyConfirmation } from '@/data/dose-timing';
 import { withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
 import { doseTimeLabel, nextDueLabel, scheduleLabel } from '@/data/schedule';
@@ -87,7 +88,7 @@ type TimelineItemProps = {
  * struck through. Tap a pending dose for I took it / Skip. Undo sits under the mark,
  * and the menu stays at the right edge. A long press also opens the menu.
  */
-export function TimelineItem({ dose, line, now, graceMinutes, canEdit, onChangeStatus }: TimelineItemProps) {
+export function TimelineItem({ dose, line, now, graceMinutes, canEdit: owner, onChangeStatus }: TimelineItemProps) {
   const theme = useTheme();
   const scale = useFontScale();
   const { members } = useSession();
@@ -95,6 +96,8 @@ export function TimelineItem({ dose, line, now, graceMinutes, canEdit, onChangeS
   const openFill = useControlFill('backgroundElement');
   const [open, setOpen] = useState(false);
   const [choosingReason, setChoosingReason] = useState(false);
+  const canEdit = owner && canMarkDose(dose, now);
+  const [confirmingEarly, setConfirmingEarly] = useState(false);
   const [confirmingUndo, setConfirmingUndo] = useState(false);
   const actions = useMedicineActions();
   const { medicine } = dose;
@@ -121,6 +124,7 @@ export function TimelineItem({ dose, line, now, graceMinutes, canEdit, onChangeS
     setOpen(false);
     setChoosingReason(false);
     setConfirmingUndo(false);
+    setConfirmingEarly(false);
     onChangeStatus(next, skip);
   };
 
@@ -209,7 +213,10 @@ export function TimelineItem({ dose, line, now, graceMinutes, canEdit, onChangeS
                   label="I took it"
                   icon="check"
                   accessibilityLabel={`Mark ${medicine.name} as taken`}
-                  onPress={() => change('taken')}
+                  onPress={() => {
+                    if (needsEarlyConfirmation(dose, Date.now())) setConfirmingEarly(true);
+                    else change('taken');
+                  }}
                 />
               </View>
               <Button
@@ -222,6 +229,14 @@ export function TimelineItem({ dose, line, now, graceMinutes, canEdit, onChangeS
             </View>
           )}
         </View>
+      ) : null}
+      {confirmingEarly && canEdit && pending ? (
+        <ConfirmDialog
+          question={`This dose is due at ${time}. Mark it as taken now?`}
+          confirmLabel="Mark as taken"
+          onConfirm={() => change('taken')}
+          onCancel={() => setConfirmingEarly(false)}
+        />
       ) : null}
       {confirmingUndo ? (
         <ConfirmDialog

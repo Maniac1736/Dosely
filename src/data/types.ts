@@ -171,6 +171,8 @@ export type DoseLogEntry = {
   status: 'taken' | 'skipped';
   /** Milliseconds since 1970 when the owner tapped the button. */
   confirmedAt: number | null;
+  /** Taken at a set time. Negative means early, positive means late. */
+  minutesOffset?: number;
   /** Why it was skipped, if a reason was picked. Only on skipped doses. */
   skipReason: SkipReason | null;
   /** Typed text for the "Other" reason. Empty otherwise. */
@@ -192,6 +194,7 @@ export type Dose = {
    */
   amount: string;
   status: DoseStatus;
+  minutesOffset?: number;
   /** Only set when status is 'skipped' and a reason was picked. */
   skipReason?: SkipReason;
   skipNote?: string;

@@ -176,6 +176,9 @@ export function toDoseLogEntry(snap: QueryDocumentSnapshot): DoseLogEntry | null
     time: str(data.time),
     status,
     confirmedAt: millis(data.confirmedAt),
+    minutesOffset: status === 'taken' && Number.isInteger(data.minutesOffset)
+      ? data.minutesOffset
+      : undefined,
     skipReason: status === 'skipped' && isSkipReason(data.skipReason) ? data.skipReason : null,
     skipNote: status === 'skipped' ? str(data.skipNote) : '',
   };

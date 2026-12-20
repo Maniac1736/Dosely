@@ -1,7 +1,8 @@
 rules_version = '2';
 
 // Dosely Firestore security rules.
-// Version: 2026-12-21b (formGuessed distinguishes automatic medicine icons. Prescriptions say how their medicines were entered: source "ai"
+// Version: 2026-12-21c (minutesOffset for taken doses, formGuessed for automatic icons.
+// Prescriptions say how their medicines were entered: source "ai"
 // when read from the photo, "manual" when typed in; private water reminder under
 // users/{uid}/water; stoppedAt on medicines for "Stop taking"; medicine form, e.g.
 // tablet or liquid; "only when needed" doses logged to the second, so several a day, even
@@ -261,7 +262,10 @@ service cloud.firestore {
     function validDoseLog(familyId, logId, d) {
       let fields = ['ownerUid', 'medicineId', 'date', 'time', 'status', 'confirmedAt'];
       let medicine = get(/databases/$(database)/documents/families/$(familyId)/medicines/$(d.medicineId)).data;
-      return d.keys().hasAll(fields) && d.keys().hasOnly(fields.concat(['skipReason', 'skipNote']))
+      return d.keys().hasAll(fields) && d.keys().hasOnly(fields.concat(['skipReason', 'skipNote', 'minutesOffset']))
+        && (!('minutesOffset' in d)
+            || (d.status == 'taken' && d.minutesOffset is int
+                && !medicine.get('anyTime', false) && scheduleType(medicine) != 'asNeeded'))
         && (d.status == 'skipped' || !d.keys().hasAny(['skipReason', 'skipNote']))
         && d.get('skipReason', 'forgot') in ['forgot', 'feltBetter', 'sideEffect', 'ranOut', 'other']
         && d.get('skipNote', '') is string && d.get('skipNote', '').size() <= 200
@@ -443,7 +447,7 @@ service cloud.firestore {
       }
 
       // families/{familyId}/doseLogs/{medicineId}_{date}_{time}: ownerUid, medicineId, date,
-      // time, status, confirmedAt, and for skips optionally skipReason and skipNote.
+      // time, status, confirmedAt, optional minutesOffset or skipReason and skipNote.
       // Everyone in the family can read; only the owner can mark (or undo) their own doses.
       match /doseLogs/{logId} {
         allow read: if signedIn() && isFamilyMember(familyId);

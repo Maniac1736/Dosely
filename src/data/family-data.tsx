@@ -15,6 +15,7 @@ import { createContext, use, useEffect, useMemo, useState, type PropsWithChildre
 import { db } from '@/lib/firebase';
 
 import { useOneTimeCleanup } from './cleanup';
+import { canMarkDose, doseMinutesOffset, hasDueTime } from './dose-timing';
 import { dataErrorMessage } from './firebase-errors';
 import { toDoseLogEntry, toMedicine, toNickname, toPrescription } from './firestore-docs';
 import { resolveMedicineForms } from './medicine-form';
@@ -310,6 +311,10 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
       await deleteDoc(ref);
       return;
     }
+    const now = Date.now();
+    if (!canMarkDose(dose, now)) {
+      throw new Error('You can mark this dose once its day starts.');
+    }
     const reason =
       status === 'skipped' && skip
         ? { skipReason: skip.reason, skipNote: skip.note.trim().slice(0, MAX_SKIP_NOTE) }
@@ -322,6 +327,7 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
       time: dose.time,
       status,
       confirmedAt: serverTimestamp(),
+      ...(status === 'taken' && hasDueTime(dose) ? { minutesOffset: doseMinutesOffset(dose, now) } : {}),
       ...reason,
     });
   };
