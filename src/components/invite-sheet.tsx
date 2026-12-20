@@ -13,7 +13,7 @@ type InviteButtonProps = {
   onOpenChange: (open: boolean) => void;
 };
 
-/** An ink "+ Invite" button on the header that opens the invite code, Copy and Share in a sheet. */
+/** An ink "+ Invite" button that opens the invite code, Copy and Share in a sheet. */
 export function InviteButton({ code, open, onOpenChange }: InviteButtonProps) {
   const theme = useTheme();
 
@@ -41,7 +41,7 @@ export function InviteButton({ code, open, onOpenChange }: InviteButtonProps) {
           />
           <SafeAreaView
             edges={['bottom']}
-            style={[styles.sheet, { backgroundColor: theme.backgroundElement }]}>
+            style={[styles.sheet, { backgroundColor: theme.surface }]}>
             <View style={[styles.handle, { backgroundColor: theme.border }]} />
             <InviteCodeCard code={code} bordered={false} />
             <Button label="Close" variant="secondary" onPress={() => onOpenChange(false)} />
