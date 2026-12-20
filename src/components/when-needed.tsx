@@ -1,19 +1,22 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
-import { formatDay, formatTime, withFoodLabel } from '@/data/format';
+import { formatDay, formatTime, formatWeekdayDay, withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
 import { isoDateOf, loggedDoses, strengthLabel, takenNowDose, type LogIndex } from '@/data/schedule';
 import { useSession } from '@/data/session';
-import type { Medicine } from '@/data/types';
+import type { Dose, Medicine } from '@/data/types';
+import { useControlFill } from '@/hooks/use-surface';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
+import { ConfirmDialog } from './confirm-dialog';
 import { FormError } from './form-error';
 import { MedicineWarningBadge } from './health-warning';
+import { Icon } from './icon';
 import { Capsule } from './illustrations';
 import { ThemedText } from './themed-text';
 
@@ -23,12 +26,116 @@ function joinWords(items: string[]): string {
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 }
 
+const timeOf = (dose: Dose) => formatTime(dose.scheduledAt);
+
+/** The times an "only when needed" medicine was taken on one day, oldest first. */
+export function takenOn(medicine: Medicine, logs: LogIndex, date: string): Dose[] {
+  return loggedDoses(medicine, logs, date).filter((d) => d.status === 'taken');
+}
+
+type WhenNeededTimesProps = {
+  medicine: Medicine;
+  logs: LogIndex;
+  /** The day to show, e.g. today. */
+  date: string;
+  /** Now in ms (useNow), so "today" is said for today. */
+  now: number;
+  /** The owner can remove a time tapped by mistake; everyone else only sees them. */
+  canEdit: boolean;
+};
+
 /**
- * One "only when needed" medicine as a compact row for Today's Anytime strip: its name,
- * when it was last taken, and "Took one now", which logs the current time (with Undo for
- * the latest one today). These are never due, so they never count as missed.
+ * "Taken today at [9:10 AM ×] [2:45 PM ×] [8:30 PM ×] · 3 today": every time "Took one now"
+ * was tapped that day, newest last, and how many. × asks "Remove the 2:45 PM dose?" first.
+ * View-only for anyone but the owner. Never shown as missed: these doses are never due.
  */
-export function WhenNeededRow({ medicine, logs, now }: { medicine: Medicine; logs: LogIndex; now: number }) {
+export function WhenNeededTimes({ medicine, logs, date, now, canEdit }: WhenNeededTimesProps) {
+  const theme = useTheme();
+  const fill = theme[useControlFill('backgroundElement')];
+  const { setDoseStatus } = useFamilyData();
+  const [removing, setRemoving] = useState<Dose | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const today = date === isoDateOf(now);
+  const doses = takenOn(medicine, logs, date);
+  const day = today ? 'today' : `on ${formatWeekdayDay(date)}`;
+  const count = `${doses.length} ${today ? 'today' : doses.length === 1 ? 'time' : 'times'}`;
+
+  if (doses.length === 0) {
+    return (
+      <ThemedText type="smallBold" themeColor="textSecondary">
+        Not taken {day}
+      </ThemedText>
+    );
+  }
+
+  const remove = (dose: Dose) => {
+    setRemoving(null);
+    setError(null);
+    setDoseStatus(dose, 'pending').catch((e) => setError(dataErrorMessage(e)));
+  };
+
+  return (
+    <View style={styles.times}>
+      <View
+        style={styles.timeRow}
+        accessible={!canEdit}
+        accessibilityLabel={`Taken ${day} at ${joinWords(doses.map(timeOf))}. ${count}.`}>
+        <ThemedText type="smallBold" themeColor="successText">
+          ✓ Taken {day} at
+        </ThemedText>
+        {doses.map((dose) => (
+          <View key={dose.id} style={[styles.timeChip, { backgroundColor: fill }]}>
+            <ThemedText type="smallBold">{timeOf(dose)}</ThemedText>
+            {canEdit ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Remove the ${timeOf(dose)} dose`}
+                hitSlop={10}
+                onPress={() => setRemoving(dose)}
+                style={({ pressed }) => [styles.removeTime, pressed && styles.pressed]}>
+                <Icon name="close" size={16} color={theme.textSecondary} />
+              </Pressable>
+            ) : null}
+          </View>
+        ))}
+        <ThemedText type="smallBold" themeColor="textSecondary">
+          · {count}
+        </ThemedText>
+      </View>
+      {removing ? (
+        <ConfirmDialog
+          question={`Remove the ${timeOf(removing)} dose?`}
+          detail="Only if it was tapped by mistake."
+          confirmLabel="Remove"
+          cancelLabel="Keep"
+          tone="danger"
+          inline
+          onConfirm={() => remove(removing)}
+          onCancel={() => setRemoving(null)}
+        />
+      ) : null}
+      <FormError message={error} />
+    </View>
+  );
+}
+
+/**
+ * One "only when needed" medicine as a compact row: its name, the times it was taken
+ * today (see WhenNeededTimes) and, for its owner, "Took one now", which logs this moment.
+ * Tap as often as needed. These are never due, so they never count as missed.
+ */
+export function WhenNeededRow({
+  medicine,
+  logs,
+  now,
+  canEdit = true,
+}: {
+  medicine: Medicine;
+  logs: LogIndex;
+  now: number;
+  canEdit?: boolean;
+}) {
   const theme = useTheme();
   const scale = useFontScale();
   const { members } = useSession();
@@ -36,24 +143,20 @@ export function WhenNeededRow({ medicine, logs, now }: { medicine: Medicine; log
   const [error, setError] = useState<string | null>(null);
 
   const today = isoDateOf(now);
-  const taken = loggedDoses(medicine, logs).filter((d) => d.status === 'taken');
-  const takenToday = taken.filter((d) => d.date === today);
-  const lastBefore = [...taken].reverse().find((d) => d.date < today);
+  const takenToday = takenOn(medicine, logs, today);
+  const lastBefore = loggedDoses(medicine, logs)
+    .filter((d) => d.status === 'taken' && d.date < today)
+    .pop();
   const title = [medicine.name, strengthLabel(medicine)].filter(Boolean).join(' ');
   const food = withFoodLabel(medicine.withFood);
   const how = `When needed${food === 'Any time' ? '' : `, ${food.toLowerCase()}`}`;
-  const todayLine =
-    takenToday.length > 0
-      ? `✓ Taken today at ${joinWords(takenToday.map((d) => formatTime(d.scheduledAt)))}`
-      : lastBefore
-        ? `Last taken ${formatDay(lastBefore.date)} at ${formatTime(lastBefore.scheduledAt)}`
-        : 'Not taken today';
-  const latest = takenToday[takenToday.length - 1];
   const circle = 40 * Math.min(scale, 1.15);
 
-  const run = (action: Promise<void>) => {
+  const tookOne = () => {
     setError(null);
-    action.catch((e) => setError(dataErrorMessage(e)));
+    setDoseStatus(takenNowDose(medicine, logs, Date.now()), 'taken').catch((e) =>
+      setError(dataErrorMessage(e))
+    );
   };
 
   return (
@@ -67,9 +170,12 @@ export function WhenNeededRow({ medicine, logs, now }: { medicine: Medicine; log
           <ThemedText type="small" themeColor="textSecondary">
             {how}
           </ThemedText>
-          <ThemedText type="smallBold" themeColor={takenToday.length > 0 ? 'successText' : 'textSecondary'}>
-            {todayLine}
-          </ThemedText>
+          <WhenNeededTimes medicine={medicine} logs={logs} date={today} now={now} canEdit={canEdit} />
+          {takenToday.length === 0 && lastBefore ? (
+            <ThemedText type="small" themeColor="textSecondary">
+              Last taken {formatDay(lastBefore.date)} at {timeOf(lastBefore)}
+            </ThemedText>
+          ) : null}
           {medicine.notes ? (
             <ThemedText type="small" themeColor="textSecondary">
               {medicine.notes}
@@ -78,26 +184,19 @@ export function WhenNeededRow({ medicine, logs, now }: { medicine: Medicine; log
           <MedicineWarningBadge matches={medicineWarnings(medicine, members)} />
         </View>
       </View>
-      <View style={styles.buttons}>
-        <Button
-          label="Took one now"
-          icon="check"
-          variant="secondary"
-          size="compact"
-          accessibilityLabel={`I took ${medicine.name} now`}
-          accessibilityHint="Saves the current time"
-          onPress={() => run(setDoseStatus(takenNowDose(medicine, logs, now), 'taken'))}
-        />
-        {latest ? (
+      {canEdit ? (
+        <View style={styles.buttons}>
           <Button
-            label="Undo"
-            variant="text"
+            label="Took one now"
+            icon="check"
+            variant="secondary"
             size="compact"
-            accessibilityLabel={`Undo ${medicine.name} at ${formatTime(latest.scheduledAt)}`}
-            onPress={() => run(setDoseStatus(latest, 'pending'))}
+            accessibilityLabel={`I took ${medicine.name} now`}
+            accessibilityHint="Saves this time. Tap again each time you take one."
+            onPress={tookOne}
           />
-        ) : null}
-      </View>
+        </View>
+      ) : null}
       <FormError message={error} />
     </View>
   );
@@ -126,5 +225,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
+  },
+  times: {
+    gap: Spacing.two,
+  },
+  timeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: Spacing.one + 2,
+  },
+  timeChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.half,
+    minHeight: 32,
+    paddingLeft: Spacing.twoHalf,
+    paddingRight: Spacing.one + 2,
+    borderRadius: Radius.pill,
+  },
+  // With hitSlop the × is a 44 pt target.
+  removeTime: {
+    minWidth: 24,
+    minHeight: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: {
+    opacity: 0.6,
   },
 });
