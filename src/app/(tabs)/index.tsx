@@ -3,10 +3,8 @@ import { useEffect, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 
 import { AnytimeStrip } from '@/components/anytime-strip';
-import { Button } from '@/components/button';
 import { DayProgress } from '@/components/day-progress';
 import { DoseTimeline } from '@/components/dose-timeline';
-import { EmptyState } from '@/components/empty-state';
 import { FadeOnChange } from '@/components/fade-on-change';
 import { FlagSuggestions } from '@/components/flag-suggestions';
 import { FormError } from '@/components/form-error';
@@ -14,7 +12,8 @@ import { AllDone, NeedsActionCard } from '@/components/needs-action-card';
 import { NotDueToday } from '@/components/not-due-today';
 import { OutcomeForm } from '@/components/outcome';
 import { PeriodTiles } from '@/components/period-tiles';
-import { Screen } from '@/components/screen';
+import { HeaderIconButton, Screen } from '@/components/screen';
+import { StartCard } from '@/components/start-card';
 import { ThemedText } from '@/components/themed-text';
 import { timelineStatus } from '@/components/timeline-item';
 import { Spacing } from '@/constants/theme';
@@ -30,6 +29,7 @@ import { useNow } from '@/hooks/use-now';
 import { useTimeOfDay } from '@/hooks/use-time-of-day';
 
 const addPrescription = () => router.push('/prescription-new');
+const seeHistory = () => router.push('/history');
 
 /**
  * The current user's own doses for today. The header greets you and answers "how am I
@@ -63,10 +63,10 @@ export default function TodayScreen() {
 
   const today = isoDateOf(now);
   const myDoses = memberDosesOn(medicines, logs, me.uid, today);
-  // Medicines still being taken or not started yet (finished ones are in History). Only
-  // used to choose the empty state here; the list itself is on Profile.
-  const current = medicines
-    .filter((m) => m.ownerUid === me.uid)
+  // Active medicines: still being taken (ongoing and "when needed" ones included) or not
+  // started yet. Finished ones are in History; the list itself is on Profile.
+  const mine = medicines.filter((m) => m.ownerUid === me.uid);
+  const current = mine
     .filter((m) => {
       // A course ends on its last due day, not its last calendar day.
       const end = lastDueDate(m);
@@ -113,15 +113,16 @@ export default function TodayScreen() {
     );
   }
 
+  // No active medicine: one big card instead of the tiles and list, and no "+" (the card
+  // has the button). A new medicine brings everything back on the next render.
   if (current.length === 0 && myDoses.length === 0) {
     return (
       <Screen {...headerProps} subtitle={date}>
         {outcomeCards}
-        <EmptyState
-          icon="pill"
-          title="Nothing in your dabba yet"
-          body="Add a prescription when the doctor gives you one, then each medicine and its times. Your doses for each day will show up here."
-          action={{ label: 'Add prescription', onPress: addPrescription }}
+        <StartCard
+          kind={mine.length === 0 ? 'new' : 'finished'}
+          onAdd={addPrescription}
+          onSeeHistory={seeHistory}
         />
       </Screen>
     );
@@ -179,6 +180,17 @@ export default function TodayScreen() {
   return (
     <Screen
       {...headerProps}
+      headerRight={
+        // Level with the greeting, at the top of the title block.
+        <View style={styles.add}>
+          <HeaderIconButton
+            icon="add"
+            tone="ink"
+            accessibilityLabel="Add prescription"
+            onPress={addPrescription}
+          />
+        </View>
+      }
       header={
         <View style={styles.progress}>
           {sorted.length > 0 ? <DayProgress statuses={statuses} /> : null}
@@ -235,13 +247,14 @@ export default function TodayScreen() {
         now={now}
         graceMinutes={me.graceMinutes}
       />
-
-      <Button label="Add prescription" icon="add" variant="secondary" onPress={addPrescription} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  add: {
+    alignSelf: 'flex-start',
+  },
   progress: {
     gap: Spacing.one,
   },
