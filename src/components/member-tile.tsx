@@ -23,7 +23,10 @@ export function memberTileLine(
   if (first) {
     const word = first.status === 'skipped' ? 'Skipped' : 'Missed';
     const more = rest.length > 0 ? ` (+${rest.length})` : '';
-    return { text: `${word} ${formatTime(first.scheduledAt)}${more}`, color: 'dangerText' };
+    return {
+      text: `${word} ${formatTime(first.scheduledAt)}${more}`,
+      color: word === 'Missed' ? 'dangerText' : 'textSecondary',
+    };
   }
   if (summary.total === 0) return { text: 'No medicines today', color: 'textSecondary' };
   const next = doses
