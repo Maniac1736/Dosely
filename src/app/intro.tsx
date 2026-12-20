@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { Icon, type IconName } from '@/components/icon';
+import { SunGlow } from '@/components/illustrations';
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { usePreferences } from '@/data/preferences';
@@ -103,13 +104,7 @@ export default function IntroScreen() {
             style={[styles.page, { width }]}
             accessible
             accessibilityLabel={`${page.title}. ${page.line} Page ${i + 1} of ${PAGES.length}.`}>
-            <View
-              style={[
-                styles.panel,
-                { backgroundColor: theme.header, borderColor: theme.headerBorder },
-              ]}>
-              <Illustration icon={page.icon} badge={page.badge} />
-            </View>
+            <Illustration icon={page.icon} badge={page.badge} />
             <View style={styles.words}>
               <ThemedText type="title" style={styles.center}>
                 {page.title}
@@ -151,34 +146,23 @@ export default function IntroScreen() {
   );
 }
 
+const SUN = 240;
+const BADGE = 60;
+
 /**
- * A small medicine box sitting on the header panel: an ink (marigold in dark mode) lid
- * over one compartment holding the page's icon, with a second icon as a round badge.
+ * The page's icon in a marigold sun with its soft glows, and a second icon as an ink
+ * badge on the sun's lower edge.
  */
 function Illustration({ icon, badge }: { icon: IconName; badge: IconName }) {
   const theme = useTheme();
 
   return (
     <View style={styles.illustration} importantForAccessibility="no-hide-descendants">
+      <SunGlow size={SUN} style={StyleSheet.absoluteFill} />
+      <Icon name={icon} size={52} color={theme.onPrimary} />
       <View
-        style={[
-          styles.box,
-          { backgroundColor: theme.backgroundElement, borderColor: theme.border },
-        ]}>
-        <View style={[styles.lid, { backgroundColor: theme.headerButton }]} />
-        <View style={[styles.well, { backgroundColor: theme.tintSoft }]}>
-          <Icon name={icon} size={80} color={theme.tint} />
-        </View>
-      </View>
-      <View
-        style={[
-          styles.badge,
-          {
-            backgroundColor: theme.headerButton,
-            borderColor: theme.header,
-          },
-        ]}>
-        <Icon name={badge} size={32} color={theme.headerButtonIcon} />
+        style={[styles.badge, { backgroundColor: theme.ink, borderColor: theme.background }]}>
+        <Icon name={badge} size={28} color={theme.onInk} />
       </View>
     </View>
   );
@@ -209,19 +193,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.five,
+    gap: Spacing.four,
     paddingHorizontal: Spacing.gutter,
-  },
-  panel: {
-    width: '100%',
-    maxWidth: 480,
-    flexShrink: 1,
-    minHeight: 280,
-    borderRadius: Radius.large,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: Spacing.five,
   },
   words: {
     alignItems: 'center',
@@ -232,32 +205,17 @@ const styles = StyleSheet.create({
     maxWidth: 480,
   },
   illustration: {
-    width: 180,
-    height: 180,
-  },
-  box: {
-    width: 180,
-    height: 180,
-    borderRadius: Radius.box,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  lid: {
-    height: 24,
-  },
-  well: {
-    flex: 1,
-    margin: Spacing.twoHalf,
-    borderRadius: Radius.medium,
+    width: SUN,
+    height: SUN,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badge: {
     position: 'absolute',
-    right: -16,
-    bottom: -16,
-    width: 64,
-    height: 64,
+    left: SUN / 2 + 14,
+    top: SUN / 2 + 14,
+    width: BADGE,
+    height: BADGE,
     borderRadius: Radius.pill,
     borderWidth: 4,
     alignItems: 'center',
