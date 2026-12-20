@@ -6,6 +6,7 @@ import { Button } from '@/components/button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormError } from '@/components/form-error';
 import { HealthInfo } from '@/components/health-info';
+import { MemberAvatar } from '@/components/member-avatar';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
@@ -49,15 +50,21 @@ export default function MemberProfileScreen() {
       title={label.title}
       back={back}
       titleNode={
-        <View style={styles.titleBlock} accessible accessibilityRole="header">
-          <ThemedText type="title" themeColor="headerAccent">
-            {label.title}
-          </ThemedText>
-          {label.realName ? (
-            <ThemedText type="defaultBold" themeColor="onHeaderMuted">
-              {label.realName}
-            </ThemedText>
-          ) : null}
+        <View style={styles.titleBlock}>
+          <MemberAvatar
+            uid={member.uid}
+            initial={((isSelf ? member.name : label.title).trim().charAt(0) || '?').toUpperCase()}
+            isMe={isSelf}
+            size={64}
+          />
+          <View style={styles.titleText} accessible accessibilityRole="header">
+            <ThemedText type="title">{label.title}</ThemedText>
+            {label.realName ? (
+              <ThemedText type="defaultBold" themeColor="textSecondary">
+                {label.realName}
+              </ThemedText>
+            ) : null}
+          </View>
         </View>
       }>
       {isSelf ? (
@@ -187,6 +194,12 @@ function NicknameEditor({ member, nickname }: { member: UserProfile; nickname: s
 
 const styles = StyleSheet.create({
   titleBlock: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
+  titleText: {
+    flex: 1,
     gap: Spacing.half,
   },
   editor: {
