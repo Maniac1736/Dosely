@@ -14,55 +14,58 @@ type RemovableChipProps = {
   /** Smaller second line, e.g. why a medicine was flagged. */
   detail?: string;
   onRemove: () => void;
-  /**
-   * When set, × first asks this question (e.g. "Remove the allergy Penicillin?") with
-   * Remove / Keep buttons, instead of removing straight away.
-   */
-  confirmQuestion?: string;
+  /** × first asks this, e.g. "Remove the allergy Penicillin?", with Cancel and Remove. */
+  confirmQuestion: string;
+  /** The line under the question, e.g. what removing it changes. */
+  confirmDetail?: string;
 };
 
 /** A row with a label and a large × button to remove it. */
-export function RemovableChip({ label, detail, onRemove, confirmQuestion }: RemovableChipProps) {
+export function RemovableChip({
+  label,
+  detail,
+  onRemove,
+  confirmQuestion,
+  confirmDetail,
+}: RemovableChipProps) {
   const theme = useTheme();
   const fill = useControlFill('backgroundElement');
   const [confirming, setConfirming] = useState(false);
 
-  if (confirming && confirmQuestion) {
-    return (
-      <ConfirmDialog
-        question={confirmQuestion}
-        confirmLabel="Remove"
-        cancelLabel="Keep"
-        tone="danger"
-        inline
-        onConfirm={() => {
-          setConfirming(false);
-          onRemove();
-        }}
-        onCancel={() => setConfirming(false)}
-      />
-    );
-  }
-
   return (
-    <View style={[styles.chip, { backgroundColor: theme[fill] }]}>
-      <View style={styles.text}>
-        <ThemedText type="item">{label}</ThemedText>
-        {detail ? (
-          <ThemedText type="small" themeColor="textSecondary">
-            {detail}
-          </ThemedText>
-        ) : null}
+    <>
+      <View style={[styles.chip, { backgroundColor: theme[fill] }]}>
+        <View style={styles.text}>
+          <ThemedText type="item">{label}</ThemedText>
+          {detail ? (
+            <ThemedText type="small" themeColor="textSecondary">
+              {detail}
+            </ThemedText>
+          ) : null}
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Remove ${label}`}
+          onPress={() => setConfirming(true)}
+          hitSlop={4}
+          style={({ pressed }) => [styles.remove, pressed && styles.pressed]}>
+          <Icon name="close" size={22} color={theme.dangerText} />
+        </Pressable>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Remove ${label}`}
-        onPress={() => (confirmQuestion ? setConfirming(true) : onRemove())}
-        hitSlop={4}
-        style={({ pressed }) => [styles.remove, pressed && styles.pressed]}>
-        <Icon name="close" size={22} color={theme.dangerText} />
-      </Pressable>
-    </View>
+      {confirming ? (
+        <ConfirmDialog
+          question={confirmQuestion}
+          detail={confirmDetail}
+          confirmLabel="Remove"
+          tone="danger"
+          onConfirm={() => {
+            setConfirming(false);
+            onRemove();
+          }}
+          onCancel={() => setConfirming(false)}
+        />
+      ) : null}
+    </>
   );
 }
 

@@ -30,6 +30,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
 import { ChoiceButtons } from './choice-buttons';
+import { ConfirmDialog } from './confirm-dialog';
 import { Chip } from './chip';
 import { FormError } from './form-error';
 import { Icon, type IconName } from './icon';
@@ -492,6 +493,8 @@ function TimesFields({ draft, onChange }: StepFieldsProps) {
               <RemovableChip
                 key={time}
                 label={timeLabel(time)}
+                confirmQuestion={`Remove ${timeLabel(time)}?`}
+                confirmDetail={`${draft.name.trim() || 'This medicine'} will no longer be due at ${timeLabel(time)}.`}
                 onRemove={() => set({ times: draft.times.filter((t) => t !== time) })}
               />
             ))
@@ -774,9 +777,29 @@ function StepRow({
 }) {
   const theme = useTheme();
   const fill = theme[useControlFill('backgroundElement')];
+  const [confirming, setConfirming] = useState(false);
   const n = index + 1;
+  const amount = step.amount.trim();
+  const days = step.daysText.trim();
   return (
     <View style={[styles.step, { borderColor: fill }]}>
+      {confirming ? (
+        <ConfirmDialog
+          question={`Remove step ${n}?`}
+          detail={
+            amount && days
+              ? `${amount} for ${days} ${days === '1' ? 'day' : 'days'} will be taken out of the steps.`
+              : 'It will be taken out of the steps.'
+          }
+          confirmLabel="Remove"
+          tone="danger"
+          onConfirm={() => {
+            setConfirming(false);
+            onRemove();
+          }}
+          onCancel={() => setConfirming(false)}
+        />
+      ) : null}
       <View style={styles.stepHeader}>
         <ThemedText type="defaultBold" style={styles.flex}>
           {index === 0 ? 'Step 1' : `Then, step ${n}`}
@@ -793,7 +816,12 @@ function StepRow({
           disabled={index === count - 1}
           onPress={() => onMove(1)}
         />
-        <IconButton icon="close" label={`Remove step ${n}`} danger onPress={onRemove} />
+        <IconButton
+          icon="close"
+          label={`Remove step ${n}`}
+          danger
+          onPress={() => setConfirming(true)}
+        />
       </View>
       <View style={styles.stepFields}>
         <View style={styles.stepAmount}>

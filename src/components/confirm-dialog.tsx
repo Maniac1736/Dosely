@@ -3,34 +3,38 @@ import { StyleSheet, View } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
 
+import { BottomSheet } from './bottom-sheet';
 import { Button } from './button';
-import { Card } from './card';
+import { FormError } from './form-error';
 import { ThemedText } from './themed-text';
 
 type ConfirmDialogProps = {
-  /** The question, e.g. "Log out of Dosely on this device?" */
+  /** The title, naming the thing, e.g. "Delete Paracetamol 650 mg?" */
   question: string;
-  /** A second line, e.g. what will happen. */
+  /** One line on what will happen, e.g. "It will be removed from Today and History." */
   detail?: string;
   confirmLabel: string;
   cancelLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
-  /** danger: red card and a red confirm button, for things that can't be undone. */
+  /** danger: a red confirm button, for things that can't be undone. */
   tone?: 'danger' | 'default';
-  /** Spinner on the confirm button while it saves. */
+  /** Spinner on the confirm button while it saves; the sheet can't be closed meanwhile. */
   loading?: boolean;
-  /** Turns both buttons off, e.g. while something else saves. */
+  /** Turns the confirm button off, e.g. while something else saves. */
   disabled?: boolean;
-  /** Buttons side by side instead of stacked, for short labels. */
-  inline?: boolean;
-  /** Extra content between the question and the buttons, e.g. a summary of changes. */
+  /** Shown in the sheet when the action failed. */
+  error?: string | null;
+  /** Shown while true. Leave out to show it whenever it is rendered. */
+  visible?: boolean;
+  /** Extra content between the line and the buttons, e.g. a summary of changes. */
   children?: ReactNode;
 };
 
 /**
- * Asks before doing something, in place: the question, then confirm and cancel. Shown
- * where the action was, so the person never loses their spot.
+ * The one "Are you sure?" in the app: a rounded sheet from the bottom with a title, one
+ * line on what happens, then Cancel (grey, on the left, the safe choice) and the action
+ * (red for deleting). A tap outside or Android's back button cancels.
  */
 export function ConfirmDialog({
   question,
@@ -42,61 +46,82 @@ export function ConfirmDialog({
   tone = 'default',
   loading = false,
   disabled = false,
-  inline = false,
+  error = null,
+  visible = true,
   children,
 }: ConfirmDialogProps) {
-  const confirm = (
-    <Button
-      label={confirmLabel}
-      variant={tone === 'danger' ? 'danger' : 'primary'}
-      loading={loading}
-      disabled={disabled}
-      onPress={onConfirm}
-    />
-  );
-  const cancel = (
-    <Button
-      label={cancelLabel}
-      variant="secondary"
-      disabled={disabled || loading}
-      onPress={onCancel}
-    />
-  );
-
   return (
-    <View accessibilityLiveRegion="polite">
-      <Card tone={tone === 'danger' ? 'missed' : 'soft'} style={styles.card}>
-        <ThemedText type="item">{question}</ThemedText>
-        {detail ? <ThemedText>{detail}</ThemedText> : null}
+    <BottomSheet visible={visible} onClose={onCancel} closeLabel={cancelLabel} locked={loading}>
+      <ConfirmContent
+        question={question}
+        detail={detail}
+        confirmLabel={confirmLabel}
+        cancelLabel={cancelLabel}
+        onConfirm={onConfirm}
+        onCancel={onCancel}
+        tone={tone}
+        loading={loading}
+        disabled={disabled}
+        error={error}>
         {children}
-        {inline ? (
-          <View style={styles.row}>
-            <View style={styles.flex}>{confirm}</View>
-            <View style={styles.flex}>{cancel}</View>
-          </View>
-        ) : (
-          <View style={styles.stack}>
-            {confirm}
-            {cancel}
-          </View>
-        )}
-      </Card>
+      </ConfirmContent>
+    </BottomSheet>
+  );
+}
+
+/** What ConfirmDialog shows, for sheets that ask after another step (see MedicineActions). */
+export function ConfirmContent({
+  question,
+  detail,
+  confirmLabel,
+  cancelLabel = 'Cancel',
+  onConfirm,
+  onCancel,
+  tone = 'default',
+  loading = false,
+  disabled = false,
+  error = null,
+  children,
+}: Omit<ConfirmDialogProps, 'visible'>) {
+  return (
+    <View style={styles.content} accessibilityLiveRegion="polite">
+      <ThemedText type="cardName" accessibilityRole="header">
+        {question}
+      </ThemedText>
+      {detail ? <ThemedText themeColor="textSecondary">{detail}</ThemedText> : null}
+      {children}
+      <FormError message={error} />
+      <View style={styles.row}>
+        <View style={styles.flex}>
+          <Button
+            label={cancelLabel}
+            variant="secondary"
+            disabled={loading}
+            onPress={onCancel}
+          />
+        </View>
+        <View style={styles.flex}>
+          <Button
+            label={confirmLabel}
+            variant={tone === 'danger' ? 'danger' : 'primary'}
+            loading={loading}
+            disabled={disabled}
+            onPress={onConfirm}
+          />
+        </View>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  content: {
     gap: Spacing.two,
-  },
-  stack: {
-    gap: Spacing.two,
-    marginTop: Spacing.one,
   },
   row: {
     flexDirection: 'row',
     gap: Spacing.two,
-    marginTop: Spacing.one,
+    marginTop: Spacing.two,
   },
   flex: {
     flex: 1,

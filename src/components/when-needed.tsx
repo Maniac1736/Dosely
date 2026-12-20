@@ -106,11 +106,9 @@ export function WhenNeededTimes({ medicine, logs, date, now, canEdit }: WhenNeed
       {removing ? (
         <ConfirmDialog
           question={`Remove the ${timeOf(removing)} dose?`}
-          detail="Only if it was tapped by mistake."
+          detail={`${medicine.name} will no longer show as taken at ${timeOf(removing)}${today ? '' : ` on ${formatWeekdayDay(date)}`}.`}
           confirmLabel="Remove"
-          cancelLabel="Keep"
           tone="danger"
-          inline
           onConfirm={() => remove(removing)}
           onCancel={() => setRemoving(null)}
         />

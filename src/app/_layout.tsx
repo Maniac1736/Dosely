@@ -13,6 +13,7 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { SessionOverlay } from '@/components/session-overlay';
+import { ToastProvider } from '@/components/toast';
 import { Colors } from '@/constants/theme';
 import { FamilyDataProvider } from '@/data/family-data';
 import { PreferencesProvider, usePreferences } from '@/data/preferences';
@@ -69,8 +70,10 @@ function ThemedRoot() {
       <GestureHandlerRootView style={styles.root}>
         <SessionProvider>
           <FamilyDataProvider>
-            <RootNavigator />
-            <SessionOverlay />
+            <ToastProvider>
+              <RootNavigator />
+              <SessionOverlay />
+            </ToastProvider>
           </FamilyDataProvider>
         </SessionProvider>
       </GestureHandlerRootView>
