@@ -61,8 +61,11 @@ export const MAX_TIMES = 6;
 const MAX_DAYS = 3650;
 /** The longest gap for "every X days". */
 export const MAX_INTERVAL = 30;
-/** The most steps a changing dose can have, and the longest a step can be. */
-export const MAX_STEPS = 8;
+/**
+ * The most steps a changing dose can have (the Firestore rules allow up to 6), and the
+ * longest a step can be.
+ */
+export const MAX_STEPS = 6;
 const MAX_STEP_DAYS = 365;
 
 let nextKey = 1;

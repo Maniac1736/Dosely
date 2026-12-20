@@ -1,9 +1,10 @@
 rules_version = '2';
 
 // Dosely Firestore security rules.
-// Version: 2026-12-20 (medicines on some days only, or any time of day: everyDays, weekdays,
-// anyTime). If the console does not show this line, it is running older rules, and saving
-// such a medicine fails with a permission error.
+// Version: 2026-12-20b (flexible schedules and changing doses: schedule, doseSteps, and
+// "only when needed" medicines with no times, logged whenever they are taken). If the
+// console does not show this line, it is running older rules, and saving such a medicine
+// fails with a permission error.
 // Paste this whole file into Firebase console → Firestore Database → Rules, then Publish.
 // Anything not matched below (including the old temporary "test" collection) is denied.
 
@@ -96,33 +97,95 @@ service cloud.firestore {
         && (t.size() < 6 || validTime(t[5]));
     }
 
+    // Days of the week, 0 Sunday to 6 Saturday, without repeats.
+    function validWeekdays(w) {
+      return w is list && w.size() <= 7
+        && w.toSet().size() == w.size()
+        && w.hasOnly([0, 1, 2, 3, 4, 5, 6]);
+    }
+
+    // How often a medicine is taken, with a copy of its start date and course length:
+    // { type, interval, weekdays, startDate, durationDays }.
+    // - daily, asNeeded: interval 1, no weekdays
+    // - everyNDays: every 2 to 30 days counting from the start date, no weekdays
+    // - weekdays: one or more days of the week; weekly: exactly one
+    function validSchedule(d) {
+      let s = d.schedule;
+      let keys = ['type', 'interval', 'weekdays', 'startDate', 'durationDays'];
+      return s is map && s.keys().hasAll(keys) && s.keys().hasOnly(keys)
+        && s.type in ['daily', 'everyNDays', 'weekdays', 'weekly', 'asNeeded']
+        && s.interval is int
+        && ((s.type == 'everyNDays' && s.interval >= 2 && s.interval <= 30)
+            || (s.type != 'everyNDays' && s.interval == 1))
+        && validWeekdays(s.weekdays)
+        && ((s.type == 'weekdays' && s.weekdays.size() >= 1)
+            || (s.type == 'weekly' && s.weekdays.size() == 1)
+            || (s.type in ['daily', 'everyNDays', 'asNeeded'] && s.weekdays.size() == 0))
+        && s.startDate == d.startDate
+        && s.durationDays == d.durationDays;
+    }
+
+    // One step of a changing (tapering) dose: an amount as the doctor wrote it, for 1 to
+    // 365 days.
+    // Kept short: rules may evaluate at most 1000 expressions for a document.
+    function validStep(s) {
+      return s.keys().toSet() == ['amount', 'days'].toSet()
+        && s.days is int && s.days >= 1 && s.days <= 365
+        && s.amount is string && s.amount.size() >= 1 && s.amount.size() <= 40;
+    }
+
+    // 1 to 6 steps, in order. Rules have no loops, so each step is checked in turn. 6 keeps
+    // the largest possible medicine (6 times, every weekday, long notes) under the limit of
+    // 1000 expressions; 7 steps can go over it.
+    function validDoseSteps(t) {
+      return t is list && t.size() >= 1 && t.size() <= 6
+        && validStep(t[0])
+        && (t.size() < 2 || validStep(t[1]))
+        && (t.size() < 3 || validStep(t[2]))
+        && (t.size() < 4 || validStep(t[3]))
+        && (t.size() < 5 || validStep(t[4]))
+        && (t.size() < 6 || validStep(t[5]));
+    }
+
+    // The schedule type of a medicine's data; medicines saved before schedules are daily.
+    function scheduleType(m) {
+      return m.get('schedule', {}).get('type', 'daily');
+    }
+
     // prescriptionId is optional: medicines added before prescriptions do not have one.
     // When set, it must be one of the writer's own prescriptions (it may be created in the
     // same batch, hence getAfter).
-    // everyDays and weekdays are optional too, and only saved when the medicine is not taken
-    // every day: every 2 to 30 days, or on some days of the week (0 Sunday to 6 Saturday).
+    // schedule says how often (see validSchedule). Medicines saved before it existed have no
+    // schedule and count as daily; ones from the version before may instead have top-level
+    // everyDays (every 2 to 30 days) or weekdays, which stay valid but are never saved
+    // together with a schedule (saving a medicine again replaces them with one).
+    // doseSteps is only saved for a changing dose, with a schedule and a set number of days.
     // anyTime is only saved (as true) for a medicine taken any time of day; its times are
     // then placeholders at the end of the day, 23:57 to 23:59.
+    // "Only when needed" medicines have no times at all, and cannot be "any time of day".
     function validMedicine(familyId, d) {
       let fields = ['ownerUid', 'name', 'strength', 'times', 'withFood', 'startDate',
                     'durationDays', 'problem', 'notes', 'createdAt'];
-      let optional = ['prescriptionId', 'everyDays', 'weekdays', 'anyTime'];
+      let optional = ['prescriptionId', 'everyDays', 'weekdays', 'anyTime', 'schedule', 'doseSteps'];
       let prescriptionId = d.get('prescriptionId', '');
+      let asNeeded = scheduleType(d) == 'asNeeded';
       return d.keys().hasAll(fields) && d.keys().hasOnly(fields.concat(optional))
+        && (!('schedule' in d)
+            || (validSchedule(d) && !d.keys().hasAny(['everyDays', 'weekdays'])))
         && (!('everyDays' in d)
             || (d.everyDays is int && d.everyDays >= 2 && d.everyDays <= 30))
         && (!('weekdays' in d)
-            || (d.weekdays is list && d.weekdays.size() >= 1 && d.weekdays.size() <= 7
-                && d.weekdays.toSet().size() == d.weekdays.size()
-                && d.weekdays.hasOnly([0, 1, 2, 3, 4, 5, 6])))
+            || (validWeekdays(d.weekdays) && d.weekdays.size() >= 1))
+        && (!('doseSteps' in d)
+            || ('schedule' in d && d.durationDays is int && validDoseSteps(d.doseSteps)))
         && (!('anyTime' in d)
-            || (d.anyTime == true && d.times.hasOnly(['23:57', '23:58', '23:59'])))
+            || (!asNeeded && d.anyTime == true && d.times.hasOnly(['23:57', '23:58', '23:59'])))
+        && ((asNeeded && d.times == []) || (!asNeeded && validTimes(d.times)))
         && prescriptionId is string
         && (prescriptionId == ''
             || getAfter(familyDocPath(familyId, 'prescriptions', prescriptionId)).data.ownerUid == request.auth.uid)
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 80
         && d.strength is string && d.strength.size() <= 40
-        && validTimes(d.times)
         && d.withFood in ['before', 'after', 'with', 'any']
         && validDate(d.startDate)
         && (d.durationDays == null
@@ -170,8 +233,9 @@ service cloud.firestore {
         && prescription.photoId == photoId;
     }
 
-    // A dose log is for one of the writer's OWN medicines, at one of its times, and its id
-    // is "{medicineId}_{date}_{time}" so there is only ever one log per dose.
+    // A dose log is for one of the writer's OWN medicines, at one of its times (or at any
+    // time for an "only when needed" medicine: the moment "Took one now" was tapped), and
+    // its id is "{medicineId}_{date}_{time}" so there is only ever one log per dose.
     // A skipped dose may say why (skipReason) and, for "other", a short note (skipNote).
     function validDoseLog(familyId, logId, d) {
       let fields = ['ownerUid', 'medicineId', 'date', 'time', 'status', 'confirmedAt'];
@@ -188,7 +252,7 @@ service cloud.firestore {
         && logId == d.medicineId + '_' + d.date + '_' + d.time
         && validCreatedAt(familyId, d.confirmedAt)
         && medicine.ownerUid == request.auth.uid
-        && d.time in medicine.times;
+        && (d.time in medicine.times || scheduleType(medicine) == 'asNeeded');
     }
 
     // users/{uid}: name, familyId, allergies, flaggedMedicines, graceMinutes
