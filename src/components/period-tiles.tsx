@@ -1,86 +1,142 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { TIMES_OF_DAY, timeOfDay, type TimeOfDay } from '@/data/format';
 import type { Dose } from '@/data/types';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { PeriodIcon } from './illustrations';
-import { StatusBadge, type BadgeStatus } from './status-badge';
+import { StatusBadge } from './status-badge';
 import { ThemedText } from './themed-text';
 import { timelineStatus } from './timeline-item';
 
+/** How a tile looks: by the status of its own doses. */
+type TileState =
+  | { kind: 'none' }
+  | { kind: 'missed'; missed: number }
+  | { kind: 'taken' }
+  | { kind: 'count'; count: number };
+
 /**
- * Today as three tiles, Morning / Afternoon / Night, like the compartments of a medicine
- * box: how many doses each holds, with ✓ once they are all taken and ! if one was missed.
- * `current`, the part of the day it is now (see getTimeOfDay), is marigold. Any-time
- * doses are not in a compartment.
+ * A part of the day's doses as one state: missed if any is past its time and grace
+ * period, taken if every one is taken, none if there are none, else how many there are.
  */
-export function PeriodTiles({
-  doses,
-  now,
-  current,
-  graceMinutes,
-}: {
+export function tileState(doses: Dose[], now: number, graceMinutes: number): TileState {
+  if (doses.length === 0) return { kind: 'none' };
+  const statuses = doses.map((d) => timelineStatus(d, now, graceMinutes));
+  const missed = statuses.filter((s) => s === 'missed').length;
+  if (missed > 0) return { kind: 'missed', missed };
+  if (statuses.every((s) => s === 'taken')) return { kind: 'taken' };
+  return { kind: 'count', count: doses.length };
+}
+
+const FILL: Record<TileState['kind'], ThemeColor> = {
+  none: 'backgroundElement',
+  missed: 'dangerSoft',
+  taken: 'successSoft',
+  count: 'backgroundElement',
+};
+
+function stateLabel(state: TileState): string {
+  switch (state.kind) {
+    case 'none':
+      return 'None';
+    case 'missed':
+      return `${state.missed} missed`;
+    case 'taken':
+      return 'All taken';
+    case 'count':
+      return `${state.count} ${state.count === 1 ? 'dose' : 'doses'}`;
+  }
+}
+
+type PeriodTilesProps = {
+  /** The day's doses at set times (any-time doses are not in a compartment). */
   doses: Dose[];
   now: number;
-  current: TimeOfDay;
   graceMinutes: number;
-}) {
+  /** The tile whose doses are listed below, drawn with a thick ink border. */
+  selected: TimeOfDay;
+  onSelect: (period: TimeOfDay) => void;
+};
+
+/**
+ * Today as three tiles, Morning / Afternoon / Night, like the compartments of a medicine
+ * box. Each is coloured by its own doses: green ✓ "All taken", red ! "1 missed", grey
+ * "2 doses" while nothing is settled, and faded "None" (not tappable) when it is empty.
+ * Tapping a tile shows that part of the day's doses; the chosen one has an ink border.
+ */
+export function PeriodTiles({ doses, now, graceMinutes, selected, onSelect }: PeriodTilesProps) {
   const theme = useTheme();
   const scale = useFontScale();
-  const timed = doses.filter((d) => !d.medicine.anyTime);
 
   return (
-    <View style={styles.row}>
+    <View style={styles.row} accessibilityRole="tablist">
       {TIMES_OF_DAY.map((period) => {
-        const inPeriod = timed.filter((d) => timeOfDay(d.scheduledAt) === period);
-        const statuses = inPeriod.map((d) => timelineStatus(d, now, graceMinutes));
-        const mark: BadgeStatus | null = statuses.includes('missed')
-          ? 'missed'
-          : statuses.length > 0 && statuses.every((s) => s === 'taken')
-            ? 'taken'
-            : null;
-        const count =
-          inPeriod.length === 0 ? 'No doses' : `${inPeriod.length} ${inPeriod.length === 1 ? 'dose' : 'doses'}`;
-        const selected = period === current;
-        const state = mark === 'missed' ? ', one missed' : mark === 'taken' ? ', all taken' : '';
+        const state = tileState(
+          doses.filter((d) => timeOfDay(d.scheduledAt) === period),
+          now,
+          graceMinutes
+        );
+        const isSelected = period === selected;
+        const empty = state.kind === 'none';
+        const label = stateLabel(state);
 
         return (
-          <View
+          <Pressable
             key={period}
-            accessible
-            accessibilityLabel={`${period}${selected ? ', now' : ''}: ${count}${state}`}
-            style={[
+            accessibilityRole="tab"
+            accessibilityLabel={`${period}: ${label}`}
+            accessibilityHint={empty ? undefined : `Shows the ${period.toLowerCase()} medicines`}
+            accessibilityState={{ selected: isSelected, disabled: empty }}
+            disabled={empty}
+            onPress={() => onSelect(period)}
+            style={({ pressed }) => [
               styles.tile,
-              { backgroundColor: selected ? theme.primary : theme.backgroundElement },
+              {
+                backgroundColor: theme[FILL[state.kind]],
+                borderColor: isSelected ? theme.ink : 'transparent',
+              },
+              empty && styles.empty,
+              pressed && styles.pressed,
             ]}>
-            {mark ? (
+            {state.kind === 'missed' || state.kind === 'taken' ? (
               <View style={styles.mark}>
-                <StatusBadge status={mark} variant="mark" size={20} />
+                <StatusBadge status={state.kind} variant="mark" size={20} />
               </View>
             ) : null}
-            <PeriodIcon period={period} size={30 * Math.min(scale, 1.15)} color={iconColor(period, selected, theme)} />
-            <ThemedText type="defaultBold" themeColor={selected ? 'onPrimary' : 'text'} numberOfLines={1} adjustsFontSizeToFit>
+            <PeriodIcon
+              period={period}
+              size={30 * Math.min(scale, 1.15)}
+              color={empty ? theme.textFaint : period === 'Night' ? theme.text : theme.sun}
+            />
+            <ThemedText
+              type={isSelected ? 'defaultBold' : 'default'}
+              themeColor={empty ? 'textSecondary' : 'text'}
+              numberOfLines={1}
+              adjustsFontSizeToFit>
               {period}
             </ThemedText>
-            <ThemedText type="small" themeColor={selected ? 'onPrimary' : 'textSecondary'}>
-              {count}
+            <ThemedText
+              type={isSelected ? 'smallBold' : 'small'}
+              themeColor={
+                state.kind === 'missed'
+                  ? 'dangerText'
+                  : state.kind === 'taken'
+                    ? 'successText'
+                    : isSelected
+                      ? 'text'
+                      : 'textSecondary'
+              }
+              numberOfLines={1}
+              adjustsFontSizeToFit>
+              {label}
             </ThemedText>
-          </View>
+          </Pressable>
         );
       })}
     </View>
   );
-}
-
-function iconColor(
-  period: TimeOfDay,
-  selected: boolean,
-  theme: { onPrimary: string; sun: string; text: string }
-): string {
-  if (selected) return theme.onPrimary;
-  return period === 'Night' ? theme.text : theme.sun;
 }
 
 const styles = StyleSheet.create({
@@ -95,6 +151,14 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three,
     paddingHorizontal: Spacing.one,
     borderRadius: Radius.large,
+    // Every tile has the border, so choosing one never shifts the layout.
+    borderWidth: 3,
+  },
+  empty: {
+    opacity: 0.55,
+  },
+  pressed: {
+    opacity: 0.7,
   },
   mark: {
     position: 'absolute',

@@ -12,7 +12,6 @@ import type { Medicine } from '@/data/types';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
-import { Card } from './card';
 import { FormError } from './form-error';
 import { MedicineWarningBadge } from './health-warning';
 import { Capsule } from './illustrations';
@@ -24,37 +23,12 @@ function joinWords(items: string[]): string {
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 }
 
-type WhenNeededProps = {
-  /** The current user's "only when needed" medicines whose course includes today. */
-  medicines: Medicine[];
-  logs: LogIndex;
-  now: number;
-};
-
 /**
- * "When needed": medicines with no set times, each with "Took one now", which logs the
- * current time. They are never due, so they never count as missed or in the day's progress.
+ * One "only when needed" medicine as a compact row for Today's Anytime strip: its name,
+ * when it was last taken, and "Took one now", which logs the current time (with Undo for
+ * the latest one today). These are never due, so they never count as missed.
  */
-export function WhenNeeded({ medicines, logs, now }: WhenNeededProps) {
-  if (medicines.length === 0) return null;
-  return (
-    <View style={styles.section}>
-      <ThemedText type="section" accessibilityRole="header">
-        When needed
-      </ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        No set times. Tap “Took one now” each time you take one.
-      </ThemedText>
-      <View style={styles.list}>
-        {medicines.map((medicine) => (
-          <WhenNeededCard key={medicine.id} medicine={medicine} logs={logs} now={now} />
-        ))}
-      </View>
-    </View>
-  );
-}
-
-function WhenNeededCard({ medicine, logs, now }: { medicine: Medicine; logs: LogIndex; now: number }) {
+export function WhenNeededRow({ medicine, logs, now }: { medicine: Medicine; logs: LogIndex; now: number }) {
   const theme = useTheme();
   const scale = useFontScale();
   const { members } = useSession();
@@ -67,16 +41,15 @@ function WhenNeededCard({ medicine, logs, now }: { medicine: Medicine; logs: Log
   const lastBefore = [...taken].reverse().find((d) => d.date < today);
   const title = [medicine.name, strengthLabel(medicine)].filter(Boolean).join(' ');
   const food = withFoodLabel(medicine.withFood);
+  const how = `When needed${food === 'Any time' ? '' : `, ${food.toLowerCase()}`}`;
   const todayLine =
-    takenToday.length === 0
-      ? 'Not taken today'
-      : `Taken today at ${joinWords(takenToday.map((d) => formatTime(d.scheduledAt)))}`;
-  const lastLine =
-    takenToday.length === 0 && lastBefore
-      ? `Last taken ${formatDay(lastBefore.date)} at ${formatTime(lastBefore.scheduledAt)}`
-      : null;
+    takenToday.length > 0
+      ? `✓ Taken today at ${joinWords(takenToday.map((d) => formatTime(d.scheduledAt)))}`
+      : lastBefore
+        ? `Last taken ${formatDay(lastBefore.date)} at ${formatTime(lastBefore.scheduledAt)}`
+        : 'Not taken today';
   const latest = takenToday[takenToday.length - 1];
-  const circle = 44 * Math.min(scale, 1.15);
+  const circle = 40 * Math.min(scale, 1.15);
 
   const run = (action: Promise<void>) => {
     setError(null);
@@ -84,24 +57,19 @@ function WhenNeededCard({ medicine, logs, now }: { medicine: Medicine; logs: Log
   };
 
   return (
-    <Card style={styles.card}>
-      <View style={styles.top}>
+    <View style={styles.wrap}>
+      <View style={styles.row}>
         <View style={[styles.circle, { width: circle, height: circle, backgroundColor: theme.onTile }]}>
           <Capsule size={circle * 0.52} color={theme.primary} light={theme.surface} outline={theme.text} />
         </View>
         <View style={styles.grow}>
           <ThemedText type="item">{title}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            Only when needed{food === 'Any time' ? '' : `, ${food.toLowerCase()}`}
+            {how}
           </ThemedText>
           <ThemedText type="smallBold" themeColor={takenToday.length > 0 ? 'successText' : 'textSecondary'}>
-            {takenToday.length > 0 ? `✓ ${todayLine}` : todayLine}
+            {todayLine}
           </ThemedText>
-          {lastLine ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              {lastLine}
-            </ThemedText>
-          ) : null}
           {medicine.notes ? (
             <ThemedText type="small" themeColor="textSecondary">
               {medicine.notes}
@@ -111,42 +79,36 @@ function WhenNeededCard({ medicine, logs, now }: { medicine: Medicine; logs: Log
         </View>
       </View>
       <View style={styles.buttons}>
-        <View style={styles.grow}>
-          <Button
-            label="Took one now"
-            icon="check"
-            variant="secondary"
-            accessibilityLabel={`I took ${medicine.name} now`}
-            accessibilityHint="Saves the current time"
-            onPress={() => run(setDoseStatus(takenNowDose(medicine, logs, now), 'taken'))}
-          />
-        </View>
+        <Button
+          label="Took one now"
+          icon="check"
+          variant="secondary"
+          size="compact"
+          accessibilityLabel={`I took ${medicine.name} now`}
+          accessibilityHint="Saves the current time"
+          onPress={() => run(setDoseStatus(takenNowDose(medicine, logs, now), 'taken'))}
+        />
         {latest ? (
           <Button
             label="Undo"
             variant="text"
+            size="compact"
             accessibilityLabel={`Undo ${medicine.name} at ${formatTime(latest.scheduledAt)}`}
             onPress={() => run(setDoseStatus(latest, 'pending'))}
           />
         ) : null}
       </View>
       <FormError message={error} />
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
+  wrap: {
     gap: Spacing.two,
-    marginTop: Spacing.two,
+    paddingVertical: Spacing.two,
   },
-  list: {
-    gap: Spacing.two,
-  },
-  card: {
-    gap: Spacing.twoHalf,
-  },
-  top: {
+  row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: Spacing.twoHalf,

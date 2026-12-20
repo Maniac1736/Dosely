@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AppState, StyleSheet, View } from 'react-native';
 
+import { AnytimeStrip } from '@/components/anytime-strip';
 import { Button } from '@/components/button';
 import { DayProgress } from '@/components/day-progress';
 import { DoseTimeline } from '@/components/dose-timeline';
 import { EmptyState } from '@/components/empty-state';
+import { FadeOnChange } from '@/components/fade-on-change';
 import { FlagSuggestions } from '@/components/flag-suggestions';
 import { FormError } from '@/components/form-error';
 import { AllDone, NeedsActionCard } from '@/components/needs-action-card';
@@ -15,13 +17,12 @@ import { PeriodTiles } from '@/components/period-tiles';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { timelineStatus } from '@/components/timeline-item';
-import { WhenNeeded } from '@/components/when-needed';
 import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { groupIntoEpisodes } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
-import { formatToday, timeOfDay } from '@/data/format';
+import { formatToday, PERIOD_PHRASE, periodTitle, timeOfDay, type TimeOfDay } from '@/data/format';
 import { askOutcomeOnToday } from '@/data/outcomes';
 import { isoDateOf, lastDueDate, memberDosesOn } from '@/data/schedule';
 import { greetingFor, tileFor } from '@/data/time-of-day';
@@ -32,16 +33,33 @@ const addPrescription = () => router.push('/prescription-new');
 
 /**
  * The current user's own doses for today. The header greets you and answers "how am I
- * doing?" with a bar per dose; three tiles show the morning, afternoon and night; a
- * floating card shows the most urgent dose while one is missed or due, or the all-done
- * medallion once nothing is left; then the day's doses. Your medicines list is on Profile.
+ * doing?" with a bar per dose; three tiles show the morning, afternoon and night, each
+ * coloured by its own doses; a floating card shows the most urgent dose of the day while
+ * one is missed or due, or the all-done medallion once nothing is left; then the doses of
+ * the chosen tile, and an Anytime strip for medicines with no set time. Your medicines
+ * list is on Profile.
+ *
+ * The header art and greeting always follow the clock; choosing a tile changes only the
+ * tiles and the list.
  */
 export default function TodayScreen() {
   const now = useNow();
   const partOfDay = useTimeOfDay(now);
+  const currentTile = tileFor(partOfDay);
   const me = useCurrentUser();
   const { medicines, prescriptions, logs, loaded, error, setDoseStatus } = useFamilyData();
   const [actionError, setActionError] = useState<string | null>(null);
+
+  // The tile for the time now is chosen when the app opens, when it comes back to the
+  // foreground and when the part of the day changes; a tap chooses another until then.
+  const [picked, setPicked] = useState<{ tile: TimeOfDay; when: TimeOfDay } | null>(null);
+  const selected = picked && picked.when === currentTile ? picked.tile : currentTile;
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setPicked(null);
+    });
+    return () => subscription.remove();
+  }, []);
 
   const today = isoDateOf(now);
   const myDoses = memberDosesOn(medicines, logs, me.uid, today);
@@ -119,10 +137,19 @@ export default function TodayScreen() {
   const urgent = needsAction[0];
   const taken = sorted.filter((d) => d.status === 'taken').length;
   const allSettled = sorted.length > 0 && sorted.every((d) => d.status !== 'pending');
-  const rest = urgent ? sorted.filter((d) => d.id !== urgent.id) : sorted;
+  // Doses at set times go in the tiles; any-time ones in the Anytime strip.
+  const timed = sorted.filter((d) => !d.medicine.anyTime);
+  const anyTime = sorted.filter((d) => d.medicine.anyTime);
+  const inSelected = timed.filter((d) => timeOfDay(d.scheduledAt) === selected);
+  // The urgent dose is in the card, so it is not listed twice.
+  const listed = inSelected.filter((d) => d.id !== urgent?.id);
+  const anyTimeListed = anyTime.filter((d) => d.id !== urgent?.id);
+  // Where the card's dose is from, when that is not the tile being looked at.
+  const urgentTile = urgent && !urgent.medicine.anyTime ? timeOfDay(urgent.scheduledAt) : null;
+  const from = urgentTile && urgentTile !== selected ? `From ${PERIOD_PHRASE[urgentTile]}` : undefined;
 
   // "All done for this morning": the part of the day it is now had doses, and none is left.
-  const period = tileFor(partOfDay);
+  const period = currentTile;
   const inPeriod = sorted.filter((d) => !d.medicine.anyTime && timeOfDay(d.scheduledAt) === period);
   const periodDone = inPeriod.length > 0 && inPeriod.every((d) => d.status !== 'pending');
   const next = sorted.find((_, i) => statuses[i] === 'upcoming') ?? null;
@@ -133,6 +160,7 @@ export default function TodayScreen() {
       dose={urgent}
       kind={statuses[sorted.indexOf(urgent)] === 'missed' ? 'missed' : 'due'}
       more={needsAction.length - 1}
+      from={from}
       onChangeStatus={(status, skip) => {
         setActionError(null);
         setDoseStatus(urgent, status, skip).catch((e) => setActionError(dataErrorMessage(e)));
@@ -159,12 +187,13 @@ export default function TodayScreen() {
           </ThemedText>
         </View>
       }>
-      {sorted.length > 0 ? (
+      {timed.length > 0 ? (
         <PeriodTiles
-          doses={sorted}
+          doses={timed}
           now={now}
-          current={period}
           graceMinutes={me.graceMinutes}
+          selected={selected}
+          onSelect={(tile) => setPicked({ tile, when: currentTile })}
         />
       ) : null}
 
@@ -175,20 +204,37 @@ export default function TodayScreen() {
 
       <FlagSuggestions />
 
-      {rest.length > 0 || sorted.length === 0 ? (
+      {timed.length > 0 ? (
         <View style={styles.section}>
-          <DoseTimeline
-            doses={rest}
-            now={now}
-            graceMinutes={me.graceMinutes}
-            emptyText={whenNeeded.length > 0 ? 'No doses at set times today.' : 'No doses due today.'}
-          />
+          <FadeOnChange value={selected}>
+            <DoseTimeline
+              heading={periodTitle(selected)}
+              doses={listed}
+              now={now}
+              graceMinutes={me.graceMinutes}
+              emptyText={
+                inSelected.length > 0
+                  ? `Nothing else ${PERIOD_PHRASE[selected]}.`
+                  : `No medicines ${PERIOD_PHRASE[selected]}.`
+              }
+            />
+          </FadeOnChange>
         </View>
-      ) : null}
-
-      <WhenNeeded medicines={whenNeeded} logs={logs} now={now} />
+      ) : (
+        <ThemedText themeColor="textSecondary" style={styles.section}>
+          {anyTime.length > 0 || whenNeeded.length > 0 ? 'No doses at set times today.' : 'No doses due today.'}
+        </ThemedText>
+      )}
 
       <NotDueToday medicines={notToday} today={today} />
+
+      <AnytimeStrip
+        doses={anyTimeListed}
+        whenNeeded={whenNeeded}
+        logs={logs}
+        now={now}
+        graceMinutes={me.graceMinutes}
+      />
 
       <Button label="Add prescription" icon="add" variant="secondary" onPress={addPrescription} />
     </Screen>
