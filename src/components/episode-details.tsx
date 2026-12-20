@@ -67,14 +67,14 @@ export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: B
         <View style={styles.headerFacts}>
           {prescription ? (
             <View style={styles.row}>
-              <Icon name="today" size={20} color={theme.onHeaderMuted} />
-              <ThemedText themeColor="onHeader">Prescribed {formatDay(prescription.date)}</ThemedText>
+              <Icon name="today" size={20} color={theme.textSecondary} />
+              <ThemedText themeColor="text">Prescribed {formatDay(prescription.date)}</ThemedText>
             </View>
           ) : null}
           {prescription?.doctor ? (
             <View style={styles.row}>
-              <Icon name="doctor" size={20} color={theme.onHeaderMuted} />
-              <ThemedText themeColor="onHeader">{prescription.doctor}</ThemedText>
+              <Icon name="doctor" size={20} color={theme.textSecondary} />
+              <ThemedText themeColor="text">{prescription.doctor}</ThemedText>
             </View>
           ) : null}
           <EpisodeStateBadge state={episodeState(episode, today)} />
