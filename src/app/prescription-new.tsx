@@ -360,7 +360,7 @@ function StepBar({ step }: { step: Step }) {
           key={n}
           style={[
             styles.stepBar,
-            { backgroundColor: n <= step ? theme.headerAccent : theme.ringTrack },
+            { backgroundColor: n <= step ? theme.primary : theme.border },
           ]}
         />
       ))}
