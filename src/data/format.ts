@@ -107,10 +107,11 @@ export function formatEpisodeDates(startDate: string, endDate: string | null): s
   return `${a.day} ${a.month} – ${b.day} ${b.month} ${b.year}`;
 }
 
-/** Short course range: "3–7 Mar", "30 Mar – 3 Apr", or "28 Dec 2025 – 3 Jan 2026". */
+/** Short course range: "3–7 Mar", "30 Mar – 3 Apr", "28 Dec 2025 – 3 Jan 2026", or "3 Mar". */
 export function formatCourseRange(startDate: string, endDate: string): string {
   const a = parts(startDate);
   const b = parts(endDate);
+  if (startDate === endDate) return `${a.day} ${a.month}`;
   if (a.year !== b.year) return `${formatDay(startDate)} – ${formatDay(endDate)}`;
   if (a.month !== b.month) return `${a.day} ${a.month} – ${b.day} ${b.month}`;
   return `${a.day}–${b.day} ${b.month}`;

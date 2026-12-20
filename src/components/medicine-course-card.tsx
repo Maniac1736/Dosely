@@ -4,7 +4,13 @@ import { Radius, Spacing } from '@/constants/theme';
 import { courseProgress } from '@/data/dose-status';
 import { formatCourseRange, formatDay, formatTime, withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
-import { lastDueDate, medicineTimesLabel, scheduleLabel, strengthLabel } from '@/data/schedule';
+import {
+  isoDateOf,
+  lastDueDate,
+  medicineTimesLabel,
+  scheduleLabel,
+  strengthLabel,
+} from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { skippedLabel } from '@/data/skip-reasons';
 import type { Dose, Medicine } from '@/data/types';
@@ -12,25 +18,35 @@ import { useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
 import { Card } from './card';
+import { DoseSteps } from './dose-steps';
 import { MedicineWarningBadge } from './health-warning';
 import { ThemedText } from './themed-text';
 
 type MedicineCourseCardProps = {
   medicine: Medicine;
-  /** Every dose of the course so far. */
+  /**
+   * Every dose of the course so far: the due ones, plus any logged on days no longer due.
+   * For "only when needed", the times it was taken.
+   */
   doses: Dose[];
   now: number;
   /** Shows an Edit button. Only for the medicine's owner. */
   onEdit?: () => void;
 };
 
-/** Name, strength, timing, food, course length, notes and how regularly it was taken. */
+/**
+ * Name, strength, timing, food, course length, notes, the dose steps of a changing dose,
+ * and how regularly it was taken. Only due days count: a day the schedule skips is never
+ * missed, and "only when needed" shows how many times it was taken instead.
+ */
 export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCourseCardProps) {
   const theme = useTheme();
   const { members } = useSession();
   const start = medicine.startDate;
+  // The course ends on its last due day: "Mon, Wed and Fri for 10 days" ends on a Friday.
   const end = lastDueDate(medicine);
   const days = medicine.durationDays;
+  const asNeeded = medicine.schedule.type === 'asNeeded';
   const course =
     end === null || days === null
       ? `Ongoing, since ${formatDay(start)}`
@@ -38,6 +54,7 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
   const times = medicineTimesLabel(medicine);
   const often = scheduleLabel(medicine.schedule);
   const { taken, due } = courseProgress(doses, now);
+  const timesTaken = doses.filter((d) => d.status === 'taken').length;
   const ratio = due === 0 ? 0 : taken / due;
   // Newest first; long ongoing courses show only the latest few.
   const skipped = doses.filter((d) => d.status === 'skipped').reverse();
@@ -52,17 +69,25 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
 
       <View style={styles.facts}>
         <Fact label="When" value={times} />
-        {often === 'Every day' ? null : <Fact label="Days" value={often} />}
+        {often === 'Every day' || asNeeded ? null : <Fact label="Days" value={often} />}
         <Fact label="Food" value={withFoodLabel(medicine.withFood)} />
         <Fact label="Course" value={course} />
         {medicine.notes ? <Fact label="Notes" value={medicine.notes} /> : null}
       </View>
 
+      <DoseSteps medicine={medicine} today={isoDateOf(now)} />
+
       <View style={styles.progress}>
         <ThemedText type="item">
-          {due === 0 ? 'No doses due yet' : `${taken} of ${due} doses taken`}
+          {asNeeded
+            ? timesTaken === 0
+              ? 'Not taken yet'
+              : `Taken ${timesTaken === 1 ? 'once' : `${timesTaken} times`}`
+            : due === 0
+              ? 'No doses due yet'
+              : `${taken} of ${due} doses taken`}
         </ThemedText>
-        {due > 0 ? (
+        {due > 0 && !asNeeded ? (
           <View
             style={[styles.track, { backgroundColor: theme.onTile }]}
             accessibilityLabel={`${Math.round(ratio * 100)} percent of doses taken`}>
