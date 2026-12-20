@@ -14,28 +14,72 @@ export type BadgeStatus = 'taken' | 'missed' | 'due' | 'skipped' | 'pending';
 export const STATUS_UI: Record<
   BadgeStatus,
   {
-    /** Fill of a mark or pill. */
+    /** Fill of a mark: the darker text shade, so the white symbol passes WCAG AA. */
     color: ThemeColor;
     /** The symbol on that fill. */
     onColor: ThemeColor;
-    /** The status as text on a plain card. */
+    /** Rings, dots and progress segments in this status. */
+    accent: ThemeColor;
+    /** The soft fill of a pill. */
+    soft: ThemeColor;
+    /** The status as text. */
     textColor: ThemeColor;
     symbol: string;
     label: string;
   }
 > = {
-  taken: { color: 'success', onColor: 'onStatus', textColor: 'successText', symbol: '✓', label: 'Taken' },
-  missed: { color: 'danger', onColor: 'onStatus', textColor: 'dangerText', symbol: '!', label: 'Missed' },
-  due: { color: 'neutral', onColor: 'onStatus', textColor: 'text', symbol: '–', label: 'Due now' },
-  skipped: { color: 'neutral', onColor: 'onStatus', textColor: 'textSecondary', symbol: '–', label: 'Skipped' },
-  pending: { color: 'neutral', onColor: 'onStatus', textColor: 'textSecondary', symbol: '–', label: 'Pending' },
+  taken: {
+    color: 'successText',
+    onColor: 'onStatus',
+    accent: 'success',
+    soft: 'successSoft',
+    textColor: 'successText',
+    symbol: '✓',
+    label: 'Taken',
+  },
+  missed: {
+    color: 'dangerText',
+    onColor: 'onStatus',
+    accent: 'danger',
+    soft: 'dangerSoft',
+    textColor: 'dangerText',
+    symbol: '!',
+    label: 'Missed',
+  },
+  due: {
+    color: 'neutral',
+    onColor: 'onStatus',
+    accent: 'neutral',
+    soft: 'neutralSoft',
+    textColor: 'neutral',
+    symbol: '–',
+    label: 'Due now',
+  },
+  skipped: {
+    color: 'neutral',
+    onColor: 'onStatus',
+    accent: 'neutral',
+    soft: 'neutralSoft',
+    textColor: 'textSecondary',
+    symbol: '–',
+    label: 'Skipped',
+  },
+  pending: {
+    color: 'neutral',
+    onColor: 'onStatus',
+    accent: 'neutral',
+    soft: 'neutralSoft',
+    textColor: 'textSecondary',
+    symbol: '–',
+    label: 'Pending',
+  },
 };
 
 type StatusBadgeProps = {
   status: BadgeStatus;
   /**
-   * mark: a filled circle with the symbol. pill: a filled pill with symbol and words, e.g.
-   * on the "needs action" card. inline: symbol and words in the status colour.
+   * mark: a filled circle with the symbol. pill: a soft chip with symbol and words, e.g.
+   * "! Missed at 9:00 AM" on the card that needs you. inline: mark and words.
    */
   variant?: 'mark' | 'pill' | 'inline';
   /** Words in place of the default, e.g. "Tonight" or "Skipped: forgot". */
@@ -83,8 +127,8 @@ export function StatusBadge({
       <View
         accessible
         accessibilityLabel={accessibilityLabel ?? words}
-        style={[styles.pill, { backgroundColor: theme[ui.color] }]}>
-        <ThemedText type="smallBold" style={{ color: theme[ui.onColor] }}>
+        style={[styles.pill, { backgroundColor: theme[ui.soft] }]}>
+        <ThemedText type="smallBold" themeColor={ui.textColor}>
           {ui.symbol} {words}
         </ThemedText>
       </View>
@@ -120,14 +164,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   symbol: {
-    fontFamily: FontFamilies.extraBold,
+    fontFamily: FontFamilies.black,
     fontWeight: 'normal',
     textAlign: 'center',
   },
   pill: {
     alignSelf: 'flex-start',
     paddingHorizontal: Spacing.twoHalf,
-    paddingVertical: Spacing.one,
+    paddingVertical: Spacing.one + 1,
     borderRadius: Radius.small,
   },
   inline: {

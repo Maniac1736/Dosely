@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { MinTapTarget, Radius, Spacing, type ThemeColor } from '@/constants/theme';
+import { useControlFill } from '@/hooks/use-surface';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Icon, type IconName } from './icon';
@@ -10,7 +11,7 @@ import { ThemedText } from './themed-text';
 export type ChipTone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger';
 
 const TONES: Record<ChipTone, { fill: ThemeColor; text: ThemeColor; icon: ThemeColor }> = {
-  neutral: { fill: 'neutralSoft', text: 'text', icon: 'textSecondary' },
+  neutral: { fill: 'backgroundElement', text: 'text', icon: 'textSecondary' },
   brand: { fill: 'tintSoft', text: 'onTintSoft', icon: 'onTintSoft' },
   success: { fill: 'successSoft', text: 'successText', icon: 'success' },
   warning: { fill: 'warningSoft', text: 'warningText', icon: 'warning' },
@@ -32,8 +33,9 @@ type ChipProps = {
 };
 
 /**
- * A small rounded label: a tag ("● Ongoing", "! Allergy") or, with onPress, one choice of
- * several (Before food / After food).
+ * A small rounded label: a tag ("● Ongoing", "! Allergy") or, with onPress, a pill-shaped
+ * choice of several (Before food / After food), marigold when selected. Neutral tags and
+ * unselected choices turn white on a tile.
  */
 export function Chip({
   label,
@@ -46,6 +48,7 @@ export function Chip({
   accessibilityRole = 'button',
 }: ChipProps) {
   const theme = useTheme();
+  const soft = useControlFill('backgroundElement');
 
   if (onPress) {
     return (
@@ -56,9 +59,7 @@ export function Chip({
         onPress={onPress}
         style={({ pressed }) => [
           styles.choice,
-          selected
-            ? { backgroundColor: theme.primary, borderColor: theme.primary }
-            : { backgroundColor: theme.backgroundElement, borderColor: theme.borderStrong },
+          { backgroundColor: selected ? theme.primary : theme[soft] },
           pressed && styles.pressed,
         ]}>
         {selected ? <Icon name="check" size={18} color={theme.onPrimary} /> : null}
@@ -74,7 +75,7 @@ export function Chip({
     <View
       accessible
       accessibilityLabel={accessibilityLabel ?? label}
-      style={[styles.tag, { backgroundColor: theme[ui.fill] }]}>
+      style={[styles.tag, { backgroundColor: theme[tone === 'neutral' ? soft : ui.fill] }]}>
       {icon ? <Icon name={icon} size={16} color={theme[ui.icon]} /> : null}
       <ThemedText type="smallBold" themeColor={ui.text}>
         {symbol ? `${symbol} ${label}` : label}
@@ -90,8 +91,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.one,
     paddingHorizontal: Spacing.twoHalf,
-    paddingVertical: Spacing.one,
-    borderRadius: Radius.pill,
+    paddingVertical: Spacing.one + 1,
+    borderRadius: Radius.small,
   },
   choice: {
     flexGrow: 1,
@@ -100,9 +101,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.one,
     minHeight: MinTapTarget,
-    paddingHorizontal: Spacing.three,
+    paddingHorizontal: Spacing.gutter,
     borderRadius: Radius.pill,
-    borderWidth: 1.5,
   },
   pressed: {
     opacity: 0.75,
