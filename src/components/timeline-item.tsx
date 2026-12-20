@@ -84,8 +84,8 @@ type TimelineItemProps = {
 /**
  * One dose in the day's list: a medicine icon in a soft circle, the medicine with its time and
  * how to take it, and a status mark (✓ taken, ! missed, – anything else). Taken doses are
- * struck through. Tapping your own dose opens its actions: I took it / Skip, or Undo (after
- * asking), and "…" for Edit, Stop taking and Delete. A long press opens "…" straight away.
+ * struck through. Tap a pending dose for I took it / Skip. Undo sits under the mark,
+ * and the menu stays at the right edge. A long press also opens the menu.
  */
 export function TimelineItem({ dose, line, now, graceMinutes, canEdit, onChangeStatus }: TimelineItemProps) {
   const theme = useTheme();
@@ -151,50 +151,58 @@ export function TimelineItem({ dose, line, now, graceMinutes, canEdit, onChangeS
         {caring ? <ThemedText type="small" themeColor="textSecondary">{caring}</ThemedText> : null}
         <MedicineWarningBadge matches={warnings} />
       </View>
-      <StatusBadge status={badge} variant="mark" size={28 * Math.min(scale, 1.15)} />
     </>
   );
   const label = `${time}, ${title}, ${medicineDetail(medicine)}. ${next ? `${next}. ` : ''}${statusWord ?? STATUS_UI[badge].label}. ${caring ?? ''}`.trim();
 
   return (
     <View style={styles.wrap}>
-      {canEdit ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={label}
-          accessibilityHint={
-            pending
-              ? 'Shows I took it and Skip. Long press for Stop taking and Delete.'
-              : 'Shows Undo. Long press for Stop taking and Delete.'
-          }
-          accessibilityState={{ expanded: open }}
-          accessibilityActions={[{ name: 'longpress', label: 'Stop taking or delete' }]}
-          onAccessibilityAction={(e) => {
-            if (e.nativeEvent.actionName === 'longpress') actions.open(medicine);
-          }}
-          onPress={() => setOpen((o) => !o)}
-          onLongPress={() => actions.open(medicine)}
-          style={({ pressed }) => [
-            styles.row,
-            (pressed || open) && { backgroundColor: theme[openFill] },
-          ]}>
-          {row}
-        </Pressable>
-      ) : (
-        <View accessible accessibilityLabel={label} style={styles.row}>
-          {row}
+      <View style={styles.row}>
+        {canEdit ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            accessibilityHint={pending ? 'Shows I took it and Skip. Long press for more options.' : 'Shows medicine options.'}
+            accessibilityState={pending ? { expanded: open } : undefined}
+            onPress={() => pending ? setOpen((o) => !o) : actions.open(medicine)}
+            onLongPress={() => actions.open(medicine)}
+            style={({ pressed }) => [
+              styles.content,
+              (pressed || open) && { backgroundColor: theme[openFill] },
+            ]}>
+            {row}
+          </Pressable>
+        ) : (
+          <View accessible accessibilityLabel={label} style={styles.content}>
+            {row}
+          </View>
+        )}
+        <View style={styles.status}>
+          <StatusBadge status={badge} variant="mark" size={28 * Math.min(scale, 1.15)} />
+          {canEdit && !pending ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Undo, mark ${medicine.name} as not ${dose.status}`}
+              onPress={() => setConfirmingUndo(true)}
+              style={({ pressed }) => [styles.undo, pressed && { opacity: 0.6 }]}>
+              <ThemedText type="smallBold" themeColor="textSecondary">Undo</ThemedText>
+            </Pressable>
+          ) : null}
         </View>
-      )}
+        {canEdit ? (
+          <MedicineMoreButton compact name={medicine.name} onPress={() => actions.open(medicine)} />
+        ) : null}
+      </View>
 
-      {canEdit && open ? (
+      {canEdit && pending && open ? (
         <View style={styles.actions} accessibilityLiveRegion="polite">
-          {pending && choosingReason ? (
+          {choosingReason ? (
             <SkipReasonChoices
               medicineName={medicine.name}
               onCancel={() => setChoosingReason(false)}
               onSkip={(skip) => change('skipped', skip)}
             />
-          ) : pending ? (
+          ) : (
             <View style={styles.buttons}>
               <View style={styles.grow}>
                 <Button
@@ -211,19 +219,6 @@ export function TimelineItem({ dose, line, now, graceMinutes, canEdit, onChangeS
                 accessibilityHint="Asks why, then skips this dose"
                 onPress={() => setChoosingReason(true)}
               />
-              <MedicineMoreButton name={medicine.name} onPress={() => actions.open(medicine)} />
-            </View>
-          ) : (
-            <View style={styles.buttons}>
-              <Button
-                label="Undo"
-                variant="secondary"
-                size="compact"
-                accessibilityLabel={`Undo, mark ${medicine.name} as not ${dose.status === 'skipped' ? 'skipped' : 'taken'}`}
-                onPress={() => setConfirmingUndo(true)}
-              />
-              <View style={styles.grow} />
-              <MedicineMoreButton name={medicine.name} onPress={() => actions.open(medicine)} />
             </View>
           )}
         </View>
@@ -250,11 +245,26 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: Spacing.one,
+  },
+  status: {
+    alignItems: 'center',
+  },
+  undo: {
+    minWidth: MinTapTarget,
+    minHeight: MinTapTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  content: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: Spacing.twoHalf,
     minHeight: MinTapTarget + 16,
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.two,
-    marginHorizontal: -Spacing.two,
+    marginLeft: -Spacing.two,
     borderRadius: Radius.large,
   },
   info: {

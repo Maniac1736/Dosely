@@ -180,7 +180,15 @@ function Stage({
 }
 
 /** "…": Edit, Stop taking and Delete for this medicine. */
-export function MedicineMoreButton({ name, onPress }: { name: string; onPress: () => void }) {
+export function MedicineMoreButton({
+  name,
+  onPress,
+  compact = false,
+}: {
+  name: string;
+  onPress: () => void;
+  compact?: boolean;
+}) {
   const theme = useTheme();
   const fill = useControlFill('backgroundSelected');
   return (
@@ -191,7 +199,8 @@ export function MedicineMoreButton({ name, onPress }: { name: string; onPress: (
       onPress={onPress}
       style={({ pressed }) => [
         styles.more,
-        { backgroundColor: theme[fill] },
+        compact && styles.compact,
+        (!compact || pressed) && { backgroundColor: theme[fill] },
         pressed && styles.pressed,
       ]}>
       <Icon name="more" size={24} color={theme.text} />
@@ -207,6 +216,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  compact: { width: MinTapTarget, minHeight: MinTapTarget },
   pressed: {
     opacity: 0.75,
   },

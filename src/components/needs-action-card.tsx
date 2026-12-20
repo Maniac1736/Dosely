@@ -13,6 +13,7 @@ import { Button } from './button';
 import { Card } from './card';
 import { MedicineWarningBadge } from './health-warning';
 import { DoneMedallion } from './illustrations';
+import { MedicineMoreButton, useMedicineActions } from './medicine-actions';
 import { MedicineIcon } from './pill-icon';
 import { SkipReasonChoices } from './skip-reason-choices';
 import { StatusBadge } from './status-badge';
@@ -39,6 +40,7 @@ type NeedsActionCardProps = {
  */
 export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: NeedsActionCardProps) {
   const { members } = useSession();
+  const actions = useMedicineActions();
   const [choosingReason, setChoosingReason] = useState(false);
   const { medicine } = dose;
   const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
@@ -72,6 +74,7 @@ export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: Need
             </ThemedText>
             <TaperNote medicine={medicine} date={dose.date} />
           </View>
+          <MedicineMoreButton compact name={medicine.name} onPress={() => actions.open(medicine)} />
         </View>
         <MedicineWarningBadge matches={medicineWarnings(medicine, members)} />
 
@@ -111,6 +114,7 @@ export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: Need
           </ThemedText>
         ) : null}
       </Card>
+      {actions.sheet}
     </View>
   );
 }

@@ -186,6 +186,9 @@ export function WhenNeededRow({
           {line ? <ThemedText type="small" themeColor="textSecondary">{line}</ThemedText> : null}
           <MedicineWarningBadge matches={medicineWarnings(medicine, members)} />
         </View>
+        {canEdit ? (
+          <MedicineMoreButton compact name={medicine.name} onPress={() => actions.open(medicine)} />
+        ) : null}
       </View>
       {canEdit ? (
         <View style={styles.buttons}>
@@ -198,8 +201,6 @@ export function WhenNeededRow({
             accessibilityHint="Saves this time. Tap again each time you take one."
             onPress={tookOne}
           />
-          <View style={styles.grow} />
-          <MedicineMoreButton name={medicine.name} onPress={() => actions.open(medicine)} />
         </View>
       ) : null}
       <FormError message={error} />
