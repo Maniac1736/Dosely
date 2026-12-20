@@ -4,8 +4,8 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
-import { Card } from './card';
 import { Icon, type IconName } from './icon';
+import { SunGlow } from './illustrations';
 import { ThemedText } from './themed-text';
 
 type EmptyStateProps = {
@@ -16,42 +16,54 @@ type EmptyStateProps = {
   action?: { label: string; onPress: () => void };
 };
 
-/** An empty screen as an invitation to act: an icon, what's missing and what to do. */
+const SUN = 150;
+
+/** An empty screen as an invitation to act: the icon in a small sun, what's missing and what to do. */
 export function EmptyState({ icon, title, body, action }: EmptyStateProps) {
   const theme = useTheme();
 
   return (
-    <Card style={styles.card}>
-      <View style={[styles.icon, { backgroundColor: theme.tintSoft }]}>
-        <Icon name={icon} size={32} color={theme.onTintSoft} />
+    <View style={styles.root}>
+      <View style={styles.sun}>
+        <SunGlow size={SUN} style={StyleSheet.absoluteFill} />
+        <Icon name={icon} size={32} color={theme.onPrimary} />
       </View>
-      <ThemedText type="section" accessibilityRole="header">
+      <ThemedText type="section" accessibilityRole="header" style={styles.center}>
         {title}
       </ThemedText>
-      <ThemedText themeColor="textSecondary">{body}</ThemedText>
+      <ThemedText themeColor="textSecondary" style={[styles.center, styles.body]}>
+        {body}
+      </ThemedText>
       {action ? (
         <View style={styles.action}>
           <Button label={action.label} onPress={action.onPress} />
         </View>
       ) : null}
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    padding: Spacing.four,
+  root: {
+    alignItems: 'center',
     gap: Spacing.two,
+    paddingVertical: Spacing.four,
   },
-  icon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+  sun: {
+    width: SUN,
+    height: SUN,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: Spacing.two,
+    marginBottom: Spacing.one,
+  },
+  center: {
+    textAlign: 'center',
+  },
+  body: {
+    maxWidth: 320,
   },
   action: {
+    alignSelf: 'stretch',
     marginTop: Spacing.two,
   },
 });
