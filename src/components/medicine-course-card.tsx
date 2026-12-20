@@ -2,7 +2,13 @@ import { StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { courseProgress } from '@/data/dose-status';
-import { formatCourseRange, formatDay, formatTime, withFoodLabel } from '@/data/format';
+import {
+  formatCourseRange,
+  formatDay,
+  formatTime,
+  formatWeekdayDay,
+  withFoodLabel,
+} from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
 import {
   isoDateOf,
@@ -104,6 +110,8 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
         ) : null}
       </View>
 
+      {asNeeded ? <TakenByDay doses={doses} /> : null}
+
       {skipped.length > 0 ? (
         <View style={styles.skips}>
           <ThemedText type="defaultBold">
@@ -133,6 +141,44 @@ export function MedicineCourseCard({ medicine, doses, now, onEdit }: MedicineCou
 }
 
 const MAX_SKIPS_SHOWN = 5;
+const MAX_DAYS_SHOWN = 7;
+
+/**
+ * For "only when needed": the times it was taken, day by day, newest day first, e.g. "Sun,
+ * 20 Dec: 9:10 AM, 2:45 PM, 8:30 PM (3)". Long courses show only the latest days.
+ */
+function TakenByDay({ doses }: { doses: Dose[] }) {
+  const byDay = new Map<string, Dose[]>();
+  for (const dose of doses) {
+    if (dose.status !== 'taken') continue;
+    byDay.set(dose.date, [...(byDay.get(dose.date) ?? []), dose]);
+  }
+  const days = [...byDay.entries()].sort(([a], [b]) => b.localeCompare(a));
+  if (days.length === 0) return null;
+  const shown = days.slice(0, MAX_DAYS_SHOWN);
+
+  return (
+    <View style={styles.skips}>
+      <ThemedText type="defaultBold">Taken on</ThemedText>
+      {shown.map(([date, list]) => {
+        const times = list.map((d) => formatTime(d.scheduledAt)).join(', ');
+        return (
+          <ThemedText key={date} type="small">
+            <ThemedText type="small" themeColor="textSecondary">
+              {`${formatWeekdayDay(date)}: `}
+            </ThemedText>
+            {`${times} (${list.length})`}
+          </ThemedText>
+        );
+      })}
+      {days.length > shown.length ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          and {days.length - shown.length} more {days.length - shown.length === 1 ? 'day' : 'days'}
+        </ThemedText>
+      ) : null}
+    </View>
+  );
+}
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (

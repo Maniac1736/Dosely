@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { Card } from '@/components/card';
 import { DayProgress } from '@/components/day-progress';
 import { DoseTimeline } from '@/components/dose-timeline';
 import { MemberAvatar } from '@/components/member-avatar';
@@ -9,6 +10,7 @@ import { Screen } from '@/components/screen';
 import { StatusMark } from '@/components/status-mark';
 import { ThemedText } from '@/components/themed-text';
 import { timelineStatus } from '@/components/timeline-item';
+import { WhenNeededRow } from '@/components/when-needed';
 import { Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { dabbaAnswer } from '@/data/dabba';
@@ -16,7 +18,7 @@ import { summarizeMemberDay } from '@/data/dose-status';
 import { useFamilyData } from '@/data/family-data';
 import { formatToday } from '@/data/format';
 import { memberLabel } from '@/data/member-names';
-import { isoDateOf, memberDosesOn } from '@/data/schedule';
+import { isoDateOf, lastDueDate, memberDosesOn } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { useNow } from '@/hooks/use-now';
 import { useTheme } from '@/hooks/use-theme';
@@ -25,7 +27,8 @@ const BACK = { label: 'Family', fallbackHref: '/family' } as const;
 
 /**
  * One member's day: their ringed avatar, name, dose bar and status in the header, then
- * today's doses. View-only unless it is the
+ * today's doses and their "only when needed" medicines with the times taken today.
+ * View-only unless it is the
  * current user's own list. For others, allergies, flagged medicines and the nickname are on
  * their profile ("View profile"); your own profile is in the Profile tab.
  */
@@ -47,7 +50,14 @@ export default function MemberDayScreen() {
     );
   }
 
-  const memberDoses = memberDosesOn(medicines, logs, member.uid, isoDateOf(now));
+  const today = isoDateOf(now);
+  const memberDoses = memberDosesOn(medicines, logs, member.uid, today);
+  // "Only when needed" medicines that can be taken today.
+  const whenNeeded = medicines.filter((m) => {
+    if (m.ownerUid !== member.uid || m.schedule.type !== 'asNeeded' || m.startDate > today) return false;
+    const end = lastDueDate(m);
+    return end === null || end >= today;
+  });
   const label = memberLabel(member, nicknames);
   const summary = summarizeMemberDay(memberDoses, now, member.graceMinutes);
   const isMe = member.uid === me.uid;
@@ -134,9 +144,27 @@ export default function MemberDayScreen() {
           doses={memberDoses}
           now={now}
           graceMinutes={member.graceMinutes}
-          emptyText="No doses due today."
+          emptyText={whenNeeded.length > 0 ? 'No doses at set times today.' : 'No doses due today.'}
         />
       </View>
+      {whenNeeded.length > 0 ? (
+        <View style={styles.section}>
+          <ThemedText type="section" accessibilityRole="header">
+            When needed
+          </ThemedText>
+          <Card style={styles.whenNeeded}>
+            {whenNeeded.map((medicine) => (
+              <WhenNeededRow
+                key={medicine.id}
+                medicine={medicine}
+                logs={logs}
+                now={now}
+                canEdit={isMe}
+              />
+            ))}
+          </Card>
+        </View>
+      ) : null}
     </Screen>
   );
 }
@@ -164,5 +192,9 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: Spacing.twoHalf,
+  },
+  whenNeeded: {
+    paddingVertical: Spacing.one,
+    paddingHorizontal: Spacing.three,
   },
 });
