@@ -1,17 +1,20 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Spacing } from '@/constants/theme';
+import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { canStop, useDeletes } from '@/data/delete';
 import { dataErrorMessage } from '@/data/firebase-errors';
 import { medicineSummary } from '@/data/medicine-summary';
 import { isoDateOf } from '@/data/schedule';
 import type { Medicine } from '@/data/types';
+import { useControlFill } from '@/hooks/use-surface';
+import { useTheme } from '@/hooks/use-theme';
 
 import { BottomSheet } from './bottom-sheet';
 import { Button } from './button';
 import { ConfirmContent } from './confirm-dialog';
+import { Icon } from './icon';
 import { ThemedText } from './themed-text';
 import { useToast } from './toast';
 
@@ -176,7 +179,37 @@ function Stage({
   );
 }
 
+/** "…": Edit, Stop taking and Delete for this medicine. */
+export function MedicineMoreButton({ name, onPress }: { name: string; onPress: () => void }) {
+  const theme = useTheme();
+  const fill = useControlFill('backgroundSelected');
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`More for ${name}`}
+      accessibilityHint="Edit, stop taking or delete"
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.more,
+        { backgroundColor: theme[fill] },
+        pressed && styles.pressed,
+      ]}>
+      <Icon name="more" size={24} color={theme.text} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  more: {
+    width: MinTapTarget + 8,
+    minHeight: MinTapTarget + 8,
+    borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: {
+    opacity: 0.75,
+  },
   menu: {
     gap: Spacing.two,
   },

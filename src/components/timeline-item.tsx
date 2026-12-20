@@ -13,8 +13,10 @@ import { useControlFill } from '@/hooks/use-surface';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
+import { ConfirmDialog } from './confirm-dialog';
 import { MedicineWarningBadge } from './health-warning';
 import { Capsule } from './illustrations';
+import { MedicineMoreButton, useMedicineActions } from './medicine-actions';
 import { SkipReasonChoices } from './skip-reason-choices';
 import { STATUS_UI, StatusBadge, type BadgeStatus } from './status-badge';
 import { TaperNote } from './taper-note';
@@ -89,7 +91,8 @@ type TimelineItemProps = {
 /**
  * One dose in the day's list: a capsule in a soft circle, the medicine with its time and
  * how to take it, and a status mark (✓ taken, ! missed, – anything else). Taken doses are
- * struck through. Tapping your own dose opens its actions: I took it / Skip, or Undo.
+ * struck through. Tapping your own dose opens its actions: I took it / Skip, or Undo (after
+ * asking), and "…" for Edit, Stop taking and Delete. A long press opens "…" straight away.
  */
 export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus }: TimelineItemProps) {
   const theme = useTheme();
@@ -99,6 +102,8 @@ export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus 
   const openFill = useControlFill('backgroundElement');
   const [open, setOpen] = useState(false);
   const [choosingReason, setChoosingReason] = useState(false);
+  const [confirmingUndo, setConfirmingUndo] = useState(false);
+  const actions = useMedicineActions();
   const { medicine } = dose;
   const status = timelineStatus(dose, now, graceMinutes);
   const ui = ROW_UI[status];
@@ -122,6 +127,7 @@ export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus 
   const change = (next: DoseStatus, skip?: SkipDetails | null) => {
     setOpen(false);
     setChoosingReason(false);
+    setConfirmingUndo(false);
     onChangeStatus(next, skip);
   };
 
@@ -173,9 +179,18 @@ export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus 
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={label}
-          accessibilityHint={pending ? 'Shows I took it and Skip' : 'Shows Undo'}
+          accessibilityHint={
+            pending
+              ? 'Shows I took it and Skip. Long press for Stop taking and Delete.'
+              : 'Shows Undo. Long press for Stop taking and Delete.'
+          }
           accessibilityState={{ expanded: open }}
+          accessibilityActions={[{ name: 'longpress', label: 'Stop taking or delete' }]}
+          onAccessibilityAction={(e) => {
+            if (e.nativeEvent.actionName === 'longpress') actions.open(medicine);
+          }}
           onPress={() => setOpen((o) => !o)}
+          onLongPress={() => actions.open(medicine)}
           style={({ pressed }) => [
             styles.row,
             (pressed || open) && { backgroundColor: theme[openFill] },
@@ -213,18 +228,34 @@ export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus 
                 accessibilityHint="Asks why, then skips this dose"
                 onPress={() => setChoosingReason(true)}
               />
+              <MedicineMoreButton name={medicine.name} onPress={() => actions.open(medicine)} />
             </View>
           ) : (
-            <Button
-              label="Undo"
-              variant="secondary"
-              size="compact"
-              accessibilityLabel={`Undo, mark ${medicine.name} as not taken`}
-              onPress={() => change('pending')}
-            />
+            <View style={styles.buttons}>
+              <Button
+                label="Undo"
+                variant="secondary"
+                size="compact"
+                accessibilityLabel={`Undo, mark ${medicine.name} as not ${dose.status === 'skipped' ? 'skipped' : 'taken'}`}
+                onPress={() => setConfirmingUndo(true)}
+              />
+              <View style={styles.grow} />
+              <MedicineMoreButton name={medicine.name} onPress={() => actions.open(medicine)} />
+            </View>
           )}
         </View>
       ) : null}
+      {confirmingUndo ? (
+        <ConfirmDialog
+          question={`Undo ${title} at ${time}?`}
+          detail={`It will show as not ${dose.status === 'skipped' ? 'skipped' : 'taken'} again.`}
+          confirmLabel="Undo"
+          tone="danger"
+          onConfirm={() => change('pending')}
+          onCancel={() => setConfirmingUndo(false)}
+        />
+      ) : null}
+      {actions.sheet}
     </View>
   );
 }

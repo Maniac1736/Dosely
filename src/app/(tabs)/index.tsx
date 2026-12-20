@@ -23,7 +23,7 @@ import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
 import { formatToday, PERIOD_PHRASE, periodTitle, timeOfDay, type TimeOfDay } from '@/data/format';
 import { askOutcomeOnToday } from '@/data/outcomes';
-import { isoDateOf, lastDueDate, memberDosesOn } from '@/data/schedule';
+import { isActive, isoDateOf, memberDosesOn } from '@/data/schedule';
 import { greetingFor, tileFor } from '@/data/time-of-day';
 import { useNow } from '@/hooks/use-now';
 import { useTimeOfDay } from '@/hooks/use-time-of-day';
@@ -66,12 +66,9 @@ export default function TodayScreen() {
   // Active medicines: still being taken (ongoing and "when needed" ones included) or not
   // started yet. Finished ones are in History; the list itself is on Profile.
   const mine = medicines.filter((m) => m.ownerUid === me.uid);
+  // Not finished (a course ends on its last due day) and not stopped.
   const current = mine
-    .filter((m) => {
-      // A course ends on its last due day, not its last calendar day.
-      const end = lastDueDate(m);
-      return end === null || end >= today;
-    })
+    .filter((m) => isActive(m, today))
     .sort((a, b) => a.name.localeCompare(b.name));
   // "Only when needed" medicines that can be taken today: their own section, never missed.
   const whenNeeded = current.filter((m) => m.schedule.type === 'asNeeded' && m.startDate <= today);

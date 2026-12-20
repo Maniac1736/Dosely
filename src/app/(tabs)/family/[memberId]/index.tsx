@@ -18,7 +18,7 @@ import { summarizeMemberDay } from '@/data/dose-status';
 import { useFamilyData } from '@/data/family-data';
 import { formatToday } from '@/data/format';
 import { memberLabel } from '@/data/member-names';
-import { isoDateOf, lastDueDate, memberDosesOn } from '@/data/schedule';
+import { isActive, isoDateOf, memberDosesOn } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { useNow } from '@/hooks/use-now';
 import { useTheme } from '@/hooks/use-theme';
@@ -53,11 +53,13 @@ export default function MemberDayScreen() {
   const today = isoDateOf(now);
   const memberDoses = memberDosesOn(medicines, logs, member.uid, today);
   // "Only when needed" medicines that can be taken today.
-  const whenNeeded = medicines.filter((m) => {
-    if (m.ownerUid !== member.uid || m.schedule.type !== 'asNeeded' || m.startDate > today) return false;
-    const end = lastDueDate(m);
-    return end === null || end >= today;
-  });
+  const whenNeeded = medicines.filter(
+    (m) =>
+      m.ownerUid === member.uid &&
+      m.schedule.type === 'asNeeded' &&
+      m.startDate <= today &&
+      isActive(m, today)
+  );
   const label = memberLabel(member, nicknames);
   const summary = summarizeMemberDay(memberDoses, now, member.graceMinutes);
   const isMe = member.uid === me.uid;

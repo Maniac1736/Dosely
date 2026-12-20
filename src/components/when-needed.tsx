@@ -18,6 +18,7 @@ import { FormError } from './form-error';
 import { MedicineWarningBadge } from './health-warning';
 import { Icon } from './icon';
 import { Capsule } from './illustrations';
+import { MedicineMoreButton, useMedicineActions } from './medicine-actions';
 import { ThemedText } from './themed-text';
 
 /** "A", "A and B", "A, B and C". */
@@ -139,6 +140,7 @@ export function WhenNeededRow({
   const { members } = useSession();
   const { setDoseStatus } = useFamilyData();
   const [error, setError] = useState<string | null>(null);
+  const actions = useMedicineActions();
 
   const today = isoDateOf(now);
   const takenToday = takenOn(medicine, logs, today);
@@ -164,10 +166,15 @@ export function WhenNeededRow({
           <Capsule size={circle * 0.52} color={theme.primary} light={theme.surface} outline={theme.text} />
         </View>
         <View style={styles.grow}>
-          <ThemedText type="item">{title}</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {how}
-          </ThemedText>
+          <Pressable
+            disabled={!canEdit}
+            accessible={false}
+            onLongPress={() => actions.open(medicine)}>
+            <ThemedText type="item">{title}</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {how}
+            </ThemedText>
+          </Pressable>
           <WhenNeededTimes medicine={medicine} logs={logs} date={today} now={now} canEdit={canEdit} />
           {takenToday.length === 0 && lastBefore ? (
             <ThemedText type="small" themeColor="textSecondary">
@@ -193,9 +200,12 @@ export function WhenNeededRow({
             accessibilityHint="Saves this time. Tap again each time you take one."
             onPress={tookOne}
           />
+          <View style={styles.grow} />
+          <MedicineMoreButton name={medicine.name} onPress={() => actions.open(medicine)} />
         </View>
       ) : null}
       <FormError message={error} />
+      {actions.sheet}
     </View>
   );
 }
