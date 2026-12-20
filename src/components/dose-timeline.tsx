@@ -20,6 +20,8 @@ const GROUP_ORDER: Group[] = ['Morning', 'Afternoon', 'Night', 'AnyTime'];
 
 type DoseTimelineProps = {
   doses: Dose[];
+  /** Personal lines are only shown on Today. */
+  lines?: ReadonlyMap<string, string>;
   now: number;
   /** The grace period of the person these doses belong to. */
   graceMinutes: number;
@@ -39,6 +41,7 @@ type DoseTimelineProps = {
  */
 export function DoseTimeline({
   doses,
+  lines,
   now,
   graceMinutes,
   emptyText = 'No doses today.',
@@ -57,6 +60,7 @@ export function DoseTimeline({
         <TimelineItem
           key={dose.id}
           dose={dose}
+          line={lines?.get(dose.id)}
           now={now}
           graceMinutes={graceMinutes}
           canEdit={dose.medicine.ownerUid === me.uid}

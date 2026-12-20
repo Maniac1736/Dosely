@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 
 import { AddMenuButton } from '@/components/add-menu';
@@ -24,6 +24,7 @@ import { groupIntoEpisodes } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
 import { formatToday, PERIOD_PHRASE, periodTitle, timeOfDay, type TimeOfDay } from '@/data/format';
+import { todayMedicineLines } from '@/data/medicine-messages';
 import { askOutcomeOnToday } from '@/data/outcomes';
 import { isActive, isoDateOf, memberDosesOn } from '@/data/schedule';
 import { greetingFor, tileFor } from '@/data/time-of-day';
@@ -66,7 +67,11 @@ export default function TodayScreen() {
   }, []);
 
   const today = isoDateOf(now);
-  const myDoses = memberDosesOn(medicines, logs, me.uid, today);
+  const myDoses = useMemo(
+    () => memberDosesOn(medicines, logs, me.uid, today),
+    [medicines, logs, me.uid, today]
+  );
+  const lines = useMemo(() => todayMedicineLines(myDoses, logs), [myDoses, logs]);
   // Active medicines: still being taken (ongoing and "when needed" ones included) or not
   // started yet. Finished ones are in History; the list itself is on Profile.
   const mine = medicines.filter((m) => m.ownerUid === me.uid);
@@ -137,7 +142,7 @@ export default function TodayScreen() {
     );
   }
 
-  const sorted = [...myDoses].sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
+  const sorted = myDoses;
   const statuses = sorted.map((d) => timelineStatus(d, now, me.graceMinutes));
   // Missed first, earliest first, then anything due now.
   const needsAction = [
@@ -183,6 +188,7 @@ export default function TodayScreen() {
       taken={taken}
       total={sorted.length}
       next={allSettled ? null : next}
+      nextLine={next && !allSettled ? lines.get(next.id) : undefined}
     />
   ) : null;
 
@@ -220,6 +226,7 @@ export default function TodayScreen() {
             <DoseTimeline
               heading={periodTitle(selected)}
               doses={listed}
+              lines={lines}
               now={now}
               graceMinutes={me.graceMinutes}
               emptyText={
@@ -242,6 +249,7 @@ export default function TodayScreen() {
 
       <AnytimeStrip
         doses={anyTimeListed}
+        lines={lines}
         whenNeeded={whenNeeded}
         logs={logs}
         now={now}

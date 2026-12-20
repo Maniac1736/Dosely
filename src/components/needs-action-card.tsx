@@ -132,13 +132,14 @@ type AllDoneProps = {
   total: number;
   /** The next dose still to take today, if any. */
   next: Dose | null;
+  nextLine?: string;
 };
 
 /**
  * In the same spot once nothing needs you: the all-done medallion, a line on how the day
  * went, and the next dose still to come.
  */
-export function AllDone({ scope, period, taken, total, next }: AllDoneProps) {
+export function AllDone({ scope, period, taken, total, next, nextLine }: AllDoneProps) {
   const allTaken = taken === total;
   const title =
     scope === 'period'
@@ -162,13 +163,13 @@ export function AllDone({ scope, period, taken, total, next }: AllDoneProps) {
       <ThemedText themeColor="textSecondary" style={styles.center}>
         {body}
       </ThemedText>
-      {next ? <NextDoseCard dose={next} /> : null}
+      {next ? <NextDoseCard dose={next} line={nextLine} /> : null}
     </View>
   );
 }
 
 /** "Next dose: Atorvastatin 10 mg, tonight at 9:00 PM, after food." */
-function NextDoseCard({ dose }: { dose: Dose }) {
+function NextDoseCard({ dose, line }: { dose: Dose; line?: string }) {
   const people = PersonColors[useResolvedScheme()];
   const { medicine } = dose;
   const period = timeOfDay(dose.scheduledAt);
@@ -181,7 +182,7 @@ function NextDoseCard({ dose }: { dose: Dose }) {
   return (
     <View
       accessible
-      accessibilityLabel={`Next dose: ${title}. ${detail}.`}
+      accessibilityLabel={`Next dose: ${title}. ${detail}. ${line ?? ''}`.trim()}
       style={[styles.next, { backgroundColor: people[PERIOD_TINT[period]].tile }]}>
       <MedicineIcon id={medicine.id} form={medicine.form} size={48} />
       <View style={styles.grow}>
@@ -192,6 +193,7 @@ function NextDoseCard({ dose }: { dose: Dose }) {
         <ThemedText type="small" themeColor="textSecondary">
           {detail}
         </ThemedText>
+        {line ? <ThemedText type="small" themeColor="textSecondary">{line}</ThemedText> : null}
       </View>
     </View>
   );

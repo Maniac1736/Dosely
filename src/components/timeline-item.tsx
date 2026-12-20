@@ -81,6 +81,7 @@ const ROW_UI: Record<TimelineStatus, { tint: ThemeColor; badge: BadgeStatus }> =
 
 type TimelineItemProps = {
   dose: Dose;
+  line?: string;
   now: number;
   graceMinutes: number;
   /** False for someone else's dose: status only, no actions. */
@@ -94,7 +95,7 @@ type TimelineItemProps = {
  * struck through. Tapping your own dose opens its actions: I took it / Skip, or Undo (after
  * asking), and "…" for Edit, Stop taking and Delete. A long press opens "…" straight away.
  */
-export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus }: TimelineItemProps) {
+export function TimelineItem({ dose, line, now, graceMinutes, canEdit, onChangeStatus }: TimelineItemProps) {
   const theme = useTheme();
   const scale = useFontScale();
   const { members } = useSession();
@@ -107,6 +108,7 @@ export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus 
   const { medicine } = dose;
   const status = timelineStatus(dose, now, graceMinutes);
   const ui = ROW_UI[status];
+  const caring = status === 'taken' || status === 'upcoming' ? line : undefined;
   const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
   const time = doseTimeLabel(dose);
   // The status in words, where the mark alone would not say enough.
@@ -154,12 +156,13 @@ export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus 
             {statusWord}
           </ThemedText>
         ) : null}
+        {caring ? <ThemedText type="small" themeColor="textSecondary">{caring}</ThemedText> : null}
         <MedicineWarningBadge matches={warnings} />
       </View>
       <StatusBadge status={ui.badge} variant="mark" size={28 * Math.min(scale, 1.15)} />
     </>
   );
-  const label = `${time}, ${title}, ${medicineDetail(medicine)}. ${next ? `${next}. ` : ''}${statusWord ?? STATUS_UI[ui.badge].label}.`;
+  const label = `${time}, ${title}, ${medicineDetail(medicine)}. ${next ? `${next}. ` : ''}${statusWord ?? STATUS_UI[ui.badge].label}. ${caring ?? ''}`.trim();
 
   return (
     <View style={styles.wrap}>

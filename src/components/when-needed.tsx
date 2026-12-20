@@ -129,11 +129,13 @@ export function WhenNeededRow({
   logs,
   now,
   canEdit = true,
+  line,
 }: {
   medicine: Medicine;
   logs: LogIndex;
   now: number;
   canEdit?: boolean;
+  line?: string;
 }) {
   const { members } = useSession();
   const { setDoseStatus } = useFamilyData();
@@ -181,6 +183,7 @@ export function WhenNeededRow({
               {medicine.notes}
             </ThemedText>
           ) : null}
+          {line ? <ThemedText type="small" themeColor="textSecondary">{line}</ThemedText> : null}
           <MedicineWarningBadge matches={medicineWarnings(medicine, members)} />
         </View>
       </View>

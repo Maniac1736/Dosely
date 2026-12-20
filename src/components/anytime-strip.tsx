@@ -4,7 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { Spacing } from '@/constants/theme';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
-import type { LogIndex } from '@/data/schedule';
+import { unscheduledLine } from '@/data/medicine-messages';
+import { isoDateOf, type LogIndex } from '@/data/schedule';
 import type { Dose, Medicine } from '@/data/types';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -17,6 +18,7 @@ import { WhenNeededRow } from './when-needed';
 type AnytimeStripProps = {
   /** Today's doses of "any time of day" medicines (the current user's own). */
   doses: Dose[];
+  lines: ReadonlyMap<string, string>;
   /** The current user's "only when needed" medicines that can be taken today. */
   whenNeeded: Medicine[];
   logs: LogIndex;
@@ -29,7 +31,7 @@ type AnytimeStripProps = {
  * Morning / Afternoon / Night tiles. Any-time doses (tap for I took it / Skip) come first,
  * then "only when needed" medicines with "Took one now". Nothing when there are none.
  */
-export function AnytimeStrip({ doses, whenNeeded, logs, now, graceMinutes }: AnytimeStripProps) {
+export function AnytimeStrip({ doses, lines, whenNeeded, logs, now, graceMinutes }: AnytimeStripProps) {
   const theme = useTheme();
   const { setDoseStatus } = useFamilyData();
   const [error, setError] = useState<string | null>(null);
@@ -41,6 +43,7 @@ export function AnytimeStrip({ doses, whenNeeded, logs, now, graceMinutes }: Any
       <TimelineItem
         key={dose.id}
         dose={dose}
+        line={lines.get(dose.id)}
         now={now}
         graceMinutes={graceMinutes}
         canEdit
@@ -51,7 +54,13 @@ export function AnytimeStrip({ doses, whenNeeded, logs, now, graceMinutes }: Any
       />
     )),
     ...whenNeeded.map((medicine) => (
-      <WhenNeededRow key={medicine.id} medicine={medicine} logs={logs} now={now} />
+      <WhenNeededRow
+        key={medicine.id}
+        medicine={medicine}
+        logs={logs}
+        now={now}
+        line={unscheduledLine(medicine, isoDateOf(now))}
+      />
     )),
   ];
 
