@@ -1,14 +1,18 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
 
 import { PersonColors } from '@/constants/theme';
 import type { TimeOfDay } from '@/data/format';
+import type { PartOfDay } from '@/data/time-of-day';
+import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { useResolvedScheme, useTheme } from '@/hooks/use-theme';
 
 /**
- * Small drawings made of plain shapes, coloured from the theme: the sun that warms the
- * corner of a header, the all-done medallion, the morning / afternoon / night icons and a
- * capsule for medicine rows. All are decoration: screen readers skip them.
+ * Small drawings made of plain shapes, coloured from the theme: the sky in the corner of
+ * a header (sun or moon, by the time of day), the marigold sun, the all-done medallion,
+ * the morning / afternoon / night icons and a capsule for medicine rows. All are
+ * decoration: screen readers skip them.
  */
 
 /** The marigold sun with two soft glows, peeking into the corner of a header. */
@@ -28,6 +32,134 @@ export function SunGlow({ size, style }: { size: number; style?: StyleProp<ViewS
         <Circle cx={r} cy={r} r={r * 0.44} fill={theme.sun} />
       </Svg>
     </View>
+  );
+}
+
+const FADE_MS = 600;
+
+/**
+ * The header's corner art for the part of the day: the morning sun, a smaller, brighter
+ * sun higher up in the afternoon, a low peach sunset sun in the evening, and a lavender
+ * crescent moon with stars at night. A change cross-fades over 600 ms, or swaps at once
+ * when Reduce Motion is on.
+ */
+export function TimeOfDayArt({
+  part,
+  size,
+  style,
+}: {
+  part: PartOfDay;
+  size: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const reduceMotion = useReduceMotion();
+  const [shown, setShown] = useState(part);
+  // The look fading out while `shown` fades in.
+  const [leaving, setLeaving] = useState<PartOfDay | null>(null);
+  const [fadeIn] = useState(() => new Animated.Value(1));
+  const [fadeOut] = useState(() => fadeIn.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }));
+
+  if (part !== shown) {
+    setLeaving(reduceMotion ? null : shown);
+    setShown(part);
+  }
+
+  useEffect(() => {
+    if (!leaving) {
+      fadeIn.setValue(1);
+      return;
+    }
+    fadeIn.setValue(0);
+    const animation = Animated.timing(fadeIn, {
+      toValue: 1,
+      duration: FADE_MS,
+      easing: Easing.inOut(Easing.ease),
+      useNativeDriver: Platform.OS !== 'web',
+    });
+    animation.start(({ finished }) => {
+      if (finished) setLeaving(null);
+    });
+    return () => animation.stop();
+  }, [leaving, fadeIn]);
+
+  return (
+    <View
+      pointerEvents="none"
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={[{ width: size, height: size }, style]}>
+      {leaving ? (
+        <Animated.View key={`leaving-${leaving}`} style={[StyleSheet.absoluteFill, { opacity: fadeOut }]}>
+          <SkyLook part={leaving} size={size} />
+        </Animated.View>
+      ) : null}
+      <Animated.View key="shown" style={[StyleSheet.absoluteFill, { opacity: leaving ? fadeIn : 1 }]}>
+        <SkyLook part={shown} size={size} />
+      </Animated.View>
+    </View>
+  );
+}
+
+/** One part of the day's drawing, in a `size` square centred where the morning sun is. */
+function SkyLook({ part, size }: { part: PartOfDay; size: number }) {
+  const theme = useTheme();
+  const r = size / 2;
+
+  if (part === 'Morning') {
+    return (
+      <Svg width={size} height={size}>
+        <Circle cx={r} cy={r} r={r} fill={theme.glowOuter} />
+        <Circle cx={r} cy={r} r={r * 0.72} fill={theme.glowInner} />
+        <Circle cx={r} cy={r} r={r * 0.44} fill={theme.sun} />
+      </Svg>
+    );
+  }
+
+  if (part === 'Afternoon') {
+    // Higher in the sky and smaller, with one bright glow.
+    const cy = r * 0.8;
+    return (
+      <Svg width={size} height={size}>
+        <Circle cx={r} cy={cy} r={r * 0.62} fill={theme.afternoonGlow} />
+        <Circle cx={r} cy={cy} r={r * 0.34} fill={theme.sun} />
+      </Svg>
+    );
+  }
+
+  if (part === 'Evening') {
+    // Sinking: lower down, peach, with warm glows.
+    const cy = r * 1.12;
+    return (
+      <Svg width={size} height={size}>
+        <Circle cx={r} cy={cy} r={r * 0.88} fill={theme.eveningGlowOuter} />
+        <Circle cx={r} cy={cy} r={r * 0.64} fill={theme.eveningGlowInner} />
+        <Circle cx={r} cy={cy} r={r * 0.4} fill={theme.eveningSun} />
+      </Svg>
+    );
+  }
+
+  // Night: a crescent opening to the upper right (the same shape as the Night tile icon),
+  // in a box half the size, over a faint lavender glow, with four small stars.
+  const m = size * 0.5;
+  const x = size * 0.175;
+  const y = size * 0.345;
+  const at = (u: number, v: number) => `${x + u * m} ${y + v * m}`;
+  const moon = `M${at(0.62, 0.12)} A${0.36 * m} ${0.36 * m} 0 1 0 ${at(0.88, 0.62)} A${0.28 * m} ${0.28 * m} 0 1 1 ${at(0.62, 0.12)}Z`;
+  return (
+    <Svg width={size} height={size}>
+      <Circle cx={r} cy={r} r={r} fill={theme.nightGlow} />
+      <Path
+        d={moon}
+        fill={theme.moon}
+        stroke={theme.moonOutline}
+        strokeWidth={Math.max(1.5, size * 0.012)}
+        strokeLinejoin="round"
+      />
+      <Path d={sparkle(size * 0.58, size * 0.49, size * 0.026)} fill={theme.star} />
+      <Path d={sparkle(size * 0.16, size * 0.52, size * 0.03)} fill={theme.star} />
+      <Path d={sparkle(size * 0.22, size * 0.86, size * 0.02)} fill={theme.star} />
+      <Path d={sparkle(size * 0.62, size * 0.85, size * 0.022)} fill={theme.star} />
+    </Svg>
   );
 }
 

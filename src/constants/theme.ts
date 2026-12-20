@@ -51,6 +51,15 @@ export const Colors = {
     sun: '#FFC42E',
     glowInner: '#FFE39A',
     glowOuter: '#FFF3CF',
+    /** The header art for the other parts of the day (morning uses the sun above). */
+    afternoonGlow: '#FFE39A',
+    eveningSun: '#FFB36B',
+    eveningGlowInner: '#FFD8C2',
+    eveningGlowOuter: '#FFE9DD',
+    moon: '#DCD6FF',
+    moonOutline: '#22243A',
+    nightGlow: '#F4F2FF',
+    star: '#B4A9F2',
 
     /** Ink buttons, e.g. Invite. */
     ink: '#22243A',
@@ -115,6 +124,14 @@ export const Colors = {
     sun: '#FFC42E',
     glowInner: 'rgba(255, 196, 46, 0.20)',
     glowOuter: 'rgba(255, 196, 46, 0.12)',
+    afternoonGlow: 'rgba(255, 196, 46, 0.18)',
+    eveningSun: '#FFB36B',
+    eveningGlowInner: 'rgba(255, 179, 107, 0.20)',
+    eveningGlowOuter: 'rgba(255, 179, 107, 0.12)',
+    moon: '#DCD6FF',
+    moonOutline: '#22243A',
+    nightGlow: 'rgba(220, 214, 255, 0.12)',
+    star: '#DCD6FF',
 
     ink: '#F3F4F8',
     onInk: '#22243A',

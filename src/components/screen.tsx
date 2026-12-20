@@ -4,11 +4,13 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MaxContentWidth, MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { useNow } from '@/hooks/use-now';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
+import { useTimeOfDay } from '@/hooks/use-time-of-day';
 
 import { Icon, type IconName } from './icon';
-import { SunGlow } from './illustrations';
+import { TimeOfDayArt } from './illustrations';
 import { ThemedText } from './themed-text';
 
 type Href = Parameters<typeof router.replace>[0];
@@ -26,7 +28,7 @@ type ScreenProps = PropsWithChildren<{
   header?: ReactNode;
   /** Content under the header that stays at the top while scrolling, e.g. a search box. */
   sticky?: ReactNode;
-  /** Which top corner the sun sits in. */
+  /** Which top corner the sun (or moon) sits in. */
   sun?: 'right' | 'left';
   /**
    * Shows a back button. Calls `onPress` if given; otherwise goes back, or to
@@ -38,9 +40,10 @@ type ScreenProps = PropsWithChildren<{
 }>;
 
 /**
- * Page layout shared by every screen: a white page with the marigold sun peeking in from
- * a top corner, a header (back button, kicker, title, extras) and a scrolling, centred
- * column under it. The sun stays put while the page scrolls over it.
+ * Page layout shared by every screen: a white page with the sky for the time of day (sun
+ * or moon, see TimeOfDayArt) peeking in from a top corner, a header (back button, kicker,
+ * title, extras) and a scrolling, centred column under it. The art stays put while the
+ * page scrolls over it, and changes on the minute and when the app comes back.
  */
 export function Screen({
   title,
@@ -58,6 +61,7 @@ export function Screen({
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const tabInset = useTabBarInset();
+  const partOfDay = useTimeOfDay(useNow());
   // Smaller on screens you open from somewhere else, so the title keeps the stage. On the
   // left it sits further into the corner, so the kicker and title cross only its pale glow.
   const sunSize = back ? 180 : sun === 'left' ? 210 : 250;
@@ -71,7 +75,8 @@ export function Screen({
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
-      <SunGlow
+      <TimeOfDayArt
+        part={partOfDay}
         size={sunSize}
         style={[
           styles.sun,
