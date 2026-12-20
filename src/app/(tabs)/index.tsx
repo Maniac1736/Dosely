@@ -136,9 +136,6 @@ export default function TodayScreen() {
 
       {rest.length > 0 || sorted.length === 0 ? (
         <View style={styles.section}>
-          <ThemedText type="section" accessibilityRole="header">
-            {urgent ? 'Rest of today' : "Today's doses"}
-          </ThemedText>
           <DoseTimeline
             doses={rest}
             now={now}

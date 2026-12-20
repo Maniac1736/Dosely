@@ -111,9 +111,6 @@ export default function MemberDayScreen() {
         </View>
       }>
       <View style={styles.section}>
-        <ThemedText type="section" accessibilityRole="header">
-          {"Today's doses"}
-        </ThemedText>
         <DoseTimeline
           doses={memberDoses}
           now={now}
