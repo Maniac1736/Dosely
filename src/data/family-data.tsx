@@ -29,6 +29,7 @@ import type {
   Medicine,
   Outcome,
   MedicineInput,
+  NewMedicine,
   Prescription,
   PrescriptionInput,
   PrescriptionPhoto,
@@ -56,7 +57,7 @@ type FamilyData = {
   /** Saves a prescription, its photo (if any) and all its medicines in one go. Returns its id. */
   createPrescription: (
     details: PrescriptionInput,
-    medicines: MedicineInput[],
+    medicines: NewMedicine[],
     photo: PrescriptionPhoto | null
   ) => Promise<string>;
   /** Adds a photo to one of the current user's prescriptions that has none yet. */
@@ -225,7 +226,7 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
 
   const createPrescription = async (
     details: PrescriptionInput,
-    medicines: MedicineInput[],
+    medicines: NewMedicine[],
     photo: PrescriptionPhoto | null
   ) => {
     const { uid, familyId } = requireFamily();
@@ -242,8 +243,8 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
       createdAt: serverTimestamp(),
     });
     if (photo && photoRef) batch.set(photoRef, photoFields(uid, prescriptionRef.id, photo));
-    for (const medicine of medicines) {
-      batch.set(doc(family('medicines')), {
+    for (const { id, ...medicine } of medicines) {
+      batch.set(doc(family('medicines'), id), {
         ...medicineFields(medicine, false),
         ownerUid: uid,
         prescriptionId: prescriptionRef.id,

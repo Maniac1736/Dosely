@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { formatDay, withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
 import {
@@ -15,12 +15,12 @@ import {
 } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import type { Medicine } from '@/data/types';
-import { useFontScale, useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { Card } from './card';
 import { MedicineWarningBadge } from './health-warning';
 import { Icon } from './icon';
-import { PillIcon } from './pill-icon';
+import { MedicineIcon } from './pill-icon';
 import { MedicineMoreButton, useMedicineActions } from './medicine-actions';
 import { ThemedText } from './themed-text';
 
@@ -111,8 +111,6 @@ function MedicineRow({
   today: string;
   onMore: () => void;
 }) {
-  const theme = useTheme();
-  const scale = useFontScale();
   const { members } = useSession();
   const warnings = medicineWarnings(medicine, members);
   const times = medicineTimesLabel(medicine);
@@ -145,7 +143,6 @@ function MedicineRow({
     .join('. ')
     .concat('.');
   const details = `${dose}. ${course}`;
-  const circle = 44 * Math.min(scale, 1.15);
 
   return (
     <Card
@@ -153,9 +150,7 @@ function MedicineRow({
       accessibilityLabel={`${medicine.name}. ${details}${warnings.length > 0 ? '. Warning: matches your allergies or flagged medicines' : ''}`}
       accessibilityHint="Opens it to edit"
       style={styles.row}>
-      <View style={[styles.circle, { width: circle, height: circle, backgroundColor: theme.onTile }]}>
-        <PillIcon form={medicine.form} size={circle * 0.52} color={theme.primary} light={theme.surface} outline={theme.text} />
-      </View>
+      <MedicineIcon id={medicine.id} form={medicine.form} size={44} />
       <View style={styles.rowText}>
         <ThemedText type="item">{medicine.name}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
@@ -189,11 +184,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.twoHalf,
     minHeight: 72,
-  },
-  circle: {
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   rowText: {
     flex: 1,

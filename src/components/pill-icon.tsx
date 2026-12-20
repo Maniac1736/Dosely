@@ -1,7 +1,43 @@
 import { View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 
+import { PersonColors, Radius, type ThemeColor } from '@/constants/theme';
+import { medicineSeed } from '@/data/medicine-seed';
 import type { MedicineForm } from '@/data/types';
+import { useFontScale, useResolvedScheme, useTheme } from '@/hooks/use-theme';
+
+type MedicineIconProps = {
+  id: string;
+  form: MedicineForm;
+  size?: number;
+  tint?: ThemeColor;
+};
+
+/** The circle belongs to the medicine. Only the drawing changes with dose status. */
+export function MedicineIcon({ id, form, size = 44, tint = 'primary' }: MedicineIconProps) {
+  const theme = useTheme();
+  const palette = PersonColors[useResolvedScheme()];
+  const backgroundColor = palette[medicineSeed(id) % palette.length].circle;
+  const diameter = size * Math.min(useFontScale(), 1.15);
+  return (
+    <View style={{
+      width: diameter,
+      height: diameter,
+      borderRadius: Radius.pill,
+      backgroundColor,
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}>
+      <PillIcon
+        form={form}
+        size={diameter * 0.55}
+        color={theme[tint]}
+        light={theme.surface}
+        outline={theme.text}
+      />
+    </View>
+  );
+}
 
 type PillIconProps = {
   form: MedicineForm;
@@ -19,7 +55,7 @@ type PillIconProps = {
  * ink outlines): a scored tablet, a two-tone capsule, a softgel, a bottle, a dropper drop,
  * an inhaler, a tube of cream or a syringe. Decoration: screen readers skip it.
  */
-export function PillIcon({ form, size = 28, color, light, outline }: PillIconProps) {
+function PillIcon({ form, size = 28, color, light, outline }: PillIconProps) {
   const stroke = { stroke: outline, strokeWidth: 1.6, strokeLinejoin: 'round' as const };
 
   return (

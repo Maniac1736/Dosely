@@ -15,7 +15,7 @@ import { useFontScale, useTheme } from '@/hooks/use-theme';
 import { Button } from './button';
 import { ConfirmDialog } from './confirm-dialog';
 import { MedicineWarningBadge } from './health-warning';
-import { PillIcon } from './pill-icon';
+import { MedicineIcon } from './pill-icon';
 import { MedicineMoreButton, useMedicineActions } from './medicine-actions';
 import { SkipReasonChoices } from './skip-reason-choices';
 import { STATUS_UI, StatusBadge, type BadgeStatus } from './status-badge';
@@ -71,12 +71,12 @@ export function whenAndHow(when: string, medicine: Medicine): string {
   return `${when}, ${lowerFirst(how)}`;
 }
 
-const ROW_UI: Record<TimelineStatus, { circle: ThemeColor; capsule: ThemeColor; badge: BadgeStatus }> = {
-  taken: { circle: 'successSoft', capsule: 'success', badge: 'taken' },
-  skipped: { circle: 'backgroundElement', capsule: 'textFaint', badge: 'skipped' },
-  missed: { circle: 'dangerSoft', capsule: 'danger', badge: 'missed' },
-  due: { circle: 'tintSoft', capsule: 'primary', badge: 'due' },
-  upcoming: { circle: 'tintSoft', capsule: 'primary', badge: 'pending' },
+const ROW_UI: Record<TimelineStatus, { tint: ThemeColor; badge: BadgeStatus }> = {
+  taken: { tint: 'success', badge: 'taken' },
+  skipped: { tint: 'textFaint', badge: 'skipped' },
+  missed: { tint: 'danger', badge: 'missed' },
+  due: { tint: 'primary', badge: 'due' },
+  upcoming: { tint: 'primary', badge: 'pending' },
 };
 
 type TimelineItemProps = {
@@ -122,7 +122,6 @@ export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus 
   const next = nextHint(medicine, dose.date);
   const warnings = medicineWarnings(medicine, members);
   const pending = dose.status === 'pending';
-  const circle = 44 * Math.min(scale, 1.15);
 
   const change = (next: DoseStatus, skip?: SkipDetails | null) => {
     setOpen(false);
@@ -133,19 +132,7 @@ export function TimelineItem({ dose, now, graceMinutes, canEdit, onChangeStatus 
 
   const row = (
     <>
-      <View
-        style={[
-          styles.circle,
-          { width: circle, height: circle, backgroundColor: theme[ui.circle] },
-        ]}>
-        <PillIcon
-          form={medicine.form}
-          size={circle * 0.52}
-          color={theme[ui.capsule]}
-          light={theme.surface}
-          outline={theme.text}
-        />
-      </View>
+      <MedicineIcon id={medicine.id} form={medicine.form} tint={ui.tint} />
       <View style={styles.info}>
         <ThemedText
           type="item"
@@ -274,11 +261,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
     marginHorizontal: -Spacing.two,
     borderRadius: Radius.large,
-  },
-  circle: {
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   info: {
     flex: 1,

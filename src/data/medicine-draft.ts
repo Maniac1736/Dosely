@@ -1,3 +1,5 @@
+import { getRandomValues } from 'expo-crypto';
+
 import { addDays, daysBetween, toLocalIsoDate } from './format';
 import { anyTimeSlots, courseEndDate, isValidIsoDate } from './schedule';
 import type { DoseStep, Medicine, MedicineForm, MedicineInput, Schedule, WithFood } from './types';
@@ -41,8 +43,8 @@ export type CheckField = 'name' | 'howOften' | 'times' | 'durationDays';
  * A saved or scanned form takes priority over the icon inferred from the draft.
  */
 export type MedicineDraft = {
-  /** Stable key for lists of drafts. */
-  key: string;
+  /** The future Firestore document id, or the existing id when editing. */
+  id: string;
 
   // What it is.
   name: string;
@@ -101,7 +103,13 @@ export function newStepDraft(fields: Partial<Omit<StepDraft, 'key'>> = {}): Step
   return { daysText: '', amount: '', ...fields, key: `step-${nextKey++}` };
 }
 
-export function newMedicineDraft(fields: Partial<Omit<MedicineDraft, 'key'>> = {}): MedicineDraft {
+// Allocate once so the preview and saved medicine use the same palette entry.
+function newMedicineId(): string {
+  const bytes = getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export function newMedicineDraft(fields: Partial<MedicineDraft> = {}): MedicineDraft {
   const startDate = fields.startDate ?? toLocalIsoDate(new Date());
   return {
     name: '',
@@ -127,7 +135,7 @@ export function newMedicineDraft(fields: Partial<Omit<MedicineDraft, 'key'>> = {
     ...fields,
     startDate,
     times: [...new Set(fields.times ?? [])].sort(),
-    key: `draft-${nextKey++}`,
+    id: fields.id ?? newMedicineId(),
   };
 }
 
@@ -149,6 +157,7 @@ export function draftFromMedicine(medicine: Medicine): MedicineDraft {
   // A custom course of whole weeks is shown in weeks, e.g. 56 days as 8 weeks.
   const inWeeks = custom && durationDays !== null && durationDays % 7 === 0;
   return newMedicineDraft({
+    id: medicine.id,
     name: medicine.name,
     ...splitStrength(stepsOn ? '' : medicine.strength),
     form: medicine.form,

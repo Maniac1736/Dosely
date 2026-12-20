@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/empty-state';
 import { EpisodeStateBadge } from '@/components/episode-state-badge';
 import { Icon } from '@/components/icon';
 import { OutcomeBadge } from '@/components/outcome';
+import { MedicineIcon } from '@/components/pill-icon';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ButtonHeight, FontFamilies, FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
@@ -126,19 +127,17 @@ export default function HistoryScreen() {
             </View>
           ) : null}
 
-          <View style={styles.row}>
-            <Icon name="pill" size={20} color={theme.textSecondary} />
-            <View style={styles.flex}>
-              {episode.medicines.length === 0 ? (
-                <ThemedText themeColor="textSecondary">No medicines</ThemedText>
-              ) : null}
-              {episode.medicines.map((m) => (
-                <ThemedText key={m.id}>
-                  {m.name} <ThemedText themeColor="textSecondary">{strengthLabel(m)}</ThemedText>
-                </ThemedText>
-              ))}
+          {episode.medicines.length === 0 ? (
+            <ThemedText themeColor="textSecondary">No medicines</ThemedText>
+          ) : null}
+          {episode.medicines.map((m) => (
+            <View key={m.id} style={styles.titleRow}>
+              <MedicineIcon id={m.id} form={m.form} size={32} />
+              <ThemedText style={styles.flex}>
+                {m.name} <ThemedText themeColor="textSecondary">{strengthLabel(m)}</ThemedText>
+              </ThemedText>
             </View>
-          </View>
+          ))}
 
           <View style={styles.badges}>
             <EpisodeStateBadge state={episodeState(episode, today)} />

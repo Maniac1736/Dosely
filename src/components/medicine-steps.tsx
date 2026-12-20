@@ -8,6 +8,7 @@ import {
   MAX_STEPS,
   MAX_TIMES,
   draftEndDate,
+  draftForm,
   draftSchedule,
   draftStrength,
   editDraft,
@@ -36,6 +37,7 @@ import { Chip } from './chip';
 import { DateField } from './date-field';
 import { FormError } from './form-error';
 import { Icon, type IconName } from './icon';
+import { MedicineIcon } from './pill-icon';
 import { CheckedAgainstPrescription, PleaseCheck } from './please-check';
 import { RemovableChip } from './removable-chip';
 import { RepeatPreview } from './repeat-preview';
@@ -701,7 +703,12 @@ export function MedicineCheck({
   const ready = typeof input !== 'string';
   return (
     <FieldGroup>
-      <ThemedText type="defaultBold">{title ?? 'Check before saving'}</ThemedText>
+      <View style={styles.summaryTitle}>
+        <MedicineIcon id={draft.id} form={draftForm(draft)} size={36} />
+        <ThemedText type="defaultBold" style={styles.flex}>
+          {title ?? 'Check before saving'}
+        </ThemedText>
+      </View>
       {ready ? (
         <ThemedText accessibilityLiveRegion="polite">{medicineSummary(input)}</ThemedText>
       ) : (
@@ -960,6 +967,7 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     paddingTop: Spacing.one,
   },
+  summaryTitle: { flexDirection: 'row', gap: Spacing.two, alignItems: 'center' },
   flex: {
     flex: 1,
   },

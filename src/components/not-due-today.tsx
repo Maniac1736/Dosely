@@ -4,6 +4,7 @@ import { Spacing } from '@/constants/theme';
 import { nextDueLabel, scheduleLabel, strengthLabel } from '@/data/schedule';
 import type { Medicine } from '@/data/types';
 
+import { MedicineIcon } from './pill-icon';
 import { ThemedText } from './themed-text';
 
 /**
@@ -27,11 +28,14 @@ export function NotDueToday({ medicines, today }: { medicines: Medicine[]; today
           const title = [medicine.name, strengthLabel(medicine)].filter(Boolean).join(' ');
           const when = `${scheduleLabel(medicine.schedule)}. ${next}`;
           return (
-            <View key={medicine.id} accessible accessibilityLabel={`${title}. ${when}.`}>
-              <ThemedText type="item">{title}</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {when}
-              </ThemedText>
+            <View key={medicine.id} style={styles.row} accessible accessibilityLabel={`${title}. ${when}.`}>
+              <MedicineIcon id={medicine.id} form={medicine.form} size={36} />
+              <View style={styles.info}>
+                <ThemedText type="item">{title}</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {when}
+                </ThemedText>
+              </View>
             </View>
           );
         })}
@@ -45,6 +49,8 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     marginTop: Spacing.two,
   },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  info: { flex: 1 },
   list: {
     gap: Spacing.twoHalf,
   },

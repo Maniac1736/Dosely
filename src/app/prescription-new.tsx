@@ -17,7 +17,7 @@ import {
   MedicineCheck,
 } from '@/components/medicine-steps';
 import { PhotoChoiceButtons, PreparingPhoto } from '@/components/photo-choice-buttons';
-import { PillIcon } from '@/components/pill-icon';
+import { MedicineIcon } from '@/components/pill-icon';
 import { PrescriptionPhotos } from '@/components/prescription-photos';
 import {
   ReadFailed,
@@ -48,7 +48,7 @@ import {
 } from '@/data/medicine-draft';
 import type { PhotoSource } from '@/data/prescription-photo';
 import { isValidIsoDate } from '@/data/schedule';
-import type { MedicineInput, PrescriptionPhoto } from '@/data/types';
+import type { NewMedicine, PrescriptionPhoto } from '@/data/types';
 import { usePhotoPicker } from '@/hooks/use-photo-picker';
 import { useTheme } from '@/hooks/use-theme';
 import { ReadPrescriptionError, readPrescription } from '@/lib/ai';
@@ -106,7 +106,7 @@ export default function NewPrescriptionScreen() {
   const readAbort = useRef<AbortController | null>(null);
   // Set once the medicines were read from the photo; null when typed in.
   const [fromPhoto, setFromPhoto] = useState<{ warnings: string[] } | null>(null);
-  // Keys of the medicines ticked as checked against the prescription.
+  // IDs of the medicines ticked as checked against the prescription.
   const [confirmed, setConfirmed] = useState<string[]>([]);
 
   // Step 2
@@ -122,11 +122,11 @@ export default function NewPrescriptionScreen() {
     setWarnings(null);
   };
   const changeDraft = (next: MedicineDraft) => {
-    setDrafts(drafts.map((d) => (d.key === next.key ? next : d)));
+    setDrafts(drafts.map((d) => (d.id === next.id ? next : d)));
     // A medicine changed after it was ticked needs checking again.
-    setConfirmed((keys) => keys.filter((k) => k !== next.key));
+    setConfirmed((ids) => ids.filter((k) => k !== next.id));
   };
-  const allConfirmed = !fromPhoto || drafts.every((d) => confirmed.includes(d.key));
+  const allConfirmed = !fromPhoto || drafts.every((d) => confirmed.includes(d.id));
 
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -261,14 +261,14 @@ export default function NewPrescriptionScreen() {
       setError("Please tick each medicine once you've checked it against your prescription.");
       return;
     }
-    const medicines: MedicineInput[] = [];
+    const medicines: NewMedicine[] = [];
     for (const [i, draft] of drafts.entries()) {
       const result = validateMedicineDraft(draft);
       if (typeof result === 'string') {
         setError(drafts.length > 1 ? `Medicine ${i + 1}: ${result}` : result);
         return;
       }
-      medicines.push({ ...result, problem: problem.trim() });
+      medicines.push({ id: draft.id, ...result, problem: problem.trim() });
     }
     setError(null);
     setSaving(true);
@@ -314,11 +314,11 @@ export default function NewPrescriptionScreen() {
   const confirmFor = (draft: MedicineDraft) =>
     isLast && fromPhoto
       ? {
-          checked: confirmed.includes(draft.key),
+          checked: confirmed.includes(draft.id),
           onChange: (checked: boolean) => {
             setError(null);
-            setConfirmed((keys) =>
-              checked ? [...keys, draft.key] : keys.filter((k) => k !== draft.key)
+            setConfirmed((ids) =>
+              checked ? [...ids, draft.id] : ids.filter((k) => k !== draft.id)
             );
           },
         }
@@ -517,12 +517,12 @@ export default function NewPrescriptionScreen() {
           ) : null}
           {drafts.map((draft, index) => (
             <MedicineCard
-              key={draft.key}
+              key={draft.id}
               number={index + 1}
               draft={draft}
               canRemove={drafts.length > 1}
               onChange={changeDraft}
-              onRemove={() => setDrafts(drafts.filter((d) => d.key !== draft.key))}
+              onRemove={() => setDrafts(drafts.filter((d) => d.id !== draft.id))}
             />
           ))}
           <Button
@@ -562,7 +562,7 @@ export default function NewPrescriptionScreen() {
                   </ThemedText>
                   {drafts.map((draft, i) => (
                     <MedicineCheck
-                      key={draft.key}
+                      key={draft.id}
                       draft={draft}
                       title={draftTitle(draft, i + 1)}
                       confirm={confirmFor(draft)}
@@ -611,7 +611,7 @@ function MedicineCard({
         />
       ) : null}
       <View style={styles.cardHeader}>
-        <PillIcon form={draftForm(draft)} color={theme.primary} light={theme.surface} outline={theme.text} />
+        <MedicineIcon id={draft.id} form={draftForm(draft)} size={40} />
         <ThemedText type="cardName" accessibilityRole="header" style={styles.flex}>
           {title}
         </ThemedText>

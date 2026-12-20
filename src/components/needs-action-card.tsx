@@ -7,13 +7,13 @@ import { medicineWarnings } from '@/data/health-warnings';
 import { useSession } from '@/data/session';
 import type { SkipDetails } from '@/data/skip-reasons';
 import type { Dose, DoseStatus } from '@/data/types';
-import { useFontScale, useResolvedScheme, useTheme } from '@/hooks/use-theme';
+import { useResolvedScheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
 import { Card } from './card';
 import { MedicineWarningBadge } from './health-warning';
-import { DoneMedallion, PeriodIcon } from './illustrations';
-import { PillIcon } from './pill-icon';
+import { DoneMedallion } from './illustrations';
+import { MedicineIcon } from './pill-icon';
 import { SkipReasonChoices } from './skip-reason-choices';
 import { StatusBadge } from './status-badge';
 import { TaperNote } from './taper-note';
@@ -38,8 +38,6 @@ type NeedsActionCardProps = {
  * another part of the day than the tile chosen below; `from` then says which.
  */
 export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: NeedsActionCardProps) {
-  const theme = useTheme();
-  const scale = useFontScale();
   const { members } = useSession();
   const [choosingReason, setChoosingReason] = useState(false);
   const { medicine } = dose;
@@ -53,29 +51,17 @@ export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: Need
     : kind === 'missed'
       ? `Missed at ${time}`
       : `Due now, ${time}`;
-  const circle = 56 * Math.min(scale, 1.15);
 
   return (
     <View accessibilityLiveRegion="polite">
       <Card tone="raised" style={styles.card}>
         <View style={styles.top}>
-          <View
-            style={[
-              styles.circle,
-              {
-                width: circle,
-                height: circle,
-                backgroundColor: kind === 'missed' ? theme.dangerSoft : theme.tintSoft,
-              },
-            ]}>
-            <PillIcon
-              form={medicine.form}
-              size={circle * 0.5}
-              color={kind === 'missed' ? theme.danger : theme.primary}
-              light={theme.surface}
-              outline={theme.text}
-            />
-          </View>
+          <MedicineIcon
+            id={medicine.id}
+            form={medicine.form}
+            size={56}
+            tint={kind === 'missed' ? 'danger' : 'primary'}
+          />
           <View style={styles.grow}>
             {from ? (
               <ThemedText type="smallBold" themeColor="textSecondary">
@@ -183,7 +169,6 @@ export function AllDone({ scope, period, taken, total, next }: AllDoneProps) {
 
 /** "Next dose: Atorvastatin 10 mg, tonight at 9:00 PM, after food." */
 function NextDoseCard({ dose }: { dose: Dose }) {
-  const theme = useTheme();
   const people = PersonColors[useResolvedScheme()];
   const { medicine } = dose;
   const period = timeOfDay(dose.scheduledAt);
@@ -198,9 +183,7 @@ function NextDoseCard({ dose }: { dose: Dose }) {
       accessible
       accessibilityLabel={`Next dose: ${title}. ${detail}.`}
       style={[styles.next, { backgroundColor: people[PERIOD_TINT[period]].tile }]}>
-      <View style={[styles.nextIcon, { backgroundColor: theme.onTile }]}>
-        <PeriodIcon period={period} size={24} color={period === 'Night' ? theme.text : theme.sun} />
-      </View>
+      <MedicineIcon id={medicine.id} form={medicine.form} size={48} />
       <View style={styles.grow}>
         <ThemedText type="smallBold" themeColor="textSecondary">
           Next dose
@@ -223,11 +206,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: Spacing.three,
-  },
-  circle: {
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   actions: {
     marginTop: Spacing.two,
@@ -258,12 +236,5 @@ const styles = StyleSheet.create({
     marginTop: Spacing.three,
     padding: Spacing.three + 2,
     borderRadius: Radius.large,
-  },
-  nextIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

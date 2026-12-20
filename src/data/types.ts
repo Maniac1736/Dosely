@@ -148,6 +148,9 @@ export type MedicineInput = Omit<
   'id' | 'ownerUid' | 'createdAt' | 'prescriptionId' | 'stoppedAt'
 >;
 
+/** A new medicine with its document id already assigned for the preview. */
+export type NewMedicine = MedicineInput & Pick<Medicine, 'id'>;
+
 /**
  * Firestore families/{familyId}/doseLogs/{medicineId}_{date}_{time}. Written only when
  * the owner taps Taken or Skip; no log means the dose is pending (or missed, later).

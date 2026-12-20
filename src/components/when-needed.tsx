@@ -10,14 +10,14 @@ import { isoDateOf, loggedDoses, strengthLabel, takenNowDose, type LogIndex } fr
 import { useSession } from '@/data/session';
 import type { Dose, Medicine } from '@/data/types';
 import { useControlFill } from '@/hooks/use-surface';
-import { useFontScale, useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
 import { ConfirmDialog } from './confirm-dialog';
 import { FormError } from './form-error';
 import { MedicineWarningBadge } from './health-warning';
 import { Icon } from './icon';
-import { PillIcon } from './pill-icon';
+import { MedicineIcon } from './pill-icon';
 import { MedicineMoreButton, useMedicineActions } from './medicine-actions';
 import { ThemedText } from './themed-text';
 
@@ -135,8 +135,6 @@ export function WhenNeededRow({
   now: number;
   canEdit?: boolean;
 }) {
-  const theme = useTheme();
-  const scale = useFontScale();
   const { members } = useSession();
   const { setDoseStatus } = useFamilyData();
   const [error, setError] = useState<string | null>(null);
@@ -150,7 +148,6 @@ export function WhenNeededRow({
   const title = [medicine.name, strengthLabel(medicine)].filter(Boolean).join(' ');
   const food = withFoodLabel(medicine.withFood);
   const how = `When needed${food === 'Any time' ? '' : `, ${food.toLowerCase()}`}`;
-  const circle = 40 * Math.min(scale, 1.15);
 
   const tookOne = () => {
     setError(null);
@@ -162,9 +159,7 @@ export function WhenNeededRow({
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
-        <View style={[styles.circle, { width: circle, height: circle, backgroundColor: theme.onTile }]}>
-          <PillIcon form={medicine.form} size={circle * 0.52} color={theme.primary} light={theme.surface} outline={theme.text} />
-        </View>
+        <MedicineIcon id={medicine.id} form={medicine.form} size={40} />
         <View style={styles.grow}>
           <Pressable
             disabled={!canEdit}
@@ -219,11 +214,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: Spacing.twoHalf,
-  },
-  circle: {
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   grow: {
     flex: 1,

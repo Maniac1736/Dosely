@@ -27,6 +27,7 @@ import { Button } from './button';
 import { Card } from './card';
 import { DoseSteps } from './dose-steps';
 import { MedicineWarningBadge } from './health-warning';
+import { MedicineIcon } from './pill-icon';
 import { ThemedText } from './themed-text';
 
 type MedicineCourseCardProps = {
@@ -80,9 +81,12 @@ export function MedicineCourseCard({
 
   return (
     <Card style={styles.card}>
-      <ThemedText type="cardName">
-        {medicine.name} <ThemedText type="default" themeColor="textSecondary">{strengthLabel(medicine)}</ThemedText>
-      </ThemedText>
+      <View style={styles.heading}>
+        <MedicineIcon id={medicine.id} form={medicine.form} size={40} />
+        <ThemedText type="cardName" style={styles.factValue}>
+          {medicine.name} <ThemedText type="default" themeColor="textSecondary">{strengthLabel(medicine)}</ThemedText>
+        </ThemedText>
+      </View>
       <MedicineWarningBadge matches={medicineWarnings(medicine, members)} />
 
       <View style={styles.facts}>
@@ -242,6 +246,7 @@ const styles = StyleSheet.create({
     padding: Spacing.gutter,
     gap: Spacing.three,
   },
+  heading: { flexDirection: 'row', gap: Spacing.two, alignItems: 'center' },
   facts: {
     gap: Spacing.one,
   },
