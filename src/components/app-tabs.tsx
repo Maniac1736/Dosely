@@ -24,9 +24,9 @@ import { Icon, type IconName } from './icon';
 import { ThemedText } from './themed-text';
 
 /**
- * The four main tabs, with a floating ink tab bar on every platform: 16 px from the
- * screen edges and above the phone's navigation bar. The active tab has a marigold pill
- * behind its icon. Screens leave room for the bar through TabBarInsetContext.
+ * The four main tabs, with a floating white tab bar (navy in dark mode) on every platform:
+ * 16 px from the screen edges and above the phone's navigation bar. The active tab has a
+ * marigold pill behind its icon. Screens leave room for the bar through TabBarInsetContext.
  */
 export default function AppTabs() {
   const insets = useSafeAreaInsets();
@@ -95,11 +95,7 @@ function TabBar({
       <View
         style={[
           styles.bar,
-          {
-            backgroundColor: theme.tabBar,
-            borderColor: theme.tabBarBorder,
-            boxShadow: shadows.tabBar,
-          },
+          { backgroundColor: theme.tabBar, boxShadow: shadows.tabBar },
         ]}>
         {children}
       </View>
@@ -124,12 +120,13 @@ function TabButton({ children, isFocused, icon, ...props }: TabButtonProps) {
       <View
         key={isFocused ? 'active' : 'inactive'}
         style={[styles.pill, isFocused && { backgroundColor: theme.tabActive }]}>
-        <Icon name={icon} size={20} color={isFocused ? theme.onTabActive : theme.tabInactive} />
+        <Icon name={icon} size={22} color={isFocused ? theme.onTabActive : theme.tabInactive} />
       </View>
       <ThemedText
         type="tabLabel"
         numberOfLines={1}
-        themeColor={isFocused ? 'tabActive' : 'tabInactive'}>
+        style={isFocused ? styles.activeLabel : null}
+        themeColor={isFocused ? 'tabLabelActive' : 'tabInactive'}>
         {children}
       </ThemedText>
     </Pressable>
@@ -161,7 +158,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: Spacing.two,
     borderRadius: Radius.tabBar,
-    borderWidth: 1,
   },
   tabButton: {
     flex: 1,
@@ -171,11 +167,14 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
   },
   pill: {
-    width: 48,
-    height: 28,
-    borderRadius: 14,
+    width: 52,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  activeLabel: {
+    fontWeight: '900',
   },
   pressed: {
     opacity: 0.7,
