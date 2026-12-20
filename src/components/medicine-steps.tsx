@@ -608,7 +608,7 @@ const DAILY_LENGTH: { value: LengthKind; label: string }[] = [
   { value: 'ongoing', label: 'Ongoing' },
 ];
 const CUSTOM_LENGTH: { value: LengthKind; label: string }[] = [
-  { value: 'count', label: 'For a while' },
+  { value: 'count', label: 'Days or weeks' },
   { value: 'ongoing', label: 'Ongoing' },
 ];
 const AS_NEEDED_LENGTH: { value: LengthKind; label: string }[] = [
