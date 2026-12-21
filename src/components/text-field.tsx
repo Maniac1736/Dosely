@@ -142,6 +142,8 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    // Lets the field shrink so a longer "Show" label (e.g. German "Zeigen") stays inside the box.
+    minWidth: 0,
     alignSelf: 'stretch',
     paddingHorizontal: Spacing.three,
   },
