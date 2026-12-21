@@ -2,6 +2,9 @@ import type { Medicine, MedicineForm, Prescription } from './types';
 
 /** Read only the dose line created by the scanner, never unrelated instructions in notes. */
 export function guessMedicineForm(name: string, strength: string, notes = ''): MedicineForm {
+  // A named tablet takes priority over weaker clues such as "nasal" or a volume.
+  if (/(?:\b|\d)tab(?:let)?s?(?=\b|\d)/i.test(name)) return 'tablet';
+
   const amount = notes.match(/^Amount per dose:\s*([^\n]+)/im)?.[1] ?? '';
   const text = [name, strength, amount].join(' ').replace(/(\d)(?=[a-z])/gi, '$1 ');
   // Specific forms take precedence over volume, e.g. "eye drops 5 ml" or "2 ml vial".
