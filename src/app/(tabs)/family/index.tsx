@@ -5,7 +5,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { InviteCodeCard } from '@/components/invite-code-card';
 import { InviteButton } from '@/components/invite-sheet';
 import { MemberTile, memberTileLine } from '@/components/member-tile';
-import { Screen } from '@/components/screen';
+import { HeaderIconButton, Screen } from '@/components/screen';
 import { StatusBadge } from '@/components/status-badge';
 import { MEMBER_STATUS_UI } from '@/components/status-mark';
 import { ThemedText } from '@/components/themed-text';
@@ -68,9 +68,17 @@ export default function FamilyScreen() {
       kicker={family?.name || undefined}
       sun="left"
       headerRight={
-        family?.inviteCode && !alone ? (
-          <InviteButton code={family.inviteCode} open={inviteOpen} onOpenChange={setInviteOpen} />
-        ) : null
+        <View style={styles.headerActions}>
+          {family?.inviteCode && !alone ? (
+            <InviteButton code={family.inviteCode} open={inviteOpen} onOpenChange={setInviteOpen} />
+          ) : null}
+          <HeaderIconButton
+            icon="more"
+            accessibilityLabel="Edit family"
+            accessibilityHint="Switch to another family or leave this one"
+            onPress={() => router.push('/family/edit')}
+          />
+        </View>
       }
       header={
         missedLine ? (
@@ -120,6 +128,11 @@ export default function FamilyScreen() {
 }
 
 const styles = StyleSheet.create({
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
   alert: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,21 +1,31 @@
-import { Linking, StyleSheet } from "react-native";
+import { useState } from 'react';
+import { Linking, StyleSheet } from 'react-native';
 
-import { Button } from "@/components/button";
-import { Card } from "@/components/card";
-import { Screen } from "@/components/screen";
-import { SettingsSection, SwitchRow } from "@/components/settings-parts";
-import { ThemedText } from "@/components/themed-text";
-import { Spacing } from "@/constants/theme";
-import { useDoseReminders } from "@/data/dose-reminder-data";
-import { usePreferences } from "@/data/preferences";
-import {
-  askForNotifications,
-  notificationsSupported,
-} from "@/lib/notifications";
+import { Button } from '@/components/button';
+import { Card } from '@/components/card';
+import { ChoiceButtons } from '@/components/choice-buttons';
+import { FormError } from '@/components/form-error';
+import { Screen } from '@/components/screen';
+import { SettingsSection, SwitchRow } from '@/components/settings-parts';
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { useCurrentUser } from '@/data/current-user';
+import { useDoseReminders } from '@/data/dose-reminder-data';
+import { GRACE_OPTIONS, isGraceMinutes, type GraceMinutes } from '@/data/dose-status';
+import { dataErrorMessage } from '@/data/firebase-errors';
+import { usePreferences } from '@/data/preferences';
+import { saveGraceMinutes } from '@/data/profile-actions';
+import { askForNotifications, notificationsSupported } from '@/lib/notifications';
+
+const GRACE_CHOICES = GRACE_OPTIONS.map((minutes) => ({
+  value: String(minutes),
+  label: `${minutes} min`,
+}));
 
 /**
- * Dose reminders on this phone: on or off, and the follow-up 30 minutes later. Says so,
- * with a way to the phone's settings, when notifications are blocked.
+ * Reminders and missed doses. Dose reminders on this phone (on or off, and the follow-up
+ * 30 minutes later), with a way to the phone's settings when notifications are blocked.
+ * Then the grace period before a dose counts as missed, saved to my account.
  */
 export default function RemindersScreen() {
   const { doseReminders: prefs, setDoseReminders } = usePreferences();
@@ -25,21 +35,18 @@ export default function RemindersScreen() {
     try {
       await askForNotifications();
     } catch (e) {
-      console.warn("Could not ask for notifications", e);
+      console.warn('Could not ask for notifications', e);
     }
     refreshPermission();
   };
 
   const toggleReminders = (on: boolean) => {
     setDoseReminders({ enabled: on });
-    if (on && permission === "undecided") void ask();
+    if (on && permission === 'undecided') void ask();
   };
 
   return (
-    <Screen
-      title="Reminders"
-      back={{ label: "Settings", fallbackHref: "/settings" }}
-    >
+    <Screen title="Reminders" back={{ label: 'Settings', fallbackHref: '/settings' }}>
       <SettingsSection icon="bell" title="Dose reminders">
         {notificationsSupported ? (
           <>
@@ -56,11 +63,10 @@ export default function RemindersScreen() {
               disabled={!prefs.enabled}
               onChange={(on) => setDoseReminders({ followUp: on })}
             />
-            {permission === "denied" ? (
+            {permission === 'denied' ? (
               <Card tone="warning" style={styles.blocked}>
                 <ThemedText>
-                  Notifications are off for Dosely, so reminders can&apos;t
-                  show.
+                  Notifications are off for Dosely, so reminders can&apos;t show.
                 </ThemedText>
                 <Button
                   label="Open settings"
@@ -68,25 +74,59 @@ export default function RemindersScreen() {
                   onPress={() => Linking.openSettings().catch(() => {})}
                 />
               </Card>
-            ) : permission === "undecided" && prefs.enabled ? (
-              <Button
-                label="Allow notifications"
-                variant="secondary"
-                onPress={ask}
-              />
+            ) : permission === 'undecided' && prefs.enabled ? (
+              <Button label="Allow notifications" variant="secondary" onPress={ask} />
             ) : null}
             <ThemedText type="small" themeColor="textSecondary">
-              Saved on this phone. Tap Taken, Snooze 15 min or Skip right on a
-              reminder.
+              Saved on this phone. Tap Taken, Snooze 15 min or Skip right on a reminder.
             </ThemedText>
           </>
         ) : (
-          <ThemedText themeColor="textSecondary">
-            Reminders work in the phone app.
-          </ThemedText>
+          <ThemedText themeColor="textSecondary">Reminders work in the phone app.</ThemedText>
         )}
       </SettingsSection>
+
+      <GraceSection />
     </Screen>
+  );
+}
+
+/** How long after its time a dose waits before it turns red as missed. */
+function GraceSection() {
+  const me = useCurrentUser();
+
+  // Shown straight away while the save is on its way; undone if it fails.
+  const [pending, setPending] = useState<GraceMinutes | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const grace = pending ?? me.graceMinutes;
+
+  const change = async (value: string) => {
+    const minutes = Number(value);
+    if (!isGraceMinutes(minutes) || minutes === grace) return;
+    setError(null);
+    setPending(minutes);
+    try {
+      await saveGraceMinutes(me.uid, minutes);
+    } catch (e) {
+      setError(dataErrorMessage(e));
+    } finally {
+      setPending(null);
+    }
+  };
+
+  return (
+    <SettingsSection icon="timer" title="Missed-dose grace period">
+      <ChoiceButtons
+        label="Wait before marking a dose missed"
+        options={GRACE_CHOICES}
+        value={String(grace)}
+        onChange={change}
+      />
+      <ThemedText type="small" themeColor="textSecondary">
+        A dose not taken this long after its time turns red for you and your family.
+      </ThemedText>
+      <FormError message={error} />
+    </SettingsSection>
   );
 }
 

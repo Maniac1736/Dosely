@@ -56,7 +56,7 @@ export default function ProfileScreen() {
       <Card
         onPress={() => router.push('/settings')}
         accessibilityLabel="Settings"
-        accessibilityHint="Theme, text size, grace period, family and log out"
+        accessibilityHint="Reminders, grace period, theme, text size, tutorial and log out"
         style={styles.settings}>
         <Icon name="settings" size={24} color={theme.text} />
         <ThemedText type="item" style={styles.flex}>

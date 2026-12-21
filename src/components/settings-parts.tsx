@@ -1,11 +1,11 @@
-import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Switch, View } from "react-native";
+import type { ReactNode } from 'react';
+import { StyleSheet, Switch, View } from 'react-native';
 
-import { Card } from "@/components/card";
-import { Icon, type IconName } from "@/components/icon";
-import { ThemedText } from "@/components/themed-text";
-import { MinTapTarget, Spacing } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
+import { Card } from '@/components/card';
+import { Icon, type IconName } from '@/components/icon';
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 /** The icon in a marigold circle that starts each settings card. */
 function IconCircle({ icon }: { icon: IconName }) {
@@ -26,7 +26,7 @@ export function SettingsSection({
 }: {
   icon: IconName;
   title: string;
-  /** Shown at the right of the heading, e.g. a "More" button. */
+  /** Shown at the right of the heading. */
   action?: ReactNode;
   children: ReactNode;
 }) {
@@ -34,11 +34,7 @@ export function SettingsSection({
     <Card style={styles.card}>
       <View style={styles.titleRow}>
         <IconCircle icon={icon} />
-        <ThemedText
-          type="section"
-          accessibilityRole="header"
-          style={styles.flex}
-        >
+        <ThemedText type="section" accessibilityRole="header" style={styles.flex}>
           {title}
         </ThemedText>
         {action}
@@ -68,8 +64,7 @@ export function SettingsLink({
       onPress={onPress}
       accessibilityLabel={detail ? `${title}, ${detail}` : title}
       accessibilityHint={accessibilityHint}
-      style={styles.link}
-    >
+      style={styles.link}>
       <IconCircle icon={icon} />
       <View style={styles.text}>
         <ThemedText type="item">{title}</ThemedText>
@@ -81,36 +76,6 @@ export function SettingsLink({
       </View>
       <Icon name="chevron" size={22} color={theme.textSecondary} />
     </Card>
-  );
-}
-
-/** A round icon button for a card's heading, e.g. the three dots on Family. */
-export function SectionIconButton({
-  icon,
-  accessibilityLabel,
-  accessibilityHint,
-  onPress,
-}: {
-  icon: IconName;
-  accessibilityLabel: string;
-  accessibilityHint?: string;
-  onPress: () => void;
-}) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityHint={accessibilityHint}
-      hitSlop={4}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.iconButton,
-        pressed && { backgroundColor: theme.tintSoft },
-      ]}
-    >
-      <Icon name={icon} size={24} color={theme.text} />
-    </Pressable>
   );
 }
 
@@ -157,23 +122,23 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
   },
   titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: Spacing.twoHalf,
   },
   iconCircle: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   flex: {
     flex: 1,
   },
   link: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: Spacing.twoHalf,
     minHeight: 72,
   },
@@ -181,17 +146,9 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: Spacing.half,
   },
-  iconButton: {
-    width: MinTapTarget,
-    height: MinTapTarget,
-    borderRadius: MinTapTarget / 2,
-    alignItems: "center",
-    justifyContent: "center",
-    marginVertical: -Spacing.two,
-  },
   switchRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: Spacing.three,
   },
   dimmed: {

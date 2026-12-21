@@ -1,23 +1,23 @@
-import { Redirect } from "expo-router";
-import { useState } from "react";
+import { Redirect } from 'expo-router';
+import { useState } from 'react';
 
-import { Button } from "@/components/button";
-import { ChoiceButtons } from "@/components/choice-buttons";
-import { FormError } from "@/components/form-error";
-import { Screen } from "@/components/screen";
-import { SettingsSection } from "@/components/settings-parts";
-import { ThemedText } from "@/components/themed-text";
-import { useDoseReminders } from "@/data/dose-reminder-data";
-import { sendTestReminder } from "@/data/dose-reminders";
-import { PARTS_OF_DAY } from "@/data/time-of-day";
+import { Button } from '@/components/button';
+import { ChoiceButtons } from '@/components/choice-buttons';
+import { FormError } from '@/components/form-error';
+import { Screen } from '@/components/screen';
+import { SettingsSection } from '@/components/settings-parts';
+import { ThemedText } from '@/components/themed-text';
+import { useDoseReminders } from '@/data/dose-reminder-data';
+import { sendTestReminder } from '@/data/dose-reminders';
+import { PARTS_OF_DAY } from '@/data/time-of-day';
 import {
   setTimeOfDayPreview,
   useTimeOfDayPreview,
   type TimeOfDayPreview,
-} from "@/hooks/use-time-of-day";
+} from '@/hooks/use-time-of-day';
 
 const PREVIEW_OPTIONS: { value: TimeOfDayPreview; label: string }[] = [
-  { value: "auto", label: "Auto" },
+  { value: 'auto', label: 'Auto' },
   ...PARTS_OF_DAY.map((part) => ({ value: part, label: part })),
 ];
 
@@ -29,10 +29,7 @@ export default function TestingScreen() {
   if (!__DEV__) return <Redirect href="/settings" />;
 
   return (
-    <Screen
-      title="Testing"
-      back={{ label: "Settings", fallbackHref: "/settings" }}
-    >
+    <Screen title="Testing" back={{ label: 'Settings', fallbackHref: '/settings' }}>
       <TestReminderSection />
       <TimeOfDayPreviewSection />
     </Screen>
@@ -53,13 +50,10 @@ function TestReminderSection() {
     const result = await sendTestReminder();
     setSending(false);
     refreshPermission();
-    if (result.status === "sent")
-      setNote("A test reminder will show in 10 seconds.");
-    else if (result.status === "denied")
-      setError("Notifications are off for Dosely.");
-    else if (result.status === "failed")
-      setError(`Couldn't send it. ${result.message}`);
-    else setError("Reminders work in the phone app.");
+    if (result.status === 'sent') setNote('A test reminder will show in 10 seconds.');
+    else if (result.status === 'denied') setError('Notifications are off for Dosely.');
+    else if (result.status === 'failed') setError(`Couldn't send it. ${result.message}`);
+    else setError('Reminders work in the phone app.');
   };
 
   return (
@@ -73,11 +67,7 @@ function TestReminderSection() {
         onPress={send}
       />
       {note ? (
-        <ThemedText
-          type="small"
-          themeColor="textSecondary"
-          accessibilityLiveRegion="polite"
-        >
+        <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
           {note}
         </ThemedText>
       ) : null}
@@ -99,8 +89,7 @@ function TimeOfDayPreviewSection() {
         onChange={setTimeOfDayPreview}
       />
       <ThemedText type="small" themeColor="textSecondary">
-        Changes the header, greeting and highlighted tile. Back to Auto when the
-        app reloads.
+        Changes the header, greeting and highlighted tile. Back to Auto when the app reloads.
       </ThemedText>
     </SettingsSection>
   );
