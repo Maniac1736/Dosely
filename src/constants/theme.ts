@@ -216,7 +216,8 @@ export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 /**
  * Nunito, loaded in the root layout with @expo-google-fonts/nunito. Each weight is its own
  * font file, so pick the family by weight (see fontFor) instead of setting fontWeight.
- * Nunito has no Devanagari, so Hindi text uses the system font (see ThemedText).
+ * Nunito has no Hindi or Bengali letters, so those use Noto Sans Devanagari and Noto Sans
+ * Bengali in the same weights (see ScriptFonts and ThemedText).
  */
 export const FontFamilies = {
   semiBold: 'Nunito_600SemiBold',
@@ -225,16 +226,51 @@ export const FontFamilies = {
   black: 'Nunito_900Black',
 } as const;
 
-/** The font file for a weight. 600 is the lightest weight the app uses. */
-export function fontFor(weight: number): string {
-  if (weight >= 900) return FontFamilies.black;
-  if (weight >= 800) return FontFamilies.extraBold;
-  if (weight >= 700) return FontFamilies.bold;
-  return FontFamilies.semiBold;
+/** The writing system of a text, which decides its font. */
+export type Script = 'latin' | 'devanagari' | 'bengali';
+
+/** Noto Sans for Hindi (Devanagari) and Bengali, by weight. They also have Latin letters. */
+export const ScriptFonts = {
+  devanagari: {
+    semiBold: 'NotoSansDevanagari_600SemiBold',
+    bold: 'NotoSansDevanagari_700Bold',
+    extraBold: 'NotoSansDevanagari_800ExtraBold',
+    black: 'NotoSansDevanagari_900Black',
+  },
+  bengali: {
+    semiBold: 'NotoSansBengali_600SemiBold',
+    bold: 'NotoSansBengali_700Bold',
+    extraBold: 'NotoSansBengali_800ExtraBold',
+    black: 'NotoSansBengali_900Black',
+  },
+} as const;
+
+/** The font file for a weight and script. 600 is the lightest weight the app uses. */
+export function fontFor(weight: number, script: Script = 'latin'): string {
+  const fonts = script === 'latin' ? FontFamilies : ScriptFonts[script];
+  if (weight >= 900) return fonts.black;
+  if (weight >= 800) return fonts.extraBold;
+  if (weight >= 700) return fonts.bold;
+  return fonts.semiBold;
 }
 
 /** Hindi and other Devanagari text. */
-export const DEVANAGARI = /[ऀ-ॿ]/;
+export const DEVANAGARI = /[\u0900-\u097F]/;
+/** Bengali text. */
+export const BENGALI = /[\u0980-\u09FF]/;
+
+/** Which script a text needs: Devanagari or Bengali if it has any such letter, else Latin. */
+export function scriptOf(text: string): Script {
+  if (DEVANAGARI.test(text)) return 'devanagari';
+  if (BENGALI.test(text)) return 'bengali';
+  return 'latin';
+}
+
+/**
+ * Devanagari and Bengali letters have marks above and below the line, so they get this
+ * much more line height than Latin text of the same size.
+ */
+export const SCRIPT_LINE_HEIGHT = { latin: 1, devanagari: 1.2, bengali: 1.2 } as const;
 
 /** Kept for monospace text (none today). */
 export const Fonts = Platform.select({

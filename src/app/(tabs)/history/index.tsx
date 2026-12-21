@@ -12,18 +12,20 @@ import { OutcomeBadge } from '@/components/outcome';
 import { MedicineIcon } from '@/components/medicine-icon';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { ButtonHeight, FontFamilies, FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { ButtonHeight, fontFor, FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { episodeState, groupIntoEpisodes } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
 import { formatEpisodeDates } from '@/data/format';
 import { isoDateOf, strengthLabel } from '@/data/schedule';
 import { useNow } from '@/hooks/use-now';
+import { useLanguageScript } from '@/hooks/use-language-script';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 /** Past treatments: the current user's medicines, grouped by what they were for, newest first. */
 export default function HistoryScreen() {
   const { t } = useTranslation();
+  const script = useLanguageScript();
   const theme = useTheme();
   const scale = useFontScale();
   const now = useNow();
@@ -87,7 +89,7 @@ export default function HistoryScreen() {
               styles.searchInput,
               {
                 color: theme.text,
-                fontFamily: FontFamilies.semiBold,
+                fontFamily: fontFor(600, script),
                 fontSize: FontSizes.input.fontSize * scale,
               },
             ]}

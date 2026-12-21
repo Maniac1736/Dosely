@@ -31,7 +31,7 @@ export const LANGUAGES = [
 export type Language = (typeof LANGUAGES)[number];
 export type LanguageCode = Language['code'];
 /** Which font family a language needs (see fontFor in constants/theme). */
-export type Script = 'latin' | 'devanagari' | 'bengali';
+export type { Script } from '@/constants/theme';
 
 export const DEFAULT_LANGUAGE: LanguageCode = 'en';
 

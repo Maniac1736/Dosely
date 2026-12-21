@@ -2,6 +2,18 @@
 import '@/lib/notification-task';
 
 import {
+  NotoSansBengali_600SemiBold,
+  NotoSansBengali_700Bold,
+  NotoSansBengali_800ExtraBold,
+  NotoSansBengali_900Black,
+} from '@expo-google-fonts/noto-sans-bengali';
+import {
+  NotoSansDevanagari_600SemiBold,
+  NotoSansDevanagari_700Bold,
+  NotoSansDevanagari_800ExtraBold,
+  NotoSansDevanagari_900Black,
+} from '@expo-google-fonts/noto-sans-devanagari';
+import {
   Nunito_600SemiBold,
   Nunito_700Bold,
   Nunito_800ExtraBold,
@@ -30,12 +42,21 @@ import { useResolvedScheme } from '@/hooks/use-theme';
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  // Nunito in four weights (see FontFamilies in constants/theme).
+  // Nunito, and Noto Sans for Hindi and Bengali, in four weights each (see FontFamilies
+  // and ScriptFonts in constants/theme).
   const [fontsLoaded, fontError] = useFonts({
     Nunito_600SemiBold,
     Nunito_700Bold,
     Nunito_800ExtraBold,
     Nunito_900Black,
+    NotoSansDevanagari_600SemiBold,
+    NotoSansDevanagari_700Bold,
+    NotoSansDevanagari_800ExtraBold,
+    NotoSansDevanagari_900Black,
+    NotoSansBengali_600SemiBold,
+    NotoSansBengali_700Bold,
+    NotoSansBengali_800ExtraBold,
+    NotoSansBengali_900Black,
   });
   const fontsReady = fontsLoaded || fontError !== null;
 

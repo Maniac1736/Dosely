@@ -1,7 +1,14 @@
 import { Children, type ReactNode } from 'react';
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
-import { DEVANAGARI, FontSizes, fontFor, type ThemeColor } from '@/constants/theme';
+import {
+  FontSizes,
+  fontFor,
+  SCRIPT_LINE_HEIGHT,
+  scriptOf,
+  type Script,
+  type ThemeColor,
+} from '@/constants/theme';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextType =
@@ -48,17 +55,20 @@ function weightOf(value: unknown, fallback: number): number {
   return fallback;
 }
 
-/** True when the text (or any plain string inside it) has Devanagari letters. */
-function hasDevanagari(children: ReactNode): boolean {
-  return Children.toArray(children).some(
-    (child) => (typeof child === 'string' || typeof child === 'number') && DEVANAGARI.test(String(child))
-  );
+/** The script of the plain strings inside the text: Hindi or Bengali if any has those letters. */
+function scriptOfChildren(children: ReactNode): Script {
+  const text = Children.toArray(children)
+    .filter((child) => typeof child === 'string' || typeof child === 'number')
+    .join('');
+  return scriptOf(text);
 }
 
 /**
  * Text in the theme's colours, Nunito weights and sizes, enlarged by the Text size
  * setting. A fontWeight in `style` picks the matching font file instead of faking bold.
- * Hindi (Devanagari) text uses the system font, since Nunito has no Devanagari.
+ * Text with Hindi or Bengali letters uses Noto Sans Devanagari or Bengali in the same
+ * weight (Nunito has neither), with a little more line height for their marks. This goes
+ * by the text itself, so a Hindi name shows correctly in any language.
  */
 export function ThemedText({ style, type = 'default', themeColor, children, ...rest }: ThemedTextProps) {
   const theme = useTheme();
@@ -66,11 +76,12 @@ export function ThemedText({ style, type = 'default', themeColor, children, ...r
   const spec = TYPES[type];
   const flat = StyleSheet.flatten(style) ?? {};
   const weight = weightOf(flat.fontWeight, spec.weight);
-  const font = hasDevanagari(children)
-    ? // The system font, at a real weight (it has bold files of its own).
-      { fontFamily: undefined, fontWeight: String(Math.min(weight, 700)) as '400' }
-    : // Each weight is its own font file; a fontWeight on top would fake bold on Android.
-      { fontFamily: fontFor(weight), fontWeight: 'normal' as const };
+  const script = scriptOfChildren(children);
+  // Each weight is its own font file; a fontWeight on top would fake bold on Android.
+  const font = { fontFamily: fontFor(weight, script), fontWeight: 'normal' as const };
+  const lineHeight =
+    (typeof flat.lineHeight === 'number' ? flat.lineHeight : spec.size.lineHeight * scale) *
+    SCRIPT_LINE_HEIGHT[script];
 
   return (
     <Text
@@ -82,6 +93,7 @@ export function ThemedText({ style, type = 'default', themeColor, children, ...r
         },
         style,
         font,
+        script === 'latin' ? null : { lineHeight },
       ]}
       {...rest}>
       {children}

@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 
 import {
   ButtonHeight,
-  FontFamilies,
+  fontFor,
   FontSizes,
   MinTapTarget,
   Radius,
@@ -19,6 +19,7 @@ import {
 } from '@/constants/theme';
 import { useFieldFocus } from '@/hooks/use-keyboard';
 import { useControlFill } from '@/hooks/use-surface';
+import { useLanguageScript } from '@/hooks/use-language-script';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { ThemedText } from './themed-text';
@@ -54,6 +55,7 @@ export function TextField({
   ...inputProps
 }: TextFieldProps) {
   const { t } = useTranslation();
+  const script = useLanguageScript();
   const theme = useTheme();
   const fill = theme[useControlFill('backgroundElement')];
   const scale = useFontScale();
@@ -106,7 +108,7 @@ export function TextField({
             {
               color: theme.text,
               fontSize: FontSizes.input.fontSize * scale,
-              fontFamily: FontFamilies.semiBold,
+              fontFamily: fontFor(600, script),
             },
           ]}
         />
