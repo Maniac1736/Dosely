@@ -15,11 +15,23 @@ type Preferences = {
   introSeen: boolean;
   /** Medicines whose "add to flagged medicines?" suggestion was answered "Not now". */
   dismissedFlagSuggestions: string[];
+  /** Dose reminders on this device (see data/dose-reminders). On unless turned off. */
+  doseReminders: ReminderPrefs;
   setThemeMode: (mode: ThemeMode) => void;
   setTextSize: (size: TextSize) => void;
   setIntroSeen: (seen: boolean) => void;
   dismissFlagSuggestion: (medicineId: string) => void;
+  setDoseReminders: (changes: Partial<ReminderPrefs>) => void;
 };
+
+/**
+ * - enabled: a reminder when each dose is due
+ * - followUp: one more 30 minutes later if the dose isn't marked
+ * - asked: the "Dosely will remind you" screen was shown, so it isn't shown again
+ */
+export type ReminderPrefs = { enabled: boolean; followUp: boolean; asked: boolean };
+
+export const DEFAULT_REMINDER_PREFS: ReminderPrefs = { enabled: true, followUp: true, asked: false };
 
 /** Saved on this device only (AsyncStorage), not in the account. */
 const KEYS = {
@@ -27,7 +39,29 @@ const KEYS = {
   textSize: 'dosely.textSize',
   introSeen: 'dosely.introSeen',
   dismissedFlagSuggestions: 'dosely.dismissedFlagSuggestions',
+  doseReminders: 'dosely.doseReminders',
 } as const;
+
+function parseReminderPrefs(text: string | null | undefined): ReminderPrefs {
+  try {
+    const value: unknown = JSON.parse(text ?? '{}');
+    const saved = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+    const flag = (key: keyof ReminderPrefs) =>
+      typeof saved[key] === 'boolean' ? saved[key] : DEFAULT_REMINDER_PREFS[key];
+    return { enabled: flag('enabled'), followUp: flag('followUp'), asked: flag('asked') };
+  } catch {
+    return DEFAULT_REMINDER_PREFS;
+  }
+}
+
+/** The saved reminder settings, outside React (e.g. for a notification button with the app closed). */
+export async function readReminderPrefs(): Promise<ReminderPrefs> {
+  try {
+    return parseReminderPrefs(await AsyncStorage.getItem(KEYS.doseReminders));
+  } catch {
+    return DEFAULT_REMINDER_PREFS;
+  }
+}
 
 /** A saved JSON list of strings, or an empty list if it is missing or not valid. */
 function parseStringList(text: string | null | undefined): string[] {
@@ -55,7 +89,8 @@ function applyNativeColorScheme(mode: ThemeMode) {
 }
 
 /**
- * Device settings: theme, text size, whether the intro was seen, and dismissed suggestions.
+ * Device settings: theme, text size, whether the intro was seen, dismissed suggestions and
+ * dose reminders.
  * Changes apply instantly.
  */
 export function PreferencesProvider({ children }: PropsWithChildren) {
@@ -64,6 +99,7 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
   const [textSize, setTextSizeState] = useState<TextSize>('normal');
   const [introSeen, setIntroSeenState] = useState(false);
   const [dismissedFlagSuggestions, setDismissed] = useState<string[]>([]);
+  const [doseReminders, setDoseRemindersState] = useState<ReminderPrefs>(DEFAULT_REMINDER_PREFS);
 
   useEffect(() => {
     let cancelled = false;
@@ -72,6 +108,7 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
       KEYS.textSize,
       KEYS.introSeen,
       KEYS.dismissedFlagSuggestions,
+      KEYS.doseReminders,
     ])
       .then((entries) => {
         if (cancelled) return;
@@ -82,6 +119,7 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
         setTextSizeState(TEXT_SIZES.find((t) => t === values[KEYS.textSize]) ?? 'normal');
         setIntroSeenState(values[KEYS.introSeen] === 'true');
         setDismissed(parseStringList(values[KEYS.dismissedFlagSuggestions]));
+        setDoseRemindersState(parseReminderPrefs(values[KEYS.doseReminders]));
       })
       .catch((e) => console.warn('Could not read saved settings', e))
       .finally(() => {
@@ -115,6 +153,14 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
     save(KEYS.dismissedFlagSuggestions, JSON.stringify(next));
   };
 
+  const setDoseReminders = (changes: Partial<ReminderPrefs>) => {
+    setDoseRemindersState((current) => {
+      const next = { ...current, ...changes };
+      save(KEYS.doseReminders, JSON.stringify(next));
+      return next;
+    });
+  };
+
   return (
     <PreferencesContext
       value={{
@@ -123,10 +169,12 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
         textSize,
         introSeen,
         dismissedFlagSuggestions,
+        doseReminders,
         setThemeMode,
         setTextSize,
         setIntroSeen,
         dismissFlagSuggestion,
+        setDoseReminders,
       }}>
       {children}
     </PreferencesContext>
