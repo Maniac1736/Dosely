@@ -1,9 +1,36 @@
 import { router } from 'expo-router';
-import type { PropsWithChildren, ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PropsWithChildren,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+  type ScrollViewInstance,
+  type ViewInstance,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MaxContentWidth, MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import {
+  FieldFocusContext,
+  KEYBOARD_HIDE,
+  KEYBOARD_SHOW,
+  keyboardTop,
+  type FieldFocus,
+} from '@/hooks/use-keyboard';
 import { useNow } from '@/hooks/use-now';
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset';
 import { useTheme } from '@/hooks/use-theme';
@@ -49,6 +76,11 @@ type ScreenProps = PropsWithChildren<{
  * or moon, see TimeOfDayArt) peeking in from a top corner, a header (back button, kicker,
  * title, extras) and a scrolling, centred column under it. The art stays put while the
  * page scrolls over it, and changes on the minute and when the app comes back.
+ *
+ * With the keyboard open: the page shrinks to the space above it, the sticky footer hides
+ * until it closes (so it never covers a field), and the field with focus scrolls into view
+ * with room for the button under it. Tapping outside a field, or dragging the page, closes
+ * the keyboard.
  */
 export function Screen({
   title,
@@ -72,6 +104,10 @@ export function Screen({
   // left it sits further into the corner, so the kicker and title cross only its pale glow.
   const sunSize = back ? 180 : sun === 'left' ? 210 : 250;
 
+  const rootRef = useRef<ViewInstance>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const keyboard = useKeyboardRoom(rootRef, scrollRef);
+
   const goBack = () => {
     if (!back) return;
     if (back.onPress) back.onPress();
@@ -80,7 +116,10 @@ export function Screen({
   };
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.background }]}>
+    <View
+      ref={rootRef}
+      onLayout={keyboard.measureRoot}
+      style={[styles.root, { backgroundColor: theme.background }]}>
       <TimeOfDayArt
         part={partOfDay}
         size={sunSize}
@@ -91,66 +130,169 @@ export function Screen({
             : { top: insets.top - sunSize * 0.66, left: -sunSize * 0.66 },
         ]}
       />
-      <ScrollView
-        style={[styles.scroll, { marginTop: insets.top }]}
-        stickyHeaderIndices={sticky ? [1] : undefined}
-        contentContainerStyle={{
-          paddingBottom: footer ? Spacing.four : (tabInset || insets.bottom) + Spacing.five,
-        }}
-        keyboardShouldPersistTaps="handled">
-        <View style={styles.header}>
-          <View style={styles.headerColumn}>
-            {back ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Back to ${back.label}`}
-                onPress={goBack}
-                style={({ pressed }) => [
-                  styles.backButton,
-                  { backgroundColor: theme.backgroundElement },
-                  pressed && styles.pressed,
-                ]}>
-                <Icon name="back" size={20} color={theme.text} />
-                <ThemedText type="button">{back.label}</ThemedText>
-              </Pressable>
-            ) : null}
-            <View style={styles.titleRow}>
-              <View style={styles.titleText}>
-                {kicker ? <ThemedText themeColor="textSecondary">{kicker}</ThemedText> : null}
-                {titleNode ?? (
-                  <ThemedText type={large ? 'display' : 'title'} accessibilityRole="header">
-                    {title}
-                  </ThemedText>
-                )}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'web' ? undefined : 'padding'}
+        keyboardVerticalOffset={keyboard.rootOffset}
+        style={styles.flex}>
+        <ScrollView
+          ref={scrollRef}
+          onScroll={keyboard.onScroll}
+          scrollEventThrottle={32}
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+          style={[styles.scroll, { marginTop: insets.top }]}
+          stickyHeaderIndices={sticky ? [1] : undefined}
+          contentContainerStyle={{
+            paddingBottom: footer ? Spacing.four : (tabInset || insets.bottom) + Spacing.five,
+          }}
+          keyboardShouldPersistTaps="handled">
+          <View style={styles.header}>
+            <View style={styles.headerColumn}>
+              {back ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Back to ${back.label}`}
+                  onPress={goBack}
+                  style={({ pressed }) => [
+                    styles.backButton,
+                    { backgroundColor: theme.backgroundElement },
+                    pressed && styles.pressed,
+                  ]}>
+                  <Icon name="back" size={20} color={theme.text} />
+                  <ThemedText type="button">{back.label}</ThemedText>
+                </Pressable>
+              ) : null}
+              <View style={styles.titleRow}>
+                <View style={styles.titleText}>
+                  {kicker ? <ThemedText themeColor="textSecondary">{kicker}</ThemedText> : null}
+                  {titleNode ?? (
+                    <ThemedText type={large ? 'display' : 'title'} accessibilityRole="header">
+                      {title}
+                    </ThemedText>
+                  )}
+                </View>
+                {headerRight}
               </View>
-              {headerRight}
+              {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}
+              {header}
             </View>
-            {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}
-            {header}
           </View>
-        </View>
-        {sticky ? (
-          <View style={[styles.sticky, { backgroundColor: theme.background }]}>
-            <View style={styles.stickyColumn}>{sticky}</View>
+          {sticky ? (
+            <View style={[styles.sticky, { backgroundColor: theme.background }]}>
+              <View style={styles.stickyColumn}>{sticky}</View>
+            </View>
+          ) : null}
+          <FieldFocusContext value={keyboard.fieldFocus}>
+            <View style={[styles.column, sticky ? styles.afterSticky : null]}>{children}</View>
+          </FieldFocusContext>
+        </ScrollView>
+        {footer && !keyboard.shown ? (
+          <View
+            style={[
+              styles.footer,
+              {
+                backgroundColor: theme.background,
+                borderTopColor: theme.border,
+                paddingBottom: (tabInset || insets.bottom) + Spacing.three,
+              },
+            ]}>
+            <View style={styles.footerColumn}>{footer}</View>
           </View>
         ) : null}
-        <View style={[styles.column, sticky ? styles.afterSticky : null]}>{children}</View>
-      </ScrollView>
-      {footer ? (
-        <View
-          style={[
-            styles.footer,
-            {
-              backgroundColor: theme.background,
-              borderTopColor: theme.border,
-              paddingBottom: (tabInset || insets.bottom) + Spacing.three,
-            },
-          ]}>
-          <View style={styles.footerColumn}>{footer}</View>
-        </View>
-      ) : null}
+      </KeyboardAvoidingView>
     </View>
   );
+}
+
+/** Space kept under a field with focus, for the button that goes with it (e.g. Add). */
+const ROOM_BELOW_FIELD = 88;
+/** Space kept above it, so it never goes under the top of the screen. */
+const ROOM_ABOVE_FIELD = 96;
+
+/**
+ * The page's side of keyboard handling: whether the keyboard is open, and scrolling the
+ * field with focus (told by TextField through FieldFocusContext) above it, both when the
+ * keyboard opens and when focus moves to another field while it is open.
+ */
+function useKeyboardRoom(
+  rootRef: RefObject<ViewInstance | null>,
+  scrollRef: RefObject<ScrollViewInstance | null>
+) {
+  const scrollY = useRef(0);
+  const top = useRef<number | null>(null);
+  const focusedHere = useRef(false);
+  const [shown, setShown] = useState(false);
+  // KeyboardAvoidingView measures against its parent; a page sheet on iOS starts lower on
+  // the screen than that, so it is told how much lower.
+  const [rootOffset, setRootOffset] = useState(0);
+
+  const measureRoot = () => {
+    rootRef.current?.measureInWindow((_x, y) => {
+      if (Number.isFinite(y)) setRootOffset(Math.max(0, Math.round(y)));
+    });
+  };
+
+  const reveal = useCallback(() => {
+    const keyboardAt = top.current;
+    const input = TextInput.State.currentlyFocusedInput();
+    if (keyboardAt === null || !input || !focusedHere.current) return;
+    // After the page has shrunk to the space above the keyboard.
+    setTimeout(() => {
+      input.measureInWindow((_x, y, _w, height) => {
+        const below = y + height + ROOM_BELOW_FIELD - (keyboardAt - Spacing.three);
+        const above = ROOM_ABOVE_FIELD - y;
+        const by = below > 0 ? Math.min(below, y - ROOM_ABOVE_FIELD) : above > 0 ? -above : 0;
+        if (by === 0) return;
+        scrollRef.current?.scrollTo({ y: Math.max(0, scrollY.current + by), animated: true });
+      });
+    }, 120);
+  }, [scrollRef]);
+
+  useEffect(() => {
+    const show = Keyboard.addListener(KEYBOARD_SHOW, (event) => {
+      top.current = keyboardTop(event);
+      setShown(true);
+      reveal();
+    });
+    // iOS also reports a size change (e.g. the suggestions bar appearing).
+    const change =
+      Platform.OS === 'ios'
+        ? Keyboard.addListener('keyboardDidChangeFrame', (event) => {
+            if (top.current !== null) top.current = keyboardTop(event);
+          })
+        : null;
+    const hide = Keyboard.addListener(KEYBOARD_HIDE, () => {
+      top.current = null;
+      setShown(false);
+    });
+    return () => {
+      show.remove();
+      change?.remove();
+      hide.remove();
+    };
+  }, [reveal]);
+
+  const fieldFocus = useMemo<FieldFocus>(
+    () => ({
+      focused: () => {
+        focusedHere.current = true;
+        reveal();
+      },
+      blurred: () => {
+        focusedHere.current = false;
+      },
+    }),
+    [reveal]
+  );
+
+  return {
+    measureRoot,
+    rootOffset,
+    shown,
+    fieldFocus,
+    onScroll: (event: { nativeEvent: { contentOffset: { y: number } } }) => {
+      scrollY.current = event.nativeEvent.contentOffset.y;
+    },
+  };
 }
 
 /**
@@ -195,6 +337,9 @@ const styles = StyleSheet.create({
   },
   sun: {
     position: 'absolute',
+  },
+  flex: {
+    flex: 1,
   },
   scroll: {
     flex: 1,

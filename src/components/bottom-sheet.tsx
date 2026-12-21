@@ -1,8 +1,17 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { FieldFocusContext } from '@/hooks/use-keyboard';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -19,7 +28,8 @@ type BottomSheetProps = {
 
 /**
  * A rounded sheet that slides up from the bottom over a dimmed page: the invite code, the
- * add menu, the medicine actions and every "Are you sure?".
+ * add menu, the medicine actions and every "Are you sure?". It moves up above the keyboard
+ * when a field in it has focus.
  */
 export function BottomSheet({
   visible,
@@ -43,7 +53,9 @@ export function BottomSheet({
       statusBarTranslucent
       navigationBarTranslucent
       onRequestClose={close}>
-      <View style={[styles.backdrop, { backgroundColor: theme.scrim }]}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'web' ? undefined : 'padding'}
+        style={[styles.backdrop, { backgroundColor: theme.scrim }]}>
         <Pressable
           style={StyleSheet.absoluteFill}
           accessibilityRole="button"
@@ -54,10 +66,14 @@ export function BottomSheet({
           edges={['bottom']}
           accessibilityViewIsModal
           style={[styles.sheet, { backgroundColor: theme.surface }]}>
-          <View style={[styles.handle, { backgroundColor: theme.border }]} />
-          {children}
+          {/* A tap on the sheet outside a field or button closes the keyboard. */}
+          <Pressable accessible={false} onPress={Keyboard.dismiss} style={styles.content}>
+            <View style={[styles.handle, { backgroundColor: theme.border }]} />
+            {/* Fields here don't scroll the page behind. */}
+            <FieldFocusContext value={null}>{children}</FieldFocusContext>
+          </Pressable>
         </SafeAreaView>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -76,6 +92,9 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.twoHalf,
     borderTopLeftRadius: Radius.box,
     borderTopRightRadius: Radius.box,
+  },
+  content: {
+    gap: Spacing.three,
   },
   handle: {
     alignSelf: 'center',

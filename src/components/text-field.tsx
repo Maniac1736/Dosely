@@ -1,7 +1,22 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { useState, type Ref, type RefObject } from 'react';
+import {
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+  type TextInputInstance,
+  type TextInputProps,
+} from 'react-native';
 
-import { ButtonHeight, FontFamilies, FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import {
+  ButtonHeight,
+  FontFamilies,
+  FontSizes,
+  MinTapTarget,
+  Radius,
+  Spacing,
+} from '@/constants/theme';
+import { useFieldFocus } from '@/hooks/use-keyboard';
 import { useControlFill } from '@/hooks/use-surface';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
@@ -13,24 +28,40 @@ type TextFieldProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
   hint?: string;
   /** Hides the text, with a Show / Hide button. For passwords. */
   secret?: boolean;
+  ref?: Ref<TextInputInstance>;
+  /**
+   * The field after this one: the keyboard's return key says "Next" and moves there,
+   * keeping the keyboard open.
+   */
+  next?: RefObject<TextInputInstance | null>;
 };
 
 /**
  * A labelled text box on a soft fill, as tall as a button, with no outline until it has
  * focus: then a ring in ink (marigold in dark mode). White on a tile.
+ *
+ * The return key moves to `next` if there is one; otherwise it does what onSubmitEditing
+ * says (e.g. Add, Log in) or just closes the keyboard. With focus, the page scrolls it
+ * above the keyboard (see Screen).
  */
-export function TextField({ label, hint, secret = false, ...inputProps }: TextFieldProps) {
+export function TextField({
+  label,
+  hint,
+  secret = false,
+  ref,
+  next,
+  ...inputProps
+}: TextFieldProps) {
   const theme = useTheme();
   const fill = theme[useControlFill('backgroundElement')];
   const scale = useFontScale();
   const [revealed, setRevealed] = useState(false);
   const [focused, setFocused] = useState(false);
+  const page = useFieldFocus();
 
   return (
     <View style={styles.field}>
-      <ThemedText type="defaultBold">
-        {label}
-      </ThemedText>
+      <ThemedText type="defaultBold">{label}</ThemedText>
       {hint ? (
         <ThemedText type="small" themeColor="textSecondary">
           {hint}
@@ -44,6 +75,14 @@ export function TextField({ label, hint, secret = false, ...inputProps }: TextFi
         ]}>
         <TextInput
           {...inputProps}
+          ref={ref}
+          {...(next
+            ? {
+                returnKeyType: 'next' as const,
+                submitBehavior: 'submit' as const,
+                onSubmitEditing: () => next.current?.focus(),
+              }
+            : {})}
           accessibilityLabel={inputProps.accessibilityLabel ?? label}
           accessibilityHint={inputProps.accessibilityHint ?? hint}
           secureTextEntry={secret && !revealed}
@@ -51,10 +90,12 @@ export function TextField({ label, hint, secret = false, ...inputProps }: TextFi
           selectionColor={theme.tint}
           onFocus={(e) => {
             setFocused(true);
+            page?.focused();
             inputProps.onFocus?.(e);
           }}
           onBlur={(e) => {
             setFocused(false);
+            page?.blurred();
             inputProps.onBlur?.(e);
           }}
           style={[
