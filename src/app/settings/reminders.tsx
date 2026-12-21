@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Linking, StyleSheet } from 'react-native';
+import { router } from 'expo-router';
+import { StyleSheet } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { ChoiceButtons } from '@/components/choice-buttons';
 import { FormError } from '@/components/form-error';
 import { Screen } from '@/components/screen';
-import { SettingsSection, SwitchRow } from '@/components/settings-parts';
+import { SettingsLink, SettingsSection, SwitchRow } from '@/components/settings-parts';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
@@ -15,7 +16,12 @@ import { GRACE_OPTIONS, isGraceMinutes, type GraceMinutes } from '@/data/dose-st
 import { dataErrorMessage } from '@/data/firebase-errors';
 import { usePreferences } from '@/data/preferences';
 import { saveGraceMinutes } from '@/data/profile-actions';
-import { askForNotifications, notificationsSupported } from '@/lib/notifications';
+import {
+  askForExactAlarms,
+  askForNotifications,
+  notificationsSupported,
+  openAppSettings,
+} from '@/lib/notifications';
 
 const GRACE_CHOICES = GRACE_OPTIONS.map((minutes) => ({
   value: String(minutes),
@@ -29,7 +35,7 @@ const GRACE_CHOICES = GRACE_OPTIONS.map((minutes) => ({
  */
 export default function RemindersScreen() {
   const { doseReminders: prefs, setDoseReminders } = usePreferences();
-  const { permission, refreshPermission } = useDoseReminders();
+  const { permission, exactAlarms, refreshPermission } = useDoseReminders();
 
   const ask = async () => {
     try {
@@ -46,7 +52,9 @@ export default function RemindersScreen() {
   };
 
   return (
-    <Screen title="Reminders" back={{ label: 'Settings', fallbackHref: '/settings' }}>
+    <Screen
+      title="Reminders and missed doses"
+      back={{ label: 'Settings', fallbackHref: '/settings' }}>
       <SettingsSection icon="bell" title="Dose reminders">
         {notificationsSupported ? (
           <>
@@ -68,14 +76,25 @@ export default function RemindersScreen() {
                 <ThemedText>
                   Notifications are off for Dosely, so reminders can&apos;t show.
                 </ThemedText>
-                <Button
-                  label="Open settings"
-                  variant="secondary"
-                  onPress={() => Linking.openSettings().catch(() => {})}
-                />
+                <Button label="Open settings" variant="secondary" onPress={openAppSettings} />
               </Card>
             ) : permission === 'undecided' && prefs.enabled ? (
               <Button label="Allow notifications" variant="secondary" onPress={ask} />
+            ) : permission === 'allowed' && prefs.enabled && exactAlarms === false ? (
+              <Card tone="soft" style={styles.blocked}>
+                <ThemedText>
+                  Android may send reminders a few minutes late. Allow exact times so each one comes
+                  when the dose is due.
+                </ThemedText>
+                <Button
+                  label="Allow exact times"
+                  variant="secondary"
+                  onPress={async () => {
+                    await askForExactAlarms();
+                    refreshPermission();
+                  }}
+                />
+              </Card>
             ) : null}
             <ThemedText type="small" themeColor="textSecondary">
               Saved on this phone. Tap Taken, Snooze 15 min or Skip right on a reminder.
@@ -85,6 +104,15 @@ export default function RemindersScreen() {
           <ThemedText themeColor="textSecondary">Reminders work in the phone app.</ThemedText>
         )}
       </SettingsSection>
+
+      {notificationsSupported ? (
+        <SettingsLink
+          icon="warning"
+          title="Reminders not arriving?"
+          detail="How to allow notifications and stop the battery saver holding them back"
+          onPress={() => router.push('/settings/reminders-help')}
+        />
+      ) : null}
 
       <GraceSection />
     </Screen>
