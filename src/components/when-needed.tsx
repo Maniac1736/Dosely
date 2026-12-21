@@ -17,7 +17,7 @@ import { ConfirmDialog } from './confirm-dialog';
 import { FormError } from './form-error';
 import { MedicineWarningBadge } from './health-warning';
 import { Icon } from './icon';
-import { MedicineIcon } from './pill-icon';
+import { MedicineIcon } from './medicine-icon';
 import { MedicineMoreButton, useMedicineActions } from './medicine-actions';
 import { ThemedText } from './themed-text';
 
@@ -161,7 +161,7 @@ export function WhenNeededRow({
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
-        <MedicineIcon id={medicine.id} form={medicine.form} />
+        <MedicineIcon id={medicine.id} />
         <View style={styles.grow}>
           <Pressable
             disabled={!canEdit}

@@ -5,7 +5,7 @@ import { unscheduledLine } from '@/data/medicine-messages';
 import { nextDueLabel, scheduleLabel, strengthLabel } from '@/data/schedule';
 import type { Medicine } from '@/data/types';
 
-import { MedicineIcon } from './pill-icon';
+import { MedicineIcon } from './medicine-icon';
 import { ThemedText } from './themed-text';
 
 /**
@@ -31,7 +31,7 @@ export function NotDueToday({ medicines, today }: { medicines: Medicine[]; today
           const when = `${scheduleLabel(medicine.schedule)}. ${next}`;
           return (
             <View key={medicine.id} style={styles.row} accessible accessibilityLabel={`${title}. ${when}. ${line}`}>
-              <MedicineIcon id={medicine.id} form={medicine.form} />
+              <MedicineIcon id={medicine.id} />
               <View style={styles.info}>
                 <ThemedText type="item">{title}</ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">

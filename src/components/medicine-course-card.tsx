@@ -29,7 +29,7 @@ import { Button } from './button';
 import { Card } from './card';
 import { DoseSteps } from './dose-steps';
 import { MedicineWarningBadge } from './health-warning';
-import { MedicineIcon } from './pill-icon';
+import { MedicineIcon } from './medicine-icon';
 import { ThemedText } from './themed-text';
 
 type MedicineCourseCardProps = {
@@ -85,7 +85,7 @@ export function MedicineCourseCard({
   return (
     <Card style={styles.card}>
       <View style={styles.heading}>
-        <MedicineIcon id={medicine.id} form={medicine.form} />
+        <MedicineIcon id={medicine.id} />
         <ThemedText type="cardName" style={styles.factValue}>
           {medicine.name} <ThemedText type="default" themeColor="textSecondary">{strengthLabel(medicine)}</ThemedText>
         </ThemedText>

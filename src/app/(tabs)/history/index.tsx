@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/empty-state';
 import { EpisodeStateBadge } from '@/components/episode-state-badge';
 import { Icon } from '@/components/icon';
 import { OutcomeBadge } from '@/components/outcome';
-import { MedicineIcon } from '@/components/pill-icon';
+import { MedicineIcon } from '@/components/medicine-icon';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ButtonHeight, FontFamilies, FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
@@ -132,7 +132,7 @@ export default function HistoryScreen() {
           ) : null}
           {episode.medicines.map((m) => (
             <View key={m.id} style={styles.titleRow}>
-              <MedicineIcon id={m.id} form={m.form} />
+              <MedicineIcon id={m.id} />
               <ThemedText style={styles.flex}>
                 {m.name} <ThemedText themeColor="textSecondary">{strengthLabel(m)}</ThemedText>
               </ThemedText>

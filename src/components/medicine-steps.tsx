@@ -8,7 +8,6 @@ import {
   MAX_STEPS,
   MAX_TIMES,
   draftEndDate,
-  draftForm,
   draftSchedule,
   draftStrength,
   editDraft,
@@ -37,7 +36,7 @@ import { Chip } from './chip';
 import { DateField } from './date-field';
 import { FormError } from './form-error';
 import { Icon, type IconName } from './icon';
-import { MedicineIcon } from './pill-icon';
+import { MedicineIcon } from './medicine-icon';
 import { CheckedAgainstPrescription, PleaseCheck } from './please-check';
 import { RemovableChip } from './removable-chip';
 import { RepeatPreview } from './repeat-preview';
@@ -704,7 +703,7 @@ export function MedicineCheck({
   return (
     <FieldGroup>
       <View style={styles.summaryTitle}>
-        <MedicineIcon id={draft.id} form={draftForm(draft)} />
+        <MedicineIcon id={draft.id} />
         <ThemedText type="defaultBold" style={styles.flex}>
           {title ?? 'Check before saving'}
         </ThemedText>

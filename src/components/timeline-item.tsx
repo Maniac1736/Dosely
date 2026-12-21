@@ -16,7 +16,7 @@ import { useFontScale, useTheme } from '@/hooks/use-theme';
 import { Button } from './button';
 import { ConfirmDialog } from './confirm-dialog';
 import { MedicineWarningBadge } from './health-warning';
-import { MedicineIcon } from './pill-icon';
+import { MedicineIcon } from './medicine-icon';
 import { MedicineMoreButton, useMedicineActions } from './medicine-actions';
 import { SkipReasonChoices } from './skip-reason-choices';
 import { STATUS_UI, StatusBadge, type BadgeStatus } from './status-badge';
@@ -130,7 +130,7 @@ export function TimelineItem({ dose, line, now, graceMinutes, canEdit: owner, on
 
   const row = (
     <>
-      <MedicineIcon id={medicine.id} form={medicine.form} />
+      <MedicineIcon id={medicine.id} />
       <View style={styles.info}>
         <ThemedText
           type="item"

@@ -20,7 +20,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { Card } from './card';
 import { MedicineWarningBadge } from './health-warning';
 import { Icon } from './icon';
-import { MedicineIcon } from './pill-icon';
+import { MedicineIcon } from './medicine-icon';
 import { MedicineMoreButton, useMedicineActions } from './medicine-actions';
 import { ThemedText } from './themed-text';
 
@@ -150,7 +150,7 @@ function MedicineRow({
       accessibilityLabel={`${medicine.name}. ${details}${warnings.length > 0 ? '. Warning: matches your allergies or flagged medicines' : ''}`}
       accessibilityHint="Opens it to edit"
       style={styles.row}>
-      <MedicineIcon id={medicine.id} form={medicine.form} />
+      <MedicineIcon id={medicine.id} />
       <View style={styles.rowText}>
         <ThemedText type="item">{medicine.name}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">

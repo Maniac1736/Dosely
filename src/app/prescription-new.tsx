@@ -17,7 +17,7 @@ import {
   MedicineCheck,
 } from '@/components/medicine-steps';
 import { PhotoChoiceButtons, PreparingPhoto } from '@/components/photo-choice-buttons';
-import { MedicineIcon } from '@/components/pill-icon';
+import { MedicineIcon } from '@/components/medicine-icon';
 import { PrescriptionPhotos } from '@/components/prescription-photos';
 import {
   ReadFailed,
@@ -40,7 +40,6 @@ import {
   checkBasics,
   checkHowLong,
   checkHowOften,
-  draftForm,
   draftTitle,
   newMedicineDraft,
   validateMedicineDraft,
@@ -611,7 +610,7 @@ function MedicineCard({
         />
       ) : null}
       <View style={styles.cardHeader}>
-        <MedicineIcon id={draft.id} form={draftForm(draft)} />
+        <MedicineIcon id={draft.id} />
         <ThemedText type="cardName" accessibilityRole="header" style={styles.flex}>
           {title}
         </ThemedText>

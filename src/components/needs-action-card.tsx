@@ -14,7 +14,7 @@ import { Card } from './card';
 import { MedicineWarningBadge } from './health-warning';
 import { DoneMedallion } from './illustrations';
 import { MedicineMoreButton, useMedicineActions } from './medicine-actions';
-import { MedicineIcon } from './pill-icon';
+import { MedicineIcon } from './medicine-icon';
 import { SkipReasonChoices } from './skip-reason-choices';
 import { StatusBadge } from './status-badge';
 import { TaperNote } from './taper-note';
@@ -58,7 +58,7 @@ export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: Need
     <View accessibilityLiveRegion="polite">
       <Card tone="raised" style={styles.card}>
         <View style={styles.top}>
-          <MedicineIcon id={medicine.id} form={medicine.form} />
+          <MedicineIcon id={medicine.id} />
           <View style={styles.grow}>
             {from ? (
               <ThemedText type="smallBold" themeColor="textSecondary">
@@ -194,7 +194,7 @@ export function NextDoseCard({
       accessible
       accessibilityLabel={`Next dose: ${title}. ${detail}. ${line ?? ''}`.trim()}
       style={[styles.next, { backgroundColor: people[PERIOD_TINT[period]].tile }]}>
-      <MedicineIcon id={medicine.id} form={medicine.form} />
+      <MedicineIcon id={medicine.id} />
       <View style={styles.grow}>
         <ThemedText type="smallBold" themeColor="textSecondary">
           Next dose
