@@ -1,1 +1,1330 @@
-{}
+{
+  "_meta": {
+    "language": "हिन्दी (Hindi)",
+    "status": "Machine-drafted translation. Needs review by a native Hindi speaker before release."
+  },
+  "dates": {
+    "today": "आज",
+    "yesterday": "कल",
+    "relativeDate": "{{relative}}, {{date}}",
+    "since": "{{date}} से",
+    "range": "{{from}} – {{to}}"
+  },
+  "periods": {
+    "phrase": {
+      "Morning": "आज सुबह",
+      "Afternoon": "आज दोपहर",
+      "Night": "आज रात"
+    },
+    "title": {
+      "Morning": "आज सुबह",
+      "Afternoon": "आज दोपहर",
+      "Night": "आज रात"
+    },
+    "name": {
+      "Morning": "सुबह",
+      "Afternoon": "दोपहर",
+      "Night": "रात"
+    }
+  },
+  "withFood": {
+    "before": "खाने से पहले",
+    "after": "खाने के बाद",
+    "with": "खाने के साथ",
+    "any": "कभी भी",
+    "phrase": {
+      "before": "खाने से पहले",
+      "after": "खाने के बाद",
+      "with": "खाने के साथ",
+      "any": "कभी भी"
+    }
+  },
+  "list": {
+    "separator": ", ",
+    "and": "{{head}} और {{last}}"
+  },
+  "dabba": {
+    "none": "कोई नहीं",
+    "missed": "छूट गई",
+    "done": "हो गया",
+    "skipped": "छोड़ी गई",
+    "today": "आज",
+    "next": {
+      "anyTime": "आज लेनी है: {{medicine}}, कभी भी।",
+      "dueNow": "अभी लेनी है: {{medicine}} ({{time}})।",
+      "at": "अगली: {{medicine}}, {{time}} बजे।"
+    },
+    "youMissed_one": "{{when}} आपकी 1 खुराक छूट गई।",
+    "youMissed_other": "{{when}} आपकी {{count}} खुराक छूट गईं।",
+    "theyMissed_one": "{{when}} {{name}} की 1 खुराक छूट गई।",
+    "theyMissed_other": "{{when}} {{name}} की {{count}} खुराक छूट गईं।",
+    "youNoneDue": "आज कोई दवा नहीं लेनी है।",
+    "theyNoneDue": "आज {{name}} को कोई दवा नहीं लेनी है।",
+    "nothingLeft": "आज के लिए कुछ बाकी नहीं।",
+    "youAllToday": "आपने आज की सारी दवाएँ ले लीं।",
+    "theyAllToday": "{{name}} ने आज की सारी दवाएँ ले लीं।",
+    "youAllSoFar": "आपने अब तक की सारी दवाएँ ले लीं।",
+    "theyAllSoFar": "{{name}} ने अब तक की सारी दवाएँ ले लीं।",
+    "youTime": "आपकी दवा का समय हो गया।",
+    "theyTime": "{{name}} की दवा का समय हो गया।",
+    "nothingNow": "अभी कुछ नहीं लेना है।",
+    "nothingYet": "अभी तक कुछ नहीं लेना है।"
+  },
+  "memberDay": {
+    "missed": "छूट गई",
+    "skipped": "छोड़ी गई",
+    "skippedBecause": "छोड़ी गई ({{reason}})",
+    "anyTime": "(कभी भी)",
+    "overdue": "{{medicine}} {{time}} {{what}}",
+    "more": "{{line}} (+{{count}} और)",
+    "none": "आज कोई दवा नहीं",
+    "taken": "आज {{total}} में से {{taken}} ली गईं"
+  },
+  "skipReasons": {
+    "label": {
+      "forgot": "भूल गए",
+      "feltBetter": "ठीक लगा",
+      "sideEffect": "साइड इफ़ेक्ट",
+      "ranOut": "दवा खत्म हो गई",
+      "other": "कुछ और"
+    },
+    "phrase": {
+      "forgot": "भूल गए",
+      "feltBetter": "ठीक लगा",
+      "sideEffect": "साइड इफ़ेक्ट",
+      "ranOut": "दवा खत्म",
+      "other": "कोई और वजह"
+    },
+    "skipped": "छोड़ी गई",
+    "skippedBecause": "छोड़ी गई: {{reason}}"
+  },
+  "outcomes": {
+    "label": {
+      "recovered": "ठीक हो गए",
+      "partly": "थोड़ा बेहतर",
+      "noChange": "कोई फ़र्क नहीं",
+      "reaction": "रिएक्शन हुआ"
+    },
+    "reactionTo": "{{medicine}} से रिएक्शन हुआ",
+    "recoveredIn_one": "{{count}} दिन में ठीक हो गए",
+    "recoveredIn_other": "{{count}} दिनों में ठीक हो गए"
+  },
+  "episodes": {
+    "prescription": "पर्चा",
+    "otherMedicines": "दूसरी दवाएँ",
+    "title": "{{problem}} – {{date}}"
+  },
+  "pastEpisode": {
+    "medicineOngoing": "{{medicine}} (चल रही है)",
+    "medicineFor_one": "{{medicine}}, {{count}} दिन के लिए",
+    "medicineFor_other": "{{medicine}}, {{count}} दिनों के लिए",
+    "youHad": "आपको {{when}} में {{problem}} हुआ था।",
+    "noMedicines": "कोई दवा दर्ज नहीं की गई थी।",
+    "doctorGave": "{{doctor}} ने {{medicines}} दी थीं।",
+    "youTook": "आपने {{medicines}} ली थीं।",
+    "outcome": "नतीजा: {{outcome}}।"
+  },
+  "schedule": {
+    "anyTime": "कभी भी",
+    "whenNeeded": "ज़रूरत पड़ने पर",
+    "anyTimeOfDay": "दिन में कभी भी",
+    "timesADayAnyTime_one": "दिन में एक बार, कभी भी",
+    "timesADayAnyTime_other": "दिन में {{count}} बार, कभी भी",
+    "nextTomorrow": "अगली: कल",
+    "next": "अगली: {{when}}",
+    "everyDay": "रोज़",
+    "everyOtherDay": "एक दिन छोड़कर",
+    "everyNDays_one": "रोज़",
+    "everyNDays_other": "हर {{count}} दिन में",
+    "everyWeekday": "हर {{day}}",
+    "everyWeekdays": "हर {{days}}",
+    "onlyWhenNeeded": "सिर्फ़ ज़रूरत पड़ने पर",
+    "amountRange": "{{first}} से {{last}}"
+  },
+  "summary": {
+    "anyTimeOfDay": "दिन में कभी भी",
+    "timesADayAnyTime_one": "दिन में एक बार, कभी भी",
+    "timesADayAnyTime_other": "दिन में {{count}} बार, कभी भी",
+    "atTimes": "{{times}} बजे",
+    "oftenAt": "{{often}} {{times}}",
+    "food": {
+      "before": {
+        "breakfast": "नाश्ते से पहले",
+        "lunch": "दोपहर के खाने से पहले",
+        "dinner": "रात के खाने से पहले",
+        "food": "खाने से पहले"
+      },
+      "after": {
+        "breakfast": "नाश्ते के बाद",
+        "lunch": "दोपहर के खाने के बाद",
+        "dinner": "रात के खाने के बाद",
+        "food": "खाने के बाद"
+      },
+      "with": {
+        "breakfast": "नाश्ते के साथ",
+        "lunch": "दोपहर के खाने के साथ",
+        "dinner": "रात के खाने के साथ",
+        "food": "खाने के साथ"
+      }
+    },
+    "forWeeks_one": "{{count}} हफ़्ते के लिए",
+    "forWeeks_other": "{{count}} हफ़्तों के लिए",
+    "forDays_one": "{{count}} दिन के लिए",
+    "forDays_other": "{{count}} दिनों के लिए",
+    "until": "{{how}}, {{until}} तक।",
+    "ongoing": "{{how}}। लगातार चलेगी।",
+    "stepFor_one": "{{amount}}, {{count}} दिन",
+    "stepFor_other": "{{amount}}, {{count}} दिन",
+    "stepThen": ", फिर ",
+    "stepsTotal_one": "{{count}} दिन",
+    "stepsTotal_other": "{{count}} दिन",
+    "stepsTotalUntil_one": "{{count}} दिन, {{until}} तक",
+    "stepsTotalUntil_other": "{{count}} दिन, {{until}} तक",
+    "withSteps": "{{when}}: {{steps}} ({{total}})।",
+    "forUntil": "{{when}}, {{duration}} ({{until}} तक)।"
+  },
+  "units": {
+    "minutesShort_one": "{{count}} मिनट",
+    "minutesShort_other": "{{count}} मिनट",
+    "hoursShort": "{{hours}} घंटे"
+  },
+  "doseTiming": {
+    "taken": "ले ली",
+    "early": "{{duration}} पहले ली",
+    "late": "{{duration}} देर से ली"
+  },
+  "greeting": {
+    "Morning": "सुप्रभात",
+    "Afternoon": "नमस्ते",
+    "Evening": "शुभ संध्या",
+    "Night": "शुभ रात्रि"
+  },
+  "water": {
+    "ml": "{{amount}} ml",
+    "litres_one": "{{amount}} लीटर",
+    "litres_other": "{{amount}} लीटर",
+    "everyHour": "हर घंटे",
+    "everyHours_one": "हर {{hours}} घंटे",
+    "everyHours_other": "हर {{hours}} घंटे",
+    "everyMinutes_one": "हर {{count}} मिनट",
+    "everyMinutes_other": "हर {{count}} मिनट",
+    "summary": "{{every}}, {{from}}–{{to}}",
+    "preview_one": "आपको दिन में {{count}} याद दिलाना मिलेगा, {{from}} से {{to}} तक, {{every}}।",
+    "preview_other": "आपको दिन में {{count}} बार याद दिलाया जाएगा, {{from}} से {{to}} तक, {{every}}।",
+    "previewOvernight_one": "आपको दिन में {{count}} याद दिलाना मिलेगा, {{from}} से अगले दिन {{to}} तक, {{every}}।",
+    "previewOvernight_other": "आपको दिन में {{count}} बार याद दिलाया जाएगा, {{from}} से अगले दिन {{to}} तक, {{every}}।",
+    "errorSameTimes": "\"से\" और \"तक\" अलग-अलग समय होने चाहिए।",
+    "errorInterval": "हर {{min}} से {{max}} मिनट में याद दिलाएँ।",
+    "errorTooFarApart": "याद दिलाने के बीच का समय \"से\" और \"तक\" के समय से ज़्यादा है। कम समय चुनें।",
+    "errorGoal": "लक्ष्य {{min}} से {{max}} गिलास तक हो सकता है।"
+  },
+  "reminders": {
+    "dueTitle": "{{medicine}} लेने का समय",
+    "amountFood": "{{amount}}, {{food}}",
+    "dueAt": "{{time}} बजे लेनी है",
+    "changesToday": "{{text}} (आज से खुराक बदल रही है)",
+    "lineAmountFood": "{{amount}}, {{food}}, {{time}} बजे",
+    "lineAmount": "{{amount}}, {{time}} बजे",
+    "lineFood": "{{food}}, {{time}} बजे",
+    "lineDue": "{{time}} बजे लेनी है",
+    "followUpTitle": "क्या आपने {{medicine}} ले ली?",
+    "followUpBody": "यह {{time}} बजे लेनी थी।",
+    "testTitle": "आपकी दवा का समय",
+    "testBody": "यह एक टेस्ट है। दवा की याद ऐसी दिखेगी।"
+  },
+  "care": {
+    "days_one": "{{count}} दिन",
+    "days_other": "{{count}} दिन",
+    "scheduledDays_one": "{{count}} तय दिन",
+    "scheduledDays_other": "{{count}} तय दिन",
+    "thanks": {
+      "1": "हो गया! बताने के लिए धन्यवाद।",
+      "2": "यह वाली हो गई।",
+      "3": "शाबाश!",
+      "4": "जल्दी ठीक हो जाइए!",
+      "5": "सब दर्ज हो गया। आज की एक छोटी जीत।"
+    },
+    "first": {
+      "1": "पहला दिन। हम आपके साथ हैं।",
+      "2": "पहला दिन। एक नई शुरुआत।",
+      "3": "पहला दिन। एक-एक दिन करके।"
+    },
+    "middle": {
+      "1": "{{total}} में से {{day}}वाँ दिन। एक-एक दिन करके।",
+      "2": "{{total}} में से {{day}}वाँ दिन। बढ़िया, ऐसे ही चलते रहिए।",
+      "3": "{{total}} में से {{day}}वाँ दिन। हम आपका हौसला बढ़ा रहे हैं।"
+    },
+    "midpoint": {
+      "1": "{{total}} में से {{day}}वाँ दिन। आधा रास्ता पूरा।",
+      "2": "{{total}} में से {{day}}वाँ दिन। आधा हो भी गया!",
+      "3": "{{total}} में से {{day}}वाँ दिन। ठीक बीच में।"
+    },
+    "last": {
+      "1": "आखिरी दिन! क्या बात है।",
+      "2": "आखिरी दिन आ गया। शाबाश!",
+      "3": "इस कोर्स का आखिरी दिन। मुस्कुराने का पल।"
+    },
+    "steady": {
+      "1": "लगातार {{days}}। बढ़िया, ऐसे ही चलते रहिए।",
+      "2": "लगातार {{days}}। क्या बढ़िया आदत है!",
+      "3": "लगातार {{days}}। शाबाश!"
+    },
+    "oneDay": {
+      "1": "पूरा एक दिन दर्ज हो गया। बहुत अच्छे।",
+      "2": "एक दिन दर्ज हो गया। शाबाश!",
+      "3": "एक दिन पूरा हुआ। बहुत बढ़िया।"
+    },
+    "ongoing": {
+      "1": "एक-एक दिन करके।",
+      "2": "आज अपना थोड़ा ख़याल रखिए।",
+      "3": "आज हम आपके साथ हैं।"
+    },
+    "night": {
+      "1": "आज की आखिरी दवा। अच्छी नींद लीजिए।",
+      "2": "आज की आखिरी दवा। आपकी रात आराम से बीते।",
+      "3": "आज की सूची की आखिरी दवा। शुभ रात्रि।"
+    },
+    "evening": {
+      "1": "आपकी रात शांति से बीते।",
+      "2": "एक सुकून भरी शाम हो।",
+      "3": "आज रात अपने लिए थोड़ा समय निकालिए।"
+    },
+    "taper": {
+      "1": "कल से खुराक बदलेगी: {{amount}}।",
+      "2": "कल की खुराक बदलकर {{amount}} होगी।",
+      "3": "कल की नई खुराक: {{amount}}।"
+    },
+    "asNeeded": {
+      "1": "जब चाहें, रिकॉर्ड यहाँ है।",
+      "2": "आपके नोट और समय के लिए थोड़ी जगह।",
+      "3": "आपका रिकॉर्ड जब चाहें यहाँ मिलेगा।"
+    },
+    "offDay": {
+      "1": "अगला दिन कैलेंडर में लिखा है।",
+      "2": "दवा में एक छोटा सा ब्रेक।",
+      "3": "अगली तारीख़ तय है।"
+    }
+  },
+  "common": {
+    "cancel": "रद्द करें",
+    "close": "बंद करें",
+    "done": "हो गया",
+    "notFound": "नहीं मिला",
+    "loading": "लोड हो रहा है…",
+    "delete": "हटाएँ",
+    "continue": "आगे बढ़ें",
+    "notNow": "अभी नहीं",
+    "error": "गड़बड़ी",
+    "edit": "बदलें",
+    "no": "नहीं",
+    "optional": "ज़रूरी नहीं",
+    "save": "सेव करें",
+    "back": "वापस"
+  },
+  "addMenu": {
+    "add": "जोड़ें",
+    "addHint": "पर्चा जोड़ें या पानी की याद लगाएँ",
+    "prescription": "पर्चा जोड़ें",
+    "prescriptionLine": "डॉक्टर की दी हुई दवाएँ, उनके समय के साथ",
+    "water": "पानी की याद",
+    "waterOn": "चालू, {{every}}। बदलने के लिए दबाएँ।",
+    "waterLine": "पानी पीने की हल्की याद, रोज़ के लक्ष्य के साथ"
+  },
+  "today": {
+    "anytime": "कभी भी",
+    "greetingKicker": "{{greeting}},",
+    "loading": "आपकी दवाएँ लोड हो रही हैं…",
+    "from": "{{period}} की",
+    "lastNight": "कल रात",
+    "nothingElse": "{{period}} और कुछ नहीं।",
+    "noneLastNight": "कल रात कोई दवा नहीं थी।",
+    "noneIn": "{{period}} कोई दवा नहीं।",
+    "noSetTimes": "आज तय समय पर कोई खुराक नहीं।",
+    "noDoses": "आज कोई खुराक नहीं लेनी है।",
+    "laterToday": "आज बाद में"
+  },
+  "tabs": {
+    "today": "आज",
+    "family": "परिवार",
+    "history": "पुराना रिकॉर्ड",
+    "profile": "प्रोफ़ाइल"
+  },
+  "dayProgress": {
+    "withMissed_one": "{{words}}, {{count}} छूटी",
+    "withMissed_other": "{{words}}, {{count}} छूटीं"
+  },
+  "doseSteps": {
+    "title": "खुराक के चरण",
+    "amountFor_one": "{{amount}}, {{count}} दिन",
+    "amountFor_other": "{{amount}}, {{count}} दिन",
+    "dayOfToday": "आज {{total}} में से {{day}}वाँ दिन",
+    "stepLabel": "चरण {{number}}: {{amountFor}}, {{range}}। {{state}}।",
+    "state": {
+      "done": "पूरा",
+      "now": "अभी",
+      "later": "बाद में"
+    }
+  },
+  "timeline": {
+    "anyTimeToday": "आज कभी भी",
+    "noDoses": "आज कोई खुराक नहीं।"
+  },
+  "episodeState": {
+    "ongoing": "चल रही है",
+    "upcoming": "जल्द शुरू होगी",
+    "finished": "पूरी हुई",
+    "stopped": "बंद की गई"
+  },
+  "popup": {
+    "snoozedFor_one": "{{count}} मिनट के लिए टाला",
+    "snoozedFor_other": "{{count}} मिनट के लिए टाला",
+    "snoozeMinutes_one": "{{count}} मिनट बाद",
+    "snoozeMinutes_other": "{{count}} मिनट बाद",
+    "more_one": "+{{count}} और",
+    "more_other": "+{{count}} और"
+  },
+  "dose": {
+    "iTookIt": "मैंने ले ली",
+    "skip": "छोड़ें",
+    "markTaken": "{{medicine}} ली हुई दर्ज करें",
+    "skipMedicine": "{{medicine}} छोड़ें",
+    "skipHint": "वजह पूछेगा, फिर यह खुराक छोड़ देगा"
+  },
+  "notifications": {
+    "doseChannel": "दवा की याद",
+    "doseChannelDescription": "जब आपकी दवा की हर खुराक का समय हो",
+    "waterChannel": "पानी की याद",
+    "waterChannelDescription": "एक गिलास पानी पीने की हल्की याद",
+    "drankAGlass": "एक गिलास पिया",
+    "taken": "ले ली",
+    "skip": "छोड़ें",
+    "snooze": "{{minutes}} मिनट बाद",
+    "waterTitle": "एक गिलास पानी पीने का समय",
+    "waterBody_one": "आज का लक्ष्य: {{count}} गिलास।",
+    "waterBody_other": "आज का लक्ष्य: {{count}} गिलास।"
+  },
+  "episode": {
+    "notFound": "यह रिकॉर्ड नहीं मिला।",
+    "course": "कोर्स: {{dates}}",
+    "prescribed": "{{date}} को लिखी गई",
+    "photo": "पर्चे की फ़ोटो",
+    "medicinesAndCourse": "दवाएँ और कोर्स",
+    "noMedicines": "कोई दवा दर्ज नहीं है।",
+    "safety": "यह पुराने पर्चे का रिकॉर्ड है। इनमें से कोई भी दवा फिर से लेने से पहले अपने डॉक्टर से पूछें।",
+    "deleteName": "{{problem}} ({{date}})",
+    "deleteQuestion": "{{name}} हटाएँ?",
+    "deleteWithMedicines_one": "{{name}} और उसकी दवा हटाएँ?",
+    "deleteWithMedicines_other": "{{name}} और उसकी {{count}} दवाएँ हटाएँ?",
+    "deleteDetail": "यह फ़ोटो समेत पुराने रिकॉर्ड से हट जाएगा। इसे वापस नहीं लाया जा सकता।",
+    "deleteDetailMedicines_one": "यह आज और पुराने रिकॉर्ड, दोनों से हट जाएगी। इसे वापस नहीं लाया जा सकता।",
+    "deleteDetailMedicines_other": "ये आज और पुराने रिकॉर्ड, दोनों से हट जाएँगी। इन्हें वापस नहीं लाया जा सकता।",
+    "deleted": "{{name}} हटा दिया गया",
+    "deleteCourse": "यह कोर्स हटाएँ"
+  },
+  "outcome": {
+    "title": "नतीजा",
+    "change": "नतीजा बदलें",
+    "yesFlag": "हाँ, चिह्नित करें",
+    "notSure": "पक्का नहीं",
+    "chooseHow": "कृपया बताएँ कि इलाज कैसा रहा।",
+    "chooseMedicine": "कृपया चुनें कि किस दवा से हुआ, या \"पक्का नहीं\"।",
+    "tooManyFlagged": "आपकी पहले से {{max}} चिह्नित दवाएँ हैं। \"नहीं\" चुनें, या पहले प्रोफ़ाइल बदलें में जाकर एक हटाएँ।",
+    "when": "{{problem}}, {{date}}",
+    "reasonWithNote": "{{note}} ({{when}})",
+    "reason": "{{when}} के इलाज के दौरान रिएक्शन",
+    "question": "आपका {{problem}} का इलाज कैसा रहा?",
+    "finished": "कोर्स पूरा हो गया। आपका जवाब अगली बार के लिए पुराने रिकॉर्ड में सेव रहेगा।",
+    "howItWent": "कैसा रहा",
+    "whichMedicine": "किस दवा से हुआ?",
+    "alreadyFlagged": "{{medicine}} पहले से आपकी चिह्नित दवाओं में है।",
+    "addFlagged": "{{medicine}} को आपके नोट के साथ चिह्नित दवाओं में जोड़ें?",
+    "note": "नोट",
+    "placeholderReaction": "जैसे, दूसरे दिन दाने निकले",
+    "placeholder": "जैसे, तीसरे दिन तक बुखार उतर गया"
+  },
+  "photos": {
+    "loading": "फ़ोटो लोड हो रही है…",
+    "tapToZoom": "पूरी स्क्रीन पर देखने और बड़ा करने के लिए फ़ोटो पर दबाएँ।",
+    "noPhoto": "कोई फ़ोटो नहीं जोड़ी गई।",
+    "noPhotoYetAdd": "अभी कोई फ़ोटो नहीं। फ़ोटो जोड़ें:",
+    "cameraPermission": "फ़ोटो लेने के लिए Dosely को कैमरा चाहिए। आप फ़ोन की सेटिंग में इसकी अनुमति दे सकते हैं, या गैलरी से फ़ोटो चुन सकते हैं।",
+    "tooLarge": "यह फ़ोटो छोटी करने के बाद भी सेव करने के लिए बहुत बड़ी है। कृपया कोई दूसरी फ़ोटो लें।",
+    "prepareFailed": "फ़ोटो तैयार नहीं हो पाई। कृपया फिर से कोशिश करें।",
+    "notFound": "यह फ़ोटो नहीं मिली।",
+    "take": "फ़ोटो लें",
+    "choose": "गैलरी से चुनें",
+    "preparing": "फ़ोटो तैयार हो रही है…",
+    "none": "कोई फ़ोटो नहीं जोड़ी गई।",
+    "thumbOfLabel": "पर्चे की फ़ोटो, {{count}} में से {{index}}। पूरी स्क्रीन पर खोलें।",
+    "thumbLabel": "पर्चे की फ़ोटो। बड़ा करने के लिए पूरी स्क्रीन पर खोलें।",
+    "photoOf": "फ़ोटो {{index}} / {{count}}",
+    "prescription": "पर्चा",
+    "closePhoto": "फ़ोटो बंद करें",
+    "zoomHint": "बड़ा करने के लिए दो उँगलियों से फैलाएँ या दो बार दबाएँ। हिलाने के लिए खींचें।",
+    "previous": "पिछली",
+    "next": "अगली",
+    "photo": "पर्चे की फ़ोटो"
+  },
+  "familySettings": {
+    "yourFamily": "आपका परिवार",
+    "theNewFamily": "नया परिवार",
+    "nextMember": "अगले सदस्य",
+    "sameFamily": "यह {{family}} का कोड है, जिस परिवार में आप पहले से हैं।",
+    "switchFailed": "बदलाव पूरा नहीं हुआ। {{error}} कुछ भी नहीं खोया: जो अभी तक नहीं गया, वह {{family}} में ही है। पूरा करने के लिए \"हाँ, बदलें\" फिर से दबाएँ।",
+    "leaveFailed": "परिवार छोड़ना पूरा नहीं हुआ। {{error}} कुछ भी नहीं खोया: जो अभी तक नहीं गया, वह {{family}} में ही है। पूरा करने के लिए \"हाँ, छोड़ें\" फिर से दबाएँ।",
+    "onlyMember": "आप अकेले सदस्य हैं, इसलिए {{family}} और उसका न्योता कोड हटा दिया जाएगा।",
+    "successor": "{{family}} आपने बनाया था, इसलिए अब से {{name}} इसकी देखभाल करेंगे।",
+    "moving": "आपका डेटा ले जाया जा रहा है…",
+    "movingProgress": "{{total}} में से {{done}} हो गए। पूरा होने तक Dosely खुला रखें।",
+    "keepOpen": "पूरा होने तक Dosely खुला रखें।",
+    "codeLabel": "नए परिवार का न्योता कोड",
+    "codeHint_one": "{{count}} अक्षर या अंक, उनके परिवार टैब से",
+    "codeHint_other": "{{count}} अक्षर और अंक, उनके परिवार टैब से",
+    "joinQuestion": "{{to}} में जुड़ें? आपकी दवाएँ, पर्चे और रिकॉर्ड आपके साथ जाएँगे। आप {{family}} छोड़ देंगे।",
+    "yesSwitch": "हाँ, {{to}} में जाएँ",
+    "leaveQuestion": "{{family}} छोड़ें? आपकी दवाएँ और रिकॉर्ड आपके पास रहेंगे और अगले परिवार में चले जाएँगे जिसे आप बनाएँगे या जिसमें जुड़ेंगे।",
+    "yesLeave": "हाँ, परिवार छोड़ें",
+    "switched": "अब आप {{family}} में हैं। आपकी दवाएँ और रिकॉर्ड आपके साथ आ गए।",
+    "switch": "दूसरे परिवार में जाएँ",
+    "switchHint": "न्योता कोड से दूसरे परिवार में जुड़ें। आपका डेटा आपके साथ जाएगा।",
+    "leave": "परिवार छोड़ें",
+    "youAreIn": "आप इसमें हैं",
+    "justYou": "अभी सिर्फ़ आप",
+    "members_one": "{{count}} सदस्य",
+    "members_other": "{{count}} सदस्य"
+  },
+  "flagSuggestion": {
+    "twice": "दो बार",
+    "times_one": "{{count}} बार",
+    "times_other": "{{count}} बार",
+    "reason": "साइड इफ़ेक्ट ({{times}} छोड़ी)",
+    "title": "आपने साइड इफ़ेक्ट की वजह से {{medicine}} {{times}} छोड़ी।",
+    "body": "इसे अपनी चिह्नित दवाओं में जोड़ें? आपका परिवार इसे देख पाएगा, और अगर यह फिर से लिखी गई तो Dosely आपको सावधान करेगा। अपने डॉक्टर को भी बताएँ।",
+    "add": "चिह्नित दवाओं में जोड़ें"
+  },
+  "health": {
+    "allergies": "एलर्जी",
+    "noAllergies": "कोई ज्ञात एलर्जी नहीं",
+    "allergyLabel": "एलर्जी: {{name}}",
+    "flagged": "चिह्नित दवाएँ",
+    "flaggedHint": "वे दवाएँ जिनसे पहले दिक्कत हुई थी। डॉक्टर को बताएँ।",
+    "none": "कोई नहीं"
+  },
+  "healthWarning": {
+    "title": "सेव करने से पहले जाँच लें",
+    "askDoctor": "यह दवा लेने से पहले अपने डॉक्टर से पूछ लें।",
+    "goBack": "वापस जाएँ",
+    "saveAnyway": "फिर भी सेव करें",
+    "allergy": "एलर्जी",
+    "reactedBefore": "पहले रिएक्शन हुआ",
+    "badgeAllergy": "सावधान: एलर्जी, {{names}} से मिलती है",
+    "badgeReacted": "सावधान: पहले रिएक्शन हुआ, {{names}} से मिलती है",
+    "allergyLine": "आपने {{name}} को एलर्जी के रूप में दर्ज किया है।",
+    "flaggedLine": "आपने दर्ज किया है कि {{name}} से पहले रिएक्शन हुआ था।",
+    "flaggedLineReason": "आपने दर्ज किया है कि {{name}} से पहले रिएक्शन हुआ था ({{reason}})।",
+    "tooManyFlagged": "आपकी पहले से {{max}} चिह्नित दवाएँ हैं। पहले प्रोफ़ाइल बदलें में जाकर एक हटाएँ।"
+  },
+  "invite": {
+    "message": "Dosely पर हमारे परिवार से जुड़ें, कोड: {{code}}",
+    "shareCopied": "यहाँ शेयर नहीं हो सकता, इसलिए न्योता संदेश कॉपी कर दिया गया है। इसे WhatsApp या SMS में चिपकाएँ।",
+    "shareFailed": "शेयर नहीं हो पाया। कृपया कोड पढ़कर बताएँ या लिख लें।",
+    "title": "अपने परिवार को न्योता दें",
+    "howTo": "वे Dosely में खाता बनाएँ, “परिवार से जुड़ें” चुनें और यह कोड लिखें:",
+    "codeLabel": "न्योता कोड: {{code}}",
+    "copied": "कॉपी हो गया",
+    "copy": "कॉपी करें",
+    "codeCopied": "न्योता कोड कॉपी हो गया",
+    "copyCode": "न्योता कोड कॉपी करें",
+    "share": "शेयर करें",
+    "shareCode": "न्योता कोड शेयर करें",
+    "shareHint": "शेयर करने के विकल्प खोलता है, जैसे WhatsApp पर भेजने के लिए",
+    "copyFailed": "कॉपी नहीं हो पाया। कृपया कोड पढ़कर बताएँ या लिख लें।",
+    "invite": "न्योता",
+    "inviteLabel": "किसी को परिवार में न्योता दें",
+    "closeInvite": "न्योता बंद करें"
+  },
+  "lastTime": {
+    "label": "पिछली बार जब आपको यह हुआ था। {{sentences}}",
+    "hint": "वह रिकॉर्ड खोलता है। आपका पर्चा भरा हुआ रहेगा।",
+    "title": "पिछली बार जब आपको यह हुआ था",
+    "open": "खोलें ›",
+    "older_one": "इससे पहले भी एक बार आपको ऐसा ही कुछ हुआ था। पुराना रिकॉर्ड देखें।",
+    "older_other": "इससे पहले भी {{count}} बार आपको ऐसा ही कुछ हुआ था। पुराना रिकॉर्ड देखें।",
+    "reference": "सिर्फ़ जानकारी के लिए। आज का इलाज आपके डॉक्टर तय करेंगे।"
+  },
+  "medicineActions": {
+    "stopped": "{{medicine}} बंद की गई",
+    "deleted": "{{medicine}} हटा दी गई",
+    "stopQuestion": "{{medicine}} लेना बंद करें?",
+    "stopDetail": "यह आज की सूची से हट जाएगी, बची हुई खुराकों के साथ। यह आपके पुराने रिकॉर्ड में रहेगी।",
+    "stop": "लेना बंद करें",
+    "deleteQuestion": "{{medicine}} हर जगह से हटाएँ?",
+    "deleteDetail": "इसकी खुराकें और रिकॉर्ड हट जाएँगे। इसे वापस नहीं लाया जा सकता।",
+    "moreFor": "{{name}} के और विकल्प",
+    "moreHint": "बदलें, लेना बंद करें या हटाएँ"
+  },
+  "courseCard": {
+    "ongoingSince": "चल रही है, {{date}} से",
+    "daysRange_one": "{{count}} दिन, {{range}}",
+    "daysRange_other": "{{count}} दिन, {{range}}",
+    "when": "कब",
+    "days": "दिन",
+    "food": "खाना",
+    "course": "कोर्स",
+    "stopped": "बंद की गई",
+    "stoppedOn": "{{date}} को बंद की गई",
+    "notes": "नोट",
+    "notTakenYet": "अभी तक नहीं ली",
+    "takenTimes_one": "एक बार ली",
+    "takenTimes_other": "{{count}} बार ली",
+    "noneDueYet": "अभी तक कोई खुराक नहीं थी",
+    "takenOfDue_one": "{{count}} में से {{taken}} खुराक ली",
+    "takenOfDue_other": "{{count}} में से {{taken}} खुराक ली",
+    "percentTaken": "{{percent}} प्रतिशत खुराक ली गईं",
+    "skippedDoses_one": "{{count}} खुराक छोड़ी",
+    "skippedDoses_other": "{{count}} खुराक छोड़ीं",
+    "dayPrefix": "{{date}}: ",
+    "dayTimePrefix": "{{date}}, {{time}}: ",
+    "dayTimeDot": "{{date}}, {{time}} · ",
+    "andMore_one": "और {{count}}",
+    "andMore_other": "और {{count}}",
+    "editLabel": "{{medicine}} बदलें",
+    "deleteLabel": "{{medicine}} हटाएँ",
+    "showOlder": "पुरानी खुराकें दिखाएँ",
+    "takenOn": "ली गई",
+    "timesCount": "{{times}} ({{count}})",
+    "andMoreDays_one": "और {{count}} दिन",
+    "andMoreDays_other": "और {{count}} दिन"
+  },
+  "memberTile": {
+    "anyTimeDose": "कभी भी वाली खुराक",
+    "skipped": "{{time}} वाली छोड़ी",
+    "missed": "{{time}} वाली छूटी",
+    "more": "{{text}} (+{{count}})",
+    "dueNow": "अभी लेनी है, {{time}}",
+    "nextAt": "अगली {{time}} बजे",
+    "allTaken": "सब ले लीं",
+    "doneForToday": "आज के लिए हो गया",
+    "hint": "उनकी आज की खुराकें खोलता है"
+  },
+  "myMedicines": {
+    "title": "मेरी दवाएँ",
+    "empty": "अभी कुछ नहीं लेना है। आज टैब पर पर्चा जोड़ें।",
+    "pastLabel_one": "पूरी और बंद की गई, {{count}} दवा",
+    "pastLabel_other": "पूरी और बंद की गई, {{count}} दवाएँ",
+    "past": "पूरी और बंद की गई ({{count}})",
+    "starts": "{{date}} से शुरू",
+    "finished": "{{date}} को पूरी हुई",
+    "until": "{{date}} तक",
+    "amountTimes": "{{amount}}, {{times}}",
+    "amountAtTimes": "{{amount}}, {{times}} बजे",
+    "atTimes": "{{times}} बजे",
+    "rowLabel": "{{medicine}}। {{details}}",
+    "rowLabelWarning": "{{medicine}}। {{details}}। सावधान: आपकी एलर्जी या चिह्नित दवाओं से मिलती है",
+    "rowHint": "बदलने के लिए खोलता है",
+    "for": "किसके लिए: {{problem}}"
+  },
+  "needsAction": {
+    "missedAnyTime": "आज छूट गई, कभी भी वाली",
+    "dueAnyTime": "आज लेनी है, कभी भी",
+    "missedAt": "{{time}} वाली छूट गई",
+    "more_one": "+{{count}} और आज बाकी है",
+    "more_other": "+{{count}} और आज बाकी हैं"
+  },
+  "allDone": {
+    "forPeriod": "{{period}} की सब दवाएँ हो गईं",
+    "forToday": "आज की सब दवाएँ हो गईं",
+    "nothingLeft": "आज के लिए कुछ बाकी नहीं",
+    "tookAll_one": "आपने आज की {{count}} खुराक ले ली। कल मिलते हैं।",
+    "tookAll_other": "आपने आज की सभी {{count}} खुराक ले लीं। कल मिलते हैं।",
+    "restSkipped": "{{total}} में से {{taken}} ली गईं। बाकी छोड़ दी गईं।",
+    "soFar": "आज अब तक {{total}} में से {{taken}} ली गईं।"
+  },
+  "nextDose": {
+    "when": "{{period}} {{time}} बजे",
+    "label": "अगली खुराक: {{title}}। {{detail}}। {{line}}",
+    "title": "अगली खुराक"
+  },
+  "status": {
+    "taken": "ले ली",
+    "missed": "छूट गई",
+    "due": "अभी लेनी है",
+    "skipped": "छोड़ी गई",
+    "pending": "बाकी है"
+  },
+  "memberStatus": {
+    "missed": "खुराक नहीं ली गई",
+    "done": "सब खुराकें ले लीं",
+    "none": "अभी कुछ नहीं लेना"
+  },
+  "detail": {
+    "joined": "{{first}}, {{second}}"
+  },
+  "timelineItem": {
+    "label": "{{time}}, {{title}}, {{detail}}। {{next}}{{status}}। {{caring}}",
+    "hintPending": "\"मैंने ले ली\" और \"छोड़ें\" दिखाता है। और विकल्पों के लिए देर तक दबाएँ।",
+    "hintDone": "दवा के विकल्प दिखाता है।",
+    "undoTakenLabel": "वापस लें, {{medicine}} को न ली हुई दर्ज करें",
+    "undoSkippedLabel": "वापस लें, {{medicine}} को न छोड़ी हुई दर्ज करें",
+    "undo": "वापस लें",
+    "earlyQuestion": "यह खुराक {{time}} बजे लेनी है। क्या अभी ली हुई दर्ज करें?",
+    "markTaken": "ली हुई दर्ज करें",
+    "undoQuestion": "{{time}} बजे की {{title}} वापस लें?",
+    "undoTakenDetail": "यह फिर से न ली हुई दिखेगी।",
+    "undoSkippedDetail": "यह फिर से न छोड़ी हुई दिखेगी।"
+  },
+  "notToday": {
+    "title": "आज नहीं",
+    "when": "{{often}}। {{next}}",
+    "label": "{{title}}। {{when}}। {{line}}"
+  },
+  "periodTiles": {
+    "missed_one": "{{count}} छूटी",
+    "missed_other": "{{count}} छूटीं",
+    "doses_one": "{{count}} खुराक",
+    "doses_other": "{{count}} खुराक",
+    "label": "{{period}}: {{state}}",
+    "hint": {
+      "Morning": "सुबह की दवाएँ दिखाता है",
+      "Afternoon": "दोपहर की दवाएँ दिखाता है",
+      "Night": "रात की दवाएँ दिखाता है"
+    }
+  },
+  "pleaseCheck": {
+    "label": "कृपया अगला खाना जाँच लें",
+    "title": "कृपया जाँच लें",
+    "checked": "मैंने इसे अपने पर्चे से मिला लिया है"
+  },
+  "reading": {
+    "reading": "आपका पर्चा पढ़ा जा रहा है… इसमें कुछ सेकंड लगते हैं",
+    "readFromPhoto": "आपकी फ़ोटो से पढ़ा गया। सेव करने से पहले हर दवा को अपने पर्चे से मिला लें।",
+    "pleaseNote": "कृपया ध्यान दें"
+  },
+  "remindersBanner": {
+    "off": "सूचनाएँ बंद हैं, इसलिए खुराक का समय होने पर Dosely आपको याद नहीं दिला सकता।",
+    "turnOn": "सेटिंग में चालू करें",
+    "turnOnHint": "आपके फ़ोन में Dosely की सेटिंग खोलता है"
+  },
+  "removable": {
+    "removeLabel": "{{label}} हटाएँ",
+    "remove": "हटाएँ"
+  },
+  "repeatPreview": {
+    "none": "अगले 2 हफ़्तों में कोई खुराक नहीं।",
+    "summary_one": "अगले {{days}} दिनों में से {{count}} दिन खुराक है।",
+    "summary_other": "अगले {{days}} दिनों में से {{count}} दिन खुराक है।",
+    "next2Weeks": "अगले 2 हफ़्ते",
+    "from": "{{date}} से 2 हफ़्ते"
+  },
+  "screen": {
+    "backTo": "{{label}} पर वापस जाएँ"
+  },
+  "session": {
+    "couldNotLoad": "आपका खाता लोड नहीं हो पाया",
+    "logOut": "लॉग आउट"
+  },
+  "skip": {
+    "whatHappened": "क्या हुआ?",
+    "placeholder": "जैसे, सफ़र में था",
+    "skipDose": "खुराक छोड़ें",
+    "back": "वापस",
+    "whyLabel": "आप {{medicine}} क्यों छोड़ रहे हैं?",
+    "why": "आप इसे क्यों छोड़ रहे हैं?",
+    "reasonLabel": "{{medicine}} छोड़ें: {{reason}}",
+    "withoutReason": "बिना वजह छोड़ें",
+    "keepPending": "रद्द करें, {{medicine}} बाकी रखें",
+    "sheetTitle": "{{time}} बजे की {{title}} छोड़ें?"
+  },
+  "startCard": {
+    "new": {
+      "title": "अपना पहला पर्चा जोड़ें",
+      "body": "फ़ोटो लें या लिखकर भरें। हर खुराक के समय हम आपको याद दिलाएँगे।"
+    },
+    "finished": {
+      "title": "आपके सारे कोर्स पूरे हो गए",
+      "body": "जब डॉक्टर नया पर्चा दें, तब उसे जोड़ें।"
+    },
+    "add": "पर्चा जोड़ें",
+    "history": "अपना पुराना रिकॉर्ड देखें"
+  },
+  "stepDots": {
+    "label": "{{count}} में से चरण {{step}}"
+  },
+  "textField": {
+    "hidePassword": "पासवर्ड छिपाएँ",
+    "showPassword": "पासवर्ड दिखाएँ",
+    "hide": "छिपाएँ",
+    "show": "दिखाएँ"
+  },
+  "waterCard": {
+    "title": "पानी",
+    "settings": "पानी की याद की सेटिंग",
+    "glassesToday_one": "आज {{count}} में से {{glasses}} गिलास",
+    "glassesToday_other": "आज {{count}} में से {{glasses}} गिलास",
+    "glassesOf_one": "{{count}} में से {{glasses}} गिलास",
+    "glassesOf_other": "{{count}} में से {{glasses}} गिलास",
+    "reached": "लक्ष्य पूरा, आज {{amount}}। बहुत बढ़िया। आज और याद नहीं दिलाया जाएगा।",
+    "toGo": "आज {{amount}} और, कुल {{total}}।",
+    "addGlass": "+1 गिलास",
+    "addGlassLabel": "मैंने एक गिलास पानी पिया",
+    "undo": "आखिरी गिलास हटाएँ",
+    "undoLabel": "आखिरी गिलास हटाएँ, वापस {{count}} में से {{glasses}}"
+  },
+  "whenNeeded": {
+    "countToday_one": "आज {{count}}",
+    "countToday_other": "आज {{count}}",
+    "countTimes_one": "{{count}} बार",
+    "countTimes_other": "{{count}} बार",
+    "notTakenToday": "आज नहीं ली",
+    "notTakenOn": "{{date}} को नहीं ली",
+    "takenTodayAt": "आज {{times}} बजे ली।",
+    "takenOnAt": "{{date}} को {{times}} बजे ली।",
+    "takenLabel": "{{taken}} {{count}}।",
+    "takenTodayAtPrefix": "आज ली, इस समय:",
+    "takenOnAtPrefix": "{{date}} को ली, इस समय:",
+    "removeLabel": "{{time}} वाली खुराक हटाएँ",
+    "removeQuestion": "{{time}} वाली खुराक हटाएँ?",
+    "removeDetailToday": "{{medicine}} अब {{time}} बजे ली हुई नहीं दिखेगी।",
+    "removeDetailOn": "{{medicine}} अब {{date}} को {{time}} बजे ली हुई नहीं दिखेगी।",
+    "title": "ज़रूरत पड़ने पर",
+    "titleWithFood": "ज़रूरत पड़ने पर, {{food}}",
+    "lastTaken": "पिछली बार {{date}} को {{time}} बजे ली",
+    "tookOne": "अभी एक ली",
+    "tookOneLabel": "मैंने अभी {{medicine}} ली",
+    "tookOneHint": "यह समय सेव करता है। हर बार लेने पर फिर से दबाएँ।"
+  },
+  "medicineSteps": {
+    "unitDrops": "बूँदें",
+    "unitOther": "दूसरा",
+    "atSetTimes": "तय समय पर",
+    "once": "एक बार",
+    "twice": "दो बार",
+    "nTimes_one": "{{count}} बार",
+    "nTimes_other": "{{count}} बार",
+    "how": {
+      "daily": {
+        "title": "रोज़",
+        "detail": "हर दिन एक ही समय पर"
+      },
+      "asNeeded": {
+        "title": "सिर्फ़ ज़रूरत पड़ने पर",
+        "detail": "कोई तय समय नहीं, जैसे दर्द या बुखार में"
+      },
+      "custom": {
+        "title": "अपने हिसाब से",
+        "detail": "कुछ दिनों में एक बार, या हफ़्ते के कुछ दिन"
+      }
+    },
+    "everyXDays": "हर कुछ दिन में",
+    "specificDays": "हफ़्ते के कुछ खास दिन",
+    "name": "दवा का नाम",
+    "namePlaceholder": "जैसे, Paracetamol",
+    "amountInSteps": "दिनों के साथ खुराक बदलती है: इसकी मात्राएँ खुराक के चरणों में हैं।",
+    "strength": "ताकत या मात्रा",
+    "strengthHintOther": "ज़रूरी नहीं। शब्दों में लिखें, जैसे 1 गोली या आधा चम्मच",
+    "strengthHint": "ज़रूरी नहीं। गोलियों के लिए mg, सिरप के लिए ml",
+    "strengthPlaceholderOther": "जैसे, 1 गोली",
+    "example": "जैसे, {{value}}",
+    "unit": "इकाई (ज़रूरी नहीं)",
+    "food": "खाना (ज़रूरी नहीं)",
+    "problem": "यह किसलिए है?",
+    "problemHint": "ज़रूरी नहीं। एक ही बीमारी की दवाएँ पुराने रिकॉर्ड में साथ रखी जाती हैं",
+    "problemPlaceholder": "जैसे, बुखार",
+    "notes": "नोट",
+    "notesPlaceholder": "जैसे, दाने फिर से निकलें तो बंद करें",
+    "howOften": "कितनी बार",
+    "whichDays": "कौन से दिन?",
+    "everyHowMany": "कितने दिन में एक बार?",
+    "everyTwoDays": "हर 2 दिन में (एक दिन छोड़कर)",
+    "onWhichDays": "किन दिनों पर?",
+    "daysOfWeek": "हफ़्ते के दिन",
+    "weekdaysHint": "एक या ज़्यादा। हफ़्ते में एक बार वाली दवा के लिए सिर्फ़ उसका दिन चुनें।",
+    "asNeededHint": "कोई तय समय नहीं। हर बार लेने पर आज टैब पर “अभी एक ली” दबाएँ। यह कभी छूटी हुई नहीं गिनी जाती।",
+    "timeAlreadyAdded": "{{time}} पहले से जुड़ा है।",
+    "maxTimes_one": "आप दिन में ज़्यादा से ज़्यादा {{count}} समय जोड़ सकते हैं।",
+    "maxTimes_other": "आप दिन में ज़्यादा से ज़्यादा {{count}} समय जोड़ सकते हैं।",
+    "addATime": "समय जोड़ें",
+    "timesOfDay": "दिन में समय",
+    "howManyTimes": "दिन में कितनी बार",
+    "anyTimeHint": "जब आपको ठीक लगे तब लें। खुराक तभी छूटी गिनी जाएगी जब पूरा दिन बिना लिए बीत जाए।",
+    "noTimes": "अभी कोई समय नहीं जोड़ा गया।",
+    "removeTime": "{{time}} हटाएँ?",
+    "removeTimeDetail": "{{medicine}} अब {{time}} बजे नहीं लेनी होगी।",
+    "thisMedicine": "यह दवा",
+    "addTime": "{{time}} जोड़ें",
+    "addAnotherTime": "एक और समय जोड़ें",
+    "addAnotherTimeHint": "समय चुनने के लिए घड़ी खोलता है",
+    "doseChanges": "क्या दिनों के साथ खुराक बदलती है?",
+    "doseChangesHint": "जैसे 3 दिन 2 गोलियाँ, फिर 5 दिन 1 गोली",
+    "addStep": "चरण जोड़ें",
+    "stepsSafety": "खुराकें ठीक वैसी ही भरें जैसी डॉक्टर ने लिखी हैं। धीरे-धीरे कम होने वाली खुराक को डॉक्टर से पूछे बिना न बदलें, न बंद करें।",
+    "numberOfDays": "दिनों की संख्या",
+    "numberOfWeeks": "हफ़्तों की संख्या",
+    "ongoing": "लगातार",
+    "daysOrWeeks": "दिन या हफ़्ते",
+    "untilADate": "किसी तारीख़ तक",
+    "days": "दिन",
+    "weeks": "हफ़्ते",
+    "howLong": "कितने दिन",
+    "setBySteps": "खुराक के चरणों से तय",
+    "daysInAll_one": "कुल {{count}} दिन",
+    "daysInAll_other": "कुल {{count}} दिन",
+    "notSetYet": "अभी तय नहीं",
+    "stepsAddUp": "खुराक के चरण मिलकर इतने दिन होते हैं। इन्हें बदलने के लिए \"कितनी बार\" पर वापस जाएँ।",
+    "until": "तक",
+    "in": "में",
+    "startDate": "शुरू होने की तारीख़",
+    "ongoingNoEnd": "लगातार, कोई आखिरी तारीख़ नहीं",
+    "ends": "{{date}} को खत्म",
+    "checkBeforeSaving": "सेव करने से पहले जाँच लें",
+    "removeStep": "चरण {{n}} हटाएँ?",
+    "removeStepDetail_one": "{{amount}}, {{days}} दिन, चरणों से हटा दिया जाएगा।",
+    "removeStepDetail_other": "{{amount}}, {{days}} दिन, चरणों से हटा दिया जाएगा।",
+    "removeStepDetailEmpty": "इसे चरणों से हटा दिया जाएगा।",
+    "stepOne": "चरण 1",
+    "thenStep": "फिर, चरण {{n}}",
+    "moveUp": "चरण {{n}} ऊपर करें",
+    "moveDown": "चरण {{n}} नीचे करें",
+    "removeStepLabel": "चरण {{n}} हटाएँ",
+    "dose": "खुराक",
+    "dosePlaceholder": "जैसे, 2 गोलियाँ",
+    "doseForStep": "चरण {{n}} की खुराक",
+    "daysForStep": "चरण {{n}} के दिन"
+  },
+  "family": {
+    "noNameYet": "अभी कोई नाम नहीं",
+    "youInList": "आप",
+    "youMissed": "आपकी एक खुराक छूट गई है",
+    "missed_one": "{{names}} की एक खुराक छूट गई है",
+    "missed_other": "{{names}} की खुराक छूट गई है",
+    "title": "आपका परिवार",
+    "edit": "परिवार बदलें",
+    "editHint": "दूसरे परिवार में जाएँ या यह परिवार छोड़ें",
+    "takenOf_one": "{{count}} में से {{taken}} ली",
+    "takenOf_other": "{{count}} में से {{taken}} लीं",
+    "you": "आप",
+    "tileLabel": "{{who}}{{you}}: {{status}}। {{line}}।",
+    "nameWithReal": "{{name}} ({{realName}})",
+    "youSuffix": ", आप"
+  },
+  "profileChanges": {
+    "name": "नाम: {{name}}",
+    "addedAllergy": "एलर्जी जोड़ी: {{name}}",
+    "removedAllergy": "एलर्जी हटाई: {{name}}",
+    "addedFlagged": "चिह्नित दवा जोड़ी: {{name}}",
+    "changedReason": "{{name}} की वजह बदली",
+    "removedFlagged": "चिह्नित दवा हटाई: {{name}}"
+  },
+  "steps": {
+    "today": "आज {{amount}} ({{total}} में से {{day}}वाँ दिन)",
+    "then_one": "{{where}}, फिर {{count}} दिन {{amount}}",
+    "then_other": "{{where}}, फिर {{count}} दिन {{amount}}",
+    "lastStep": "{{where}}, आखिरी चरण",
+    "changesToday": "आज से खुराक बदली: अब {{amount}}"
+  },
+  "medicineCheck": {
+    "untitled": "दवा {{number}}",
+    "name": "कृपया दवा का नाम लिखें।",
+    "amountNumber": "कृपया {{name}} की मात्रा अंकों में लिखें, जैसे 500 या 2.5। या शब्दों में लिखने के लिए \"दूसरा\" चुनें।",
+    "thisMedicine": "यह दवा",
+    "howOften": "कृपया चुनें कि {{name}} कितनी बार लेनी है।",
+    "customKind": "कृपया {{name}} के लिए \"हर कुछ दिन में\" या \"हफ़्ते के कुछ खास दिन\" चुनें।",
+    "interval": "कृपया {{name}} के लिए हर 2 से {{max}} दिन में से चुनें।",
+    "weekday": "कृपया {{name}} के लिए हफ़्ते का कम से कम एक दिन चुनें।",
+    "time": "एक समय जोड़ें या \"दिन में कभी भी\" चुनें।",
+    "noSteps": "कृपया {{name}} के लिए कम से कम एक चरण जोड़ें, या \"क्या खुराक बदलती है?\" बंद करें।",
+    "tooManySteps": "{{name}} के ज़्यादा से ज़्यादा {{max}} चरण हो सकते हैं।",
+    "stepDays": "कृपया {{name}} के हर चरण के दिन पूरे अंक में लिखें, जैसे 3।",
+    "stepAmount": "कृपया {{name}} के चरण {{step}} की मात्रा लिखें, जैसे 1 गोली।",
+    "stepsTooLong": "{{name}} के चरण मिलकर {{max}} दिनों से ज़्यादा हो रहे हैं।",
+    "startDate": "शुरू होने की तारीख़ चुनें।",
+    "finishSteps": "कृपया पहले खुराक के चरण पूरे करें।",
+    "howLong": "कितने दिन चुनें या \"लगातार\" चुनें।",
+    "endDate": "आखिरी तारीख़ चुनें या \"लगातार\" चुनें।",
+    "untilBeforeStart": "{{name}} की \"तक\" वाली तारीख़ उसके शुरू होने से पहले की है।",
+    "untilTooFar": "{{name}} की \"तक\" वाली तारीख़ 10 साल से ज़्यादा आगे है।",
+    "countWeeks": "1 से {{max}} हफ़्ते लिखें या \"लगातार\" चुनें।",
+    "countDays": "1 से {{max}} दिन लिखें या \"लगातार\" चुनें।",
+    "checkAgain": "कृपया दवा फिर से जाँच लें।"
+  },
+  "prescription": {
+    "noMedicinesRead": "फ़ोटो से कोई दवा नहीं पढ़ी जा सकी। कृपया उन्हें लिखकर भरें।",
+    "amountPerDose": "हर खुराक की मात्रा: {{amount}}",
+    "readError": {
+      "offline": "आप ऑफ़लाइन हैं। आप दवाएँ लिखकर भर सकते हैं।",
+      "rateLimited": "अभी बहुत ज़्यादा स्कैन हो गए हैं। थोड़ी देर बाद कोशिश करें, या लिखकर भरें।",
+      "unavailable": "अभी पर्चा नहीं पढ़ा जा सका। आप इसे लिखकर भर सकते हैं।"
+    }
+  },
+  "errors": {
+    "onlyOwnerDelete": "इसे सिर्फ़ वही हटा सकता है जिसका यह है।",
+    "onlyTakerDelete": "इसे सिर्फ़ वही हटा सकता है जो इसे लेता है।",
+    "onlyTakerStop": "इसे सिर्फ़ वही बंद कर सकता है जो इसे लेता है।",
+    "notStartedYet": "{{medicine}} अभी शुरू नहीं हुई है। इसकी जगह इसे हटा दें।",
+    "needFamily": "इसके लिए आपको लॉग इन होना और किसी परिवार में होना ज़रूरी है।",
+    "needLogin": "इसके लिए आपको लॉग इन होना ज़रूरी है।",
+    "onlyTakerMark": "इस दवा को सिर्फ़ वही दर्ज कर सकता है जो इसे लेता है।",
+    "markOnceDayStarts": "यह खुराक उसका दिन शुरू होने पर दर्ज कर सकते हैं।",
+    "inviteCodeFailed": "नया न्योता कोड नहीं बन पाया। कृपया फिर से कोशिश करें।",
+    "familyName": "कृपया अपने परिवार का नाम लिखें।",
+    "inviteCodeFormat": "न्योता कोड में 6 अक्षर और अंक होते हैं, जैसे K7P2QX। कृपया जाँच लें।",
+    "inviteCodeUnknown": "कोई भी परिवार {{code}} कोड इस्तेमाल नहीं करता। कृपया जाँचकर फिर से कोशिश करें।",
+    "alreadyInFamily": "आप पहले से इस परिवार में हैं।",
+    "somethingWrongCode": "कुछ गड़बड़ हो गई ({{code}})। कृपया फिर से कोशिश करें।",
+    "somethingWrong": "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
+    "auth": {
+      "invalidCredential": "ईमेल या पासवर्ड गलत है। कृपया जाँचकर फिर से कोशिश करें।",
+      "wrongPassword": "पासवर्ड गलत है। कृपया फिर से कोशिश करें।",
+      "userNotFound": "इस ईमेल से कोई खाता नहीं है। ईमेल जाँचें, या नया खाता बनाएँ।",
+      "emailInUse": "इस ईमेल से पहले से खाता है। इसकी जगह लॉग इन करें।",
+      "weakPassword": "यह पासवर्ड बहुत कमज़ोर है। कम से कम 6 अक्षर रखें।",
+      "passwordRequirements": "यह पासवर्ड बहुत कमज़ोर है। थोड़ा लंबा पासवर्ड रखें।",
+      "invalidEmail": "यह ईमेल पता सही नहीं लग रहा। कृपया जाँच लें।",
+      "missingEmail": "कृपया अपना ईमेल लिखें।",
+      "missingPassword": "कृपया अपना पासवर्ड लिखें।",
+      "userDisabled": "यह खाता बंद कर दिया गया है। मदद के लिए परिवार के एडमिन से पूछें।",
+      "tooManyRequests": "बहुत बार कोशिश हो गई। कुछ मिनट रुककर फिर से कोशिश करें।",
+      "offline": "इंटरनेट नहीं है। कृपया जाँचकर फिर से कोशिश करें।",
+      "operationNotAllowed": "इस Firebase प्रोजेक्ट में ईमेल और पासवर्ड से लॉग इन चालू नहीं है (Authentication → Sign-in method)।"
+    },
+    "data": {
+      "permissionDenied": "डेटाबेस के नियम इसकी अनुमति नहीं देते। पक्का करें कि नई firestore.rules प्रकाशित की गई हैं।",
+      "offline": "इंटरनेट नहीं है। कृपया जाँचकर फिर से कोशिश करें।",
+      "slow": "इंटरनेट बहुत धीमा है। कृपया फिर से कोशिश करें।",
+      "notFound": "यह नहीं मिला। हो सकता है इसे हटा दिया गया हो।",
+      "loggedOut": "आप लॉग आउट हो गए हैं। कृपया फिर से लॉग इन करें।"
+    }
+  },
+  "member": {
+    "notFound": "परिवार का यह सदस्य नहीं मिला।",
+    "editInProfile": "प्रोफ़ाइल टैब में बदलें",
+    "editInProfileLabel": "प्रोफ़ाइल टैब में अपनी प्रोफ़ाइल बदलें",
+    "viewProfile": "प्रोफ़ाइल देखें",
+    "viewProfileOf": "{{name}} की प्रोफ़ाइल देखें",
+    "viewProfileHint": "एलर्जी, चिह्नित दवाएँ और उपनाम"
+  },
+  "nickname": {
+    "editMyProfile": "मेरी प्रोफ़ाइल बदलें",
+    "editMyProfileHint": "अपना नाम, एलर्जी और चिह्नित दवाएँ बदलें",
+    "changeQuestion": "उपनाम \"{{from}}\" को बदलकर \"{{to}}\" करें?",
+    "removeQuestion": "उपनाम \"{{nickname}}\" हटाएँ?",
+    "removeDetail": "इसकी जगह आपको {{name}} दिखेगा।",
+    "theirName": "उनका नाम",
+    "save": "उपनाम सेव करें",
+    "remove": "उपनाम हटाएँ",
+    "goBack": "वापस जाएँ",
+    "edit": "उपनाम बदलें",
+    "add": "उपनाम जोड़ें",
+    "addHint": "इस व्यक्ति के लिए एक नाम जो सिर्फ़ आपको दिखेगा",
+    "onlyYou": "उपनाम सिर्फ़ आपको दिखता है।",
+    "label": "उपनाम",
+    "hint": "यह सिर्फ़ आपको दिखता है, जैसे {{name}} के लिए \"मम्मी\"। हटाने के लिए खाली छोड़ दें।",
+    "them": "उन",
+    "placeholder": "जैसे, मम्मी"
+  },
+  "history": {
+    "title": "पुराने इलाज",
+    "emptyTitle": "अभी कोई पुराना इलाज नहीं",
+    "emptyBody": "आज टैब पर जोड़ा गया हर पर्चा यहाँ रखा जाता है, बीमारी के हिसाब से, ताकि आप देख सकें कि पिछली बार क्या काम आया।",
+    "searchPlaceholder": "बीमारी, दवा या डॉक्टर खोजें",
+    "searchLabel": "बीमारी, दवा या डॉक्टर से पुराना रिकॉर्ड खोजें",
+    "clearSearch": "खोज साफ़ करें",
+    "nothingFound": "“{{query}}” के लिए कुछ नहीं मिला।",
+    "openHint": "पूरी जानकारी खोलता है",
+    "noMedicines": "कोई दवा नहीं",
+    "photo": "फ़ोटो"
+  },
+  "profile": {
+    "edit": "प्रोफ़ाइल बदलें",
+    "settingsHint": "भाषा, थीम, अक्षरों का आकार, याद, छूट का समय, परिचय और लॉग आउट"
+  },
+  "settings": {
+    "title": "सेटिंग",
+    "remindersPhoneOnly": "फ़ोन ऐप में काम करती हैं",
+    "remindersOff": "बंद",
+    "remindersBlocked": "फ़ोन ने रोकी हैं",
+    "remindersOnFollowUp": "चालू, दोबारा याद के साथ",
+    "remindersOn": "चालू",
+    "reminders": "याद और छूटी खुराकें",
+    "remindersDetail": "याद: {{reminders}}। {{minutes}} मिनट बाद छूटी मानी जाती है।",
+    "remindersHint": "दवा की याद, दोबारा याद, और खुराक कितनी देर बाद छूटी मानी जाए",
+    "tutorial": "परिचय",
+    "tutorialDetail": "फिर से देखें कि Dosely कैसे काम करता है",
+    "tutorialHint": "स्वागत की चारों स्क्रीन फिर से दिखाता है",
+    "testing": "टेस्टिंग",
+    "testingDetail": "टेस्ट याद और दिन के समय का प्रीव्यू। सिर्फ़ डेवलपमेंट बिल्ड में।",
+    "account": "खाता",
+    "logOutQuestion": "इस फ़ोन पर Dosely से लॉग आउट करें?",
+    "logOutConfirm": "हाँ, लॉग आउट करें",
+    "version": "Dosely संस्करण {{version}}"
+  },
+  "familySetup": {
+    "moveFailed": "{{error}} आपका डेटा सुरक्षित है। इसे ले जाना पूरा करने के लिए फिर से कोशिश करें।",
+    "heldNote": "आपके पिछले परिवार की दवाएँ और रिकॉर्ड सेव हैं। ये उस परिवार में चले जाएँगे जिसे आप बनाएँगे या जिसमें जुड़ेंगे।",
+    "moving": "आपका डेटा ले जाया जा रहा है…",
+    "movingCount_one": "आपका डेटा ले जाया जा रहा है… {{count}} में से {{done}} हो गया।",
+    "movingCount_other": "आपका डेटा ले जाया जा रहा है… {{count}} में से {{done}} हो गए।",
+    "create": "परिवार बनाएँ",
+    "createSubtitle": "आपको एक न्योता कोड मिलेगा जिसे आप परिवार के साथ शेयर कर सकते हैं।",
+    "familyName": "परिवार का नाम",
+    "familyNamePlaceholder": "जैसे, गुप्ता परिवार",
+    "createButton": "परिवार बनाएँ",
+    "join": "परिवार से जुड़ें",
+    "joinSubtitle": "परिवार के किसी सदस्य से उनके परिवार टैब पर दिया कोड माँगें।",
+    "inviteCode": "न्योता कोड",
+    "inviteCodeHint_one": "{{count}} अक्षर या अंक, जैसे K7P2QX",
+    "inviteCodeHint_other": "{{count}} अक्षर और अंक, जैसे K7P2QX",
+    "joinButton": "परिवार से जुड़ें",
+    "welcomeName": "स्वागत है, {{name}}!",
+    "welcome": "स्वागत है!",
+    "chooseSubtitle": "Dosely परिवार के साथ सबसे अच्छा काम करता है। एक चुनें:",
+    "createDescription": "नया परिवार बनाएँ और दूसरों को न्योता दें।",
+    "joinDescription": "किसी ने पहले से बनाया है? उनका न्योता कोड लिखें।",
+    "loggedInAs": "{{email}} से लॉग इन हैं",
+    "unknown": "पता नहीं"
+  },
+  "intro": {
+    "reminders": {
+      "title": "कोई खुराक न छूटे",
+      "line": "एक बार दबाकर याद की पुष्टि करें।"
+    },
+    "family": {
+      "title": "आपका परिवार, एक साथ",
+      "line": "देखें किसने अपनी दवाएँ ले लीं।"
+    },
+    "prescriptions": {
+      "title": "हर पर्चा सेव",
+      "line": "फ़ोटो और कोर्स एक ही जगह।"
+    },
+    "history": {
+      "title": "याद रखें क्या काम आया",
+      "line": "हर बीमारी और इलाज का रिकॉर्ड।"
+    },
+    "skipLabel": "परिचय छोड़ें",
+    "skip": "छोड़ें",
+    "pageLabel": "{{title}}। {{line}} {{count}} में से पेज {{page}}।",
+    "pageOf": "{{count}} में से पेज {{page}}",
+    "goToPage": "पेज {{page}} पर जाएँ",
+    "getStarted": "शुरू करें",
+    "next": "आगे"
+  },
+  "medicineForm": {
+    "title": "दवा बदलें",
+    "notYours": "आप सिर्फ़ अपनी दवाएँ बदल सकते हैं।",
+    "notFound": "यह दवा नहीं मिली। हो सकता है इसे हटा दिया गया हो।",
+    "stepOf": "{{count}} में से चरण {{step}}: {{name}}",
+    "steps": {
+      "1": "दवा",
+      "2": "कितनी बार",
+      "3": "कितने दिन"
+    },
+    "saveChanges": "बदलाव सेव करें",
+    "continueAnyway": "फिर भी आगे बढ़ें",
+    "delete": "दवा हटाएँ"
+  },
+  "newPrescription": {
+    "medicineIssue": "दवा {{n}}: {{issue}}",
+    "tickEach": "कृपया हर दवा को अपने पर्चे से मिलाने के बाद उस पर टिक करें।",
+    "medicineOf": "{{count}} में से दवा {{n}}: {{title}}",
+    "checkEach": "हर दवा को अपने पर्चे से मिलाएँ और टिक करें।",
+    "tryAgain": "फिर से पढ़ने की कोशिश करें",
+    "read": "मेरा पर्चा पढ़ें",
+    "typeMyself": "मैं खुद लिखूँगा",
+    "skipPhoto": "छोड़ें, फ़ोटो नहीं",
+    "saveWithMedicines_one": "पर्चा और {{count}} दवा सेव करें",
+    "saveWithMedicines_other": "पर्चा और {{count}} दवाएँ सेव करें",
+    "save": "पर्चा सेव करें",
+    "readAgainButton": "फिर से पढ़ें",
+    "title": "पर्चा जोड़ें",
+    "steps": {
+      "1": "फ़ोटो",
+      "2": "किसलिए",
+      "3": "कितनी बार",
+      "4": "कितने दिन"
+    },
+    "photoIntro": "पर्चे की फ़ोटो बाद में आपके और आपके डॉक्टर के काम आती है। आप इसे बाद में पुराने रिकॉर्ड से भी जोड़ सकते हैं।",
+    "canRead": "Dosely इस फ़ोटो से दवाएँ पढ़कर भर सकता है। सेव करने से पहले आप हर एक जाँच लेंगे।",
+    "retake": "फिर से लें",
+    "readAgainQuestion": "फ़ोटो फिर से पढ़ें?",
+    "readAgainDetail": "अभी जो भरा है, और आपने जो बदला है, वह नई पढ़ाई से बदल जाएगा।",
+    "readAgain": "फिर से पढ़ें",
+    "removePhoto": "यह फ़ोटो हटाएँ?",
+    "removePhotoDetail": "यह पर्चे के साथ सेव नहीं होगी। आप दूसरी फ़ोटो ले सकते हैं।",
+    "doctor": "डॉक्टर का नाम",
+    "doctorPlaceholder": "जैसे, डॉ. मेहता",
+    "date": "तारीख़",
+    "medicines": "इस पर्चे की दवाएँ",
+    "photoHelp": "आपकी फ़ोटो। लिखते समय बड़ा करके देखने के लिए इस पर दबाएँ।",
+    "addMedicine": "+ एक और दवा जोड़ें",
+    "allMedicines": "सारी दवाएँ",
+    "removeMedicine": "{{title}} हटाएँ?",
+    "removeMedicineDetail": "यह इस पर्चे से हट जाएगी, जो आपने इसके लिए लिखा था उसके साथ।"
+  },
+  "profileEdit": {
+    "typeAllergy": "पहले एलर्जी लिखें, जैसे Penicillin।",
+    "allergyExists": "{{name}} पहले से सूची में है।",
+    "maxAllergies": "आप ज़्यादा से ज़्यादा {{max}} एलर्जी लिख सकते हैं।",
+    "typeMedicine": "पहले दवा का नाम लिखें।",
+    "flaggedExists": "{{name}} पहले से चिह्नित है।",
+    "maxFlagged": "आप ज़्यादा से ज़्यादा {{max}} दवाएँ चिह्नित कर सकते हैं।",
+    "enterName": "कृपया अपना नाम लिखें।",
+    "allergyOnce": "हर एलर्जी सिर्फ़ एक बार लिखी जा सकती है।",
+    "subtitle": "आपका परिवार इसे देख सकता है, ताकि आपात स्थिति में मदद मिले।",
+    "discardQuestion": "बदलाव छोड़ दें?",
+    "discardDetail": "आपकी प्रोफ़ाइल के बदलाव सेव नहीं होंगे।",
+    "discard": "छोड़ दें",
+    "keepEditing": "बदलना जारी रखें",
+    "name": "नाम",
+    "allergies": "एलर्जी",
+    "noAllergies": "कोई एलर्जी नहीं लिखी।",
+    "removeAllergy": "{{name}} एलर्जी हटाएँ?",
+    "addAllergy": "एलर्जी जोड़ें",
+    "allergyPlaceholder": "जैसे, Penicillin",
+    "flagged": "चिह्नित दवाएँ",
+    "flaggedHint": "वे दवाएँ जिनसे पहले दिक्कत हुई थी।",
+    "noneListed": "कोई नहीं लिखी।",
+    "removeFlagged": "{{name}} को चिह्नित दवाओं से हटाएँ?",
+    "flaggedPlaceholder": "जैसे, Amoxicillin",
+    "reasonHint": "ज़रूरी नहीं, छोटा सा",
+    "reasonPlaceholder": "जैसे, दाने निकले, जुलाई 2025",
+    "addFlagged": "चिह्नित दवा जोड़ें",
+    "saveQuestion": "प्रोफ़ाइल के बदलाव सेव करें?"
+  },
+  "remindersIntro": {
+    "points": {
+      "due": "हर खुराक के समय याद, साथ में लेने का तरीका।",
+      "buttons": "याद पर ही \"ले ली\", \"{{minutes}} मिनट बाद\" या \"छोड़ें\" दबाएँ।",
+      "followUp": "अगर {{minutes}} मिनट बाद भी खुराक दर्ज न हो, तो एक बार और हल्की याद।"
+    },
+    "exactTitle": "बस एक और बात",
+    "exactSubtitle": "ताकि हर याद ठीक खुराक के समय आए।",
+    "allowExact": "सही समय की अनुमति दें",
+    "exactBody": "बैटरी बचाने के लिए Android याद को कुछ मिनट रोक सकता है। आपका फ़ोन “Alarms & reminders” खोलेगा: Dosely के लिए इसे चालू करें, फिर वापस आएँ।",
+    "subtitle": "हर खुराक के समय Dosely आपको याद दिलाएगा।",
+    "turnOn": "याद चालू करें",
+    "footnote": "अब आपका फ़ोन पूछेगा। याद इसी फ़ोन पर रहती है, और आप इसे कभी भी सेटिंग में बदल सकते हैं।"
+  },
+  "auth": {
+    "logIn": "लॉग इन",
+    "signInSubtitle": "Dosely में आपका स्वागत है, आपके परिवार की दवाओं का साथी।",
+    "email": "ईमेल",
+    "password": "पासवर्ड",
+    "newToDosely": "Dosely पर नए हैं?",
+    "createAccount": "खाता बनाएँ",
+    "choosePassword": "कृपया एक पासवर्ड चुनें।",
+    "signUpSubtitle": "बस एक मिनट लगेगा।",
+    "yourName": "आपका नाम",
+    "namePlaceholder": "जैसे, आशा",
+    "passwordHint_one": "कम से कम {{count}} अक्षर",
+    "passwordHint_other": "कम से कम {{count}} अक्षर",
+    "createAccountButton": "खाता बनाएँ",
+    "haveAccount": "पहले से खाता है?"
+  },
+  "waterScreen": {
+    "saveFailed": "पानी की सेटिंग सेव नहीं हो पाई। {{error}}",
+    "off": "पानी की याद बंद",
+    "on": "पानी की याद चालू: {{summary}}",
+    "onUnsupported": "{{saved}}। याद फ़ोन ऐप में काम करती है।",
+    "setupFailed": "आपकी सेटिंग सेव हो गई, लेकिन याद नहीं लग पाई: {{message}}",
+    "remindFrom": "कब से याद दिलाएँ",
+    "remindUntil": "कब तक याद दिलाएँ",
+    "title": "पानी की याद",
+    "subtitle": "दिन भर पानी पीने की हल्की याद। यह सिर्फ़ आपको दिखता है।",
+    "remindMe": "मुझे पानी पीने की याद दिलाएँ",
+    "stateOn": "चालू",
+    "stateOff": "बंद",
+    "phoneOnly": "याद फ़ोन ऐप में काम करती है।",
+    "blocked": "याद पाने के लिए फ़ोन की सेटिंग में सूचनाएँ चालू करें",
+    "saved": "आपकी पानी की सेटिंग सेव है।",
+    "openSettings": "सेटिंग खोलें",
+    "from": "से",
+    "to": "तक",
+    "nextDay": "अगले दिन",
+    "every": "हर इतनी देर में याद दिलाएँ",
+    "minutesBetween": "याद के बीच कितने मिनट",
+    "minutesRange": "{{min}} से {{max}} मिनट",
+    "goal": "रोज़ का लक्ष्य",
+    "glasses_one": "{{count}} गिलास",
+    "glasses_other": "{{count}} गिलास",
+    "goalDescribe": "{{amount}} (1 गिलास = 250 ml)",
+    "quietNote": "दिन का लक्ष्य पूरा होने के बाद और याद नहीं आएगी। \"परेशान न करें\" चालू होने पर याद चुपचाप रहती है।",
+    "offQuestion": "पानी की याद बंद करें?",
+    "offDetail": "अब आपको पानी पीने की याद नहीं आएगी। आपके गिने हुए गिलास बने रहेंगे।",
+    "turnOff": "बंद करें"
+  },
+  "personalise": {
+    "title": "अपने हिसाब से",
+    "language": "भाषा",
+    "languageHint": "भाषाओं की सूची खोलता है",
+    "themeLabel": "थीम",
+    "themeHint": "फ़ोन के हिसाब से, हल्के या गहरे रंग",
+    "textSizeLabel": "अक्षरों का आकार",
+    "textSizeHint": "Dosely में सारे अक्षरों का आकार",
+    "theme": {
+      "system": "फ़ोन के हिसाब से",
+      "light": "हल्का",
+      "dark": "गहरा"
+    },
+    "themeSystemDetail": "आपके फ़ोन की हल्की या गहरी सेटिंग के हिसाब से",
+    "textSize": {
+      "normal": "सामान्य",
+      "large": "बड़ा",
+      "extraLarge": "बहुत बड़ा"
+    },
+    "previewLabel": "नमूना",
+    "previewLine": "Dosely में अक्षर ऐसे दिखेंगे।"
+  },
+  "language": {
+    "title": "अपनी भाषा चुनें",
+    "changeLater": "आप इसे कभी भी सेटिंग में बदल सकते हैं।",
+    "notTranslated": "दवाओं के नाम, नोट और आपने या डॉक्टर ने जो लिखा है, वह वैसा ही रहेगा।"
+  },
+  "remindersHelp": {
+    "notifications": {
+      "title": "सूचनाओं की अनुमति दें",
+      "text": "Dosely की सेटिंग में सूचनाएँ (Notifications) खोलें और चालू करें, साथ में “दवा की याद” भी चालू रखें।"
+    },
+    "exact": {
+      "title": "सही समय की अनुमति दें",
+      "text": "Dosely के लिए “Alarms & reminders” चालू करें। इसके बिना Android याद को कुछ मिनट रोक सकता है।"
+    },
+    "battery": {
+      "title": "बैटरी बचत बंद करें",
+      "text": "Dosely का बैटरी इस्तेमाल “Unrestricted” (या “Don’t optimise”) पर रखें। Xiaomi, Redmi, Oppo, Vivo, Realme और OnePlus फ़ोन में “Autostart” भी चालू करें और Dosely को “Sleeping apps” से बाहर रखें।"
+    },
+    "openOften": {
+      "title": "हर कुछ दिन में Dosely खोलें",
+      "text": "याद {{days}} दिन आगे तक लगाई जाती है, और हर बार Dosely खोलने पर फिर से भर दी जाती है।"
+    },
+    "iosNotifications": {
+      "title": "सूचनाओं की अनुमति दें",
+      "text": "Settings → Notifications → Dosely में Allow Notifications चालू करें, बैनर और आवाज़ के साथ।"
+    },
+    "focus": {
+      "title": "Focus और Do Not Disturb जाँचें",
+      "text": "ये याद को चुप कर देते हैं। याद आने देने के लिए Dosely को अपने Focus में अनुमति वाले ऐप्स में जोड़ें।"
+    },
+    "title": "याद नहीं आ रही?",
+    "subtitle": "अपने फ़ोन में ये चीज़ें जाँचें। हर एक में बस एक पल लगता है।",
+    "numbered": "{{n}}. {{title}}",
+    "openAppSettings": "Dosely की सेटिंग खोलें",
+    "openBattery": "बैटरी सेटिंग खोलें",
+    "openBatteryHint": "सूची में Dosely ढूँढें और Don't optimise चुनें",
+    "alreadyOn": "पहले से चालू है।"
+  },
+  "remindersSettings": {
+    "back": "याद",
+    "remindMe": "खुराक के समय याद दिलाएँ",
+    "remindMeDetail": "तय समय वाली आपकी अपनी दवाओं के लिए",
+    "followUp_one": "{{count}} मिनट बाद दोबारा याद",
+    "followUp_other": "{{count}} मिनट बाद दोबारा याद",
+    "followUpDetail": "एक बार, अगर तब तक खुराक दर्ज न हो",
+    "blocked": "Dosely के लिए सूचनाएँ बंद हैं, इसलिए याद नहीं दिख सकती।",
+    "exactLate": "Android याद कुछ मिनट देर से भेज सकता है। सही समय की अनुमति दें ताकि हर याद ठीक खुराक के समय आए।",
+    "savedHere": "इसी फ़ोन पर सेव है। याद पर ही \"ले ली\", \"{{minutes}} मिनट बाद\" या \"छोड़ें\" दबाएँ।",
+    "helpDetail": "सूचनाओं की अनुमति कैसे दें और बैटरी बचत को याद रोकने से कैसे रोकें",
+    "grace": "छूटी खुराक का समय",
+    "graceLabel": "खुराक को छूटी मानने से पहले कितना रुकें",
+    "graceDetail": "अपने समय के इतनी देर बाद तक न ली गई खुराक आपके और आपके परिवार के लिए लाल हो जाती है।"
+  }
+}
