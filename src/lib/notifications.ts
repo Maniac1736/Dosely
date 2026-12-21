@@ -17,7 +17,8 @@ import { Platform } from 'react-native';
  *   is time-sensitive or critical, so the phone keeps them quiet while it is on.
  */
 
-export type ReminderKind = 'dose' | 'water';
+/** "test" is Settings' test reminder: in the dose channel, but never replaced by doses. */
+export type ReminderKind = 'dose' | 'water' | 'test';
 
 /** Expo's web build has no local notifications. */
 export const notificationsSupported = Platform.OS === 'ios' || Platform.OS === 'android';
@@ -37,7 +38,11 @@ export const DOSE_SHARE = 40;
  * Android only lets a channel's name and description change once it exists, so dose
  * reminders moved to a new channel to get vibration (OLD_DOSE_CHANNEL is removed).
  */
-export const CHANNELS: Record<ReminderKind, string> = { dose: 'dose-reminders', water: 'water' };
+export const CHANNELS: Record<ReminderKind, string> = {
+  dose: 'dose-reminders',
+  water: 'water',
+  test: 'dose-reminders',
+};
 const OLD_DOSE_CHANNEL = 'doses';
 
 /**

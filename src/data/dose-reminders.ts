@@ -1,0 +1,383 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Notifications from 'expo-notifications';
+import { doc, getDoc, type QueryDocumentSnapshot } from 'firebase/firestore';
+
+import { auth } from '@/lib/firebase-auth';
+import { db } from '@/lib/firebase';
+import {
+  DOSE_CATEGORY,
+  DOSE_LATE_CATEGORY,
+  SKIP_ACTION,
+  SNOOZE_ACTION,
+  TAKEN_ACTION,
+  askForNotifications,
+  cancelScheduled,
+  dismissNotification,
+  dismissReminders,
+  notificationsSupported,
+  replaceScheduled,
+  scheduleOne,
+  shortReason,
+  type Reminder,
+} from '@/lib/notifications';
+
+import { writeDoseLog } from './dose-log';
+import { hasDueTime } from './dose-timing';
+import { addDays, formatTime, withFoodLabel } from './format';
+import { toMedicine } from './firestore-docs';
+import { readReminderPrefs, type ReminderPrefs } from './preferences';
+import { dosesOn, memberDosesOn, stepProgress, type LogIndex } from './schedule';
+import type { Dose, Medicine } from './types';
+
+/**
+ * Dose reminders, without React, so the Taken and Snooze buttons work from a notification
+ * while the app is in the background (and closed, in a development or store build on
+ * Android; see lib/notification-task).
+ *
+ * Only the current user's own medicines with a set time get reminders: not "only when
+ * needed" ones, and not ones taken any time of day. Which doses are due, and how much,
+ * comes from the same isDueOn / doseOn logic as Today (through memberDosesOn).
+ *
+ * For each dose still to take, from yesterday (a late-night follow-up can fall after
+ * midnight) to WINDOW_DAYS ahead:
+ * - the reminder when it is due: "Time for Paracetamol 650 mg", "After food"
+ * - a follow-up FOLLOW_UP_MINUTES later, if that is on: "Did you take Paracetamol? It was
+ *   due at 9:00 PM."
+ * - after Snooze, the reminder again SNOOZE_MINUTES later (once), and the follow-up moves
+ *   to at least SNOOZE_MINUTES after that.
+ * A dose marked taken or skipped, from anywhere, drops all three (see the provider).
+ */
+
+/** Days ahead to schedule, today included. Topped up when the app opens or comes back. */
+export const WINDOW_DAYS = 3;
+export const FOLLOW_UP_MINUTES = 30;
+export const SNOOZE_MINUTES = 15;
+
+const MINUTE = 60_000;
+
+/** What every dose reminder carries, so a button knows its dose with the app closed. */
+export type DoseReminderData = {
+  doseId: string;
+  medicineId: string;
+  date: string;
+  time: string;
+  /** Whose dose it is: a button does nothing if someone else is logged in by then. */
+  uid: string;
+  name: string;
+  /** When the dose is due, in ms, as a string (notification data is strings). */
+  dueAt: string;
+  /** "9:00 PM". */
+  dueLabel: string;
+};
+
+/** The reminder for a dose when it is due. Its id is the dose's (see baseId). */
+export type DueReminder = Reminder & { data: DoseReminderData };
+
+/** The ids of a dose's three reminders. Dose ids have ":" in the time; ids don't need it. */
+const baseId = (doseId: string) => doseId.replace(/:/g, '');
+const lateId = (doseId: string) => `${baseId(doseId)}~late`;
+const snoozeId = (doseId: string) => `${baseId(doseId)}~snooze`;
+const allIds = (doseId: string) => [baseId(doseId), lateId(doseId), snoozeId(doseId)];
+
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** "Time for Paracetamol 650 mg". A changing dose's amount goes in the body instead. */
+export function doseReminderTitle(dose: Pick<Dose, 'medicine'>): string {
+  const { name, strength, doseSteps } = dose.medicine;
+  return `Time for ${[name, doseSteps.length === 0 ? strength : ''].filter(Boolean).join(' ')}`;
+}
+
+/**
+ * "After food", or for a changing dose that day's amount, "1 tablet, after food", plus
+ * "(dose changes today)" on the day it changes. Falls back to "Due at 9:00 PM".
+ */
+export function doseReminderBody(dose: Dose): string {
+  const { medicine } = dose;
+  const amount = medicine.doseSteps.length > 0 ? dose.amount : '';
+  const food = medicine.withFood === 'any' ? '' : withFoodLabel(medicine.withFood).toLowerCase();
+  const main = [amount, food].filter(Boolean).join(', ');
+  const changes = stepProgress(medicine, dose.date)?.change ? ' (dose changes today)' : '';
+  return main ? `${capitalize(main)}${changes}` : `Due at ${formatTime(dose.scheduledAt)}${changes}`;
+}
+
+/**
+ * The reminders for every dose of mine still to take with a set time, from yesterday to
+ * WINDOW_DAYS ahead, earliest first. Past ones are dropped when scheduling.
+ */
+export function dueDoseReminders(
+  medicines: Medicine[],
+  logs: LogIndex,
+  uid: string,
+  today: string
+): DueReminder[] {
+  const reminders: DueReminder[] = [];
+  for (let i = -1; i < WINDOW_DAYS; i++) {
+    const date = addDays(today, i);
+    for (const dose of memberDosesOn(medicines, logs, uid, date)) {
+      if (dose.status !== 'pending' || !hasDueTime(dose)) continue;
+      reminders.push(dueReminder(dose, uid));
+    }
+  }
+  return reminders;
+}
+
+function dueReminder(dose: Dose, uid: string): DueReminder {
+  const at = new Date(dose.scheduledAt);
+  return {
+    id: baseId(dose.id),
+    at,
+    title: doseReminderTitle(dose),
+    body: doseReminderBody(dose),
+    categoryIdentifier: DOSE_CATEGORY,
+    data: {
+      doseId: dose.id,
+      medicineId: dose.medicine.id,
+      date: dose.date,
+      time: dose.time,
+      uid,
+      name: dose.medicine.name,
+      dueAt: String(at.getTime()),
+      dueLabel: formatTime(dose.scheduledAt),
+    },
+  };
+}
+
+/** The follow-up: 30 minutes after the dose, and at least 15 after a snoozed reminder. */
+function followUpAt(data: DoseReminderData, snoozedTo?: number): Date {
+  const late = Number(data.dueAt) + FOLLOW_UP_MINUTES * MINUTE;
+  return new Date(snoozedTo ? Math.max(late, snoozedTo + SNOOZE_MINUTES * MINUTE) : late);
+}
+
+function followUp(data: DoseReminderData, snoozedTo?: number): Reminder {
+  return {
+    id: lateId(data.doseId),
+    at: followUpAt(data, snoozedTo),
+    title: `Did you take ${data.name}?`,
+    body: `It was due at ${data.dueLabel}.`,
+    categoryIdentifier: DOSE_LATE_CATEGORY,
+    data: { ...data, type: 'followUp' },
+  };
+}
+
+function snoozed(reminder: Pick<Reminder, 'title' | 'body'>, data: DoseReminderData, at: number): Reminder {
+  return {
+    id: snoozeId(data.doseId),
+    at: new Date(at),
+    title: reminder.title,
+    body: reminder.body,
+    categoryIdentifier: DOSE_LATE_CATEGORY,
+    data: { ...data, type: 'snooze' },
+  };
+}
+
+/** A dose's reminder with its snoozed copy and follow-up, as the settings say. */
+function withExtras(reminder: DueReminder, followUpOn: boolean, snoozedTo?: number): Reminder[] {
+  const list: Reminder[] = [{ ...reminder, data: { ...reminder.data, type: 'due' } }];
+  if (snoozedTo) list.push(snoozed(reminder, reminder.data, snoozedTo));
+  if (followUpOn) list.push(followUp(reminder.data, snoozedTo));
+  return list;
+}
+
+// Snoozes are remembered on the device, so rescheduling never drops one.
+const SNOOZES_KEY = 'dosely.doseSnoozes';
+
+async function readSnoozes(): Promise<Record<string, number>> {
+  try {
+    const value: unknown = JSON.parse((await AsyncStorage.getItem(SNOOZES_KEY)) ?? '{}');
+    if (!value || typeof value !== 'object') return {};
+    // A day later a snooze no longer matters.
+    const since = Date.now() - 24 * 60 * MINUTE;
+    return Object.fromEntries(
+      Object.entries(value).filter((e): e is [string, number] => typeof e[1] === 'number' && e[1] > since)
+    );
+  } catch {
+    return {};
+  }
+}
+
+async function saveSnooze(doseId: string, at: number): Promise<void> {
+  const snoozes = await readSnoozes();
+  await AsyncStorage.setItem(SNOOZES_KEY, JSON.stringify({ ...snoozes, [doseId]: at }));
+}
+
+/** Every change goes through here one at a time, so two never cancel each other's reminders. */
+let queue: Promise<unknown> = Promise.resolve();
+function inTurn<T>(task: () => Promise<T>): Promise<T> {
+  const next = queue.then(task, task);
+  queue = next.catch(() => {});
+  return next;
+}
+
+/**
+ * Replaces the dose reminders with these (and their snoozes and follow-ups), or with none
+ * when reminders are off. Also takes reminders for doses that are no longer to take (marked,
+ * deleted, stopped) off the screen. Returns how many are scheduled.
+ */
+export function scheduleDoseReminders(
+  due: DueReminder[],
+  prefs: Pick<ReminderPrefs, 'enabled' | 'followUp'>
+): Promise<number> {
+  return inTurn(async () => {
+    if (!notificationsSupported) return 0;
+    const list = prefs.enabled ? due : [];
+    const snoozes = await readSnoozes();
+    const all = list
+      .flatMap((r) => withExtras(r, prefs.followUp, snoozes[r.data.doseId]))
+      .sort((a, b) => a.at.getTime() - b.at.getTime());
+    const count = await replaceScheduled('dose', all);
+    await dismissSettled(new Set(list.map((r) => r.data.doseId)));
+    return count;
+  });
+}
+
+/** Cancels every dose reminder and forgets snoozes, e.g. on log out. */
+export function cancelDoseReminders(): Promise<number> {
+  return inTurn(async () => {
+    if (!notificationsSupported) return 0;
+    await AsyncStorage.removeItem(SNOOZES_KEY).catch(() => {});
+    await replaceScheduled('dose', []);
+    await dismissSettled(new Set());
+    return 0;
+  });
+}
+
+/** Takes dose reminders on screen off it unless their dose is still to take. */
+async function dismissSettled(stillDue: Set<string>): Promise<void> {
+  const shown = await Notifications.getPresentedNotificationsAsync().catch(() => []);
+  for (const n of shown) {
+    const data = (n.request.content.data ?? {}) as Record<string, unknown>;
+    if (data.kind !== 'dose') continue;
+    if (typeof data.doseId === 'string' && !stillDue.has(data.doseId)) {
+      dismissNotification(n.request.identifier);
+    }
+  }
+}
+
+/** Cancels and takes away all of a dose's reminders, once it is marked. */
+function clearDose(doseId: string): Promise<void> {
+  dismissReminders('dose', allIds(doseId));
+  return cancelScheduled('dose', allIds(doseId));
+}
+
+/**
+ * - sent: a test reminder will show in 10 seconds
+ * - denied: the phone doesn't let Dosely show notifications
+ * - unsupported: the web app
+ * - failed: something else went wrong; `message` says what
+ */
+export type TestResult =
+  | { status: 'sent' }
+  | { status: 'denied' }
+  | { status: 'unsupported' }
+  | { status: 'failed'; message: string };
+
+/** "Send a test reminder": one in 10 seconds, with the same buttons as a real one. */
+export async function sendTestReminder(): Promise<TestResult> {
+  if (!notificationsSupported) return { status: 'unsupported' };
+  try {
+    if (!(await askForNotifications())) return { status: 'denied' };
+    await scheduleOne('test', {
+      id: String(Date.now()),
+      at: new Date(Date.now() + 10_000),
+      title: 'Time for your medicine',
+      body: 'This is a test. Dose reminders will look like this.',
+      categoryIdentifier: DOSE_CATEGORY,
+    });
+    return { status: 'sent' };
+  } catch (e) {
+    console.warn('Could not send a test reminder', e);
+    return { status: 'failed', message: shortReason(e) };
+  }
+}
+
+/** Where a tap on a reminder (or its Skip) takes you: Today, with that dose. */
+export type DoseTarget = {
+  doseId: string;
+  /** Skip was tapped: ask why. */
+  skip: boolean;
+};
+
+const HANDLED_KEY = 'dosely.dose.handledActions';
+
+/** Remembers handled taps, so one seen twice (listener, task, last response) counts once. */
+async function firstTime(key: string): Promise<boolean> {
+  const saved = JSON.parse((await AsyncStorage.getItem(HANDLED_KEY)) ?? '[]') as string[];
+  if (saved.includes(key)) return false;
+  await AsyncStorage.setItem(HANDLED_KEY, JSON.stringify([...saved, key].slice(-60)));
+  return true;
+}
+
+function toReminderData(data: Record<string, unknown>): DoseReminderData | null {
+  const fields = ['doseId', 'medicineId', 'date', 'time', 'uid', 'name', 'dueAt', 'dueLabel'] as const;
+  if (!fields.every((f) => typeof data[f] === 'string')) return null;
+  return Object.fromEntries(fields.map((f) => [f, data[f]])) as DoseReminderData;
+}
+
+/**
+ * Handles a tap on a dose reminder:
+ * - Taken: logs the dose as taken now (with how early or late), without opening the app
+ * - Snooze 15 min: the reminder again in 15 minutes, once
+ * - Skip, or the reminder itself: returns the dose, for Today to show (Skip asks why)
+ * Anything else (water, or the test reminder) returns null. `background` is for
+ * the Android task, which only does Taken and Snooze: the app handles what opens it.
+ */
+export async function handleDoseResponse(
+  response: Notifications.NotificationResponse,
+  background = false
+): Promise<DoseTarget | null> {
+  const { request } = response.notification;
+  const raw = (request.content.data ?? {}) as Record<string, unknown>;
+  // The test reminder's buttons just take it away (a tap on it opens the app as usual).
+  if (raw.kind === 'test') {
+    dismissNotification(request.identifier);
+    return null;
+  }
+  if (raw.kind !== 'dose') return null;
+  const action = response.actionIdentifier;
+  const opensApp = action === SKIP_ACTION || action === Notifications.DEFAULT_ACTION_IDENTIFIER;
+  if (background && opensApp) return null;
+  if (action !== TAKEN_ACTION && action !== SNOOZE_ACTION && !opensApp) return null;
+  dismissNotification(request.identifier);
+  if (!(await firstTime(`${request.identifier}/${action}`))) return null;
+  const data = toReminderData(raw);
+  if (!data) return null;
+
+  if (opensApp) return { doseId: data.doseId, skip: action === SKIP_ACTION };
+
+  // With the app closed, the saved login is still being read.
+  await auth.authStateReady();
+  if (auth.currentUser?.uid !== data.uid) return null;
+
+  if (action === SNOOZE_ACTION) {
+    await inTurn(async () => {
+      const at = Date.now() + SNOOZE_MINUTES * MINUTE;
+      await saveSnooze(data.doseId, at);
+      const { title, body } = request.content;
+      await scheduleOne('dose', snoozed({ title: title ?? '', body: body ?? '' }, data, at));
+      const prefs = await readReminderPrefs();
+      if (prefs.followUp) await scheduleOne('dose', followUp(data, at));
+    });
+    return null;
+  }
+
+  await inTurn(() => markTaken(data));
+  return null;
+}
+
+/** Taken from a reminder: checks the dose is still due and not marked yet, then logs it. */
+async function markTaken(data: DoseReminderData): Promise<void> {
+  const familyId = (await getDoc(doc(db, 'users', data.uid))).data()?.familyId;
+  if (typeof familyId !== 'string' || !familyId) return;
+  const snap = await getDoc(doc(db, 'families', familyId, 'medicines', data.medicineId));
+  const medicine = snap.exists() ? toMedicine(snap as QueryDocumentSnapshot) : null;
+  // Deleted, stopped or changed since: nothing to log, and nothing left to remind.
+  const dose =
+    medicine && medicine.ownerUid === data.uid
+      ? dosesOn([medicine], new Map(), data.date).find((d) => d.time === data.time)
+      : undefined;
+  if (dose) {
+    const log = await getDoc(doc(db, 'families', familyId, 'doseLogs', dose.id));
+    if (!log.exists()) await writeDoseLog(familyId, data.uid, dose, 'taken');
+  }
+  await clearDose(data.doseId);
+}
