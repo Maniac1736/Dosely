@@ -27,6 +27,7 @@ const ICONS = {
   textSize: { ios: 'textformat.size', android: 'format_size', web: 'format_size' },
   timer: { ios: 'timer', android: 'timer', web: 'timer' },
   palette: { ios: 'paintpalette', android: 'palette', web: 'palette' },
+  language: { ios: 'globe', android: 'language', web: 'language' },
   add: { ios: 'plus', android: 'add', web: 'add' },
   chevron: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
   back: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },

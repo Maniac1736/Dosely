@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { Card } from '@/components/card';
 import { Icon, type IconName } from '@/components/icon';
@@ -79,6 +79,43 @@ export function SettingsLink({
   );
 }
 
+/**
+ * One row inside a settings card: a name on the left and what it is set to now on the
+ * right, with an arrow. Tapping it opens the choices. With large text the value moves
+ * under the name instead of squeezing it.
+ */
+export function ValueRow({
+  label,
+  value,
+  accessibilityHint,
+  onPress,
+}: {
+  label: string;
+  value: string;
+  accessibilityHint?: string;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}, ${value}`}
+      accessibilityHint={accessibilityHint}
+      onPress={onPress}
+      style={({ pressed }) => [styles.valueRow, pressed && styles.dimmed]}>
+      <View style={styles.valueText}>
+        <ThemedText type="item" style={styles.valueLabel}>
+          {label}
+        </ThemedText>
+        <ThemedText type="defaultBold" themeColor="tint" style={styles.value}>
+          {value}
+        </ThemedText>
+      </View>
+      <Icon name="chevron" size={22} color={theme.textSecondary} />
+    </Pressable>
+  );
+}
+
 /** A setting that is on or off, with a line saying what it does. */
 export function SwitchRow({
   label,
@@ -117,6 +154,26 @@ export function SwitchRow({
 }
 
 const styles = StyleSheet.create({
+  valueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    minHeight: 56,
+    paddingVertical: Spacing.one,
+  },
+  valueText: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: Spacing.two,
+  },
+  valueLabel: {
+    flexGrow: 1,
+  },
+  value: {
+    flexShrink: 1,
+  },
   card: {
     padding: Spacing.gutter,
     gap: Spacing.three,
