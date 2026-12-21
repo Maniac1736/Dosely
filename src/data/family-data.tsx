@@ -10,17 +10,24 @@ import {
   updateDoc,
   writeBatch,
 } from 'firebase/firestore';
-import { createContext, use, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
+import { createContext, use, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 
 import { db } from '@/lib/firebase';
 
 import { useOneTimeCleanup } from './cleanup';
-import { canMarkDose, doseMinutesOffset, hasDueTime } from './dose-timing';
+import {
+  canMarkDose,
+  doseMinutesOffset,
+  hasDueTime,
+  isMisdatedNightLog,
+  offsetForPreviousNight,
+  previousNight,
+} from './dose-timing';
 import { dataErrorMessage } from './firebase-errors';
 import { toDoseLogEntry, toMedicine, toNickname, toPrescription } from './firestore-docs';
 import { resolveMedicineForms } from './medicine-form';
 import { MAX_OUTCOME_NOTE } from './outcomes';
-import { courseEndDate, doseLogId, indexLogs, stoppedOn, type LogIndex } from './schedule';
+import { courseEndDate, doseLogId, indexLogs, isDueOn, stoppedOn, type LogIndex } from './schedule';
 import { MAX_SKIP_NOTE, type SkipDetails } from './skip-reasons';
 import { useSession } from './session';
 import type {
@@ -203,6 +210,45 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
     [medicinesNow, prescriptionsNow]
   );
   const logs = indexLogs(logsNow?.value ?? []);
+
+  // Older versions saved an after-midnight tap for last night's evening dose under today's
+  // date, so tonight's dose looked taken. Move each of your own such logs back to the night
+  // it belongs to (or drop it if that night already has one). They never count for today
+  // either way (see indexLogs).
+  const moving = useRef(new Set<string>());
+  useEffect(() => {
+    if (!uid || !familyId || !logsNow || !medicinesNow) return;
+    const byId = new Map(logsNow.value.map((l) => [l.id, l]));
+    for (const log of logsNow.value) {
+      if (log.ownerUid !== uid || !isMisdatedNightLog(log) || moving.current.has(log.id)) continue;
+      const medicine = medicinesNow.value.find((m) => m.id === log.medicineId);
+      const night = previousNight(log);
+      if (!medicine || medicine.ownerUid !== uid || !isDueOn(medicine, night)) continue;
+      moving.current.add(log.id);
+      const logsRef = collection(db, 'families', familyId, 'doseLogs');
+      const targetId = doseLogId(log.medicineId, night, log.time);
+      const batch = writeBatch(db);
+      if (!byId.has(targetId)) {
+        const offset = offsetForPreviousNight(log);
+        batch.set(doc(logsRef, targetId), {
+          ownerUid: uid,
+          medicineId: log.medicineId,
+          date: night,
+          time: log.time,
+          status: log.status,
+          confirmedAt: serverTimestamp(),
+          ...(offset !== undefined && hasDueTime({ medicine }) ? { minutesOffset: offset } : {}),
+          ...(log.status === 'skipped' && log.skipReason ? { skipReason: log.skipReason } : {}),
+          ...(log.status === 'skipped' && log.skipNote ? { skipNote: log.skipNote } : {}),
+        });
+      }
+      batch.delete(doc(logsRef, log.id));
+      batch.commit().catch((e) => {
+        moving.current.delete(log.id);
+        console.warn('Could not move a dose log to last night', e);
+      });
+    }
+  }, [uid, familyId, logsNow, medicinesNow]);
 
   const requireFamily = () => {
     if (!uid || !familyId) throw new Error('You need to be logged in and in a family.');

@@ -1,4 +1,4 @@
-import { doseMinutesOffset, hasDueTime, legacyOvernightTime } from './dose-timing';
+import { doseMinutesOffset, hasDueTime, isMisdatedNightLog } from './dose-timing';
 import { addDays, daysBetween, formatShortDay, formatTime, toLocalIsoDate } from './format';
 import type { Dose, DoseLogEntry, DoseStep, Medicine, Schedule } from './types';
 
@@ -263,8 +263,16 @@ function droppedByStop(medicine: Medicine, date: string, logs: LogIndex, time: s
 /** Logs looked up by dose id. */
 export type LogIndex = Map<string, DoseLogEntry>;
 
+/**
+ * A log only counts for the date it belongs to: one an older version saved for last
+ * night's evening dose under today's date is left out, so tonight's dose stays to take.
+ */
 export function indexLogs(logs: DoseLogEntry[]): LogIndex {
-  return new Map(logs.map((log) => [doseLogId(log.medicineId, log.date, log.time), log]));
+  return new Map(
+    logs
+      .filter((log) => !isMisdatedNightLog(log))
+      .map((log) => [doseLogId(log.medicineId, log.date, log.time), log])
+  );
 }
 
 function toDose(medicine: Medicine, date: string, time: string, logs: LogIndex): Dose {
@@ -287,7 +295,6 @@ function toDose(medicine: Medicine, date: string, time: string, logs: LogIndex):
     dose.minutesOffset = valid.minutesOffset;
     if (valid.minutesOffset == null && valid.confirmedAt != null) {
       dose.minutesOffset = doseMinutesOffset(dose, valid.confirmedAt);
-      dose.legacyOvernightTime = legacyOvernightTime(dose, valid.confirmedAt);
     }
   }
   if (valid?.status === 'skipped' && valid.skipReason) {

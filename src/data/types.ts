@@ -195,8 +195,6 @@ export type Dose = {
   amount: string;
   status: DoseStatus;
   minutesOffset?: number;
-  /** Earlier clients could log this evening's dose while showing the previous night. */
-  legacyOvernightTime?: string;
   /** Only set when status is 'skipped' and a reason was picked. */
   skipReason?: SkipReason;
   skipNote?: string;

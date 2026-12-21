@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { courseProgress } from '@/data/dose-status';
-import { takenStatus } from '@/data/dose-timing';
+import { takenTiming } from '@/data/dose-timing';
 import {
   formatCourseRange,
   formatDay,
@@ -205,7 +205,7 @@ function TakenTimes({ doses, now }: { doses: Dose[]; now: number }) {
   return (
     <View style={styles.skips}>
       {doses.slice(-limit).reverse().map((dose) => {
-        const timing = takenStatus(dose, now);
+        const timing = takenTiming(dose.minutesOffset);
         return (
           <ThemedText key={dose.id} type="small" themeColor="textSecondary">
             {`${formatDay(dose.date)} at ${formatTime(dose.scheduledAt)} · `}

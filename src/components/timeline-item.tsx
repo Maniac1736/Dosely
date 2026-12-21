@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { doseDisplayStatus } from '@/data/dose-status';
-import { canMarkDose, needsEarlyConfirmation, takenStatus } from '@/data/dose-timing';
+import { canMarkDose, needsEarlyConfirmation, takenTiming } from '@/data/dose-timing';
 import { withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
 import { doseTimeLabel, nextDueLabel, scheduleLabel } from '@/data/schedule';
@@ -102,8 +102,8 @@ export function TimelineItem({ dose, line, now, graceMinutes, canEdit: owner, on
   const actions = useMedicineActions();
   const { medicine } = dose;
   const status = timelineStatus(dose, now, graceMinutes);
-  const timing = status === 'taken' ? takenStatus(dose, now) : null;
-  const badge: BadgeStatus = status === 'upcoming' || timing?.review ? 'pending' : status;
+  const timing = status === 'taken' ? takenTiming(dose.minutesOffset) : null;
+  const badge: BadgeStatus = status === 'upcoming' ? 'pending' : status;
   const caring = badge === 'taken' || status === 'upcoming' ? line : undefined;
   const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
   const time = doseTimeLabel(dose);

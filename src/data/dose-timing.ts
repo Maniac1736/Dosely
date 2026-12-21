@@ -1,16 +1,30 @@
-import { formatTime, timeOfDay, toLocalIsoDate, toLocalIsoDateTime } from './format';
+import { addDays, timeOfDay, toLocalIsoDate } from './format';
 import { MORNING_START_HOUR } from './time-of-day';
-import type { Dose } from './types';
+import type { Dose, DoseLogEntry } from './types';
 
 const MINUTE_MS = 60_000;
 const EARLY_CONFIRM_HOURS = 3;
 const TAKEN_TOLERANCE_MINUTES = 60;
 
-export function canMarkDose(dose: Dose, now: number): boolean {
-  return dose.date <= toLocalIsoDate(new Date(now));
+/** A dose at 5 PM or later: the evening and night doses shown on the Night tile. */
+function isEveningTime(time: string): boolean {
+  return timeOfDay(`0000-00-00T${time.slice(0, 5)}:00`) === 'Night';
 }
 
-export function hasDueTime(dose: Dose): boolean {
+/**
+ * A dose can be marked once its day has started. Before 5 AM the night still belongs to
+ * yesterday, so this evening's doses can't be marked yet: a tap at 2 AM is always for last
+ * night, never for tonight.
+ */
+export function canMarkDose(dose: Pick<Dose, 'date' | 'time'>, now: number): boolean {
+  const at = new Date(now);
+  const today = toLocalIsoDate(at);
+  if (dose.date < today) return true;
+  if (dose.date > today) return false;
+  return at.getHours() >= MORNING_START_HOUR || !isEveningTime(dose.time);
+}
+
+export function hasDueTime(dose: Pick<Dose, 'medicine'>): boolean {
   return !dose.medicine.anyTime && dose.medicine.schedule.type !== 'asNeeded';
 }
 
@@ -37,25 +51,36 @@ export function takenTiming(minutesOffset?: number) {
     : { label: `Taken ${duration} late`, color: 'warningText' } as const;
 }
 
-/** An old after-midnight tap could have meant either evening. Never move or erase it. */
-export function legacyOvernightTime(dose: Dose, confirmedAt: number): string | undefined {
-  const logged = new Date(confirmedAt);
-  if (
-    logged.getHours() < MORNING_START_HOUR &&
-    toLocalIsoDate(logged) === dose.date &&
-    timeOfDay(dose.scheduledAt) === 'Night'
-  ) {
-    return formatTime(toLocalIsoDateTime(logged));
+/** When the button was tapped: from the saved offset if there is one, else the server time. */
+function tappedAt(log: DoseLogEntry): number | null {
+  if (log.minutesOffset != null) {
+    return new Date(`${log.date}T${log.time.slice(0, 5)}:00`).getTime() + log.minutesOffset * MINUTE_MS;
   }
+  return log.confirmedAt;
 }
 
-export function takenStatus(dose: Dose, now: number) {
-  if (dose.legacyOvernightTime && now < new Date(dose.scheduledAt).getTime()) {
-    return {
-      label: `Logged at ${dose.legacyOvernightTime}. Check the date.`,
-      color: 'textSecondary',
-      review: true,
-    } as const;
-  }
-  return { ...takenTiming(dose.minutesOffset), review: false };
+/**
+ * A log saved by an older version of the app for LAST night's evening dose, under today's
+ * date: an evening dose of day D, tapped between midnight and 5 AM on D itself. It belongs
+ * to the night before, so it never counts for D (see moveMisdatedLogs, which moves it).
+ */
+export function isMisdatedNightLog(log: DoseLogEntry): boolean {
+  if (!isEveningTime(log.time) || log.time.length !== 5) return false;
+  const tap = tappedAt(log);
+  if (tap === null) return false;
+  const at = new Date(tap);
+  return toLocalIsoDate(at) === log.date && at.getHours() < MORNING_START_HOUR;
+}
+
+/** The date a misdated night log really belongs to. */
+export function previousNight(log: DoseLogEntry): string {
+  return addDays(log.date, -1);
+}
+
+/** The minutes offset of a moved log, against last night's due time. */
+export function offsetForPreviousNight(log: DoseLogEntry): number | undefined {
+  const tap = tappedAt(log);
+  if (tap === null || log.status !== 'taken') return undefined;
+  const due = new Date(`${previousNight(log)}T${log.time}:00`).getTime();
+  return Math.round((tap - due) / MINUTE_MS);
 }
