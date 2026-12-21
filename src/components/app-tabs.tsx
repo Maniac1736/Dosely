@@ -127,6 +127,10 @@ function TabButton({ children, isFocused, icon, ...props }: TabButtonProps) {
       <ThemedText
         type="tabLabel"
         numberOfLines={1}
+        // Long labels such as French "Aujourd’hui" shrink a little on narrow phones at
+        // larger text sizes rather than being cut off.
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
         style={isFocused ? styles.activeLabel : null}
         themeColor={isFocused ? 'tabLabelActive' : 'tabInactive'}>
         {children}
