@@ -15,10 +15,14 @@ type StepperProps = {
   canDecrease?: boolean;
   canIncrease?: boolean;
   onStep: (by: -1 | 1) => void;
+  /** Makes the value a button too, e.g. to pick a time from the phone's clock. */
+  onValuePress?: () => void;
+  /** What tapping the value does, for screen readers, e.g. "Opens a clock". */
+  valueHint?: string;
 };
 
 /**
- * − value +, with big round buttons. Screen readers get one adjustable control (swipe up
+ * − value +, with big round buttons (the value can be a button too, see onValuePress). Screen readers get one adjustable control (swipe up
  * or down to change it).
  */
 export function Stepper({
@@ -28,6 +32,8 @@ export function Stepper({
   canDecrease = true,
   canIncrease = true,
   onStep,
+  onValuePress,
+  valueHint,
 }: StepperProps) {
   const theme = useTheme();
   const fill = theme[useControlFill('backgroundElement')];
@@ -47,9 +53,22 @@ export function Stepper({
           if (e.nativeEvent.actionName === 'decrement' && canDecrease) onStep(-1);
         }}>
         <StepButton label="−" disabled={!canDecrease} fill={fill} onPress={() => onStep(-1)} />
-        <ThemedText type="hero" style={styles.value}>
-          {valueText}
-        </ThemedText>
+        {onValuePress ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${label}, ${valueText}`}
+            accessibilityHint={valueHint}
+            onPress={onValuePress}
+            style={({ pressed }) => [styles.valueButton, pressed && styles.dim]}>
+            <ThemedText type="hero" style={[styles.value, styles.underlined]}>
+              {valueText}
+            </ThemedText>
+          </Pressable>
+        ) : (
+          <ThemedText type="hero" style={styles.value}>
+            {valueText}
+          </ThemedText>
+        )}
         <StepButton label="+" disabled={!canIncrease} fill={fill} onPress={() => onStep(1)} />
       </View>
       {describe ? <ThemedText themeColor="textSecondary">{describe}</ThemedText> : null}
@@ -103,6 +122,14 @@ const styles = StyleSheet.create({
   value: {
     minWidth: 110,
     textAlign: 'center',
+  },
+  valueButton: {
+    minHeight: MinTapTarget,
+    justifyContent: 'center',
+  },
+  underlined: {
+    textDecorationLine: 'underline',
+    textDecorationStyle: 'dotted',
   },
   dim: {
     opacity: 0.5,

@@ -24,7 +24,7 @@ import {
   type StepDraft,
 } from '@/data/medicine-draft';
 import { medicineSummary } from '@/data/medicine-summary';
-import { WEEKDAY_SHORT, parseTimeInput } from '@/data/schedule';
+import { WEEKDAY_SHORT } from '@/data/schedule';
 import type { WithFood } from '@/data/types';
 import { SurfaceContext, useControlFill, useSurface } from '@/hooks/use-surface';
 import { useTheme } from '@/hooks/use-theme';
@@ -41,6 +41,7 @@ import { CheckedAgainstPrescription, PleaseCheck } from './please-check';
 import { RemovableChip } from './removable-chip';
 import { RepeatPreview } from './repeat-preview';
 import { TextField } from './text-field';
+import { nextQuarterHour, useTimePicker } from './time-picker';
 import { ThemedText } from './themed-text';
 
 const FOOD_OPTIONS: { value: WithFood; label: string }[] = (
@@ -89,7 +90,7 @@ const CUSTOM_OPTIONS: { value: CustomKind; label: string }[] = [
 /** Monday first, as people read a week (0 is Sunday). */
 const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
-/** Quick picks so most people never need to type a time. */
+/** Quick picks, so most times are one tap. Any other time comes from the phone's picker. */
 const COMMON_TIMES = ['08:00', '14:00', '21:00'];
 
 const timeLabel = (time: string) => formatTime(`0000-00-00T${time}`);
@@ -393,18 +394,12 @@ function StepperButton({
   );
 }
 
-/** At set times (quick picks and typed times) or any time of day, so many times a day. */
+/** At set times (quick picks and the phone's time picker) or any time of day, so many a day. */
 function TimesFields({ draft, onChange }: StepFieldsProps) {
-  const [timeText, setTimeText] = useState('');
   const [timeError, setTimeError] = useState<string | null>(null);
   const set = (fields: Partial<MedicineDraft>) => onChange(editDraft(draft, fields));
 
-  const addTime = (raw: string) => {
-    const time = parseTimeInput(raw);
-    if (!time) {
-      setTimeError('Type a time like 9:00 or 21:30.');
-      return;
-    }
+  const addTime = (time: string) => {
     if (draft.times.includes(time)) {
       setTimeError(`${timeLabel(time)} is already added.`);
       return;
@@ -414,9 +409,9 @@ function TimesFields({ draft, onChange }: StepFieldsProps) {
       return;
     }
     set({ times: [...draft.times, time].sort() });
-    setTimeText('');
     setTimeError(null);
   };
+  const picker = useTimePicker({ title: 'Add a time', onPick: addTime });
 
   return (
     <FieldGroup>
@@ -463,20 +458,18 @@ function TimesFields({ draft, onChange }: StepFieldsProps) {
               />
             ))}
           </View>
-          <TextField
-            label="Another time"
-            hint="Type a time like 9:00 or 21:30, then tap Add time"
-            value={timeText}
-            onChangeText={(text) => {
-              setTimeText(text);
+          <Button
+            label="Add another time"
+            icon="add"
+            variant="secondary"
+            disabled={draft.times.length >= MAX_TIMES}
+            accessibilityHint="Opens a clock to pick the time"
+            onPress={() => {
               setTimeError(null);
+              picker.open(nextQuarterHour());
             }}
-            onSubmitEditing={() => addTime(timeText)}
-            placeholder="e.g. 7:30 or 7:30 pm"
-            returnKeyType="done"
-            maxLength={10}
           />
-          <Button label="Add time" variant="secondary" onPress={() => addTime(timeText)} />
+          {picker.sheet}
           <FormError message={timeError} />
         </>
       )}

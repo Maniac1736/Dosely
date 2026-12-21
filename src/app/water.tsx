@@ -11,6 +11,7 @@ import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { Stepper } from '@/components/stepper';
 import { TextField } from '@/components/text-field';
+import { useTimePicker } from '@/components/time-picker';
 import { ThemedText } from '@/components/themed-text';
 import { useToast } from '@/components/toast';
 import { Spacing } from '@/constants/theme';
@@ -169,6 +170,9 @@ export default function WaterScreen() {
 
   const stepTime = (field: 'from' | 'to', by: -1 | 1) =>
     change({ [field]: fromMinutes(toMinutes(settings[field]) + by * TIME_STEP) });
+  // Tapping From or To opens the phone's clock, for a time far from the current one.
+  const fromPicker = useTimePicker({ title: 'Remind me from', onPick: (from) => change({ from }) });
+  const toPicker = useTimePicker({ title: 'Remind me until', onPick: (to) => change({ to }) });
 
   return (
     <Screen
@@ -230,13 +234,19 @@ export default function WaterScreen() {
               label="From"
               valueText={waterTimeLabel(settings.from)}
               onStep={(by) => stepTime('from', by)}
+              onValuePress={() => fromPicker.open(settings.from)}
+              valueHint="Opens a clock to pick the time"
             />
             <Stepper
               label="To"
               valueText={waterTimeLabel(settings.to)}
               describe={crossesMidnight(settings) ? 'The next day' : undefined}
               onStep={(by) => stepTime('to', by)}
+              onValuePress={() => toPicker.open(settings.to)}
+              valueHint="Opens a clock to pick the time"
             />
+            {fromPicker.sheet}
+            {toPicker.sheet}
           </Card>
 
           <Card style={styles.group}>
