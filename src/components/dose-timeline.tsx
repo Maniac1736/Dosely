@@ -1,9 +1,11 @@
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { periodTitle, timeOfDay, type TimeOfDay } from '@/data/format';
 import type { Dose } from '@/data/types';
+import type { TFunction } from '@/i18n';
 import { useDoseAction } from '@/hooks/use-dose-action';
 
 import { FormError } from './form-error';
@@ -12,7 +14,8 @@ import { TimelineItem } from './timeline-item';
 
 type Group = TimeOfDay | 'AnyTime';
 
-const groupTitle = (group: Group) => (group === 'AnyTime' ? 'Any time today' : periodTitle(group));
+const groupTitle = (t: TFunction, group: Group) =>
+  group === 'AnyTime' ? t('timeline.anyTimeToday') : periodTitle(t, group);
 
 const GROUP_ORDER: Group[] = ['Morning', 'Afternoon', 'Night', 'AnyTime'];
 
@@ -44,10 +47,11 @@ export function DoseTimeline({
   lines,
   now,
   graceMinutes,
-  emptyText = 'No doses today.',
+  emptyText,
   heading,
   highlightId,
 }: DoseTimelineProps) {
+  const { t } = useTranslation();
   const me = useCurrentUser();
   const { changeStatus, error } = useDoseAction();
 
@@ -78,13 +82,13 @@ export function DoseTimeline({
           {heading}
         </ThemedText>
         <FormError message={error} />
-        {sorted.length === 0 ? <ThemedText themeColor="textSecondary">{emptyText}</ThemedText> : items(sorted)}
+        {sorted.length === 0 ? <ThemedText themeColor="textSecondary">{emptyText ?? t('timeline.noDoses')}</ThemedText> : items(sorted)}
       </View>
     );
   }
 
   if (doses.length === 0) {
-    return <ThemedText themeColor="textSecondary">{emptyText}</ThemedText>;
+    return <ThemedText themeColor="textSecondary">{emptyText ?? t('timeline.noDoses')}</ThemedText>;
   }
 
   return (
@@ -96,7 +100,7 @@ export function DoseTimeline({
         return (
           <View key={group} style={styles.group}>
             <ThemedText type="section" accessibilityRole="header">
-              {groupTitle(group)}
+              {groupTitle(t, group)}
             </ThemedText>
             {items(inGroup)}
           </View>

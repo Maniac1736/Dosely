@@ -12,6 +12,7 @@ import {
 } from 'firebase/firestore';
 import { createContext, use, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 
+import i18n from '@/i18n';
 import { db } from '@/lib/firebase';
 
 import { useOneTimeCleanup } from './cleanup';
@@ -245,7 +246,7 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
   }, [uid, familyId, logsNow, medicinesNow]);
 
   const requireFamily = () => {
-    if (!uid || !familyId) throw new Error('You need to be logged in and in a family.');
+    if (!uid || !familyId) throw new Error(i18n.t('errors.needFamily'));
     return { uid, familyId };
   };
 

@@ -1,94 +1,43 @@
+import type { TFunction } from '@/i18n';
+
 import { addDays, daysBetween } from './format';
 import { medicineSeed } from './medicine-seed';
 import { doseLogId, doseOn, isDueOn, isStopped, weekdayOf, type LogIndex } from './schedule';
 import { getTimeOfDay } from './time-of-day';
 import type { Dose, Medicine } from './types';
 
-// Complete lines so translators can move the numbers or amount wherever they belong.
+// The caring lines, by key (the text is in the translation files, under "care"). Complete
+// lines, so translators can move the numbers or amount wherever they belong.
 const messages = {
-  thanks: [
-    'Done! Thanks for checking in.',
-    "That's it for this one.",
-    'Shabash!',
-    'Jaldi theek ho jao!',
-    'All logged. A little win for today.',
-  ],
-  first: [
-    "Day 1. We're here with you.",
-    'Day 1. A fresh start.',
-    'Day 1. One day at a time.',
-  ],
-  middle: [
-    (day: number, total: number) => `Day ${day} of ${total}. One day at a time.`,
-    (day: number, total: number) => `Day ${day} of ${total}. Nice and steady.`,
-    (day: number, total: number) => `Day ${day} of ${total}. We're cheering you on.`,
-  ],
-  midpoint: [
-    (day: number, total: number) => `Day ${day} of ${total}. You're halfway there.`,
-    (day: number, total: number) => `Day ${day} of ${total}. Halfway already!`,
-    (day: number, total: number) => `Day ${day} of ${total}. Right in the middle.`,
-  ],
-  last: [
-    'Last day! What a milestone.',
-    'The final day is here. Cheering you on!',
-    'Last day of this course. A moment to smile.',
-  ],
-  steady: [
-    (days: string) => `${days} in a row. Nice and steady.`,
-    (days: string) => `${days} in a row. Look at that rhythm!`,
-    (days: string) => `${days} in a row. Shabash!`,
-  ],
-  oneDay: [
-    'One full day logged. Nice work.',
-    'One day recorded. Shabash!',
-    'One day on the books. Well done.',
-  ],
-  ongoing: [
-    'One day at a time.',
-    'A little kindness for yourself today.',
-    "We're here with you today.",
-  ],
-  night: [
-    'Last one for today. Sleep well.',
-    'Last one for today. Wishing you a restful night.',
-    'The last one on today’s schedule. Sweet dreams.',
-  ],
-  evening: [
-    'Wishing you a peaceful night.',
-    'Here’s to a quiet evening.',
-    'A little moment for yourself tonight.',
-  ],
-  taper: [
-    (amount: string) => `Dose changes tomorrow: ${amount}.`,
-    (amount: string) => `Tomorrow’s scheduled dose changes to ${amount}.`,
-    (amount: string) => `New amount on tomorrow’s schedule: ${amount}.`,
-  ],
-  asNeeded: [
-    'Here if you need the record.',
-    'A little space for your notes and times.',
-    'Your log is here whenever you need it.',
-  ],
-  offDay: [
-    'Your next day is on the calendar.',
-    'A little pause in the schedule.',
-    'Your next date is marked.',
-  ],
-};
+  thanks: ['care.thanks.1', 'care.thanks.2', 'care.thanks.3', 'care.thanks.4', 'care.thanks.5'],
+  first: ['care.first.1', 'care.first.2', 'care.first.3'],
+  middle: ['care.middle.1', 'care.middle.2', 'care.middle.3'],
+  midpoint: ['care.midpoint.1', 'care.midpoint.2', 'care.midpoint.3'],
+  last: ['care.last.1', 'care.last.2', 'care.last.3'],
+  steady: ['care.steady.1', 'care.steady.2', 'care.steady.3'],
+  oneDay: ['care.oneDay.1', 'care.oneDay.2', 'care.oneDay.3'],
+  ongoing: ['care.ongoing.1', 'care.ongoing.2', 'care.ongoing.3'],
+  night: ['care.night.1', 'care.night.2', 'care.night.3'],
+  evening: ['care.evening.1', 'care.evening.2', 'care.evening.3'],
+  taper: ['care.taper.1', 'care.taper.2', 'care.taper.3'],
+  asNeeded: ['care.asNeeded.1', 'care.asNeeded.2', 'care.asNeeded.3'],
+  offDay: ['care.offDay.1', 'care.offDay.2', 'care.offDay.3'],
+} as const;
 
-export function pickThankYou(previous: string | null): string {
-  const choices = messages.thanks.filter((line) => line !== previous);
+export function pickThankYou(t: TFunction, previous: string | null): string {
+  const choices = messages.thanks.map((key) => t(key)).filter((line) => line !== previous);
   return choices[Math.floor(Math.random() * choices.length)];
 }
 
 // A local calendar day advances the variant even across month and year boundaries.
-function dailyPick<T>(options: T[], id: string, date: string): T {
+function dailyPick<T>(options: readonly T[], id: string, date: string): T {
   const day = daysBetween('1970-01-01', date);
   return options[Math.abs(medicineSeed(id) + day) % options.length];
 }
 
-export function unscheduledLine(medicine: Medicine, date: string): string {
+export function unscheduledLine(t: TFunction, medicine: Medicine, date: string): string {
   const options = medicine.schedule.type === 'asNeeded' ? messages.asNeeded : messages.offDay;
-  return dailyPick(options, medicine.id, date);
+  return t(dailyPick(options, medicine.id, date));
 }
 
 // Count whole weeks directly, even for a multi-year course.
@@ -129,25 +78,28 @@ function takenStreak(medicine: Medicine, today: string, logs: LogIndex): number 
   return streak;
 }
 
-function courseLine(medicine: Medicine, date: string, logs: LogIndex): string {
+function courseLine(t: TFunction, medicine: Medicine, date: string, logs: LogIndex): string {
   const { id, startDate, durationDays } = medicine;
   const day = dueDays(medicine, daysBetween(startDate, date) + 1);
-  if (day === 1) return dailyPick(messages.first, id, date);
+  if (day === 1) return t(dailyPick(messages.first, id, date));
   if (durationDays === null) {
     const count = takenStreak(medicine, date, logs);
-    if (count === 0) return dailyPick(messages.ongoing, id, date);
-    if (count === 1) return dailyPick(messages.oneDay, id, date);
-    const days = medicine.schedule.type === 'daily' ? `${count} days` : `${count} scheduled days`;
-    return dailyPick(messages.steady, id, date)(days);
+    if (count === 0) return t(dailyPick(messages.ongoing, id, date));
+    if (count === 1) return t(dailyPick(messages.oneDay, id, date));
+    const days =
+      medicine.schedule.type === 'daily'
+        ? t('care.days', { count })
+        : t('care.scheduledDays', { count });
+    return t(dailyPick(messages.steady, id, date), { days });
   }
   const total = dueDays(medicine, durationDays);
-  if (day === total) return dailyPick(messages.last, id, date);
+  if (day === total) return t(dailyPick(messages.last, id, date));
   const options = day === Math.ceil(total / 2) ? messages.midpoint : messages.middle;
-  return dailyPick(options, id, date)(day, total);
+  return t(dailyPick(options, id, date), { day, total });
 }
 
 /** Use the whole day, including other tiles, to identify the final scheduled dose. */
-export function todayMedicineLines(doses: Dose[], logs: LogIndex): Map<string, string> {
+export function todayMedicineLines(t: TFunction, doses: Dose[], logs: LogIndex): Map<string, string> {
   const lines = new Map<string, string>();
   const courses = new Map<string, string>();
   const last = doses.at(-1);
@@ -158,16 +110,17 @@ export function todayMedicineLines(doses: Dose[], logs: LogIndex): Map<string, s
     if (medicine.doseSteps.length) {
       const tomorrow = doseOn(medicine, addDays(date, 1));
       if (tomorrow && tomorrow !== dose.amount) {
-        lines.set(dose.id, dailyPick(messages.taper, id, date)(tomorrow));
+        // The amount stays as typed (or as read from the prescription).
+        lines.set(dose.id, t(dailyPick(messages.taper, id, date), { amount: tomorrow }));
         continue;
       }
     }
     if (!medicine.anyTime && getTimeOfDay(new Date(dose.scheduledAt)) === 'Night') {
       const options = dose === last ? messages.night : messages.evening;
-      lines.set(dose.id, dailyPick(options, id, date));
+      lines.set(dose.id, t(dailyPick(options, id, date)));
       continue;
     }
-    const line = courses.get(id) ?? courseLine(medicine, date, logs);
+    const line = courses.get(id) ?? courseLine(t, medicine, date, logs);
     courses.set(id, line);
     lines.set(dose.id, line);
   }

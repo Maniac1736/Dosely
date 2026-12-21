@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Radius, Spacing } from '@/constants/theme';
-import { addDays, formatDay, toLocalIsoDate } from '@/data/format';
+import { addDays, formatDay, toLocalIsoDate, weekdayName } from '@/data/format';
 import { isDueOn, isValidIsoDate, weekdayOf, type DueFields } from '@/data/schedule';
 import { useControlFill } from '@/hooks/use-surface';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
@@ -10,7 +11,6 @@ import { Icon } from './icon';
 import { ThemedText } from './themed-text';
 
 const DAYS_SHOWN = 14;
-const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 type RepeatPreviewProps = {
   /** The schedule being typed in. Nothing is shown until the start date is a real date. */
@@ -22,6 +22,7 @@ type RepeatPreviewProps = {
  * so people can check "every other day" or "Mon, Wed and Fri" before saving.
  */
 export function RepeatPreview({ schedule }: RepeatPreviewProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const scale = useFontScale();
   const offFill = theme[useControlFill('backgroundElement')];
@@ -36,16 +37,16 @@ export function RepeatPreview({ schedule }: RepeatPreviewProps) {
   const onDays = days.filter((d) => d.on);
   const summary =
     onDays.length === 0
-      ? 'No doses in the next 2 weeks.'
-      : `Doses on ${onDays.length} of the next ${DAYS_SHOWN} days.`;
+      ? t('repeatPreview.none')
+      : t('repeatPreview.summary', { count: onDays.length, days: DAYS_SHOWN });
 
   return (
     <View
       style={styles.root}
       accessible
-      accessibilityLabel={`${summary} ${onDays.map((d) => formatDay(d.date)).join(', ')}.`}>
+      accessibilityLabel={`${summary} ${onDays.map((d) => formatDay(t, d.date)).join(t('list.separator'))}.`}>
       <ThemedText type="smallBold" themeColor="textSecondary">
-        {from === today ? 'Next 2 weeks' : `2 weeks from ${formatDay(from)}`}
+        {from === today ? t('repeatPreview.next2Weeks') : t('repeatPreview.from', { date: formatDay(t, from) })}
       </ThemedText>
       <View style={styles.grid}>
         {days.map(({ date, on }) => (
@@ -56,7 +57,7 @@ export function RepeatPreview({ schedule }: RepeatPreviewProps) {
                 { minHeight: 58 * scale, backgroundColor: on ? theme.primary : offFill },
               ]}>
               <ThemedText type="small" themeColor={on ? 'onPrimary' : 'textSecondary'}>
-                {LETTERS[weekdayOf(date)]}
+                {weekdayName(t, weekdayOf(date), 'narrow')}
               </ThemedText>
               <ThemedText type="smallBold" themeColor={on ? 'onPrimary' : 'text'}>
                 {Number(date.slice(8))}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
@@ -9,6 +10,7 @@ import { sideEffectSuggestions } from '@/data/health-warnings';
 import { usePreferences } from '@/data/preferences';
 import { addFlaggedMedicine } from '@/data/profile-actions';
 import type { Medicine } from '@/data/types';
+import type { TFunction } from '@/i18n';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
@@ -16,7 +18,8 @@ import { FormError } from './form-error';
 import { Icon } from './icon';
 import { ThemedText } from './themed-text';
 
-const timesText = (count: number) => (count === 2 ? 'twice' : `${count} times`);
+const timesText = (t: TFunction, count: number) =>
+  count === 2 ? t('flagSuggestion.twice') : t('flagSuggestion.times', { count });
 
 /**
  * On Today: "You skipped X twice because of side effects. Add it to your flagged
@@ -39,6 +42,7 @@ export function FlagSuggestions() {
 }
 
 function SuggestionCard({ medicine, count }: { medicine: Medicine; count: number }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const me = useCurrentUser();
   const { dismissFlagSuggestion } = usePreferences();
@@ -51,7 +55,8 @@ function SuggestionCard({ medicine, count }: { medicine: Medicine; count: number
     try {
       await addFlaggedMedicine(me.uid, me.flaggedMedicines, {
         name: medicine.name,
-        reason: `Side effects (skipped ${timesText(count)})`,
+        // Saved as the reason, in the language chosen now.
+        reason: t('flagSuggestion.reason', { times: timesText(t, count) }),
       });
       // The card disappears by itself once the medicine is flagged.
     } catch (e) {
@@ -69,17 +74,16 @@ function SuggestionCard({ medicine, count }: { medicine: Medicine; count: number
       <View style={styles.titleRow}>
         <Icon name="warning" size={28} color={theme.warning} />
         <ThemedText type="defaultBold" style={styles.flex}>
-          You skipped {medicine.name} {timesText(count)} because of side effects.
+          {t('flagSuggestion.title', { medicine: medicine.name, times: timesText(t, count) })}
         </ThemedText>
       </View>
       <ThemedText>
-        Add it to your flagged medicines? Your family will see it, and Dosely will warn you if
-        it is prescribed again. Tell your doctor too.
+        {t('flagSuggestion.body')}
       </ThemedText>
       <FormError message={error} />
-      <Button label="Add to flagged medicines" loading={saving} onPress={add} />
+      <Button label={t('flagSuggestion.add')} loading={saving} onPress={add} />
       <Button
-        label="Not now"
+        label={t('common.notNow')}
         variant="secondary"
         disabled={saving}
         onPress={() => dismissFlagSuggestion(medicine.id)}

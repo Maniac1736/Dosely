@@ -1,3 +1,5 @@
+import type { TFunction } from '@/i18n';
+
 import type { TimeOfDay } from './format';
 
 /**
@@ -20,8 +22,8 @@ export function getTimeOfDay(date: Date): PartOfDay {
 }
 
 /** "Good morning", "Good afternoon", "Good evening" or "Good night". */
-export function greetingFor(part: PartOfDay): string {
-  return `Good ${part.toLowerCase()}`;
+export function greetingFor(t: TFunction, part: PartOfDay): string {
+  return t(`greeting.${part}`);
 }
 
 /** The tile that is "now": there is no Evening tile, so the evening is the Night tile. */

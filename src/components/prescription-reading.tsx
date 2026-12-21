@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Platform, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Spacing } from '@/constants/theme';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
@@ -12,6 +13,7 @@ import { ThemedText } from './themed-text';
 
 /** While the AI server reads the photo: the marigold sun, gently breathing, and a spinner. */
 export function ReadingPrescription() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
   const [scale] = useState(() => new Animated.Value(1));
@@ -41,7 +43,7 @@ export function ReadingPrescription() {
       <View style={styles.readingText} accessible accessibilityLiveRegion="polite">
         <ActivityIndicator color={theme.tint} />
         <ThemedText type="item" style={styles.center}>
-          Reading your prescription… this takes a few seconds
+          {t('reading.reading')}
         </ThemedText>
       </View>
     </View>
@@ -50,13 +52,14 @@ export function ReadingPrescription() {
 
 /** At the top of steps 2 to 4 when the medicines were read from the photo. */
 export function ReadFromPhotoBanner() {
+  const { t } = useTranslation();
   const theme = useTheme();
   return (
     <Card tone="soft" style={styles.banner}>
       <View style={styles.row} accessible>
         <Icon name="photo" size={22} color={theme.onTintSoft} />
         <ThemedText type="defaultBold" themeColor="onTintSoft" style={styles.flex}>
-          Read from your photo. Check every medicine against your prescription before saving.
+          {t('reading.readFromPhoto')}
         </ThemedText>
       </View>
     </Card>
@@ -65,6 +68,7 @@ export function ReadFromPhotoBanner() {
 
 /** What the reader wants the person to know, e.g. a line it could not read. */
 export function ReadWarnings({ warnings }: { warnings: string[] }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   if (warnings.length === 0) return null;
   return (
@@ -73,7 +77,7 @@ export function ReadWarnings({ warnings }: { warnings: string[] }) {
         <View style={styles.row}>
           <Icon name="warning" size={20} color={theme.warning} />
           <ThemedText type="defaultBold" themeColor="warningText" style={styles.flex}>
-            Please note
+            {t('reading.pleaseNote')}
           </ThemedText>
         </View>
         {warnings.map((warning, i) => (

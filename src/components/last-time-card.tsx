@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
@@ -19,24 +20,26 @@ import { ThemedText } from './themed-text';
  * deliberately no way to copy the old medicines.
  */
 export function LastTimeCard({ problem }: { problem: string }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const now = useNow();
   const me = useCurrentUser();
   const { medicines, prescriptions } = useFamilyData();
 
   const episodes = groupIntoEpisodes(
+    t,
     medicines.filter((m) => m.ownerUid === me.uid),
     prescriptions.filter((p) => p.ownerUid === me.uid)
   );
   const [latest, ...older] = findPastEpisodes(problem, episodes, isoDateOf(now));
   if (!latest) return null;
-  const sentences = pastEpisodeSentences(latest);
+  const sentences = pastEpisodeSentences(t, latest);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Last time you had this. ${sentences.join(' ')}`}
-      accessibilityHint="Opens that episode. Your prescription stays filled in."
+      accessibilityLabel={t('lastTime.label', { sentences: sentences.join(' ') })}
+      accessibilityHint={t('lastTime.hint')}
       onPress={() =>
         router.push({ pathname: '/episode/[episodeId]', params: { episodeId: latest.id } })
       }
@@ -48,10 +51,10 @@ export function LastTimeCard({ problem }: { problem: string }) {
       <View style={styles.titleRow}>
         <Icon name="history" size={22} color={theme.onTintSoft} />
         <ThemedText type="item" style={styles.flex}>
-          Last time you had this
+          {t('lastTime.title')}
         </ThemedText>
         <ThemedText type="smallBold" themeColor="onTintSoft">
-          Open ›
+          {t('lastTime.open')}
         </ThemedText>
       </View>
       {sentences.map((sentence) => (
@@ -59,12 +62,11 @@ export function LastTimeCard({ problem }: { problem: string }) {
       ))}
       {older.length > 0 ? (
         <ThemedText type="small" themeColor="textSecondary">
-          You had something similar {older.length === 1 ? 'once' : `${older.length} times`} before
-          that too. See History.
+          {t('lastTime.older', { count: older.length })}
         </ThemedText>
       ) : null}
       <ThemedText type="small" themeColor="textSecondary">
-        For reference only. Your doctor decides today&apos;s treatment.
+        {t('lastTime.reference')}
       </ThemedText>
     </Pressable>
   );

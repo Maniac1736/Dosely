@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Spacing } from '@/constants/theme';
 import { stepProgress } from '@/data/schedule';
@@ -13,7 +14,8 @@ import { ThemedText } from './themed-text';
  * "Dose changes today: now 1 tablet". Nothing for a medicine with a single dose.
  */
 export function TaperNote({ medicine, date }: { medicine: Medicine; date: string }) {
-  const progress = stepProgress(medicine, date);
+  const { t } = useTranslation();
+  const progress = stepProgress(t, medicine, date);
   if (!progress) return null;
   return (
     <View style={styles.root}>

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { BottomSheet } from './bottom-sheet';
 import { Button } from './button';
@@ -19,11 +20,12 @@ export function useTimePicker({
   title: string;
   onPick: (time: string) => void;
 }): TimePicker {
+  const { t } = useTranslation();
   const [pending, setPending] = useState<string | null>(null);
 
   const sheet =
     pending !== null ? (
-      <BottomSheet visible onClose={() => setPending(null)} closeLabel="Cancel">
+      <BottomSheet visible onClose={() => setPending(null)} closeLabel={t('common.cancel')}>
         <ThemedText type="section" accessibilityRole="header">
           {title}
         </ThemedText>
@@ -37,13 +39,13 @@ export function useTimePicker({
           }}
         />
         <Button
-          label="Done"
+          label={t('common.done')}
           onPress={() => {
             onPick(pending);
             setPending(null);
           }}
         />
-        <Button label="Cancel" variant="secondary" onPress={() => setPending(null)} />
+        <Button label={t('common.cancel')} variant="secondary" onPress={() => setPending(null)} />
       </BottomSheet>
     ) : null;
 

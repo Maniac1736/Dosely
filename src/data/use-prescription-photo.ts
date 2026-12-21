@@ -1,6 +1,7 @@
 import { doc, onSnapshot } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 
+import i18n from '@/i18n';
 import { db } from '@/lib/firebase';
 
 import { dataErrorMessage } from './firebase-errors';
@@ -34,7 +35,7 @@ export function usePrescriptionPhoto(photoId: string): PhotoState {
           state:
             typeof base64 === 'string' && base64
               ? { status: 'ready', base64 }
-              : { status: 'error', message: 'This photo could not be found.' },
+              : { status: 'error', message: i18n.t('photos.notFound') },
         });
       },
       (err) =>

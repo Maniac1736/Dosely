@@ -10,9 +10,11 @@ import {
   type PropsWithChildren,
 } from 'react';
 import { AppState } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { useNow } from '@/hooks/use-now';
 import {
+  applyNotificationTexts,
   exactAlarmsAllowed,
   notificationPermission,
   notificationsSupported,
@@ -69,6 +71,7 @@ function revive(key: string): DueReminder[] {
  * dose. Offers the "Dosely will remind you" screen once there is a medicine to remind.
  */
 export function DoseRemindersProvider({ children }: PropsWithChildren) {
+  const { t } = useTranslation();
   const { status, user } = useSession();
   const { medicines, logs, loaded } = useFamilyData();
   const { loaded: prefsLoaded, doseReminders: prefs, setDoseReminders } = usePreferences();
@@ -106,10 +109,16 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
     };
   }, [foregrounds, checks]);
 
+  // The texts are in the chosen language, so a new language reschedules everything.
   const dueKey = useMemo(
-    () => (uid && loaded ? JSON.stringify(dueDoseReminders(medicines, logs, uid, today)) : null),
-    [uid, loaded, medicines, logs, today]
+    () => (uid && loaded ? JSON.stringify(dueDoseReminders(t, medicines, logs, uid, today)) : null),
+    [t, uid, loaded, medicines, logs, today]
   );
+
+  // The channel names and the I took it / Snooze / Skip buttons follow the language too.
+  useEffect(() => {
+    applyNotificationTexts().catch(() => {});
+  }, [t]);
 
   // Schedule (or cancel) whenever anything they depend on changes.
   useEffect(() => {

@@ -3,6 +3,8 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
 
+import i18n from '@/i18n';
+
 /**
  * Local notifications for the whole app, in one place: dose reminders and the water
  * reminder share the same handler, channels, permission and limit.
@@ -130,62 +132,80 @@ export function setUpNotifications(): Promise<void> {
     });
     setup = (async () => {
       if (Platform.OS === 'android') {
-        // No `sound` key: leaving it out gives the phone's default sound. ('default' is
-        // read as the name of a bundled sound file, which doesn't exist.)
-        await tryStep('create the dose reminder channel', () =>
-          Notifications.setNotificationChannelAsync(CHANNELS.dose, {
-            name: 'Dose reminders',
-            description: 'When each dose of your medicines is due',
-            importance: AndroidImportance.HIGH,
-            enableVibrate: true,
-            vibrationPattern: [0, 250, 250, 250],
-          })
-        );
         await tryStep('remove the old dose reminder channel', () =>
           Notifications.deleteNotificationChannelAsync(OLD_DOSE_CHANNEL)
         );
-        await tryStep('create the water reminder channel', () =>
-          Notifications.setNotificationChannelAsync(CHANNELS.water, {
-            name: 'Water reminders',
-            description: 'A gentle reminder to drink a glass of water',
-            importance: AndroidImportance.DEFAULT,
-          })
-        );
       }
-      await tryStep('add the "Drank a glass" button', () =>
-        Notifications.setNotificationCategoryAsync(WATER_CATEGORY, [
-          {
-            identifier: DRANK_ACTION,
-            buttonTitle: 'Drank a glass',
-            // Adds the glass without opening the app.
-            options: { opensAppToForeground: false },
-          },
-        ])
-      );
-      // Taken and Snooze work without opening the app; Skip opens it to ask why.
-      const taken = {
-        identifier: TAKEN_ACTION,
-        buttonTitle: 'Taken',
-        options: { opensAppToForeground: false },
-      };
-      const skip = { identifier: SKIP_ACTION, buttonTitle: 'Skip', options: { opensAppToForeground: true } };
-      await tryStep('add the dose reminder buttons', () =>
-        Notifications.setNotificationCategoryAsync(DOSE_CATEGORY, [
-          taken,
-          {
-            identifier: SNOOZE_ACTION,
-            buttonTitle: 'Snooze 15 min',
-            options: { opensAppToForeground: false },
-          },
-          skip,
-        ])
-      );
-      await tryStep('add the follow-up buttons', () =>
-        Notifications.setNotificationCategoryAsync(DOSE_LATE_CATEGORY, [taken, skip])
-      );
+      await applyNotificationTexts();
     })();
   }
   return setup;
+}
+
+/**
+ * The words the phone shows for Dosely's notifications: the Android channel names and the
+ * buttons (Taken, Snooze 15 min, Skip, Drank a glass), in the chosen language. Run at
+ * start-up and again whenever the language changes. Android lets a channel's name and
+ * description change after it is created, so the same channels are simply updated.
+ */
+export async function applyNotificationTexts(): Promise<void> {
+  if (!notificationsSupported) return;
+  const t = i18n.t;
+  if (Platform.OS === 'android') {
+    // No `sound` key: leaving it out gives the phone's default sound. ('default' is
+    // read as the name of a bundled sound file, which doesn't exist.)
+    await tryStep('create the dose reminder channel', () =>
+      Notifications.setNotificationChannelAsync(CHANNELS.dose, {
+        name: t('notifications.doseChannel'),
+        description: t('notifications.doseChannelDescription'),
+        importance: AndroidImportance.HIGH,
+        enableVibrate: true,
+        vibrationPattern: [0, 250, 250, 250],
+      })
+    );
+    await tryStep('create the water reminder channel', () =>
+      Notifications.setNotificationChannelAsync(CHANNELS.water, {
+        name: t('notifications.waterChannel'),
+        description: t('notifications.waterChannelDescription'),
+        importance: AndroidImportance.DEFAULT,
+      })
+    );
+  }
+  await tryStep('add the "Drank a glass" button', () =>
+    Notifications.setNotificationCategoryAsync(WATER_CATEGORY, [
+      {
+        identifier: DRANK_ACTION,
+        buttonTitle: t('notifications.drankAGlass'),
+        // Adds the glass without opening the app.
+        options: { opensAppToForeground: false },
+      },
+    ])
+  );
+  // Taken and Snooze work without opening the app; Skip opens it to ask why.
+  const taken = {
+    identifier: TAKEN_ACTION,
+    buttonTitle: t('notifications.taken'),
+    options: { opensAppToForeground: false },
+  };
+  const skip = {
+    identifier: SKIP_ACTION,
+    buttonTitle: t('notifications.skip'),
+    options: { opensAppToForeground: true },
+  };
+  await tryStep('add the dose reminder buttons', () =>
+    Notifications.setNotificationCategoryAsync(DOSE_CATEGORY, [
+      taken,
+      {
+        identifier: SNOOZE_ACTION,
+        buttonTitle: t('notifications.snooze', { minutes: 15 }),
+        options: { opensAppToForeground: false },
+      },
+      skip,
+    ])
+  );
+  await tryStep('add the follow-up buttons', () =>
+    Notifications.setNotificationCategoryAsync(DOSE_LATE_CATEGORY, [taken, skip])
+  );
 }
 
 /** True if Dosely may show notifications. */

@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { ButtonHeight, Radius, Spacing } from '@/constants/theme';
 import { formatPickerDate } from '@/data/format';
@@ -17,9 +18,10 @@ export type DateFieldProps = {
 };
 
 export function DateField(props: DateFieldProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const fill = theme[useControlFill('backgroundElement')];
-  const display = formatPickerDate(props.value);
+  const display = formatPickerDate(t, props.value);
   return (
     <View style={styles.field}>
       <ThemedText type="defaultBold">{props.label}</ThemedText>

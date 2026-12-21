@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -8,9 +9,10 @@ import { useTheme } from '@/hooks/use-theme';
  * current one drawn longer, the rest grey. Screen readers hear "Step 2 of 4".
  */
 export function StepDots({ step, count }: { step: number; count: number }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   return (
-    <View style={styles.row} accessible accessibilityLabel={`Step ${step} of ${count}`}>
+    <View style={styles.row} accessible accessibilityLabel={t('stepDots.label', { step, count })}>
       {Array.from({ length: count }, (_, i) => i + 1).map((n) => (
         <View
           key={n}

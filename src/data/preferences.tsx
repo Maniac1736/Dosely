@@ -3,6 +3,13 @@ import { createContext, use, useEffect, useState, type PropsWithChildren } from 
 import { Appearance, Platform } from 'react-native';
 
 import type { TextSize } from '@/constants/theme';
+import {
+  applyLanguage,
+  deviceLanguage,
+  isLanguageCode,
+  LANGUAGE_KEY,
+  type LanguageCode,
+} from '@/i18n';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
@@ -11,6 +18,11 @@ type Preferences = {
   loaded: boolean;
   themeMode: ThemeMode;
   textSize: TextSize;
+  /**
+   * The language chosen on "Choose your language" or in Settings, or null before one was
+   * chosen on this device (the app then shows the phone's language, if Dosely has it).
+   */
+  language: LanguageCode | null;
   /** True once the intro tutorial has been finished or skipped on this device. */
   introSeen: boolean;
   /** Medicines whose "add to flagged medicines?" suggestion was answered "Not now". */
@@ -19,6 +31,8 @@ type Preferences = {
   doseReminders: ReminderPrefs;
   setThemeMode: (mode: ThemeMode) => void;
   setTextSize: (size: TextSize) => void;
+  /** Switches every text straight away and saves the choice on this device. */
+  setLanguage: (language: LanguageCode) => void;
   setIntroSeen: (seen: boolean) => void;
   dismissFlagSuggestion: (medicineId: string) => void;
   setDoseReminders: (changes: Partial<ReminderPrefs>) => void;
@@ -37,6 +51,7 @@ export const DEFAULT_REMINDER_PREFS: ReminderPrefs = { enabled: true, followUp: 
 const KEYS = {
   themeMode: 'dosely.themeMode',
   textSize: 'dosely.textSize',
+  language: LANGUAGE_KEY,
   introSeen: 'dosely.introSeen',
   dismissedFlagSuggestions: 'dosely.dismissedFlagSuggestions',
   doseReminders: 'dosely.doseReminders',
@@ -89,7 +104,7 @@ function applyNativeColorScheme(mode: ThemeMode) {
 }
 
 /**
- * Device settings: theme, text size, whether the intro was seen, dismissed suggestions and
+ * Device settings: theme, text size, language, whether the intro was seen, dismissed suggestions and
  * dose reminders.
  * Changes apply instantly.
  */
@@ -97,6 +112,7 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
   const [loaded, setLoaded] = useState(false);
   const [themeMode, setThemeModeState] = useState<ThemeMode>('system');
   const [textSize, setTextSizeState] = useState<TextSize>('normal');
+  const [language, setLanguageState] = useState<LanguageCode | null>(null);
   const [introSeen, setIntroSeenState] = useState(false);
   const [dismissedFlagSuggestions, setDismissed] = useState<string[]>([]);
   const [doseReminders, setDoseRemindersState] = useState<ReminderPrefs>(DEFAULT_REMINDER_PREFS);
@@ -106,6 +122,7 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
     AsyncStorage.multiGet([
       KEYS.themeMode,
       KEYS.textSize,
+      KEYS.language,
       KEYS.introSeen,
       KEYS.dismissedFlagSuggestions,
       KEYS.doseReminders,
@@ -117,11 +134,19 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
         setThemeModeState(mode);
         applyNativeColorScheme(mode);
         setTextSizeState(TEXT_SIZES.find((t) => t === values[KEYS.textSize]) ?? 'normal');
+        const savedLanguage = values[KEYS.language];
+        const chosen = isLanguageCode(savedLanguage) ? savedLanguage : null;
+        setLanguageState(chosen);
+        // Before the first screen shows, so no text appears in the wrong language.
+        applyLanguage(chosen ?? deviceLanguage());
         setIntroSeenState(values[KEYS.introSeen] === 'true');
         setDismissed(parseStringList(values[KEYS.dismissedFlagSuggestions]));
         setDoseRemindersState(parseReminderPrefs(values[KEYS.doseReminders]));
       })
-      .catch((e) => console.warn('Could not read saved settings', e))
+      .catch((e) => {
+        console.warn('Could not read saved settings', e);
+        applyLanguage(deviceLanguage());
+      })
       .finally(() => {
         if (!cancelled) setLoaded(true);
       });
@@ -139,6 +164,12 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
   const setTextSize = (size: TextSize) => {
     setTextSizeState(size);
     save(KEYS.textSize, size);
+  };
+
+  const setLanguage = (next: LanguageCode) => {
+    setLanguageState(next);
+    applyLanguage(next);
+    save(KEYS.language, next);
   };
 
   const setIntroSeen = (seen: boolean) => {
@@ -167,11 +198,13 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
         loaded,
         themeMode,
         textSize,
+        language,
         introSeen,
         dismissedFlagSuggestions,
         doseReminders,
         setThemeMode,
         setTextSize,
+        setLanguage,
         setIntroSeen,
         dismissFlagSuggestion,
         setDoseReminders,

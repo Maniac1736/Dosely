@@ -1,3 +1,5 @@
+import type { TFunction } from '@/i18n';
+
 import { addDays, timeOfDay, toLocalIsoDate } from './format';
 import { MORNING_START_HOUR } from './time-of-day';
 import type { Dose, DoseLogEntry } from './types';
@@ -40,15 +42,19 @@ export function doseMinutesOffset(dose: Dose, takenAt: number): number {
 }
 
 /** Keep the actual offset in the log. Round to half-hours only for display. */
-export function takenTiming(minutesOffset?: number) {
+export function takenTiming(t: TFunction, minutesOffset?: number) {
   const minutes = Math.abs(minutesOffset ?? 0);
   if (minutes <= TAKEN_TOLERANCE_MINUTES) {
-    return { label: 'Taken', color: 'successText' } as const;
+    return { label: t('doseTiming.taken'), color: 'successText' } as const;
   }
-  const duration = minutes < 60 ? `${minutes} min` : `${Math.round(minutes / 30) / 2} h`;
+  const hours = Math.round(minutes / 30) / 2;
+  const duration =
+    minutes < 60
+      ? t('units.minutesShort', { count: minutes })
+      : t('units.hoursShort', { hours: String(hours) });
   return (minutesOffset ?? 0) < 0
-    ? { label: `Taken ${duration} early`, color: 'textSecondary' } as const
-    : { label: `Taken ${duration} late`, color: 'warningText' } as const;
+    ? ({ label: t('doseTiming.early', { duration }), color: 'textSecondary' } as const)
+    : ({ label: t('doseTiming.late', { duration }), color: 'warningText' } as const);
 }
 
 /** When the button was tapped: from the saved offset if there is one, else the server time. */

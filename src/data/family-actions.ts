@@ -11,6 +11,7 @@ import {
   type WriteBatch,
 } from 'firebase/firestore';
 
+import i18n from '@/i18n';
 import { db } from '@/lib/firebase';
 
 import { hasHeldData, moveMyData, type MoveProgress } from './data-move';
@@ -36,7 +37,7 @@ async function unusedInviteCode(): Promise<string> {
     const existing = await getDoc(doc(db, 'inviteCodes', code));
     if (!existing.exists()) return code;
   }
-  throw new Error('Could not make a new invite code. Please try again.');
+  throw new Error(i18n.t('errors.inviteCodeFailed'));
 }
 
 /**
@@ -52,7 +53,7 @@ export async function createFamily(
   onProgress?: MoveProgress
 ) {
   const name = familyName.trim();
-  if (!name) throw new Error('Please enter a name for your family.');
+  if (!name) throw new Error(i18n.t('errors.familyName'));
 
   const held = await hasHeldData(db, uid);
   const code = await unusedInviteCode();
@@ -76,7 +77,7 @@ export async function createFamily(
 export async function findFamilyByCode(typedCode: string): Promise<Family> {
   const code = normalizeInviteCode(typedCode);
   if (!isValidInviteCode(code)) {
-    throw new Error('Invite codes have 6 letters and numbers, like K7P2QX. Please check it.');
+    throw new Error(i18n.t('errors.inviteCodeFormat'));
   }
   const invite = await getDoc(doc(db, 'inviteCodes', code));
   const familyId = invite.exists() ? invite.data().familyId : null;
@@ -85,7 +86,7 @@ export async function findFamilyByCode(typedCode: string): Promise<Family> {
       ? toFamily(await getDoc(doc(db, 'families', familyId)))
       : null;
   if (!family) {
-    throw new Error(`No family uses the code ${code}. Please check it and try again.`);
+    throw new Error(i18n.t('errors.inviteCodeUnknown', { code }));
   }
   return family;
 }
@@ -165,7 +166,7 @@ export async function switchFamily(
   to: Family,
   onProgress?: MoveProgress
 ) {
-  if (to.id === fromFamilyId) throw new Error('You are already in this family.');
+  if (to.id === fromFamilyId) throw new Error(i18n.t('errors.alreadyInFamily'));
   if (!to.memberUids.includes(uid)) {
     await updateDoc(doc(db, 'families', to.id), { memberUids: arrayUnion(uid) });
   }

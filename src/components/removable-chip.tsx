@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { useControlFill } from '@/hooks/use-surface';
@@ -28,6 +29,7 @@ export function RemovableChip({
   confirmQuestion,
   confirmDetail,
 }: RemovableChipProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const fill = useControlFill('backgroundElement');
   const [confirming, setConfirming] = useState(false);
@@ -45,7 +47,7 @@ export function RemovableChip({
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Remove ${label}`}
+          accessibilityLabel={t('removable.removeLabel', { label })}
           onPress={() => setConfirming(true)}
           hitSlop={4}
           style={({ pressed }) => [styles.remove, pressed && styles.pressed]}>
@@ -56,7 +58,7 @@ export function RemovableChip({
         <ConfirmDialog
           question={confirmQuestion}
           detail={confirmDetail}
-          confirmLabel="Remove"
+          confirmLabel={t('removable.remove')}
           tone="danger"
           onConfirm={() => {
             setConfirming(false);

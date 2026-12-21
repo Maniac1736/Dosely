@@ -1,16 +1,19 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
-import { formatDay, formatTime, formatWeekdayDay, withFoodLabel } from '@/data/format';
+import { formatDay, formatTime, formatWeekdayDay, withFoodPhrase } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
+import { joinWords } from '@/data/join-words';
 import { isoDateOf, loggedDoses, strengthLabel, takenNowDose, type LogIndex } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import type { Dose, Medicine } from '@/data/types';
 import { useControlFill } from '@/hooks/use-surface';
 import { useTheme } from '@/hooks/use-theme';
+import type { TFunction } from '@/i18n';
 
 import { Button } from './button';
 import { ConfirmDialog } from './confirm-dialog';
@@ -21,13 +24,7 @@ import { MedicineIcon } from './medicine-icon';
 import { MedicineMoreButton, useMedicineActions } from './medicine-actions';
 import { ThemedText } from './themed-text';
 
-/** "A", "A and B", "A, B and C". */
-function joinWords(items: string[]): string {
-  if (items.length <= 1) return items.join('');
-  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-}
-
-const timeOf = (dose: Dose) => formatTime(dose.scheduledAt);
+const timeOf = (t: TFunction, dose: Dose) => formatTime(t, dose.scheduledAt);
 
 /** The times an "only when needed" medicine was taken on one day, oldest first. */
 export function takenOn(medicine: Medicine, logs: LogIndex, date: string): Dose[] {
@@ -51,6 +48,7 @@ type WhenNeededTimesProps = {
  * View-only for anyone but the owner. Never shown as missed: these doses are never due.
  */
 export function WhenNeededTimes({ medicine, logs, date, now, canEdit }: WhenNeededTimesProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const fill = theme[useControlFill('backgroundElement')];
   const { setDoseStatus } = useFamilyData();
@@ -59,13 +57,16 @@ export function WhenNeededTimes({ medicine, logs, date, now, canEdit }: WhenNeed
 
   const today = date === isoDateOf(now);
   const doses = takenOn(medicine, logs, date);
-  const day = today ? 'today' : `on ${formatWeekdayDay(date)}`;
-  const count = `${doses.length} ${today ? 'today' : doses.length === 1 ? 'time' : 'times'}`;
+  const onDate = formatWeekdayDay(t, date);
+  const count = today
+    ? t('whenNeeded.countToday', { count: doses.length })
+    : t('whenNeeded.countTimes', { count: doses.length });
+  const times = joinWords(t, doses.map((d) => timeOf(t, d)));
 
   if (doses.length === 0) {
     return (
       <ThemedText type="smallBold" themeColor="textSecondary">
-        Not taken {day}
+        {today ? t('whenNeeded.notTakenToday') : t('whenNeeded.notTakenOn', { date: onDate })}
       </ThemedText>
     );
   }
@@ -81,17 +82,22 @@ export function WhenNeededTimes({ medicine, logs, date, now, canEdit }: WhenNeed
       <View
         style={styles.timeRow}
         accessible={!canEdit}
-        accessibilityLabel={`Taken ${day} at ${joinWords(doses.map(timeOf))}. ${count}.`}>
+        accessibilityLabel={t('whenNeeded.takenLabel', {
+          taken: today
+            ? t('whenNeeded.takenTodayAt', { times })
+            : t('whenNeeded.takenOnAt', { date: onDate, times }),
+          count,
+        })}>
         <ThemedText type="smallBold" themeColor="successText">
-          ✓ Taken {day} at
+          ✓ {today ? t('whenNeeded.takenTodayAtPrefix') : t('whenNeeded.takenOnAtPrefix', { date: onDate })}
         </ThemedText>
         {doses.map((dose) => (
           <View key={dose.id} style={[styles.timeChip, { backgroundColor: fill }]}>
-            <ThemedText type="smallBold">{timeOf(dose)}</ThemedText>
+            <ThemedText type="smallBold">{timeOf(t, dose)}</ThemedText>
             {canEdit ? (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Remove the ${timeOf(dose)} dose`}
+                accessibilityLabel={t('whenNeeded.removeLabel', { time: timeOf(t, dose) })}
                 hitSlop={10}
                 onPress={() => setRemoving(dose)}
                 style={({ pressed }) => [styles.removeTime, pressed && styles.pressed]}>
@@ -106,9 +112,17 @@ export function WhenNeededTimes({ medicine, logs, date, now, canEdit }: WhenNeed
       </View>
       {removing ? (
         <ConfirmDialog
-          question={`Remove the ${timeOf(removing)} dose?`}
-          detail={`${medicine.name} will no longer show as taken at ${timeOf(removing)}${today ? '' : ` on ${formatWeekdayDay(date)}`}.`}
-          confirmLabel="Remove"
+          question={t('whenNeeded.removeQuestion', { time: timeOf(t, removing) })}
+          detail={
+            today
+              ? t('whenNeeded.removeDetailToday', { medicine: medicine.name, time: timeOf(t, removing) })
+              : t('whenNeeded.removeDetailOn', {
+                  medicine: medicine.name,
+                  time: timeOf(t, removing),
+                  date: onDate,
+                })
+          }
+          confirmLabel={t('removable.remove')}
           tone="danger"
           onConfirm={() => remove(removing)}
           onCancel={() => setRemoving(null)}
@@ -137,6 +151,7 @@ export function WhenNeededRow({
   canEdit?: boolean;
   line?: string;
 }) {
+  const { t } = useTranslation();
   const { members } = useSession();
   const { setDoseStatus } = useFamilyData();
   const [error, setError] = useState<string | null>(null);
@@ -147,9 +162,11 @@ export function WhenNeededRow({
   const lastBefore = loggedDoses(medicine, logs)
     .filter((d) => d.status === 'taken' && d.date < today)
     .pop();
-  const title = [medicine.name, strengthLabel(medicine)].filter(Boolean).join(' ');
-  const food = withFoodLabel(medicine.withFood);
-  const how = `When needed${food === 'Any time' ? '' : `, ${food.toLowerCase()}`}`;
+  const title = [medicine.name, strengthLabel(t, medicine)].filter(Boolean).join(' ');
+  const how =
+    medicine.withFood === 'any'
+      ? t('whenNeeded.title')
+      : t('whenNeeded.titleWithFood', { food: withFoodPhrase(t, medicine.withFood) });
 
   const tookOne = () => {
     setError(null);
@@ -175,7 +192,7 @@ export function WhenNeededRow({
           <WhenNeededTimes medicine={medicine} logs={logs} date={today} now={now} canEdit={canEdit} />
           {takenToday.length === 0 && lastBefore ? (
             <ThemedText type="small" themeColor="textSecondary">
-              Last taken {formatDay(lastBefore.date)} at {timeOf(lastBefore)}
+              {t('whenNeeded.lastTaken', { date: formatDay(t, lastBefore.date), time: timeOf(t, lastBefore) })}
             </ThemedText>
           ) : null}
           {medicine.notes ? (
@@ -193,12 +210,12 @@ export function WhenNeededRow({
       {canEdit ? (
         <View style={styles.buttons}>
           <Button
-            label="Took one now"
+            label={t('whenNeeded.tookOne')}
             icon="check"
             variant="secondary"
             size="compact"
-            accessibilityLabel={`I took ${medicine.name} now`}
-            accessibilityHint="Saves this time. Tap again each time you take one."
+            accessibilityLabel={t('whenNeeded.tookOneLabel', { medicine: medicine.name })}
+            accessibilityHint={t('whenNeeded.tookOneHint')}
             onPress={tookOne}
           />
         </View>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
@@ -35,6 +36,7 @@ type Step =
  * with a code, taking your data along) and "Leave family".
  */
 export function FamilySettings() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const me = useCurrentUser();
   const { family, members } = useSession();
@@ -47,7 +49,7 @@ export function FamilySettings() {
   const [switchedTo, setSwitchedTo] = useState<string | null>(null);
 
   if (!family) return null;
-  const familyName = family.name || 'your family';
+  const familyName = family.name || t('familySettings.yourFamily');
 
   const go = (next: Step) => {
     setError(null);
@@ -62,7 +64,7 @@ export function FamilySettings() {
     try {
       const to = await findFamilyByCode(code);
       if (to.id === family.id) {
-        setError(`That is the code for ${familyName}, the family you are already in.`);
+        setError(t('familySettings.sameFamily', { family: familyName }));
       } else {
         setStep({ kind: 'confirmSwitch', to });
       }
@@ -80,14 +82,11 @@ export function FamilySettings() {
     try {
       await switchFamily(me.uid, family.id, to, onProgress);
       setCode('');
-      setSwitchedTo(to.name || 'the new family');
+      setSwitchedTo(to.name || t('familySettings.theNewFamily'));
       setStep({ kind: 'idle' });
     } catch (e) {
       setStep({ kind: 'confirmSwitch', to });
-      setError(
-        `The switch did not finish. ${dataErrorMessage(e)} Nothing is lost: anything not moved ` +
-          `yet is still in ${from}. Tap "Yes, switch" again to finish.`
-      );
+      setError(t('familySettings.switchFailed', { error: dataErrorMessage(e), family: from }));
     }
   };
 
@@ -98,10 +97,7 @@ export function FamilySettings() {
       await leaveFamily(me.uid, family.id, onProgress);
     } catch (e) {
       setStep({ kind: 'confirmLeave' });
-      setError(
-        `Leaving did not finish. ${dataErrorMessage(e)} Nothing is lost: anything not moved ` +
-          `yet is still in ${familyName}. Tap "Yes, leave" again to finish.`
-      );
+      setError(t('familySettings.leaveFailed', { error: dataErrorMessage(e), family: familyName }));
     }
   };
 
@@ -109,19 +105,23 @@ export function FamilySettings() {
   const successorUid = nextCreator(family, me.uid);
   const successor = members.find((m) => m.uid === successorUid);
   const familyNote = !successorUid
-    ? `You are the only member, so ${familyName} and its invite code will be deleted.`
+    ? t('familySettings.onlyMember', { family: familyName })
     : family.createdBy === me.uid
-      ? `You created ${familyName}, so ${successor ? memberLabel(successor, nicknames).title : 'the next member'} will look after it from now on.`
+      ? t('familySettings.successor', {
+          family: familyName,
+          name: successor ? memberLabel(t, successor, nicknames).title : t('familySettings.nextMember'),
+        })
       : null;
 
   if (step.kind === 'moving') {
     return (
       <View style={styles.moving} accessibilityLiveRegion="polite">
         <ActivityIndicator size="large" color={theme.tint} />
-        <ThemedText type="defaultBold">Moving your data…</ThemedText>
+        <ThemedText type="defaultBold">{t('familySettings.moving')}</ThemedText>
         <ThemedText themeColor="textSecondary">
-          {step.total > 0 ? `${step.done} of ${step.total} done. ` : ''}Keep Dosely open until this
-          finishes.
+          {step.total > 0
+            ? t('familySettings.movingProgress', { done: step.done, total: step.total })
+            : t('familySettings.keepOpen')}
         </ThemedText>
       </View>
     );
@@ -131,8 +131,8 @@ export function FamilySettings() {
     return (
       <>
         <TextField
-          label="Invite code of the new family"
-          hint={`${INVITE_CODE_LENGTH} letters and numbers, from their Family tab`}
+          label={t('familySettings.codeLabel')}
+          hint={t('familySettings.codeHint', { count: INVITE_CODE_LENGTH })}
           value={code}
           onChangeText={(text) => setCode(normalizeInviteCode(text).slice(0, INVITE_CODE_LENGTH))}
           placeholder="K7P2QX"
@@ -143,9 +143,9 @@ export function FamilySettings() {
           onSubmitEditing={lookUp}
         />
         <FormError message={error} />
-        <Button label="Continue" loading={lookingUp} onPress={lookUp} />
+        <Button label={t('common.continue')} loading={lookingUp} onPress={lookUp} />
         <Button
-          label="Cancel"
+          label={t('common.cancel')}
           variant="secondary"
           disabled={lookingUp}
           onPress={() => go({ kind: 'idle' })}
@@ -155,12 +155,12 @@ export function FamilySettings() {
   }
 
   if (step.kind === 'confirmSwitch') {
-    const toName = step.to.name || 'the new family';
+    const toName = step.to.name || t('familySettings.theNewFamily');
     return (
       <ConfirmDialog
-        question={`Join ${toName}? Your medicines, prescriptions and history will move with you. You'll leave ${familyName}.`}
+        question={t('familySettings.joinQuestion', { to: toName, family: familyName })}
         detail={familyNote ?? undefined}
-        confirmLabel={`Yes, switch to ${toName}`}
+        confirmLabel={t('familySettings.yesSwitch', { to: toName })}
         onConfirm={() => runSwitch(step.to)}
         onCancel={() => go({ kind: 'idle' })}>
         <FormError message={error} />
@@ -171,9 +171,9 @@ export function FamilySettings() {
   if (step.kind === 'confirmLeave') {
     return (
       <ConfirmDialog
-        question={`Leave ${familyName}? Your medicines and history stay with you and will move to the next family you create or join.`}
+        question={t('familySettings.leaveQuestion', { family: familyName })}
         detail={familyNote ?? undefined}
-        confirmLabel="Yes, leave family"
+        confirmLabel={t('familySettings.yesLeave')}
         tone="danger"
         onConfirm={runLeave}
         onCancel={() => go({ kind: 'idle' })}>
@@ -187,20 +187,20 @@ export function FamilySettings() {
       <CurrentFamily name={familyName} memberCount={family.memberUids.length} />
       {switchedTo ? (
         <ThemedText themeColor="successText">
-          You are now in {switchedTo}. Your medicines and history moved with you.
+          {t('familySettings.switched', { family: switchedTo })}
         </ThemedText>
       ) : null}
       <Button
-        label="Switch to another family"
+        label={t('familySettings.switch')}
         variant="secondary"
-        accessibilityHint="Join another family with its invite code. Your data moves with you."
+        accessibilityHint={t('familySettings.switchHint')}
         onPress={() => {
           setSwitchedTo(null);
           go({ kind: 'code' });
         }}
       />
       <Button
-        label="Leave family"
+        label={t('familySettings.leave')}
         variant="danger"
         onPress={() => {
           setSwitchedTo(null);
@@ -213,14 +213,15 @@ export function FamilySettings() {
 
 /** The family you are in and how many members it has. */
 export function CurrentFamily({ name, memberCount }: { name: string; memberCount: number }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.current}>
       <ThemedText type="small" themeColor="textSecondary">
-        You are in
+        {t('familySettings.youAreIn')}
       </ThemedText>
       <ThemedText type="cardName">{name}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        {memberCount === 1 ? 'Just you so far' : `${memberCount} members`}
+        {memberCount === 1 ? t('familySettings.justYou') : t('familySettings.members', { count: memberCount })}
       </ThemedText>
     </View>
   );

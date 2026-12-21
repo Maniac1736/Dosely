@@ -1,4 +1,5 @@
 import { MEDICINE_FORMS, type MedicineForm } from '@/data/types';
+import i18n from '@/i18n';
 import { auth } from '@/lib/firebase-auth';
 
 /**
@@ -47,16 +48,14 @@ export type PrescriptionReading = {
  */
 export type ReadErrorKind = 'offline' | 'rateLimited' | 'unavailable' | 'cancelled';
 
-const MESSAGES: Record<ReadErrorKind, string> = {
-  offline: "You're offline. You can type the medicines in instead.",
-  rateLimited: 'Too many scans for now. Try again in a while, or type them in.',
-  unavailable: "Couldn't read the prescription right now. You can type it in.",
-  cancelled: '',
-};
+function messageFor(kind: ReadErrorKind): string {
+  if (kind === 'cancelled') return '';
+  return i18n.t(`prescription.readError.${kind}`);
+}
 
 export class ReadPrescriptionError extends Error {
   constructor(readonly kind: ReadErrorKind) {
-    super(MESSAGES[kind]);
+    super(messageFor(kind));
     this.name = 'ReadPrescriptionError';
   }
 }

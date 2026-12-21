@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -8,6 +9,7 @@ import { ThemedText } from './themed-text';
 
 /** A clear error box under a form. Renders nothing when there is no message. */
 export function FormError({ message }: { message: string | null }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   if (!message) return null;
 
@@ -16,7 +18,7 @@ export function FormError({ message }: { message: string | null }) {
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
       style={[styles.box, { backgroundColor: theme.dangerSoft }]}>
-      <StatusBadge status="missed" variant="mark" size={22} label="Error" />
+      <StatusBadge status="missed" variant="mark" size={22} label={t('common.error')} />
       <ThemedText type="defaultBold" themeColor="dangerText" style={styles.text}>
         {message}
       </ThemedText>

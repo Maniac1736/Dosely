@@ -9,6 +9,7 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 
+import i18n from '@/i18n';
 import { auth } from '@/lib/firebase-auth';
 import { db } from '@/lib/firebase';
 import {
@@ -87,8 +88,9 @@ export async function scheduleWaterReminders(
     ({ at, day }) => ({
       id: `${day}-${String(at.getHours()).padStart(2, '0')}${String(at.getMinutes()).padStart(2, '0')}`,
       at,
-      title: 'Time for a glass of water',
-      body: `Goal: ${settings.goalGlasses} ${settings.goalGlasses === 1 ? 'glass' : 'glasses'} today.`,
+      // Built when scheduled (also with the app closed), in the saved language.
+      title: i18n.t('notifications.waterTitle'),
+      body: i18n.t('notifications.waterBody', { count: settings.goalGlasses }),
       // So "Drank a glass" knows which day it counts for, even with the app closed.
       data: { from: settings.from, to: settings.to },
       categoryIdentifier: WATER_CATEGORY,

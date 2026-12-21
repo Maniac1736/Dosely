@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
 import { EpisodeDetails } from '@/components/episode-details';
 
@@ -7,11 +8,12 @@ import { EpisodeDetails } from '@/components/episode-details';
  * back returns to the form with everything still filled in.
  */
 export default function PastEpisodeScreen() {
+  const { t } = useTranslation();
   const { episodeId } = useLocalSearchParams<{ episodeId: string }>();
   return (
     <EpisodeDetails
       episodeId={episodeId}
-      back={{ label: 'Back', fallbackHref: `/history/${episodeId}` }}
+      back={{ label: t('common.back'), fallbackHref: `/history/${episodeId}` }}
     />
   );
 }

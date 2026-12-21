@@ -1,17 +1,19 @@
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { FontSizes, Radius, Spacing } from '@/constants/theme';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
+import type { TFunction } from '@/i18n';
 
 import { Button } from './button';
 import { Card } from './card';
 import { ThemedText } from './themed-text';
 
 /** The message sent with the Share button, e.g. to WhatsApp. */
-export function inviteMessage(code: string): string {
-  return `Join our family on Dosely with code ${code}`;
+export function inviteMessage(t: TFunction, code: string): string {
+  return t('invite.message', { code });
 }
 
 type InviteCodeCardProps = {
@@ -22,6 +24,7 @@ type InviteCodeCardProps = {
 
 /** The family's invite code, large and easy to read out, with Copy and Share buttons. */
 export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const scale = useFontScale();
   const [copied, setCopied] = useState(false);
@@ -49,14 +52,14 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
   const share = async () => {
     setShareNote(null);
     try {
-      await Share.share({ message: inviteMessage(code) });
+      await Share.share({ message: inviteMessage(t, code) });
     } catch {
       // Some browsers cannot share. Copy the message instead so it can be pasted.
       try {
-        await Clipboard.setStringAsync(inviteMessage(code));
-        setShareNote('Sharing is not available here, so the invite message was copied. Paste it into WhatsApp or a text message.');
+        await Clipboard.setStringAsync(inviteMessage(t, code));
+        setShareNote(t('invite.shareCopied'));
       } catch {
-        setShareNote('Could not share. Please read the code out or write it down.');
+        setShareNote(t('invite.shareFailed'));
       }
     }
   };
@@ -64,17 +67,17 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
   const body = (
     <>
       <ThemedText type="section" accessibilityRole="header">
-        Invite your family
+        {t('invite.title')}
       </ThemedText>
       <ThemedText themeColor="textSecondary">
-        They sign up in Dosely, choose “Join a family” and type this code:
+        {t('invite.howTo')}
       </ThemedText>
 
       <View style={[styles.codeBox, { backgroundColor: theme.tintSoft }]}>
         <ThemedText
           type="title"
           selectable
-          accessibilityLabel={`Invite code: ${code.split('').join(' ')}`}
+          accessibilityLabel={t('invite.codeLabel', { code: code.split('').join(' ') })}
           style={[
             styles.code,
             {
@@ -89,19 +92,19 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
       <View style={styles.buttons}>
         <View style={styles.flex}>
           <Button
-            label={copied ? 'Copied' : 'Copy'}
+            label={copied ? t('invite.copied') : t('invite.copy')}
             icon={copied ? 'check' : 'copy'}
-            accessibilityLabel={copied ? 'Invite code copied' : 'Copy invite code'}
+            accessibilityLabel={copied ? t('invite.codeCopied') : t('invite.copyCode')}
             onPress={copy}
           />
         </View>
         <View style={styles.flex}>
           <Button
-            label="Share"
+            label={t('invite.share')}
             icon="share"
             variant="secondary"
-            accessibilityLabel="Share invite code"
-            accessibilityHint="Opens the share sheet, for example to send it on WhatsApp"
+            accessibilityLabel={t('invite.shareCode')}
+            accessibilityHint={t('invite.shareHint')}
             onPress={share}
           />
         </View>
@@ -115,7 +118,7 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
 
       {copyFailed ? (
         <ThemedText type="small" themeColor="dangerText">
-          Could not copy. Please read the code out or write it down.
+          {t('invite.copyFailed')}
         </ThemedText>
       ) : null}
     </>

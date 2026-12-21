@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { StyleSheet, View, type TextInputInstance } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -13,6 +14,7 @@ import { authErrorMessage } from '@/data/firebase-errors';
 import { useSession } from '@/data/session';
 
 export default function SignInScreen() {
+  const { t } = useTranslation();
   const { signIn } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,8 +22,8 @@ export default function SignInScreen() {
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
-    if (!email.trim()) return setError('Please enter your email.');
-    if (!password) return setError('Please enter your password.');
+    if (!email.trim()) return setError(t('errors.auth.missingEmail'));
+    if (!password) return setError(t('errors.auth.missingPassword'));
     setError(null);
     setBusy(true);
     try {
@@ -37,10 +39,10 @@ export default function SignInScreen() {
   const passwordRef = useRef<TextInputInstance>(null);
 
   return (
-    <Screen large title="Log in" subtitle="Welcome to Dosely, your family's medicine tracker.">
+    <Screen large title={t('auth.logIn')} subtitle={t('auth.signInSubtitle')}>
       <Card style={styles.form}>
         <TextField
-          label="Email"
+          label={t('auth.email')}
           value={email}
           onChangeText={setEmail}
           placeholder="name@example.com"
@@ -53,7 +55,7 @@ export default function SignInScreen() {
         />
         <TextField
           ref={passwordRef}
-          label="Password"
+          label={t('auth.password')}
           secret
           value={password}
           onChangeText={setPassword}
@@ -67,13 +69,13 @@ export default function SignInScreen() {
 
         <FormError message={error} />
 
-        <Button label="Log in" onPress={submit} loading={busy} />
+        <Button label={t('auth.logIn')} onPress={submit} loading={busy} />
       </Card>
 
       <View style={styles.switch}>
-        <ThemedText themeColor="textSecondary">New to Dosely?</ThemedText>
+        <ThemedText themeColor="textSecondary">{t('auth.newToDosely')}</ThemedText>
         <Button
-          label="Create an account"
+          label={t('auth.createAccount')}
           variant="secondary"
           onPress={() => router.replace('/sign-up')}
         />

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { canStop, useDeletes } from '@/data/delete';
@@ -44,6 +45,7 @@ export function useMedicineActions({
   open: (medicine: Medicine, stage?: MedicineAction) => void;
   sheet: ReactNode;
 } {
+  const { t } = useTranslation();
   const deletes = useDeletes();
   const toast = useToast();
   const [current, setCurrent] = useState<Open | null>(null);
@@ -71,7 +73,7 @@ export function useMedicineActions({
       if (action === 'stop') await deletes.stopMedicine(medicine);
       else await deletes.deleteMedicine(medicine.id);
       setCurrent(null);
-      toast(`${medicine.name} ${action === 'stop' ? 'stopped' : 'deleted'}`);
+      toast(t(action === 'stop' ? 'medicineActions.stopped' : 'medicineActions.deleted', { medicine: medicine.name }));
       onDone?.(action);
     } catch (e) {
       setError(dataErrorMessage(e));
@@ -114,14 +116,15 @@ function Stage({
   onClose: () => void;
   onRun: (action: 'stop' | 'delete') => void;
 }) {
+  const { t } = useTranslation();
   const label = medicineLabel(medicine);
 
   if (stage === 'stop') {
     return (
       <ConfirmContent
-        question={`Stop taking ${label}?`}
-        detail="It will leave Today, with any doses still to take. It will stay in your history."
-        confirmLabel="Stop taking"
+        question={t('medicineActions.stopQuestion', { medicine: label })}
+        detail={t('medicineActions.stopDetail')}
+        confirmLabel={t('medicineActions.stop')}
         loading={busy}
         error={error}
         onConfirm={() => onRun('stop')}
@@ -133,9 +136,9 @@ function Stage({
   if (stage === 'delete') {
     return (
       <ConfirmContent
-        question={`Delete ${label} everywhere?`}
-        detail="Its doses and history will be removed. This can't be undone."
-        confirmLabel="Delete"
+        question={t('medicineActions.deleteQuestion', { medicine: label })}
+        detail={t('medicineActions.deleteDetail')}
+        confirmLabel={t('common.delete')}
         tone="danger"
         loading={busy}
         error={error}
@@ -152,11 +155,11 @@ function Stage({
         <ThemedText type="cardName" accessibilityRole="header">
           {label}
         </ThemedText>
-        <ThemedText themeColor="textSecondary">{medicineSummary(medicine)}</ThemedText>
+        <ThemedText themeColor="textSecondary">{medicineSummary(t, medicine)}</ThemedText>
       </View>
       {showEdit ? (
         <Button
-          label="Edit"
+          label={t('common.edit')}
           icon="edit"
           variant="secondary"
           onPress={() => {
@@ -167,14 +170,14 @@ function Stage({
       ) : null}
       {stoppable ? (
         <Button
-          label="Stop taking"
+          label={t('medicineActions.stop')}
           icon="stop"
           variant="secondary"
           onPress={() => onGo('stop')}
         />
       ) : null}
-      <Button label="Delete" icon="trash" variant="danger" onPress={() => onGo('delete')} />
-      <Button label="Cancel" variant="text" onPress={onClose} />
+      <Button label={t('common.delete')} icon="trash" variant="danger" onPress={() => onGo('delete')} />
+      <Button label={t('common.cancel')} variant="text" onPress={onClose} />
     </View>
   );
 }
@@ -189,13 +192,14 @@ export function MedicineMoreButton({
   onPress: () => void;
   compact?: boolean;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const fill = useControlFill('backgroundSelected');
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`More for ${name}`}
-      accessibilityHint="Edit, stop taking or delete"
+      accessibilityLabel={t('medicineActions.moreFor', { name })}
+      accessibilityHint={t('medicineActions.moreHint')}
       onPress={onPress}
       style={({ pressed }) => [
         styles.more,

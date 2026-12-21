@@ -7,6 +7,7 @@ import {
   type TextInputInstance,
   type TextInputProps,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import {
   ButtonHeight,
@@ -52,6 +53,7 @@ export function TextField({
   next,
   ...inputProps
 }: TextFieldProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const fill = theme[useControlFill('backgroundElement')];
   const scale = useFontScale();
@@ -111,11 +113,11 @@ export function TextField({
         {secret ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={revealed ? 'Hide password' : 'Show password'}
+            accessibilityLabel={revealed ? t('textField.hidePassword') : t('textField.showPassword')}
             onPress={() => setRevealed((r) => !r)}
             style={({ pressed }) => [styles.reveal, pressed && styles.pressed]}>
             <ThemedText type="smallBold" themeColor="tint">
-              {revealed ? 'Hide' : 'Show'}
+              {revealed ? t('textField.hide') : t('textField.show')}
             </ThemedText>
           </Pressable>
         ) : null}

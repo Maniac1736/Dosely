@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Spacing } from '@/constants/theme';
 import { unscheduledLine } from '@/data/medicine-messages';
@@ -14,23 +15,24 @@ import { ThemedText } from './themed-text';
  * a weekly medicine is not forgotten on the days in between. Nothing when there are none.
  */
 export function NotDueToday({ medicines, today }: { medicines: Medicine[]; today: string }) {
+  const { t } = useTranslation();
   const rows = medicines
-    .map((medicine) => ({ medicine, next: nextDueLabel(medicine, today) }))
+    .map((medicine) => ({ medicine, next: nextDueLabel(t, medicine, today) }))
     .filter((row): row is { medicine: Medicine; next: string } => row.next !== null);
   if (rows.length === 0) return null;
 
   return (
     <View style={styles.section}>
       <ThemedText type="section" accessibilityRole="header">
-        Not today
+        {t('notToday.title')}
       </ThemedText>
       <View style={styles.list}>
         {rows.map(({ medicine, next }) => {
-          const title = [medicine.name, strengthLabel(medicine)].filter(Boolean).join(' ');
-          const line = unscheduledLine(medicine, today);
-          const when = `${scheduleLabel(medicine.schedule)}. ${next}`;
+          const title = [medicine.name, strengthLabel(t, medicine)].filter(Boolean).join(' ');
+          const line = unscheduledLine(t, medicine, today);
+          const when = t('notToday.when', { often: scheduleLabel(t, medicine.schedule), next });
           return (
-            <View key={medicine.id} style={styles.row} accessible accessibilityLabel={`${title}. ${when}. ${line}`}>
+            <View key={medicine.id} style={styles.row} accessible accessibilityLabel={t('notToday.label', { title, when, line })}>
               <MedicineIcon id={medicine.id} />
               <View style={styles.info}>
                 <ThemedText type="item">{title}</ThemedText>

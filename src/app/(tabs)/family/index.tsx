@@ -1,18 +1,20 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { InviteCodeCard } from '@/components/invite-code-card';
 import { InviteButton } from '@/components/invite-sheet';
 import { MemberTile, memberTileLine } from '@/components/member-tile';
 import { HeaderIconButton, Screen } from '@/components/screen';
 import { StatusBadge } from '@/components/status-badge';
-import { MEMBER_STATUS_UI } from '@/components/status-mark';
+import { memberStatusLabel } from '@/components/status-mark';
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { memberDayLine, summarizeMemberDay } from '@/data/dose-status';
 import { useFamilyData } from '@/data/family-data';
+import { joinWords } from '@/data/join-words';
 import { memberLabel } from '@/data/member-names';
 import { isoDateOf, memberDosesOn } from '@/data/schedule';
 import { useSession } from '@/data/session';
@@ -25,6 +27,7 @@ import { useFontScale, useTheme } from '@/hooks/use-theme';
  * two columns. The header names whoever has a missed dose.
  */
 export default function FamilyScreen() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const scale = useFontScale();
   const { width } = useWindowDimensions();
@@ -46,16 +49,17 @@ export default function FamilyScreen() {
   });
   // "Agam and you have a missed dose": nicknames first, you last.
   const missed = days.filter((d) => d.summary.status === 'missed');
-  const missedNames = [
-    ...missed.filter((d) => d.member.uid !== me.uid).map((d) => memberLabel(d.member, nicknames).title),
-    ...(missed.some((d) => d.member.uid === me.uid) ? ['you'] : []),
-  ];
+  const others = missed
+    .filter((d) => d.member.uid !== me.uid)
+    .map((d) => memberLabel(t, d.member, nicknames).title);
+  const meMissed = missed.some((d) => d.member.uid === me.uid);
+  const missedNames = [...others, ...(meMissed ? [t('family.youInList')] : [])];
   const missedLine =
     missedNames.length === 0
       ? null
-      : `${capitalize(joinNames(missedNames))} ${
-          missedNames.length === 1 && missedNames[0] !== 'you' ? 'has' : 'have'
-        } a missed dose`;
+      : others.length === 0
+        ? t('family.youMissed')
+        : t('family.missed', { names: joinWords(t, missedNames), count: missedNames.length });
 
   // Two columns, or one when the text is large on a narrow phone.
   const column = Math.min(width, MaxContentWidth) - 2 * Spacing.gutter;
@@ -64,7 +68,7 @@ export default function FamilyScreen() {
 
   return (
     <Screen
-      title="Your family"
+      title={t('family.title')}
       kicker={family?.name || undefined}
       sun="left"
       headerRight={
@@ -74,8 +78,8 @@ export default function FamilyScreen() {
           ) : null}
           <HeaderIconButton
             icon="more"
-            accessibilityLabel="Edit family"
-            accessibilityHint="Switch to another family or leave this one"
+            accessibilityLabel={t('family.edit')}
+            accessibilityHint={t('family.editHint')}
             onPress={() => router.push('/family/edit')}
           />
         </View>
@@ -85,7 +89,7 @@ export default function FamilyScreen() {
           <View
             accessibilityLiveRegion="polite"
             style={[styles.alert, { backgroundColor: theme.dangerSoft }]}>
-            <StatusBadge status="missed" variant="mark" size={26} label="Missed" />
+            <StatusBadge status="missed" variant="mark" size={26} />
             <ThemedText type="defaultBold" themeColor="dangerText" style={styles.flex}>
               {missedLine}
             </ThemedText>
@@ -97,10 +101,13 @@ export default function FamilyScreen() {
       <View style={styles.grid}>
         {days.map(({ member, doses, summary }) => {
           const isMe = member.uid === me.uid;
-          const label = memberLabel(member, nicknames);
-          const line = memberTileLine(summary, doses, now);
-          const count = summary.total > 0 ? `${summary.taken} of ${summary.total} taken` : '';
-          const title = isMe ? 'You' : label.title;
+          const label = memberLabel(t, member, nicknames);
+          const line = memberTileLine(t, summary, doses, now);
+          const count =
+            summary.total > 0
+              ? t('family.takenOf', { taken: summary.taken, count: summary.total })
+              : '';
+          const title = isMe ? t('family.you') : label.title;
           const detail = (isMe ? null : label.realName) ?? count;
           const name = isMe ? member.name || label.title : label.title;
 
@@ -115,7 +122,14 @@ export default function FamilyScreen() {
               summary={summary}
               line={line}
               width={tileWidth}
-              accessibilityLabel={`${label.title}${label.realName ? ` (${label.realName})` : ''}${isMe ? ', you' : ''}: ${MEMBER_STATUS_UI[summary.status].label}. ${memberDayLine(summary)}.`}
+              accessibilityLabel={t('family.tileLabel', {
+                who: label.realName
+                  ? t('family.nameWithReal', { name: label.title, realName: label.realName })
+                  : label.title,
+                you: isMe ? t('family.youSuffix') : '',
+                status: memberStatusLabel(t, summary.status),
+                line: memberDayLine(t, summary),
+              })}
               onPress={() => router.push(`/family/${member.uid}`)}
             />
           );
@@ -151,13 +165,3 @@ const styles = StyleSheet.create({
     gap: Spacing.twoHalf,
   },
 });
-
-/** "Agam", "Agam and you", "Agam, Mom and you". */
-function joinNames(names: string[]): string {
-  if (names.length <= 1) return names[0] ?? '';
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-}
-
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}

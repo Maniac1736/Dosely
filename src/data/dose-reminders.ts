@@ -23,7 +23,9 @@ import {
 
 import { writeDoseLog } from './dose-log';
 import { hasDueTime } from './dose-timing';
-import { addDays, formatTime, withFoodLabel } from './format';
+import i18n, { type TFunction } from '@/i18n';
+
+import { addDays, formatTime, withFoodLabel, withFoodPhrase } from './format';
 import { toMedicine } from './firestore-docs';
 import { readReminderPrefs, type ReminderPrefs } from './preferences';
 import { dosesOn, memberDosesOn, stepProgress, type LogIndex } from './schedule';
@@ -79,37 +81,45 @@ const lateId = (doseId: string) => `${baseId(doseId)}~late`;
 const snoozeId = (doseId: string) => `${baseId(doseId)}~snooze`;
 const allIds = (doseId: string) => [baseId(doseId), lateId(doseId), snoozeId(doseId)];
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
 /** "Time for Paracetamol 650 mg". A changing dose's amount goes in the body instead. */
-export function doseReminderTitle(dose: Pick<Dose, 'medicine'>): string {
+export function doseReminderTitle(t: TFunction, dose: Pick<Dose, 'medicine'>): string {
+  // The name and amount stay as typed (or as read from the prescription).
   const { name, strength, doseSteps } = dose.medicine;
-  return `Time for ${[name, doseSteps.length === 0 ? strength : ''].filter(Boolean).join(' ')}`;
+  const medicine = [name, doseSteps.length === 0 ? strength : ''].filter(Boolean).join(' ');
+  return t('reminders.dueTitle', { medicine });
 }
 
 /**
  * "After food", or for a changing dose that day's amount, "1 tablet, after food", plus
  * "(dose changes today)" on the day it changes. Falls back to "Due at 9:00 PM".
  */
-export function doseReminderBody(dose: Dose): string {
+export function doseReminderBody(t: TFunction, dose: Dose): string {
   const { medicine } = dose;
+  const changes = Boolean(stepProgress(t, medicine, dose.date)?.change);
   const amount = medicine.doseSteps.length > 0 ? dose.amount : '';
-  const food = medicine.withFood === 'any' ? '' : withFoodLabel(medicine.withFood).toLowerCase();
-  const main = [amount, food].filter(Boolean).join(', ');
-  const changes = stepProgress(medicine, dose.date)?.change ? ' (dose changes today)' : '';
-  return main ? `${capitalize(main)}${changes}` : `Due at ${formatTime(dose.scheduledAt)}${changes}`;
+  const main = amount
+    ? medicine.withFood === 'any'
+      ? amount
+      : t('reminders.amountFood', { amount, food: withFoodPhrase(t, medicine.withFood) })
+    : medicine.withFood === 'any'
+      ? t('reminders.dueAt', { time: formatTime(t, dose.scheduledAt) })
+      : withFoodLabel(t, medicine.withFood);
+  return changes ? t('reminders.changesToday', { text: main }) : main;
 }
 
 /**
  * The in-app reminder's line: what the notification says, then when it is due, e.g.
  * "1 tablet, after food, due 9:00 PM" or "After food, due 9:00 PM".
  */
-export function doseReminderLine(dose: Dose): string {
+export function doseReminderLine(t: TFunction, dose: Dose): string {
   const { medicine } = dose;
   const amount = medicine.doseSteps.length > 0 ? dose.amount : '';
-  const food = medicine.withFood === 'any' ? '' : withFoodLabel(medicine.withFood).toLowerCase();
-  const due = `due ${formatTime(dose.scheduledAt)}`;
-  return capitalize([amount, food, due].filter(Boolean).join(', '));
+  const time = formatTime(t, dose.scheduledAt);
+  const food = medicine.withFood === 'any' ? '' : withFoodPhrase(t, medicine.withFood);
+  if (amount && food) return t('reminders.lineAmountFood', { amount, food, time });
+  if (amount) return t('reminders.lineAmount', { amount, time });
+  if (food) return t('reminders.lineFood', { food: withFoodLabel(t, medicine.withFood), time });
+  return t('reminders.lineDue', { time });
 }
 
 /**
@@ -117,6 +127,7 @@ export function doseReminderLine(dose: Dose): string {
  * WINDOW_DAYS ahead, earliest first. Past ones are dropped when scheduling.
  */
 export function dueDoseReminders(
+  t: TFunction,
   medicines: Medicine[],
   logs: LogIndex,
   uid: string,
@@ -127,19 +138,19 @@ export function dueDoseReminders(
     const date = addDays(today, i);
     for (const dose of memberDosesOn(medicines, logs, uid, date)) {
       if (dose.status !== 'pending' || !hasDueTime(dose)) continue;
-      reminders.push(dueReminder(dose, uid));
+      reminders.push(dueReminder(t, dose, uid));
     }
   }
   return reminders;
 }
 
-function dueReminder(dose: Dose, uid: string): DueReminder {
+function dueReminder(t: TFunction, dose: Dose, uid: string): DueReminder {
   const at = new Date(dose.scheduledAt);
   return {
     id: baseId(dose.id),
     at,
-    title: doseReminderTitle(dose),
-    body: doseReminderBody(dose),
+    title: doseReminderTitle(t, dose),
+    body: doseReminderBody(t, dose),
     categoryIdentifier: DOSE_CATEGORY,
     data: {
       doseId: dose.id,
@@ -149,7 +160,7 @@ function dueReminder(dose: Dose, uid: string): DueReminder {
       uid,
       name: dose.medicine.name,
       dueAt: String(at.getTime()),
-      dueLabel: formatTime(dose.scheduledAt),
+      dueLabel: formatTime(t, dose.scheduledAt),
     },
   };
 }
@@ -161,11 +172,12 @@ function followUpAt(data: DoseReminderData, snoozedTo?: number): Date {
 }
 
 function followUp(data: DoseReminderData, snoozedTo?: number): Reminder {
+  // Built when it is scheduled (also with the app closed), so i18n has the saved language.
   return {
     id: lateId(data.doseId),
     at: followUpAt(data, snoozedTo),
-    title: `Did you take ${data.name}?`,
-    body: `It was due at ${data.dueLabel}.`,
+    title: i18n.t('reminders.followUpTitle', { medicine: data.name }),
+    body: i18n.t('reminders.followUpBody', { time: data.dueLabel }),
     categoryIdentifier: DOSE_LATE_CATEGORY,
     data: { ...data, type: 'followUp' },
   };
@@ -282,7 +294,7 @@ function clearDose(doseId: string): Promise<void> {
  * Unlike the notification's button, it can be snoozed again. Returns when it comes back.
  */
 export function snoozeDose(dose: Dose, uid: string): Promise<number> {
-  const reminder = dueReminder(dose, uid);
+  const reminder = dueReminder(i18n.t, dose, uid);
   return inTurn(async () => {
     const at = Date.now() + SNOOZE_MINUTES * MINUTE;
     await saveSnooze(dose.id, at);
@@ -316,8 +328,8 @@ export async function sendTestReminder(): Promise<TestResult> {
     await scheduleOne('test', {
       id: String(Date.now()),
       at: new Date(Date.now() + 10_000),
-      title: 'Time for your medicine',
-      body: 'This is a test. Dose reminders will look like this.',
+      title: i18n.t('reminders.testTitle'),
+      body: i18n.t('reminders.testBody'),
       categoryIdentifier: DOSE_CATEGORY,
     });
     return { status: 'sent' };

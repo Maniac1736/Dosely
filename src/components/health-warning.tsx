@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { healthMatchLine, type HealthMatch } from '@/data/health-warnings';
@@ -29,8 +30,9 @@ export function HealthWarningPanel({
   saving,
   onGoBack,
   onSaveAnyway,
-  continueLabel = 'Save anyway',
+  continueLabel,
 }: HealthWarningPanelProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   return (
@@ -39,20 +41,20 @@ export function HealthWarningPanel({
         <View style={styles.titleRow}>
           <Icon name="warning" size={28} color={theme.warning} />
           <ThemedText type="section" style={styles.flex}>
-            Check before saving
+            {t('healthWarning.title')}
           </ThemedText>
         </View>
         {warnings.map(({ medicineName, matches }) => (
           <View key={medicineName} style={styles.item}>
             {warnings.length > 1 ? <ThemedText type="defaultBold">{medicineName}</ThemedText> : null}
             {matches.map((match) => (
-              <ThemedText key={`${match.kind}-${match.label}`}>{healthMatchLine(match)}</ThemedText>
+              <ThemedText key={`${match.kind}-${match.label}`}>{healthMatchLine(t, match)}</ThemedText>
             ))}
           </View>
         ))}
-        <ThemedText type="defaultBold">Check with your doctor before taking this.</ThemedText>
-        <Button label="Go back" disabled={saving} onPress={onGoBack} />
-        <Button label={continueLabel} variant="secondary" loading={saving} onPress={onSaveAnyway} />
+        <ThemedText type="defaultBold">{t('healthWarning.askDoctor')}</ThemedText>
+        <Button label={t('healthWarning.goBack')} disabled={saving} onPress={onGoBack} />
+        <Button label={continueLabel ?? t('healthWarning.saveAnyway')} variant="secondary" loading={saving} onPress={onSaveAnyway} />
       </Card>
     </View>
   );
@@ -60,15 +62,17 @@ export function HealthWarningPanel({
 
 /** A small "! Allergy" or "! Reacted before" badge on a medicine. Words as well as colour. */
 export function MedicineWarningBadge({ matches }: { matches: HealthMatch[] }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   if (matches.length === 0) return null;
-  const label = matches.some((m) => m.kind === 'allergy') ? 'Allergy' : 'Reacted before';
+  const allergy = matches.some((m) => m.kind === 'allergy');
+  const label = allergy ? t('healthWarning.allergy') : t('healthWarning.reactedBefore');
   const names = [...new Set(matches.map((m) => m.label))].join(', ');
 
   return (
     <View
       accessible
-      accessibilityLabel={`Warning: ${label.toLowerCase()}, matches ${names}`}
+      accessibilityLabel={t(allergy ? 'healthWarning.badgeAllergy' : 'healthWarning.badgeReacted', { names })}
       style={[styles.badge, { backgroundColor: theme.warningSoft }]}>
       <Icon name="warning" size={16} color={theme.warning} />
       <ThemedText type="smallBold" themeColor="warningText">

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { courseProgress } from '@/data/dose-status';
@@ -13,6 +14,7 @@ import {
 } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
 import {
+  isEveryDay,
   isoDateOf,
   lastDueDate,
   medicineTimesLabel,
@@ -23,7 +25,7 @@ import {
 import { useSession } from '@/data/session';
 import { skippedLabel } from '@/data/skip-reasons';
 import type { Dose, Medicine } from '@/data/types';
-import { useTheme } from '@/hooks/use-theme';
+import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
 import { Card } from './card';
@@ -60,6 +62,7 @@ export function MedicineCourseCard({
   onStop,
   onDelete,
 }: MedicineCourseCardProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const { members } = useSession();
   const start = medicine.startDate;
@@ -70,10 +73,10 @@ export function MedicineCourseCard({
   const stopped = stoppedOn(medicine);
   const course =
     end === null || days === null
-      ? `Ongoing, since ${formatDay(start)}`
-      : `${days} ${days === 1 ? 'day' : 'days'}, ${formatCourseRange(start, end)}`;
-  const times = medicineTimesLabel(medicine);
-  const often = scheduleLabel(medicine.schedule);
+      ? t('courseCard.ongoingSince', { date: formatDay(t, start) })
+      : t('courseCard.daysRange', { count: days, range: formatCourseRange(t, start, end) });
+  const times = medicineTimesLabel(t, medicine);
+  const often = scheduleLabel(t, medicine.schedule);
   const { taken, due } = courseProgress(doses, now);
   const takenDoses = doses.filter((d) => d.status === 'taken');
   const timesTaken = takenDoses.length;
@@ -87,18 +90,25 @@ export function MedicineCourseCard({
       <View style={styles.heading}>
         <MedicineIcon id={medicine.id} />
         <ThemedText type="cardName" style={styles.factValue}>
-          {medicine.name} <ThemedText type="default" themeColor="textSecondary">{strengthLabel(medicine)}</ThemedText>
+          {medicine.name} <ThemedText type="default" themeColor="textSecondary">{strengthLabel(t, medicine)}</ThemedText>
         </ThemedText>
       </View>
       <MedicineWarningBadge matches={medicineWarnings(medicine, members)} />
 
       <View style={styles.facts}>
-        <Fact label="When" value={times} />
-        {often === 'Every day' || asNeeded ? null : <Fact label="Days" value={often} />}
-        <Fact label="Food" value={withFoodLabel(medicine.withFood)} />
-        <Fact label="Course" value={course} />
-        {stopped ? <Fact label="Stopped" value={`Stopped on ${formatWeekdayDay(stopped)}`} /> : null}
-        {medicine.notes ? <Fact label="Notes" value={medicine.notes} /> : null}
+        <Fact label={t('courseCard.when')} value={times} />
+        {isEveryDay(medicine.schedule) || asNeeded ? null : (
+          <Fact label={t('courseCard.days')} value={often} />
+        )}
+        <Fact label={t('courseCard.food')} value={withFoodLabel(t, medicine.withFood)} />
+        <Fact label={t('courseCard.course')} value={course} />
+        {stopped ? (
+          <Fact
+            label={t('courseCard.stopped')}
+            value={t('courseCard.stoppedOn', { date: formatWeekdayDay(t, stopped) })}
+          />
+        ) : null}
+        {medicine.notes ? <Fact label={t('courseCard.notes')} value={medicine.notes} /> : null}
       </View>
 
       <DoseSteps medicine={medicine} today={isoDateOf(now)} />
@@ -107,16 +117,16 @@ export function MedicineCourseCard({
         <ThemedText type="item">
           {asNeeded
             ? timesTaken === 0
-              ? 'Not taken yet'
-              : `Taken ${timesTaken === 1 ? 'once' : `${timesTaken} times`}`
+              ? t('courseCard.notTakenYet')
+              : t('courseCard.takenTimes', { count: timesTaken })
             : due === 0
-              ? 'No doses due yet'
-              : `${taken} of ${due} doses taken`}
+              ? t('courseCard.noneDueYet')
+              : t('courseCard.takenOfDue', { taken, count: due })}
         </ThemedText>
         {due > 0 && !asNeeded ? (
           <View
             style={[styles.track, { backgroundColor: theme.onTile }]}
-            accessibilityLabel={`${Math.round(ratio * 100)} percent of doses taken`}>
+            accessibilityLabel={t('courseCard.percentTaken', { percent: Math.round(ratio * 100) })}>
             <View
               style={[
                 styles.fill,
@@ -139,21 +149,24 @@ export function MedicineCourseCard({
       {skipped.length > 0 ? (
         <View style={styles.skips}>
           <ThemedText type="defaultBold">
-            Skipped {skipped.length} {skipped.length === 1 ? 'dose' : 'doses'}
+            {t('courseCard.skippedDoses', { count: skipped.length })}
           </ThemedText>
           {shownSkips.map((d) => (
             <ThemedText key={d.id} type="small">
               <ThemedText type="small" themeColor="textSecondary">
                 {medicine.anyTime
-                  ? `${formatDay(d.date)}: `
-                  : `${formatDay(d.date)} at ${formatTime(d.scheduledAt)}: `}
+                  ? t('courseCard.dayPrefix', { date: formatDay(t, d.date) })
+                  : t('courseCard.dayTimePrefix', {
+                      date: formatDay(t, d.date),
+                      time: formatTime(t, d.scheduledAt),
+                    })}
               </ThemedText>
-              {skippedLabel(d.skipReason, d.skipNote)}
+              {skippedLabel(t, d.skipReason, d.skipNote)}
             </ThemedText>
           ))}
           {skipped.length > shownSkips.length ? (
             <ThemedText type="small" themeColor="textSecondary">
-              and {skipped.length - shownSkips.length} more
+              {t('courseCard.andMore', { count: skipped.length - shownSkips.length })}
             </ThemedText>
           ) : null}
         </View>
@@ -163,31 +176,31 @@ export function MedicineCourseCard({
         <View style={styles.actions}>
           {onEdit ? (
             <Button
-              label="Edit"
+              label={t('common.edit')}
               icon="edit"
               variant="secondary"
               size="compact"
-              accessibilityLabel={`Edit ${medicine.name}`}
+              accessibilityLabel={t('courseCard.editLabel', { medicine: medicine.name })}
               onPress={onEdit}
             />
           ) : null}
           {onStop ? (
             <Button
-              label="Stop taking"
+              label={t('medicineActions.stop')}
               icon="stop"
               variant="secondary"
               size="compact"
-              accessibilityLabel={`Stop taking ${medicine.name}`}
+              accessibilityLabel={t('medicineActions.stopQuestion', { medicine: medicine.name })}
               onPress={onStop}
             />
           ) : null}
           {onDelete ? (
             <Button
-              label="Delete"
+              label={t('common.delete')}
               icon="trash"
               variant="danger"
               size="compact"
-              accessibilityLabel={`Delete ${medicine.name}`}
+              accessibilityLabel={t('courseCard.deleteLabel', { medicine: medicine.name })}
               onPress={onDelete}
             />
           ) : null}
@@ -201,14 +214,15 @@ const MAX_SKIPS_SHOWN = 5;
 const HISTORY_PAGE_SIZE = 7;
 
 function TakenTimes({ doses, now }: { doses: Dose[]; now: number }) {
+  const { t } = useTranslation();
   const [limit, setLimit] = useState(HISTORY_PAGE_SIZE);
   return (
     <View style={styles.skips}>
       {doses.slice(-limit).reverse().map((dose) => {
-        const timing = takenTiming(dose.minutesOffset);
+        const timing = takenTiming(t, dose.minutesOffset);
         return (
           <ThemedText key={dose.id} type="small" themeColor="textSecondary">
-            {`${formatDay(dose.date)} at ${formatTime(dose.scheduledAt)} · `}
+            {t('courseCard.dayTimeDot', { date: formatDay(t, dose.date), time: formatTime(t, dose.scheduledAt) })}
             <ThemedText type="smallBold" themeColor={timing.color}>
               {timing.label}
             </ThemedText>
@@ -217,7 +231,7 @@ function TakenTimes({ doses, now }: { doses: Dose[]; now: number }) {
       })}
       {doses.length > limit ? (
         <Button
-          label="Show older doses"
+          label={t('courseCard.showOlder')}
           variant="secondary"
           size="compact"
           onPress={() => setLimit((count) => count + HISTORY_PAGE_SIZE)}
@@ -232,6 +246,7 @@ function TakenTimes({ doses, now }: { doses: Dose[]; now: number }) {
  * 20 Dec: 9:10 AM, 2:45 PM, 8:30 PM (3)". Long courses show only the latest days.
  */
 function TakenByDay({ doses }: { doses: Dose[] }) {
+  const { t } = useTranslation();
   const byDay = new Map<string, Dose[]>();
   for (const dose of doses) {
     byDay.set(dose.date, [...(byDay.get(dose.date) ?? []), dose]);
@@ -242,21 +257,21 @@ function TakenByDay({ doses }: { doses: Dose[] }) {
 
   return (
     <View style={styles.skips}>
-      <ThemedText type="defaultBold">Taken on</ThemedText>
+      <ThemedText type="defaultBold">{t('courseCard.takenOn')}</ThemedText>
       {shown.map(([date, list]) => {
-        const times = list.map((d) => formatTime(d.scheduledAt)).join(', ');
+        const times = list.map((d) => formatTime(t, d.scheduledAt)).join(t('list.separator'));
         return (
           <ThemedText key={date} type="small">
             <ThemedText type="small" themeColor="textSecondary">
-              {`${formatWeekdayDay(date)}: `}
+              {t('courseCard.dayPrefix', { date: formatWeekdayDay(t, date) })}
             </ThemedText>
-            {`${times} (${list.length})`}
+            {t('courseCard.timesCount', { times, count: list.length })}
           </ThemedText>
         );
       })}
       {days.length > shown.length ? (
         <ThemedText type="small" themeColor="textSecondary">
-          and {days.length - shown.length} more {days.length - shown.length === 1 ? 'day' : 'days'}
+          {t('courseCard.andMoreDays', { count: days.length - shown.length })}
         </ThemedText>
       ) : null}
     </View>
@@ -264,9 +279,14 @@ function TakenByDay({ doses }: { doses: Dose[] }) {
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
+  // Wider with larger text, so labels like "Traitement" or "Notizen" fit.
+  const scale = useFontScale();
   return (
     <View style={styles.fact}>
-      <ThemedText type="small" themeColor="textSecondary" style={styles.factLabel}>
+      <ThemedText
+        type="small"
+        themeColor="textSecondary"
+        style={[styles.factLabel, { width: 84 * scale }]}>
         {label}
       </ThemedText>
       <ThemedText style={styles.factValue}>{value}</ThemedText>
@@ -289,7 +309,7 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   factLabel: {
-    width: 72,
+    flexShrink: 0,
   },
   factValue: {
     flex: 1,

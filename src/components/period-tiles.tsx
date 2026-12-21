@@ -1,8 +1,10 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
-import { TIMES_OF_DAY, timeOfDay, type TimeOfDay } from '@/data/format';
+import { periodName, TIMES_OF_DAY, timeOfDay, type TimeOfDay } from '@/data/format';
 import type { Dose } from '@/data/types';
+import type { TFunction } from '@/i18n';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 import { PeriodIcon } from './illustrations';
@@ -37,16 +39,16 @@ const FILL: Record<TileState['kind'], ThemeColor> = {
   count: 'backgroundElement',
 };
 
-function stateLabel(state: TileState): string {
+function stateLabel(t: TFunction, state: TileState): string {
   switch (state.kind) {
     case 'none':
-      return 'None';
+      return t('dabba.none');
     case 'missed':
-      return `${state.missed} missed`;
+      return t('periodTiles.missed', { count: state.missed });
     case 'taken':
-      return 'All taken';
+      return t('memberTile.allTaken');
     case 'count':
-      return `${state.count} ${state.count === 1 ? 'dose' : 'doses'}`;
+      return t('periodTiles.doses', { count: state.count });
   }
 }
 
@@ -67,6 +69,7 @@ type PeriodTilesProps = {
  * Tapping a tile shows that part of the day's doses; the chosen one has an ink border.
  */
 export function PeriodTiles({ doses, now, graceMinutes, selected, onSelect }: PeriodTilesProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const scale = useFontScale();
 
@@ -80,14 +83,15 @@ export function PeriodTiles({ doses, now, graceMinutes, selected, onSelect }: Pe
         );
         const isSelected = period === selected;
         const empty = state.kind === 'none';
-        const label = stateLabel(state);
+        const label = stateLabel(t, state);
+        const name = periodName(t, period);
 
         return (
           <Pressable
             key={period}
             accessibilityRole="tab"
-            accessibilityLabel={`${period}: ${label}`}
-            accessibilityHint={empty ? undefined : `Shows the ${period.toLowerCase()} medicines`}
+            accessibilityLabel={t('periodTiles.label', { period: name, state: label })}
+            accessibilityHint={empty ? undefined : t(`periodTiles.hint.${period}`)}
             accessibilityState={{ selected: isSelected, disabled: empty }}
             disabled={empty}
             onPress={() => onSelect(period)}
@@ -113,9 +117,10 @@ export function PeriodTiles({ doses, now, graceMinutes, selected, onSelect }: Pe
             <ThemedText
               type={isSelected ? 'defaultBold' : 'default'}
               themeColor={empty ? 'textSecondary' : 'text'}
-              numberOfLines={1}
-              adjustsFontSizeToFit>
-              {period}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              style={styles.center}>
+              {name}
             </ThemedText>
             <ThemedText
               type={isSelected ? 'smallBold' : 'small'}
@@ -128,8 +133,9 @@ export function PeriodTiles({ doses, now, graceMinutes, selected, onSelect }: Pe
                       ? 'text'
                       : 'textSecondary'
               }
-              numberOfLines={1}
-              adjustsFontSizeToFit>
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              style={styles.center}>
               {label}
             </ThemedText>
           </Pressable>
@@ -140,6 +146,9 @@ export function PeriodTiles({ doses, now, graceMinutes, selected, onSelect }: Pe
 }
 
 const styles = StyleSheet.create({
+  center: {
+    textAlign: 'center',
+  },
   row: {
     flexDirection: 'row',
     gap: Spacing.twoHalf,

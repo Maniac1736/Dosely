@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
@@ -22,6 +23,7 @@ import { useFontScale, useTheme } from '@/hooks/use-theme';
 
 /** Past treatments: the current user's medicines, grouped by what they were for, newest first. */
 export default function HistoryScreen() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const scale = useFontScale();
   const now = useNow();
@@ -31,6 +33,7 @@ export default function HistoryScreen() {
 
   const today = isoDateOf(now);
   const episodes = groupIntoEpisodes(
+    t,
     medicines.filter((m) => m.ownerUid === me.uid),
     prescriptions.filter((p) => p.ownerUid === me.uid)
   );
@@ -45,16 +48,16 @@ export default function HistoryScreen() {
 
   if (episodes.length === 0) {
     return (
-      <Screen title="Past treatments">
+      <Screen title={t('history.title')}>
         {error ? (
           <ThemedText themeColor="dangerText">{error}</ThemedText>
         ) : !loaded ? (
-          <ThemedText themeColor="textSecondary">Loading…</ThemedText>
+          <ThemedText themeColor="textSecondary">{t('common.loading')}</ThemedText>
         ) : (
           <EmptyState
             icon="history"
-            title="No past treatments yet"
-            body="Each prescription you add on Today is kept here, grouped by what it was for, so you can see what worked last time."
+            title={t('history.emptyTitle')}
+            body={t('history.emptyBody')}
           />
         )}
       </Screen>
@@ -63,7 +66,7 @@ export default function HistoryScreen() {
 
   return (
     <Screen
-      title="Past treatments"
+      title={t('history.title')}
       sticky={
         <View
           style={[
@@ -74,10 +77,10 @@ export default function HistoryScreen() {
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Search problem, medicine or doctor"
+            placeholder={t('history.searchPlaceholder')}
             placeholderTextColor={theme.textSecondary}
             selectionColor={theme.tint}
-            accessibilityLabel="Search history by problem, medicine or doctor"
+            accessibilityLabel={t('history.searchLabel')}
             autoCorrect={false}
             returnKeyType="search"
             style={[
@@ -92,7 +95,7 @@ export default function HistoryScreen() {
           {query ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Clear search"
+              accessibilityLabel={t('history.clearSearch')}
               onPress={() => setQuery('')}
               style={styles.clearButton}>
               <Icon name="close" size={22} color={theme.textSecondary} />
@@ -101,13 +104,15 @@ export default function HistoryScreen() {
         </View>
       }>
       {results.length === 0 ? (
-        <ThemedText themeColor="textSecondary">Nothing found for “{query.trim()}”.</ThemedText>
+        <ThemedText themeColor="textSecondary">
+          {t('history.nothingFound', { query: query.trim() })}
+        </ThemedText>
       ) : null}
 
       {results.map((episode) => (
         <Card
           key={episode.id}
-          accessibilityHint="Opens the episode details"
+          accessibilityHint={t('history.openHint')}
           onPress={() => router.push(`/history/${episode.id}`)}
           style={styles.card}>
           <View style={styles.titleRow}>
@@ -117,7 +122,7 @@ export default function HistoryScreen() {
             <Icon name="chevron" size={22} color={theme.textSecondary} />
           </View>
           <ThemedText type="small" themeColor="textSecondary">
-            {formatEpisodeDates(episode.startDate, episode.endDate)}
+            {formatEpisodeDates(t, episode.startDate, episode.endDate)}
           </ThemedText>
 
           {episode.prescription?.doctor ? (
@@ -128,13 +133,13 @@ export default function HistoryScreen() {
           ) : null}
 
           {episode.medicines.length === 0 ? (
-            <ThemedText themeColor="textSecondary">No medicines</ThemedText>
+            <ThemedText themeColor="textSecondary">{t('history.noMedicines')}</ThemedText>
           ) : null}
           {episode.medicines.map((m) => (
             <View key={m.id} style={styles.titleRow}>
               <MedicineIcon id={m.id} />
               <ThemedText style={styles.flex}>
-                {m.name} <ThemedText themeColor="textSecondary">{strengthLabel(m)}</ThemedText>
+                {m.name} <ThemedText themeColor="textSecondary">{strengthLabel(t, m)}</ThemedText>
               </ThemedText>
             </View>
           ))}
@@ -144,7 +149,7 @@ export default function HistoryScreen() {
             {episode.prescription?.outcome ? (
               <OutcomeBadge outcome={episode.prescription.outcome} />
             ) : null}
-            {episode.prescription?.photoId ? <Chip label="Photo" icon="photo" /> : null}
+            {episode.prescription?.photoId ? <Chip label={t('history.photo')} icon="photo" /> : null}
           </View>
         </Card>
       ))}

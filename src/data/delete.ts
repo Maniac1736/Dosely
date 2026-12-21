@@ -12,6 +12,7 @@ import {
   type DocumentReference,
 } from 'firebase/firestore';
 
+import i18n from '@/i18n';
 import { db } from '@/lib/firebase';
 
 import { daysBetween, toLocalIsoDate } from './format';
@@ -82,7 +83,7 @@ async function prescriptionRefs(owner: Owner, prescriptionId: string): Promise<D
   const snap = await getDoc(ref);
   if (!snap.exists()) return [];
   const data = snap.data();
-  if (data.ownerUid !== owner.uid) throw new Error('Only the person it belongs to can delete it.');
+  if (data.ownerUid !== owner.uid) throw new Error(i18n.t('errors.onlyOwnerDelete'));
   const photoId = typeof data.photoId === 'string' ? data.photoId : '';
   return photoId ? [ref, familyDoc(owner.familyId, 'prescriptionPhotos', photoId)] : [ref];
 }
@@ -96,7 +97,7 @@ export async function deleteMedicine(owner: Owner, medicineId: string): Promise<
   const snap = await getDoc(ref);
   if (!snap.exists()) return;
   const data = snap.data();
-  if (data.ownerUid !== owner.uid) throw new Error('Only the person who takes it can delete it.');
+  if (data.ownerUid !== owner.uid) throw new Error(i18n.t('errors.onlyTakerDelete'));
   const prescriptionId = typeof data.prescriptionId === 'string' ? data.prescriptionId : '';
 
   // The medicine first, so it is gone everywhere even if removing old logs fails part-way.
@@ -152,10 +153,10 @@ export function canStop(medicine: Medicine, today: string): boolean {
  * and stays in History with its logs as "Stopped on 20 Dec".
  */
 export async function stopMedicine(owner: Owner, medicine: Medicine, now = Date.now()): Promise<void> {
-  if (medicine.ownerUid !== owner.uid) throw new Error('Only the person who takes it can stop it.');
+  if (medicine.ownerUid !== owner.uid) throw new Error(i18n.t('errors.onlyTakerStop'));
   const today = toLocalIsoDate(new Date(now));
   if (medicine.startDate > today) {
-    throw new Error(`${medicine.name} has not started yet. Delete it instead.`);
+    throw new Error(i18n.t('errors.notStartedYet', { medicine: medicine.name }));
   }
   // Ends today: never later than it would have ended anyway.
   const end = courseEndDate(medicine);
@@ -189,7 +190,7 @@ export function useDeletes() {
   const { status, user, family } = useSession();
   const owner = (): Owner => {
     if (status !== 'ready' || !user || !family) {
-      throw new Error('You need to be logged in and in a family.');
+      throw new Error(i18n.t('errors.needFamily'));
     }
     return { uid: user.uid, familyId: family.id };
   };

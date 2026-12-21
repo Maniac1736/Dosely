@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { doseDisplayStatus } from '@/data/dose-status';
 import { canMarkDose, needsEarlyConfirmation, takenTiming } from '@/data/dose-timing';
 import { withFoodLabel } from '@/data/format';
+import type { TFunction } from '@/i18n';
 import { medicineWarnings } from '@/data/health-warnings';
-import { doseTimeLabel, nextDueLabel, scheduleLabel } from '@/data/schedule';
+import { doseTimeLabel, isEveryDay, nextDueLabel, scheduleLabel } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { skippedLabel, type SkipDetails } from '@/data/skip-reasons';
 import type { Dose, DoseStatus, Medicine } from '@/data/types';
@@ -19,7 +21,7 @@ import { MedicineWarningBadge } from './health-warning';
 import { MedicineIcon } from './medicine-icon';
 import { MedicineMoreButton, useMedicineActions } from './medicine-actions';
 import { SkipReasonChoices } from './skip-reason-choices';
-import { STATUS_UI, StatusBadge, type BadgeStatus } from './status-badge';
+import { STATUS_UI, StatusBadge, statusLabel, type BadgeStatus } from './status-badge';
 import { TaperNote } from './taper-note';
 import { ThemedText } from './themed-text';
 
@@ -36,22 +38,20 @@ export function timelineStatus(dose: Dose, now: number, graceMinutes: number): T
  * How a medicine is taken, after its name: "After food", plus how often when it is not
  * every day, e.g. "After food, every other day" or "Before food, every Mon, Wed and Fri".
  */
-export function medicineDetail(medicine: Medicine): string {
-  const often = scheduleLabel(medicine.schedule);
-  const food = withFoodLabel(medicine.withFood);
-  if (often === 'Every day') return food;
-  // Only the first word is lowered, so day names keep their capitals.
-  return `${food}, ${lowerFirst(often)}`;
+export function medicineDetail(t: TFunction, medicine: Medicine): string {
+  const food = withFoodLabel(t, medicine.withFood);
+  if (isEveryDay(medicine.schedule)) return food;
+  // Only the first letter is lowered, so day names (and German nouns) keep their capitals.
+  return t('detail.joined', { first: food, second: lowerFirst(scheduleLabel(t, medicine.schedule)) });
 }
 
 /**
  * For a medicine not taken every day, when the next dose after this day is: "Next:
  * tomorrow", "Next: Sunday" or "Next: 3 Jan". Null for every day, or if none is left.
  */
-export function nextHint(medicine: Medicine, date: string): string | null {
-  if (medicine.schedule.type === 'daily' || medicine.schedule.type === 'asNeeded') return null;
-  if (scheduleLabel(medicine.schedule) === 'Every day') return null;
-  return nextDueLabel(medicine, date);
+export function nextHint(t: TFunction, medicine: Medicine, date: string): string | null {
+  if (medicine.schedule.type === 'asNeeded' || isEveryDay(medicine.schedule)) return null;
+  return nextDueLabel(t, medicine, date);
 }
 
 /** "After food" → "after food", for use mid-sentence. */
@@ -63,13 +63,12 @@ export function lowerFirst(text: string): string {
  * When, then how: "8:00 AM, before food". An any-time medicine that also doesn't mind food
  * says "Any time" once, not "Any time, any time".
  */
-export function whenAndHow(when: string, medicine: Medicine): string {
-  const how = medicineDetail(medicine);
-  if (when.startsWith('Any time') && how.startsWith('Any time')) {
-    const rest = how.slice('Any time'.length);
-    return `${when}${rest}`;
+export function whenAndHow(t: TFunction, when: string, medicine: Medicine): string {
+  if (medicine.anyTime && medicine.withFood === 'any') {
+    if (isEveryDay(medicine.schedule)) return when;
+    return t('detail.joined', { first: when, second: lowerFirst(scheduleLabel(t, medicine.schedule)) });
   }
-  return `${when}, ${lowerFirst(how)}`;
+  return t('detail.joined', { first: when, second: lowerFirst(medicineDetail(t, medicine)) });
 }
 
 type TimelineItemProps = {
@@ -99,6 +98,7 @@ export function TimelineItem({
   highlighted = false,
   onChangeStatus,
 }: TimelineItemProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const scale = useFontScale();
   const { members } = useSession();
@@ -114,21 +114,21 @@ export function TimelineItem({
   const actions = useMedicineActions();
   const { medicine } = dose;
   const status = timelineStatus(dose, now, graceMinutes);
-  const timing = status === 'taken' ? takenTiming(dose.minutesOffset) : null;
+  const timing = status === 'taken' ? takenTiming(t, dose.minutesOffset) : null;
   const badge: BadgeStatus = status === 'upcoming' ? 'pending' : status;
   const caring = badge === 'taken' || status === 'upcoming' ? line : undefined;
   const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
-  const time = doseTimeLabel(dose);
+  const time = doseTimeLabel(t, dose);
   const statusWord =
     status === 'skipped'
-      ? skippedLabel(dose.skipReason, dose.skipNote)
+      ? skippedLabel(t, dose.skipReason, dose.skipNote)
       : status === 'missed'
-        ? 'Missed'
+        ? t('status.missed')
         : status === 'due'
-          ? 'Due now'
+          ? t('status.due')
           : timing?.label;
-  const detail = whenAndHow(time, medicine);
-  const next = nextHint(medicine, dose.date);
+  const detail = whenAndHow(t, time, medicine);
+  const next = nextHint(t, medicine, dose.date);
   const warnings = medicineWarnings(medicine, members);
   const pending = dose.status === 'pending';
   const lit = highlighted && pending;
@@ -170,7 +170,14 @@ export function TimelineItem({
       </View>
     </>
   );
-  const label = `${time}, ${title}, ${medicineDetail(medicine)}. ${next ? `${next}. ` : ''}${statusWord ?? STATUS_UI[badge].label}. ${caring ?? ''}`.trim();
+  const label = t('timelineItem.label', {
+    time,
+    title,
+    detail: medicineDetail(t, medicine),
+    next: next ? `${next}. ` : '',
+    status: statusWord ?? statusLabel(t, badge),
+    caring: caring ?? '',
+  }).trim();
 
   return (
     <View style={styles.wrap}>
@@ -179,7 +186,7 @@ export function TimelineItem({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={label}
-            accessibilityHint={pending ? 'Shows I took it and Skip. Long press for more options.' : 'Shows medicine options.'}
+            accessibilityHint={pending ? t('timelineItem.hintPending') : t('timelineItem.hintDone')}
             accessibilityState={pending ? { expanded: open } : undefined}
             onPress={() => (pending ? setOpen(!open) : actions.open(medicine))}
             onLongPress={() => actions.open(medicine)}
@@ -200,10 +207,10 @@ export function TimelineItem({
           {canEdit && !pending ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Undo, mark ${medicine.name} as not ${dose.status}`}
+              accessibilityLabel={t(dose.status === 'skipped' ? 'timelineItem.undoSkippedLabel' : 'timelineItem.undoTakenLabel', { medicine: medicine.name })}
               onPress={() => setConfirmingUndo(true)}
               style={({ pressed }) => [styles.undo, pressed && { opacity: 0.6 }]}>
-              <ThemedText type="smallBold" themeColor="textSecondary">Undo</ThemedText>
+              <ThemedText type="smallBold" themeColor="textSecondary">{t('timelineItem.undo')}</ThemedText>
             </Pressable>
           ) : null}
         </View>
@@ -224,9 +231,9 @@ export function TimelineItem({
             <View style={styles.buttons}>
               <View style={styles.grow}>
                 <Button
-                  label="I took it"
+                  label={t('dose.iTookIt')}
                   icon="check"
-                  accessibilityLabel={`Mark ${medicine.name} as taken`}
+                  accessibilityLabel={t('dose.markTaken', { medicine: medicine.name })}
                   onPress={() => {
                     if (needsEarlyConfirmation(dose, Date.now())) setConfirmingEarly(true);
                     else change('taken');
@@ -234,10 +241,10 @@ export function TimelineItem({
                 />
               </View>
               <Button
-                label="Skip"
+                label={t('dose.skip')}
                 variant="secondary"
-                accessibilityLabel={`Skip ${medicine.name}`}
-                accessibilityHint="Asks why, then skips this dose"
+                accessibilityLabel={t('dose.skipMedicine', { medicine: medicine.name })}
+                accessibilityHint={t('dose.skipHint')}
                 onPress={() => setChoosingReason(true)}
               />
             </View>
@@ -246,17 +253,17 @@ export function TimelineItem({
       ) : null}
       {confirmingEarly && canEdit && pending ? (
         <ConfirmDialog
-          question={`This dose is due at ${time}. Mark it as taken now?`}
-          confirmLabel="Mark as taken"
+          question={t('timelineItem.earlyQuestion', { time })}
+          confirmLabel={t('timelineItem.markTaken')}
           onConfirm={() => change('taken')}
           onCancel={() => setConfirmingEarly(false)}
         />
       ) : null}
       {confirmingUndo ? (
         <ConfirmDialog
-          question={`Undo ${title} at ${time}?`}
-          detail={`It will show as not ${dose.status === 'skipped' ? 'skipped' : 'taken'} again.`}
-          confirmLabel="Undo"
+          question={t('timelineItem.undoQuestion', { title, time })}
+          detail={t(dose.status === 'skipped' ? 'timelineItem.undoSkippedDetail' : 'timelineItem.undoTakenDetail')}
+          confirmLabel={t('timelineItem.undo')}
           tone="danger"
           onConfirm={() => change('pending')}
           onCancel={() => setConfirmingUndo(false)}

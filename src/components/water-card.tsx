@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { useTranslation } from 'react-i18next';
 
 import { Radius, Spacing } from '@/constants/theme';
 import { dataErrorMessage } from '@/data/firebase-errors';
@@ -38,6 +39,7 @@ function Glass({ full, size }: { full: boolean; size: number }) {
  * gently, and reminders stop for the day. Only shown while the water reminder is on.
  */
 export function WaterCard() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const scale = useFontScale();
   const { settings, glasses, addGlass, undoGlass } = useWater();
@@ -57,11 +59,11 @@ export function WaterCard() {
       <View style={styles.header}>
         <Icon name="water" size={22} color={reached ? theme.success : theme.water} />
         <ThemedText type="section" accessibilityRole="header" style={styles.flex}>
-          Water
+          {t('waterCard.title')}
         </ThemedText>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Water reminder settings"
+          accessibilityLabel={t('waterCard.settings')}
           hitSlop={8}
           onPress={() => router.push('/water')}
           style={({ pressed }) => [styles.settings, pressed && styles.pressed]}>
@@ -72,7 +74,7 @@ export function WaterCard() {
       <View
         style={styles.glasses}
         accessible
-        accessibilityLabel={`${glasses} of ${goal} glasses today`}>
+        accessibilityLabel={t('waterCard.glassesToday', { glasses, count: goal })}>
         {Array.from({ length: Math.max(goal, glasses) }, (_, i) => (
           <Glass key={i} full={i < glasses} size={glassSize} />
         ))}
@@ -80,26 +82,26 @@ export function WaterCard() {
 
       <View accessibilityLiveRegion="polite">
         <ThemedText type="item">
-          {glasses} of {goal} {goal === 1 ? 'glass' : 'glasses'}
+          {t('waterCard.glassesOf', { glasses, count: goal })}
         </ThemedText>
         <ThemedText type="small" themeColor={reached ? 'successText' : 'textSecondary'}>
           {reached
-            ? `Goal reached, ${litres(glasses)} today. Well done. No more reminders today.`
-            : `${litres(goal - glasses)} to go today, ${litres(goal)} in all.`}
+            ? t('waterCard.reached', { amount: litres(t, glasses) })
+            : t('waterCard.toGo', { amount: litres(t, goal - glasses), total: litres(t, goal) })}
         </ThemedText>
       </View>
 
       <Button
-        label="+1 glass"
+        label={t('waterCard.addGlass')}
         variant={reached ? 'secondary' : 'primary'}
-        accessibilityLabel="I drank a glass of water"
+        accessibilityLabel={t('waterCard.addGlassLabel')}
         onPress={() => run(addGlass)}
       />
       {glasses > 0 ? (
         <Button
-          label="Undo last glass"
+          label={t('waterCard.undo')}
           variant="text"
-          accessibilityLabel={`Undo last glass, back to ${glasses - 1} of ${goal}`}
+          accessibilityLabel={t('waterCard.undoLabel', { glasses: glasses - 1, count: goal })}
           onPress={() => run(undoGlass)}
         />
       ) : null}

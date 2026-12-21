@@ -1,4 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Radius, Spacing } from '@/constants/theme';
 import type { PhotoSource } from '@/data/prescription-photo';
@@ -15,10 +16,11 @@ export function PhotoChoiceButtons({
   disabled: boolean;
   onChoose: (source: PhotoSource) => void;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const choices = [
-    { source: 'camera', label: 'Take photo', icon: 'camera' },
-    { source: 'library', label: 'Choose from gallery', icon: 'photo' },
+    { source: 'camera', label: t('photos.take'), icon: 'camera' },
+    { source: 'library', label: t('photos.choose'), icon: 'photo' },
   ] as const;
 
   return (
@@ -48,11 +50,12 @@ export function PhotoChoiceButtons({
 }
 
 export function PreparingPhoto() {
+  const { t } = useTranslation();
   const theme = useTheme();
   return (
     <View style={styles.preparing} accessibilityLiveRegion="polite">
       <ActivityIndicator color={theme.tint} />
-      <ThemedText themeColor="textSecondary">Preparing photo…</ThemedText>
+      <ThemedText themeColor="textSecondary">{t('photos.preparing')}</ThemedText>
     </View>
   );
 }

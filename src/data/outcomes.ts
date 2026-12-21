@@ -1,4 +1,5 @@
 import type { ThemeColor } from '@/constants/theme';
+import type { TFunction } from '@/i18n';
 
 import { isPastDeadline } from './dose-status';
 import type { Episode } from './episodes';
@@ -9,13 +10,18 @@ import type { Outcome, Prescription } from './types';
 /** In the order the buttons appear. Symbols as well as colours, so colour is never the only cue. */
 export const OUTCOME_UI: Record<
   Outcome,
-  { label: string; symbol: string; color: ThemeColor; background: ThemeColor }
+  { symbol: string; color: ThemeColor; background: ThemeColor }
 > = {
-  recovered: { label: 'Recovered', symbol: '✓', color: 'successText', background: 'successSoft' },
-  partly: { label: 'Partly better', symbol: '◐', color: 'text', background: 'warningSoft' },
-  noChange: { label: 'No change', symbol: '–', color: 'textSecondary', background: 'backgroundSelected' },
-  reaction: { label: 'Had a reaction', symbol: '!', color: 'dangerText', background: 'dangerSoft' },
+  recovered: { symbol: '✓', color: 'successText', background: 'successSoft' },
+  partly: { symbol: '◐', color: 'text', background: 'warningSoft' },
+  noChange: { symbol: '–', color: 'textSecondary', background: 'backgroundSelected' },
+  reaction: { symbol: '!', color: 'dangerText', background: 'dangerSoft' },
 };
+
+/** "Recovered", "Partly better", "No change" or "Had a reaction". */
+export function outcomeLabel(t: TFunction, outcome: Outcome): string {
+  return t(`outcomes.label.${outcome}`);
+}
 
 export const OUTCOMES = Object.keys(OUTCOME_UI) as Outcome[];
 
@@ -67,18 +73,20 @@ export function askOutcomeOnToday(
  * "Recovered in 4 days" (counting from the start, when the answer came soon after the
  * course ended, so the number means something), "Recovered", "Had a reaction to X", etc.
  */
-export function outcomeSummary(prescription: Prescription, episode: Episode): string {
+export function outcomeSummary(t: TFunction, prescription: Prescription, episode: Episode): string {
   const { outcome } = prescription;
   if (!outcome) return '';
-  const label = OUTCOME_UI[outcome].label;
+  const label = outcomeLabel(t, outcome);
   if (outcome === 'reaction') {
-    return prescription.reactionMedicine ? `${label} to ${prescription.reactionMedicine}` : label;
+    return prescription.reactionMedicine
+      ? t('outcomes.reactionTo', { medicine: prescription.reactionMedicine })
+      : label;
   }
   if (outcome === 'recovered' && prescription.outcomeAt !== null && episode.endDate !== null) {
     const answered = toLocalIsoDate(new Date(prescription.outcomeAt));
     if (answered <= addDays(episode.endDate, 3)) {
       const days = daysBetween(episode.startDate, answered) + 1;
-      return `${label} in ${days} ${days === 1 ? 'day' : 'days'}`;
+      return t('outcomes.recoveredIn', { count: days });
     }
   }
   return label;

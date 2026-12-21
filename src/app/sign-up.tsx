@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { StyleSheet, View, type TextInputInstance } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -13,6 +14,7 @@ import { authErrorMessage } from '@/data/firebase-errors';
 import { useSession } from '@/data/session';
 
 export default function SignUpScreen() {
+  const { t } = useTranslation();
   const { signUp } = useSession();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -21,9 +23,9 @@ export default function SignUpScreen() {
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
-    if (!name.trim()) return setError('Please enter your name.');
-    if (!email.trim()) return setError('Please enter your email.');
-    if (!password) return setError('Please choose a password.');
+    if (!name.trim()) return setError(t('profileEdit.enterName'));
+    if (!email.trim()) return setError(t('errors.auth.missingEmail'));
+    if (!password) return setError(t('auth.choosePassword'));
     setError(null);
     setBusy(true);
     try {
@@ -40,13 +42,13 @@ export default function SignUpScreen() {
   const passwordRef = useRef<TextInputInstance>(null);
 
   return (
-    <Screen large title="Create an account" subtitle="It only takes a minute.">
+    <Screen large title={t('auth.createAccount')} subtitle={t('auth.signUpSubtitle')}>
       <Card style={styles.form}>
         <TextField
-          label="Your name"
+          label={t('auth.yourName')}
           value={name}
           onChangeText={setName}
-          placeholder="e.g. Asha"
+          placeholder={t('auth.namePlaceholder')}
           autoCapitalize="words"
           autoComplete="name"
           textContentType="name"
@@ -54,7 +56,7 @@ export default function SignUpScreen() {
         />
         <TextField
           ref={emailRef}
-          label="Email"
+          label={t('auth.email')}
           value={email}
           onChangeText={setEmail}
           placeholder="name@example.com"
@@ -67,8 +69,8 @@ export default function SignUpScreen() {
         />
         <TextField
           ref={passwordRef}
-          label="Password"
-          hint="At least 6 characters"
+          label={t('auth.password')}
+          hint={t('auth.passwordHint', { count: 6 })}
           secret
           value={password}
           onChangeText={setPassword}
@@ -82,12 +84,12 @@ export default function SignUpScreen() {
 
         <FormError message={error} />
 
-        <Button label="Create account" onPress={submit} loading={busy} />
+        <Button label={t('auth.createAccountButton')} onPress={submit} loading={busy} />
       </Card>
 
       <View style={styles.switch}>
-        <ThemedText themeColor="textSecondary">Already have an account?</ThemedText>
-        <Button label="Log in" variant="secondary" onPress={() => router.replace('/sign-in')} />
+        <ThemedText themeColor="textSecondary">{t('auth.haveAccount')}</ThemedText>
+        <Button label={t('auth.logIn')} variant="secondary" onPress={() => router.replace('/sign-in')} />
       </View>
     </Screen>
   );

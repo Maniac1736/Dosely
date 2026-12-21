@@ -1,3 +1,5 @@
+import type { TFunction } from '@/i18n';
+
 import { addDays, formatMonthYear } from './format';
 import { isActive, isStopped, lastDueDate } from './schedule';
 import type { Medicine, Prescription } from './types';
@@ -31,8 +33,6 @@ export type Episode = {
 /** stopped: nothing left to take, and at least one medicine was stopped early. */
 export type EpisodeState = 'upcoming' | 'ongoing' | 'finished' | 'stopped';
 
-const NO_PROBLEM = 'Other medicines';
-
 /**
  * Last day of the last course, or null if any is ongoing. A course ends on its last due day
  * (see lastDueDate), so "Mon, Wed and Fri for 10 days" ends on its last Friday.
@@ -52,6 +52,7 @@ function lastDay(medicines: Medicine[], fallback: string): string | null {
  * their "What is it for?" answer. Newest first.
  */
 export function groupIntoEpisodes(
+  t: TFunction,
   medicines: Medicine[],
   prescriptions: Prescription[] = []
 ): Episode[] {
@@ -63,12 +64,14 @@ export function groupIntoEpisodes(
     const firstStart = own[0]?.startDate;
     const startDate =
       firstStart && firstStart < prescription.date ? firstStart : prescription.date;
-    const problem = prescription.problem || 'Prescription';
+    // What it is for stays as typed (or as read from the prescription); only the fallback
+    // is translated.
+    const problem = prescription.problem || t('episodes.prescription');
     return {
       id: prescription.id,
       prescription,
       problem,
-      title: `${problem} – ${formatMonthYear(prescription.date)}`,
+      title: t('episodes.title', { problem, date: formatMonthYear(t, prescription.date) }),
       startDate,
       endDate: lastDay(own, prescription.date),
       medicines: own,
@@ -102,12 +105,12 @@ export function groupIntoEpisodes(
               ? end
               : current.endDate;
       } else {
-        const problem = medicine.problem.trim() || NO_PROBLEM;
+        const problem = medicine.problem.trim() || t('episodes.otherMedicines');
         current = {
           id: medicine.id,
           prescription: null,
           problem,
-          title: `${problem} – ${formatMonthYear(medicine.startDate)}`,
+          title: t('episodes.title', { problem, date: formatMonthYear(t, medicine.startDate) }),
           startDate: medicine.startDate,
           endDate: end,
           medicines: [medicine],

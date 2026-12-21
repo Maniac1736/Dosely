@@ -1,4 +1,6 @@
-import { addDays, formatTime, toLocalIsoDate } from './format';
+import { currentLocale, type TFunction } from '@/i18n';
+
+import { addDays, formatHourMinute, toLocalIsoDate } from './format';
 
 /**
  * The optional water reminder: a window of the day, how often to remind, and a goal in
@@ -44,9 +46,9 @@ export function fromMinutes(minutes: number): string {
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 }
 
-/** "08:00" → "8:00 AM". */
-export function waterTimeLabel(time: string): string {
-  return formatTime(`0000-00-00T${time}`);
+/** "08:00" → "8:00 AM" or "08:00", as is usual for the language. */
+export function waterTimeLabel(t: TFunction, time: string): string {
+  return formatHourMinute(t, time);
 }
 
 /** True if the window runs past midnight, e.g. 10:00 PM to 2:00 AM. */
@@ -91,59 +93,79 @@ export function atMinutes(date: string, minutes: number): Date {
 }
 
 /** "2 litres", "1.75 litres", "1 litre", "750 ml". */
-export function litres(glasses: number): string {
+export function litres(t: TFunction, glasses: number): string {
   const ml = glasses * GLASS_ML;
-  if (ml < 1000) return `${ml} ml`;
+  if (ml < 1000) return t('water.ml', { amount: ml });
   const l = ml / 1000;
-  return `${Number(l.toFixed(2))} ${l === 1 ? 'litre' : 'litres'}`;
+  return t('water.litres', { count: l, amount: formatNumber(Number(l.toFixed(2))) });
+}
+
+/** "1.5" or "1,5", as numbers are written in the language. */
+function formatNumber(n: number): string {
+  try {
+    return new Intl.NumberFormat(currentLocale(), { maximumFractionDigits: 2 }).format(n);
+  } catch {
+    return String(n);
+  }
 }
 
 /** "every 30 minutes", "every hour", "every 1.5 hours", "every 2 hours", "every 45 minutes". */
-export function intervalPhrase(minutes: number): string {
-  if (minutes === 60) return 'every hour';
-  if (minutes % 30 === 0 && minutes > 60) return `every ${Number((minutes / 60).toFixed(1))} hours`;
-  return `every ${minutes} minutes`;
+export function intervalPhrase(t: TFunction, minutes: number): string {
+  if (minutes === 60) return t('water.everyHour');
+  if (minutes % 30 === 0 && minutes > 60) {
+    const hours = Number((minutes / 60).toFixed(1));
+    return t('water.everyHours', { count: hours, hours: formatNumber(hours) });
+  }
+  return t('water.everyMinutes', { count: minutes });
 }
 
 /** The choice label: "30 min", "1 h", "1.5 h", "2 h". */
-export function intervalLabel(minutes: number): string {
-  return minutes < 60 ? `${minutes} min` : `${Number((minutes / 60).toFixed(1))} h`;
+export function intervalLabel(t: TFunction, minutes: number): string {
+  return minutes < 60
+    ? t('units.minutesShort', { count: minutes })
+    : t('units.hoursShort', { hours: formatNumber(Number((minutes / 60).toFixed(1))) });
 }
 
-/** "8 AM", "8:30 PM": for short summaries. */
-export function shortTimeLabel(time: string): string {
-  return waterTimeLabel(time).replace(':00 ', ' ');
+/** "8 AM", "8:30 PM" (or "08:00" where 24 hours are usual): for short summaries. */
+export function shortTimeLabel(t: TFunction, time: string): string {
+  return waterTimeLabel(t, time).replace(/:00(?=\s)/, '');
 }
 
 /** "every hour, 8 AM–9 PM", e.g. for "Water reminders on: every hour, 8 AM–9 PM". */
-export function waterSummary(settings: WaterSettings): string {
-  return `${intervalPhrase(settings.intervalMin)}, ${shortTimeLabel(settings.from)}–${shortTimeLabel(settings.to)}`;
+export function waterSummary(t: TFunction, settings: WaterSettings): string {
+  return t('water.summary', {
+    every: intervalPhrase(t, settings.intervalMin),
+    from: shortTimeLabel(t, settings.from),
+    to: shortTimeLabel(t, settings.to),
+  });
 }
 
 /** "You'll get 13 reminders a day, from 8:00 AM to 9:00 PM, every hour." */
-export function waterPreview(settings: WaterSettings): string {
-  const count = slotMinutes(settings).length;
-  const from = waterTimeLabel(settings.from);
-  const to = waterTimeLabel(settings.to);
-  const overnight = crossesMidnight(settings) ? ' the next day' : '';
-  return `You'll get ${count} ${count === 1 ? 'reminder' : 'reminders'} a day, from ${from} to ${to}${overnight}, ${intervalPhrase(settings.intervalMin)}.`;
+export function waterPreview(t: TFunction, settings: WaterSettings): string {
+  const values = {
+    count: slotMinutes(settings).length,
+    from: waterTimeLabel(t, settings.from),
+    to: waterTimeLabel(t, settings.to),
+    every: intervalPhrase(t, settings.intervalMin),
+  };
+  return crossesMidnight(settings) ? t('water.previewOvernight', values) : t('water.preview', values);
 }
 
 /** A problem with the settings, or null if they can be saved. */
-export function checkWater(settings: WaterSettings): string | null {
-  if (settings.from === settings.to) return 'From and To need to be different times.';
+export function checkWater(t: TFunction, settings: WaterSettings): string | null {
+  if (settings.from === settings.to) return t('water.errorSameTimes');
   if (
     !Number.isInteger(settings.intervalMin) ||
     settings.intervalMin < MIN_INTERVAL ||
     settings.intervalMin > MAX_INTERVAL
   ) {
-    return `Remind me every ${MIN_INTERVAL} to ${MAX_INTERVAL} minutes.`;
+    return t('water.errorInterval', { min: MIN_INTERVAL, max: MAX_INTERVAL });
   }
   if (settings.intervalMin >= windowLength(settings)) {
-    return 'The reminders are further apart than From and To. Pick a shorter time.';
+    return t('water.errorTooFarApart');
   }
   if (settings.goalGlasses < MIN_GOAL || settings.goalGlasses > MAX_GOAL) {
-    return `The goal can be ${MIN_GOAL} to ${MAX_GOAL} glasses.`;
+    return t('water.errorGoal', { min: MIN_GOAL, max: MAX_GOAL });
   }
   return null;
 }

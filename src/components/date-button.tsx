@@ -1,8 +1,10 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState, type PropsWithChildren } from 'react';
 import { Platform, Pressable } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { toLocalIsoDate } from '@/data/format';
+import { currentLocale } from '@/i18n';
 import { useResolvedScheme } from '@/hooks/use-theme';
 
 import { BottomSheet } from './bottom-sheet';
@@ -16,6 +18,7 @@ export function DateButton({
   onChange,
   children,
 }: PropsWithChildren<DateFieldProps>) {
+  const { t } = useTranslation();
   const scheme = useResolvedScheme();
   const [pending, setPending] = useState<Date | null>(null);
   // A date-only ISO string parses as UTC. Keep the selected calendar day local.
@@ -46,18 +49,19 @@ export function DateButton({
             mode="date"
             display="spinner"
             themeVariant={scheme}
+            locale={currentLocale()}
             value={pending}
             minimumDate={minimumDate}
             onValueChange={(_, picked) => setPending(picked)}
           />
           <Button
-            label="Done"
+            label={t('common.done')}
             onPress={() => {
               onChange(toLocalIsoDate(pending));
               setPending(null);
             }}
           />
-          <Button label="Cancel" variant="secondary" onPress={() => setPending(null)} />
+          <Button label={t('common.cancel')} variant="secondary" onPress={() => setPending(null)} />
         </BottomSheet>
       )}
     </>

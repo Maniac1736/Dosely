@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import { formatTime } from '@/data/format';
 import type { SkipDetails } from '@/data/skip-reasons';
 import type { Dose } from '@/data/types';
@@ -16,13 +18,14 @@ export function SkipSheet({
   onSkip: (dose: Dose, skip: SkipDetails | null) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   if (!dose) return null;
   const title = [dose.medicine.name, dose.amount].filter(Boolean).join(' ');
 
   return (
-    <BottomSheet visible onClose={onClose} closeLabel={`Cancel, keep ${dose.medicine.name} pending`}>
+    <BottomSheet visible onClose={onClose} closeLabel={t('skip.keepPending', { medicine: dose.medicine.name })}>
       <ThemedText type="section" accessibilityRole="header">
-        Skip {title} at {formatTime(dose.scheduledAt)}?
+        {t('skip.sheetTitle', { title, time: formatTime(t, dose.scheduledAt) })}
       </ThemedText>
       <SkipReasonChoices
         medicineName={dose.medicine.name}

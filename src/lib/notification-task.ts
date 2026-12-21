@@ -4,6 +4,7 @@ import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
 
 import { handleDoseResponse } from '@/data/dose-reminders';
+import { loadSavedLanguage } from '@/i18n';
 import { handleWaterResponse } from '@/data/water-sync';
 
 import { notificationsSupported, setUpNotifications } from './notifications';
@@ -24,7 +25,10 @@ import { notificationsSupported, setUpNotifications } from './notifications';
 export const NOTIFICATION_TASK = 'dosely-notification-action';
 
 if (notificationsSupported) {
-  setUpNotifications().catch((e) => console.warn('Could not set up notifications', e));
+  // The buttons and channel names are in the saved language.
+  loadSavedLanguage()
+    .then(setUpNotifications)
+    .catch((e) => console.warn('Could not set up notifications', e));
 }
 
 // Expo Go on Android has no background tasks (and its notification task module is tied to
@@ -33,6 +37,9 @@ if (notificationsSupported) {
 if (Platform.OS === 'android' && !isRunningInExpoGo()) {
   TaskManager.defineTask<Notifications.NotificationTaskPayload>(NOTIFICATION_TASK, async ({ data }) => {
     if (data && 'actionIdentifier' in data) {
+      // With the app closed, nothing has read the saved language yet (a snoozed reminder
+      // or follow-up is written now).
+      await loadSavedLanguage();
       try {
         await handleWaterResponse(data);
       } catch (e) {

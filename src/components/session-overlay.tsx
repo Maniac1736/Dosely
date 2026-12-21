@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useSession } from '@/data/session';
@@ -16,6 +17,7 @@ import { ThemedText } from './themed-text';
  * screen never flashes. If loading fails, shows the reason and a Log out button.
  */
 export function SessionOverlay() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const { status, error, signOut } = useSession();
   const [signingOut, setSigningOut] = useState(false);
@@ -25,7 +27,7 @@ export function SessionOverlay() {
   return (
     <View style={[StyleSheet.absoluteFill, styles.overlay, { backgroundColor: theme.background }]}>
       {status === 'loading' ? (
-        <View style={styles.loading} accessible accessibilityLabel="Loading">
+        <View style={styles.loading} accessible accessibilityLabel={t('common.loading')}>
           <View style={styles.sun}>
             <SunGlow size={180} style={StyleSheet.absoluteFill} />
             <ActivityIndicator size="large" color={theme.onPrimary} />
@@ -34,10 +36,10 @@ export function SessionOverlay() {
         </View>
       ) : (
         <Card style={styles.content}>
-          <ThemedText type="cardName">Could not load your account</ThemedText>
+          <ThemedText type="cardName">{t('session.couldNotLoad')}</ThemedText>
           <FormError message={error} />
           <Button
-            label="Log out"
+            label={t('session.logOut')}
             variant="secondary"
             loading={signingOut}
             onPress={async () => {

@@ -11,6 +11,7 @@ import {
 } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { photoSource } from '@/data/photos';
@@ -31,12 +32,13 @@ type PrescriptionPhotosProps = {
 
 /** Prescription thumbnails. Tapping one opens it full screen with zoom. */
 export function PrescriptionPhotos({ photos, large = false }: PrescriptionPhotosProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const thumbFill = useControlFill('backgroundElement');
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   if (photos.length === 0) {
-    return <ThemedText themeColor="textSecondary">No photos added.</ThemedText>;
+    return <ThemedText themeColor="textSecondary">{t('photos.none')}</ThemedText>;
   }
 
   const renderThumb = (ref: string, index: number) => (
@@ -45,8 +47,8 @@ export function PrescriptionPhotos({ photos, large = false }: PrescriptionPhotos
       accessibilityRole="imagebutton"
       accessibilityLabel={
         photos.length > 1
-          ? `Prescription photo ${index + 1} of ${photos.length}. Open full screen.`
-          : 'Prescription photo. Open full screen to zoom.'
+          ? t('photos.thumbOfLabel', { index: index + 1, count: photos.length })
+          : t('photos.thumbLabel')
       }
       onPress={() => setOpenIndex(index)}
       style={({ pressed }) => [
@@ -104,6 +106,7 @@ function PhotoViewer({
   onChangeIndex: (index: number) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const many = photos.length > 1;
   const dark = { backgroundColor: theme.photoBackground };
@@ -114,15 +117,15 @@ function PhotoViewer({
       <SafeAreaView style={[styles.viewer, dark]}>
         <View style={styles.viewerBar}>
           <ThemedText type="defaultBold" themeColor="onPhoto">
-            {many ? `Photo ${index + 1} of ${photos.length}` : 'Prescription'}
+            {many ? t('photos.photoOf', { index: index + 1, count: photos.length }) : t('photos.prescription')}
           </ThemedText>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Close photo"
+            accessibilityLabel={t('photos.closePhoto')}
             onPress={onClose}
             style={({ pressed }) => [styles.viewerButton, pressed && styles.pressed]}>
             <ThemedText type="button" themeColor="onPhoto">
-              ✕ Close
+              ✕ {t('common.close')}
             </ThemedText>
           </Pressable>
         </View>
@@ -131,7 +134,7 @@ function PhotoViewer({
         <ZoomableImage key={index} source={photoSource(photos[index])} />
 
         <ThemedText type="small" themeColor="onPhoto" style={styles.hint}>
-          Pinch or double-tap to zoom. Drag to move.
+          {t('photos.zoomHint')}
         </ThemedText>
 
         {many ? (
@@ -145,7 +148,7 @@ function PhotoViewer({
                 (pressed || index === 0) && styles.pressed,
               ]}>
               <ThemedText type="button" themeColor="onPhoto">
-                ‹ Previous
+                ‹ {t('photos.previous')}
               </ThemedText>
             </Pressable>
             <Pressable
@@ -157,7 +160,7 @@ function PhotoViewer({
                 (pressed || index === photos.length - 1) && styles.pressed,
               ]}>
               <ThemedText type="button" themeColor="onPhoto">
-                Next ›
+                {t('photos.next')} ›
               </ThemedText>
             </Pressable>
           </View>
@@ -168,6 +171,7 @@ function PhotoViewer({
 }
 
 function ZoomableImage({ source }: { source: ImageSource | number }) {
+  const { t } = useTranslation();
   const scale = useSharedValue(1);
   const savedScale = useSharedValue(1);
   const x = useSharedValue(0);
@@ -233,7 +237,7 @@ function ZoomableImage({ source }: { source: ImageSource | number }) {
           source={source}
           contentFit="contain"
           style={styles.fullImage}
-          accessibilityLabel="Prescription photo"
+          accessibilityLabel={t('photos.photo')}
         />
       </Animated.View>
     </GestureDetector>

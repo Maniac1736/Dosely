@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Spacing } from '@/constants/theme';
 import { unscheduledLine } from '@/data/medicine-messages';
@@ -31,6 +32,7 @@ type AnytimeStripProps = {
  * then "only when needed" medicines with "Took one now". Nothing when there are none.
  */
 export function AnytimeStrip({ doses, lines, whenNeeded, logs, now, graceMinutes }: AnytimeStripProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const { changeStatus, error } = useDoseAction();
 
@@ -54,7 +56,7 @@ export function AnytimeStrip({ doses, lines, whenNeeded, logs, now, graceMinutes
         medicine={medicine}
         logs={logs}
         now={now}
-        line={unscheduledLine(medicine, isoDateOf(now))}
+        line={unscheduledLine(t, medicine, isoDateOf(now))}
       />
     )),
   ];
@@ -62,7 +64,7 @@ export function AnytimeStrip({ doses, lines, whenNeeded, logs, now, graceMinutes
   return (
     <View style={styles.section}>
       <ThemedText type="section" accessibilityRole="header">
-        Anytime
+        {t('today.anytime')}
       </ThemedText>
       <Card style={styles.card}>
         <FormError message={error} />

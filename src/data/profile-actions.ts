@@ -1,5 +1,6 @@
 import { arrayUnion, deleteField, doc, updateDoc } from 'firebase/firestore';
 
+import i18n from '@/i18n';
 import { db } from '@/lib/firebase';
 
 import type { GraceMinutes } from './dose-status';
@@ -40,9 +41,7 @@ export async function addFlaggedMedicine(
   note: FlaggedMedicineNote
 ) {
   if (current.length >= MAX_HEALTH_ITEMS) {
-    throw new Error(
-      `You already have ${MAX_HEALTH_ITEMS} flagged medicines. Remove one in Edit profile first.`
-    );
+    throw new Error(i18n.t('healthWarning.tooManyFlagged', { max: MAX_HEALTH_ITEMS }));
   }
   await updateDoc(doc(db, 'users', uid), {
     flaggedMedicines: arrayUnion(note),

@@ -1,5 +1,7 @@
+import type { TFunction } from '@/i18n';
+
 import { doseDisplayStatus } from './dose-status';
-import { formatTime, TIMES_OF_DAY, timeOfDay, type TimeOfDay } from './format';
+import { formatTime, periodPhrase, TIMES_OF_DAY, timeOfDay, type TimeOfDay } from './format';
 import type { Dose } from './types';
 
 /**
@@ -30,25 +32,24 @@ export const COMPARTMENT_SYMBOL: Record<CompartmentState, string> = {
  * - skipped: nothing left, and at least one was skipped
  * - empty: no doses at that time of day
  */
-export function dabbaCompartments(doses: Dose[], now: number, graceMinutes: number): Compartment[] {
+export function dabbaCompartments(
+  t: TFunction,
+  doses: Dose[],
+  now: number,
+  graceMinutes: number
+): Compartment[] {
   const sorted = [...doses].sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
   return TIMES_OF_DAY.map((section) => {
     const inSection = sorted.filter((d) => timeOfDay(d.scheduledAt) === section);
     const statuses = inSection.map((d) => doseDisplayStatus(d, now, graceMinutes));
-    if (inSection.length === 0) return { section, state: 'empty', word: 'None' };
-    if (statuses.includes('missed')) return { section, state: 'missed', word: 'Missed' };
-    if (statuses.every((s) => s === 'taken')) return { section, state: 'taken', word: 'Done' };
+    if (inSection.length === 0) return { section, state: 'empty', word: t('dabba.none') };
+    if (statuses.includes('missed')) return { section, state: 'missed', word: t('dabba.missed') };
+    if (statuses.every((s) => s === 'taken')) return { section, state: 'taken', word: t('dabba.done') };
     const next = inSection.find((_, i) => statuses[i] === 'pending');
-    if (next) return { section, state: 'pending', word: formatTime(next.scheduledAt) };
-    return { section, state: 'skipped', word: 'Skipped' };
+    if (next) return { section, state: 'pending', word: formatTime(t, next.scheduledAt) };
+    return { section, state: 'skipped', word: t('dabba.skipped') };
   });
 }
-
-const SECTION_PHRASE: Record<TimeOfDay, string> = {
-  Morning: 'this morning',
-  Afternoon: 'this afternoon',
-  Night: 'tonight',
-};
 
 export type DabbaAnswer = {
   /** The one line that answers "Have I taken my medicine?". */
@@ -63,6 +64,7 @@ export type DabbaAnswer = {
  * ("Mom missed…").
  */
 export function dabbaAnswer(
+  t: TFunction,
   doses: Dose[],
   now: number,
   graceMinutes: number,
@@ -77,49 +79,52 @@ export function dabbaAnswer(
   const dueNow = nextDose !== undefined && new Date(nextDose.scheduledAt).getTime() <= now;
   const next = nextDose
     ? nextDose.medicine.anyTime
-      ? `To take today: ${nextDose.medicine.name}, any time.`
-      : dueNow
-        ? `Due now: ${nextDose.medicine.name} (${formatTime(nextDose.scheduledAt)}).`
-        : `Next: ${nextDose.medicine.name} at ${formatTime(nextDose.scheduledAt)}.`
+      ? t('dabba.next.anyTime', { medicine: nextDose.medicine.name })
+      : t(dueNow ? 'dabba.next.dueNow' : 'dabba.next.at', {
+          medicine: nextDose.medicine.name,
+          time: formatTime(t, nextDose.scheduledAt),
+        })
     : null;
   const hasTaken = statuses.includes('taken');
   const hasSkipped = statuses.includes('skipped');
 
   if (missed.length > 0) {
     const sections = new Set(missed.map((d) => timeOfDay(d.scheduledAt)));
-    const when = sections.size === 1 ? SECTION_PHRASE[[...sections][0]] : 'today';
-    const count = missed.length === 1 ? '1 dose' : `${missed.length} doses`;
-    return { headline: `${you ? 'You' : name} missed ${count} ${when}.`, tone: 'missed', next };
+    const when = sections.size === 1 ? periodPhrase(t, [...sections][0]) : t('dabba.today');
+    const headline = you
+      ? t('dabba.youMissed', { count: missed.length, when })
+      : t('dabba.theyMissed', { count: missed.length, when, name });
+    return { headline, tone: 'missed', next };
   }
   if (sorted.length === 0) {
     return {
-      headline: you ? 'No medicines due today.' : `${name} has no medicines due today.`,
+      headline: you ? t('dabba.youNoneDue') : t('dabba.theyNoneDue', { name }),
       tone: 'neutral',
       next,
     };
   }
   if (!nextDose) {
-    if (hasSkipped) return { headline: 'Nothing left for today.', tone: 'neutral', next };
+    if (hasSkipped) return { headline: t('dabba.nothingLeft'), tone: 'neutral', next };
     return {
-      headline: you ? "You've taken everything today." : `${name} has taken everything today.`,
+      headline: you ? t('dabba.youAllToday') : t('dabba.theyAllToday', { name }),
       tone: 'done',
       next,
     };
   }
   if (hasTaken && !hasSkipped) {
     return {
-      headline: you ? "You've taken everything so far." : `${name} has taken everything so far.`,
+      headline: you ? t('dabba.youAllSoFar') : t('dabba.theyAllSoFar', { name }),
       tone: 'done',
       next,
     };
   }
   if (dueNow) {
     return {
-      headline: you ? 'Time for your medicine.' : `Time for ${name}'s medicine.`,
+      headline: you ? t('dabba.youTime') : t('dabba.theyTime', { name }),
       tone: 'neutral',
       next,
     };
   }
-  const headline = hasTaken || hasSkipped ? 'Nothing due right now.' : 'Nothing due yet.';
+  const headline = t(hasTaken || hasSkipped ? 'dabba.nothingNow' : 'dabba.nothingYet');
   return { headline, tone: 'neutral', next };
 }

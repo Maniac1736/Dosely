@@ -22,6 +22,7 @@ import {
   type ViewInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 import { MaxContentWidth, MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import {
@@ -96,6 +97,7 @@ export function Screen({
   footer,
   children,
 }: ScreenProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const tabInset = useTabBarInset();
@@ -150,7 +152,7 @@ export function Screen({
               {back ? (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Back to ${back.label}`}
+                  accessibilityLabel={t('screen.backTo', { label: back.label })}
                   onPress={goBack}
                   style={({ pressed }) => [
                     styles.backButton,

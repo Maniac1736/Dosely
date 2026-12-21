@@ -1,8 +1,9 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Switch, View, type TextInputInstance } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
-import { formatTime, formatWeekdayDay, toLocalIsoDate, withFoodLabel } from '@/data/format';
+import { formatHourMinute, formatWeekdayDay, toLocalIsoDate, weekdayName, withFoodLabel } from '@/data/format';
 import {
   MAX_INTERVAL,
   MAX_STEPS,
@@ -24,10 +25,10 @@ import {
   type StepDraft,
 } from '@/data/medicine-draft';
 import { medicineSummary } from '@/data/medicine-summary';
-import { WEEKDAY_SHORT } from '@/data/schedule';
 import type { WithFood } from '@/data/types';
 import { SurfaceContext, useControlFill, useSurface } from '@/hooks/use-surface';
 import { useTheme } from '@/hooks/use-theme';
+import type { TFunction } from '@/i18n';
 
 import { Button } from './button';
 import { ChoiceButtons } from './choice-buttons';
@@ -44,47 +45,39 @@ import { TextField } from './text-field';
 import { nextQuarterHour, useTimePicker } from './time-picker';
 import { ThemedText } from './themed-text';
 
-const FOOD_OPTIONS: { value: WithFood; label: string }[] = (
-  ['before', 'after', 'with', 'any'] as const
-).map((value) => ({ value, label: withFoodLabel(value) }));
+const foodOptions = (t: TFunction): { value: WithFood; label: string }[] =>
+  (['before', 'after', 'with', 'any'] as const).map((value) => ({
+    value,
+    label: withFoodLabel(t, value),
+  }));
 
-const UNIT_OPTIONS: { value: AmountUnit; label: string }[] = [
+const unitOptions = (t: TFunction): { value: AmountUnit; label: string }[] => [
   { value: 'mg', label: 'mg' },
   { value: 'ml', label: 'ml' },
-  { value: 'drops', label: 'drops' },
-  { value: 'other', label: 'Other' },
+  { value: 'drops', label: t('medicineSteps.unitDrops') },
+  { value: 'other', label: t('medicineSteps.unitOther') },
 ];
 
-const TIMING_OPTIONS: { value: MedicineDraft['timing']; label: string }[] = [
-  { value: 'set', label: 'At set times' },
-  { value: 'any', label: 'Any time of day' },
+const timingOptions = (t: TFunction): { value: MedicineDraft['timing']; label: string }[] => [
+  { value: 'set', label: t('medicineSteps.atSetTimes') },
+  { value: 'any', label: t('schedule.anyTimeOfDay') },
 ];
 
-const ANY_COUNT_OPTIONS: { value: '1' | '2' | '3'; label: string }[] = [
-  { value: '1', label: 'Once' },
-  { value: '2', label: 'Twice' },
-  { value: '3', label: '3 times' },
+const anyCountOptions = (t: TFunction): { value: '1' | '2' | '3'; label: string }[] => [
+  { value: '1', label: t('medicineSteps.once') },
+  { value: '2', label: t('medicineSteps.twice') },
+  { value: '3', label: t('medicineSteps.nTimes', { count: 3 }) },
 ];
 
-const HOW_OPTIONS: { value: HowOften; title: string; detail: string; icon: IconName }[] = [
-  { value: 'daily', title: 'Every day', detail: 'At the same times each day', icon: 'today' },
-  {
-    value: 'asNeeded',
-    title: 'Only when needed',
-    detail: 'No set times, e.g. for pain or fever',
-    icon: 'pill',
-  },
-  {
-    value: 'custom',
-    title: 'Custom',
-    detail: 'Every few days, or on some days of the week',
-    icon: 'timer',
-  },
+const HOW_OPTIONS: { value: HowOften; icon: IconName }[] = [
+  { value: 'daily', icon: 'today' },
+  { value: 'asNeeded', icon: 'pill' },
+  { value: 'custom', icon: 'timer' },
 ];
 
-const CUSTOM_OPTIONS: { value: CustomKind; label: string }[] = [
-  { value: 'everyNDays', label: 'Every X days' },
-  { value: 'weekdays', label: 'Specific days of the week' },
+const customOptions = (t: TFunction): { value: CustomKind; label: string }[] => [
+  { value: 'everyNDays', label: t('medicineSteps.everyXDays') },
+  { value: 'weekdays', label: t('medicineSteps.specificDays') },
 ];
 
 /** Monday first, as people read a week (0 is Sunday). */
@@ -93,7 +86,7 @@ const WEEK = [1, 2, 3, 4, 5, 6, 0];
 /** Quick picks, so most times are one tap. Any other time comes from the phone's picker. */
 const COMMON_TIMES = ['08:00', '14:00', '21:00'];
 
-const timeLabel = (time: string) => formatTime(`0000-00-00T${time}`);
+const timeLabel = (t: TFunction, time: string) => formatHourMinute(t, time);
 
 type StepFieldsProps = {
   draft: MedicineDraft;
@@ -109,6 +102,7 @@ export function MedicineBasicsFields({
   onChange,
   showProblem = false,
 }: StepFieldsProps & { showProblem?: boolean }) {
+  const { t } = useTranslation();
   const set = (fields: Partial<MedicineDraft>) => onChange(editDraft(draft, fields));
   // Next on the name goes to the amount (when the dose doesn't change over the days).
   const amountRef = useRef<TextInputInstance>(null);
@@ -118,10 +112,10 @@ export function MedicineBasicsFields({
     <>
       <PleaseCheck active={draft.check.includes('name')}>
         <TextField
-          label="Medicine name"
+          label={t('medicineSteps.name')}
           value={draft.name}
           onChangeText={(name) => set({ name })}
-          placeholder="e.g. Paracetamol"
+          placeholder={t('medicineSteps.namePlaceholder')}
           autoCapitalize="words"
           maxLength={80}
           {...(usesSteps(draft) ? { returnKeyType: 'done' as const } : { next: amountRef })}
@@ -129,48 +123,50 @@ export function MedicineBasicsFields({
       </PleaseCheck>
       {usesSteps(draft) ? (
         <ThemedText type="small" themeColor="textSecondary">
-          The dose changes over the days: its amounts are in the dose steps.
+          {t('medicineSteps.amountInSteps')}
         </ThemedText>
       ) : (
         <View style={styles.amount}>
           <TextField
             ref={amountRef}
             returnKeyType="done"
-            label="Strength or amount"
+            label={t('medicineSteps.strength')}
             hint={
               draft.unit === 'other'
-                ? 'Optional. Type it in words, e.g. 1 tablet or half a spoon'
-                : 'Optional. mg for tablets, ml for syrups'
+                ? t('medicineSteps.strengthHintOther')
+                : t('medicineSteps.strengthHint')
             }
             value={draft.amount}
             onChangeText={(amount) => set({ amount })}
             placeholder={
-              draft.unit === 'other' ? 'e.g. 1 tablet' : draft.unit === 'mg' ? 'e.g. 650' : 'e.g. 5'
+              draft.unit === 'other'
+                ? t('medicineSteps.strengthPlaceholderOther')
+                : t('medicineSteps.example', { value: draft.unit === 'mg' ? '650' : '5' })
             }
             keyboardType={draft.unit === 'other' ? 'default' : 'decimal-pad'}
             maxLength={draft.unit === 'other' ? 40 : 8}
           />
           <ChoiceButtons
-            label="Unit (optional)"
-            options={UNIT_OPTIONS}
+            label={t('medicineSteps.unit')}
+            options={unitOptions(t)}
             value={draft.unit}
             onChange={(unit) => set({ unit })}
           />
         </View>
       )}
       <ChoiceButtons
-        label="Food (optional)"
-        options={FOOD_OPTIONS}
+        label={t('medicineSteps.food')}
+        options={foodOptions(t)}
         value={draft.withFood}
         onChange={(withFood) => set({ withFood })}
       />
       {showProblem ? (
         <TextField
-          label="What is it for?"
-          hint="Optional. Medicines for the same problem are grouped together in History"
+          label={t('medicineSteps.problem')}
+          hint={t('medicineSteps.problemHint')}
           value={draft.problem}
           onChangeText={(problem) => set({ problem })}
-          placeholder="e.g. Fever"
+          placeholder={t('medicineSteps.problemPlaceholder')}
           autoCapitalize="sentences"
           maxLength={80}
           next={notesRef}
@@ -178,11 +174,11 @@ export function MedicineBasicsFields({
       ) : null}
       <TextField
         ref={notesRef}
-        label="Notes"
-        hint="Optional"
+        label={t('medicineSteps.notes')}
+        hint={t('common.optional')}
         value={draft.notes}
         onChangeText={(notes) => set({ notes })}
-        placeholder="e.g. Stop if the rash comes back"
+        placeholder={t('medicineSteps.notesPlaceholder')}
         multiline
         maxLength={1000}
       />
@@ -196,6 +192,7 @@ export function MedicineBasicsFields({
  * the days (steps, not when needed).
  */
 export function HowOftenFields({ draft, onChange }: StepFieldsProps) {
+  const { t } = useTranslation();
   const set = (fields: Partial<MedicineDraft>) => onChange(editDraft(draft, fields));
   const asNeeded = draft.how === 'asNeeded';
 
@@ -209,13 +206,13 @@ export function HowOftenFields({ draft, onChange }: StepFieldsProps) {
   return (
     <>
       <PleaseCheck active={draft.check.includes('howOften')}>
-        <View style={styles.field} accessibilityRole="radiogroup" accessibilityLabel="How often">
+        <View style={styles.field} accessibilityRole="radiogroup" accessibilityLabel={t('medicineSteps.howOften')}>
           {HOW_OPTIONS.map((option) => (
             <BigChoice
               key={option.value}
               icon={option.icon}
-              title={option.title}
-              detail={option.detail}
+              title={t(`medicineSteps.how.${option.value}.title`)}
+              detail={t(`medicineSteps.how.${option.value}.detail`)}
               selected={draft.how === option.value}
               onPress={() => onChange(withHowOften(draft, option.value))}
             />
@@ -225,36 +222,38 @@ export function HowOftenFields({ draft, onChange }: StepFieldsProps) {
         {draft.how === 'custom' ? (
           <FieldGroup>
             <ChoiceButtons
-              label="Which days?"
-              options={CUSTOM_OPTIONS}
+              label={t('medicineSteps.whichDays')}
+              options={customOptions(t)}
               value={draft.custom}
               onChange={(custom) => set({ custom })}
             />
             {draft.custom === 'everyNDays' ? (
               <NumberStepper
-                label="Every how many days?"
+                label={t('medicineSteps.everyHowMany')}
                 value={draft.interval}
                 min={2}
                 max={MAX_INTERVAL}
-                describe={(n) => (n === 2 ? 'Every 2 days (alternate days)' : `Every ${n} days`)}
+                describe={(n) =>
+                  n === 2 ? t('medicineSteps.everyTwoDays') : t('schedule.everyNDays', { count: n })
+                }
                 onChange={(interval) => set({ interval })}
               />
             ) : null}
             {draft.custom === 'weekdays' ? (
               <>
-                <ThemedText type="defaultBold">On which days?</ThemedText>
-                <View style={styles.week} accessibilityLabel="Days of the week">
+                <ThemedText type="defaultBold">{t('medicineSteps.onWhichDays')}</ThemedText>
+                <View style={styles.week} accessibilityLabel={t('medicineSteps.daysOfWeek')}>
                   {WEEK.map((day) => (
                     <Chip
                       key={day}
-                      label={WEEKDAY_SHORT[day]}
+                      label={weekdayName(t, day, 'short')}
                       selected={draft.weekdays.includes(day)}
                       onPress={() => toggleWeekday(day)}
                     />
                   ))}
                 </View>
                 <ThemedText type="small" themeColor="textSecondary">
-                  One or more. For a weekly medicine, choose just its day.
+                  {t('medicineSteps.weekdaysHint')}
                 </ThemedText>
               </>
             ) : null}
@@ -264,8 +263,7 @@ export function HowOftenFields({ draft, onChange }: StepFieldsProps) {
 
       {asNeeded ? (
         <ThemedText type="small" themeColor="textSecondary">
-          No set times. Tap “Took one now” on Today each time you take it. It never counts as
-          missed.
+          {t('medicineSteps.asNeededHint')}
         </ThemedText>
       ) : (
         <>
@@ -404,74 +402,78 @@ function StepperButton({
 
 /** At set times (quick picks and the phone's time picker) or any time of day, so many a day. */
 function TimesFields({ draft, onChange }: StepFieldsProps) {
+  const { t } = useTranslation();
   const [timeError, setTimeError] = useState<string | null>(null);
   const set = (fields: Partial<MedicineDraft>) => onChange(editDraft(draft, fields));
 
   const addTime = (time: string) => {
     if (draft.times.includes(time)) {
-      setTimeError(`${timeLabel(time)} is already added.`);
+      setTimeError(t('medicineSteps.timeAlreadyAdded', { time: timeLabel(t, time) }));
       return;
     }
     if (draft.times.length >= MAX_TIMES) {
-      setTimeError(`You can add up to ${MAX_TIMES} times a day.`);
+      setTimeError(t('medicineSteps.maxTimes', { count: MAX_TIMES }));
       return;
     }
     set({ times: [...draft.times, time].sort() });
     setTimeError(null);
   };
-  const picker = useTimePicker({ title: 'Add a time', onPick: addTime });
+  const picker = useTimePicker({ title: t('medicineSteps.addATime'), onPick: addTime });
 
   return (
     <FieldGroup>
       <ChoiceButtons
-        label="Times of day"
-        options={TIMING_OPTIONS}
+        label={t('medicineSteps.timesOfDay')}
+        options={timingOptions(t)}
         value={draft.timing}
         onChange={(timing) => set({ timing })}
       />
       {draft.timing === 'any' ? (
         <>
           <ChoiceButtons
-            label="How many times a day"
-            options={ANY_COUNT_OPTIONS}
+            label={t('medicineSteps.howManyTimes')}
+            options={anyCountOptions(t)}
             value={String(draft.anyCount) as '1' | '2' | '3'}
             onChange={(count) => set({ anyCount: Number(count) })}
           />
           <ThemedText type="small" themeColor="textSecondary">
-            Take it whenever suits you. A dose only counts as missed if the day ends without it.
+            {t('medicineSteps.anyTimeHint')}
           </ThemedText>
         </>
       ) : (
         <>
           {draft.times.length === 0 ? (
-            <ThemedText themeColor="textSecondary">No times added yet.</ThemedText>
+            <ThemedText themeColor="textSecondary">{t('medicineSteps.noTimes')}</ThemedText>
           ) : (
             draft.times.map((time) => (
               <RemovableChip
                 key={time}
-                label={timeLabel(time)}
-                confirmQuestion={`Remove ${timeLabel(time)}?`}
-                confirmDetail={`${draft.name.trim() || 'This medicine'} will no longer be due at ${timeLabel(time)}.`}
-                onRemove={() => set({ times: draft.times.filter((t) => t !== time) })}
+                label={timeLabel(t, time)}
+                confirmQuestion={t('medicineSteps.removeTime', { time: timeLabel(t, time) })}
+                confirmDetail={t('medicineSteps.removeTimeDetail', {
+                  medicine: draft.name.trim() || t('medicineSteps.thisMedicine'),
+                  time: timeLabel(t, time),
+                })}
+                onRemove={() => set({ times: draft.times.filter((other) => other !== time) })}
               />
             ))
           )}
           <View style={styles.quickTimes}>
-            {COMMON_TIMES.filter((t) => !draft.times.includes(t)).map((time) => (
+            {COMMON_TIMES.filter((common) => !draft.times.includes(common)).map((time) => (
               <Chip
                 key={time}
-                label={`+ ${timeLabel(time)}`}
-                accessibilityLabel={`Add ${timeLabel(time)}`}
+                label={`+ ${timeLabel(t, time)}`}
+                accessibilityLabel={t('medicineSteps.addTime', { time: timeLabel(t, time) })}
                 onPress={() => addTime(time)}
               />
             ))}
           </View>
           <Button
-            label="Add another time"
+            label={t('medicineSteps.addAnotherTime')}
             icon="add"
             variant="secondary"
             disabled={draft.times.length >= MAX_TIMES}
-            accessibilityHint="Opens a clock to pick the time"
+            accessibilityHint={t('medicineSteps.addAnotherTimeHint')}
             onPress={() => {
               setTimeError(null);
               picker.open(nextQuarterHour());
@@ -487,6 +489,7 @@ function TimesFields({ draft, onChange }: StepFieldsProps) {
 
 /** "Does the dose change over the days?" and its steps. */
 function DoseStepsFields({ draft, onChange }: StepFieldsProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const set = (fields: Partial<MedicineDraft>) => onChange({ ...draft, ...fields });
 
@@ -513,15 +516,15 @@ function DoseStepsFields({ draft, onChange }: StepFieldsProps) {
     <FieldGroup>
       <View style={styles.switchRow}>
         <View style={styles.flex}>
-          <ThemedText type="defaultBold">Does the dose change over the days?</ThemedText>
+          <ThemedText type="defaultBold">{t('medicineSteps.doseChanges')}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            For example 2 tablets for 3 days, then 1 tablet for 5 days
+            {t('medicineSteps.doseChangesHint')}
           </ThemedText>
         </View>
         <Switch
           value={draft.stepsOn}
           onValueChange={setStepsOn}
-          accessibilityLabel="Does the dose change over the days?"
+          accessibilityLabel={t('medicineSteps.doseChanges')}
           trackColor={{ false: theme.borderStrong, true: theme.primary }}
           thumbColor={theme.surface}
           ios_backgroundColor={theme.borderStrong}
@@ -542,7 +545,7 @@ function DoseStepsFields({ draft, onChange }: StepFieldsProps) {
           ))}
           {draft.steps.length < MAX_STEPS ? (
             <Button
-              label="Add step"
+              label={t('medicineSteps.addStep')}
               icon="add"
               variant="secondary"
               onPress={() => set({ steps: [...draft.steps, newStepDraft()] })}
@@ -551,8 +554,7 @@ function DoseStepsFields({ draft, onChange }: StepFieldsProps) {
           <View style={[styles.safety, { backgroundColor: theme.warningSoft }]} accessible>
             <Icon name="warning" size={20} color={theme.warning} />
             <ThemedText type="small" themeColor="warningText" style={styles.flex}>
-              Enter the doses exactly as your doctor prescribed. Don’t change or stop a tapering
-              dose without asking your doctor.
+              {t('medicineSteps.stepsSafety')}
             </ThemedText>
           </View>
         </>
@@ -561,21 +563,21 @@ function DoseStepsFields({ draft, onChange }: StepFieldsProps) {
   );
 }
 
-const DAILY_LENGTH: { value: LengthKind; label: string }[] = [
-  { value: 'count', label: 'Number of days' },
-  { value: 'ongoing', label: 'Ongoing' },
+const dailyLength = (t: TFunction): { value: LengthKind; label: string }[] => [
+  { value: 'count', label: t('medicineSteps.numberOfDays') },
+  { value: 'ongoing', label: t('medicineSteps.ongoing') },
 ];
-const CUSTOM_LENGTH: { value: LengthKind; label: string }[] = [
-  { value: 'count', label: 'Days or weeks' },
-  { value: 'ongoing', label: 'Ongoing' },
+const customLength = (t: TFunction): { value: LengthKind; label: string }[] => [
+  { value: 'count', label: t('medicineSteps.daysOrWeeks') },
+  { value: 'ongoing', label: t('medicineSteps.ongoing') },
 ];
-const AS_NEEDED_LENGTH: { value: LengthKind; label: string }[] = [
-  { value: 'ongoing', label: 'Ongoing' },
-  { value: 'until', label: 'Until a date' },
+const asNeededLength = (t: TFunction): { value: LengthKind; label: string }[] => [
+  { value: 'ongoing', label: t('medicineSteps.ongoing') },
+  { value: 'until', label: t('medicineSteps.untilADate') },
 ];
-const UNIT_CHOICES: { value: 'days' | 'weeks'; label: string }[] = [
-  { value: 'days', label: 'Days' },
-  { value: 'weeks', label: 'Weeks' },
+const unitChoices = (t: TFunction): { value: 'days' | 'weeks'; label: string }[] => [
+  { value: 'days', label: t('medicineSteps.days') },
+  { value: 'weeks', label: t('medicineSteps.weeks') },
 ];
 
 /**
@@ -584,9 +586,10 @@ const UNIT_CHOICES: { value: 'days' | 'weeks'; label: string }[] = [
  * the end date that comes out of it. With dose steps the steps set the length.
  */
 export function HowLongFields({ draft, onChange }: StepFieldsProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const set = (fields: Partial<MedicineDraft>) => onChange(editDraft(draft, fields));
-  const end = draftEndDate(draft);
+  const end = draftEndDate(t, draft);
   const steps = usesSteps(draft);
   const total = stepTotal(draft);
   const ongoing = !steps && draft.length === 'ongoing';
@@ -597,22 +600,22 @@ export function HowLongFields({ draft, onChange }: StepFieldsProps) {
           <View style={styles.locked} accessible>
             <View style={styles.lockedTitle}>
               <ThemedText type="defaultBold" style={styles.flex}>
-                How long
+                {t('medicineSteps.howLong')}
               </ThemedText>
-              <Chip label="Set by dose steps" symbol="●" tone="brand" />
+              <Chip label={t('medicineSteps.setBySteps')} symbol="●" tone="brand" />
             </View>
             <ThemedText type="item">
-              {total > 0 ? `${total} ${total === 1 ? 'day' : 'days'} in all` : 'Not set yet'}
+              {total > 0 ? t('medicineSteps.daysInAll', { count: total }) : t('medicineSteps.notSetYet')}
             </ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
-              The dose steps add up to this. Go back to How often to change them.
+              {t('medicineSteps.stepsAddUp')}
             </ThemedText>
           </View>
         ) : draft.how === 'asNeeded' ? (
           <PleaseCheck active={draft.check.includes('durationDays')}>
             <ChoiceButtons
-              label="How long"
-              options={AS_NEEDED_LENGTH}
+              label={t('medicineSteps.howLong')}
+              options={asNeededLength(t)}
               value={draft.length}
               onChange={(length) => {
                 if (length === 'until' && !draft.untilDate) {
@@ -625,7 +628,7 @@ export function HowLongFields({ draft, onChange }: StepFieldsProps) {
             />
             {draft.length === 'until' ? (
               <DateField
-                label="Until"
+                label={t('medicineSteps.until')}
                 value={draft.untilDate}
                 minimum={draft.startDate}
                 onChange={(untilDate) => set({ untilDate })}
@@ -635,8 +638,8 @@ export function HowLongFields({ draft, onChange }: StepFieldsProps) {
         ) : (
           <PleaseCheck active={draft.check.includes('durationDays')}>
             <ChoiceButtons
-              label="How long"
-              options={draft.how === 'daily' ? DAILY_LENGTH : CUSTOM_LENGTH}
+              label={t('medicineSteps.howLong')}
+              options={draft.how === 'daily' ? dailyLength(t) : customLength(t)}
               value={draft.length}
               onChange={(length) => set({ length })}
             />
@@ -646,8 +649,8 @@ export function HowLongFields({ draft, onChange }: StepFieldsProps) {
                   <TextField
                     label={
                       draft.how === 'daily' || draft.countUnit === 'days'
-                        ? 'Number of days'
-                        : 'Number of weeks'
+                        ? t('medicineSteps.numberOfDays')
+                        : t('medicineSteps.numberOfWeeks')
                     }
                     value={draft.countText}
                     onChangeText={(countText) => set({ countText })}
@@ -659,8 +662,8 @@ export function HowLongFields({ draft, onChange }: StepFieldsProps) {
                 {draft.how === 'custom' ? (
                   <View style={styles.countUnit}>
                     <ChoiceButtons
-                      label="In"
-                      options={UNIT_CHOICES}
+                      label={t('medicineSteps.in')}
+                      options={unitChoices(t)}
                       value={draft.countUnit}
                       onChange={(countUnit) => set({ countUnit })}
                     />
@@ -671,14 +674,18 @@ export function HowLongFields({ draft, onChange }: StepFieldsProps) {
           </PleaseCheck>
         )}
         <DateField
-          label="Start date"
+          label={t('medicineSteps.startDate')}
           value={draft.startDate}
           onChange={(startDate) => set({ startDate })}
         />
         <View style={styles.endLine} accessibilityLiveRegion="polite">
           <Icon name="today" size={20} color={theme.text} />
           <ThemedText type="defaultBold">
-            {ongoing ? 'Ongoing, no end date' : end ? `Ends ${formatWeekdayDay(end)}` : 'Ends —'}
+            {ongoing
+              ? t('medicineSteps.ongoingNoEnd')
+              : end
+                ? t('medicineSteps.ends', { date: formatWeekdayDay(t, end) })
+                : t('medicineSteps.ends', { date: '—' })}
           </ThemedText>
         </View>
     </FieldGroup>
@@ -699,7 +706,8 @@ export function MedicineCheck({
   title?: string;
   confirm?: { checked: boolean; onChange: (checked: boolean) => void };
 }) {
-  const input = validateMedicineDraft(draft);
+  const { t } = useTranslation();
+  const input = validateMedicineDraft(t, draft);
   const schedule = draftSchedule(draft);
   const ready = typeof input !== 'string';
   return (
@@ -707,11 +715,11 @@ export function MedicineCheck({
       <View style={styles.summaryTitle}>
         <MedicineIcon id={draft.id} />
         <ThemedText type="defaultBold" style={styles.flex}>
-          {title ?? 'Check before saving'}
+          {title ?? t('medicineSteps.checkBeforeSaving')}
         </ThemedText>
       </View>
       {ready ? (
-        <ThemedText accessibilityLiveRegion="polite">{medicineSummary(input)}</ThemedText>
+        <ThemedText accessibilityLiveRegion="polite">{medicineSummary(t, input)}</ThemedText>
       ) : (
         <ThemedText type="small" themeColor="textSecondary">
           {input}
@@ -746,6 +754,7 @@ function StepRow({
   onMove: (by: -1 | 1) => void;
   onRemove: () => void;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const fill = theme[useControlFill('backgroundElement')];
   const [confirming, setConfirming] = useState(false);
@@ -758,13 +767,13 @@ function StepRow({
     <View style={[styles.step, { borderColor: fill }]}>
       {confirming ? (
         <ConfirmDialog
-          question={`Remove step ${n}?`}
+          question={t('medicineSteps.removeStep', { n })}
           detail={
             amount && days
-              ? `${amount} for ${days} ${days === '1' ? 'day' : 'days'} will be taken out of the steps.`
-              : 'It will be taken out of the steps.'
+              ? t('medicineSteps.removeStepDetail', { amount, count: Number(days) || 0, days })
+              : t('medicineSteps.removeStepDetailEmpty')
           }
-          confirmLabel="Remove"
+          confirmLabel={t('removable.remove')}
           tone="danger"
           onConfirm={() => {
             setConfirming(false);
@@ -775,23 +784,23 @@ function StepRow({
       ) : null}
       <View style={styles.stepHeader}>
         <ThemedText type="defaultBold" style={styles.flex}>
-          {index === 0 ? 'Step 1' : `Then, step ${n}`}
+          {index === 0 ? t('medicineSteps.stepOne') : t('medicineSteps.thenStep', { n })}
         </ThemedText>
         <IconButton
           icon="up"
-          label={`Move step ${n} up`}
+          label={t('medicineSteps.moveUp', { n })}
           disabled={index === 0}
           onPress={() => onMove(-1)}
         />
         <IconButton
           icon="down"
-          label={`Move step ${n} down`}
+          label={t('medicineSteps.moveDown', { n })}
           disabled={index === count - 1}
           onPress={() => onMove(1)}
         />
         <IconButton
           icon="close"
-          label={`Remove step ${n}`}
+          label={t('medicineSteps.removeStepLabel', { n })}
           danger
           onPress={() => setConfirming(true)}
         />
@@ -799,11 +808,11 @@ function StepRow({
       <View style={styles.stepFields}>
         <View style={styles.stepAmount}>
           <TextField
-            label="Dose"
+            label={t('medicineSteps.dose')}
             value={step.amount}
             onChangeText={(amount) => onChange({ amount })}
-            placeholder="e.g. 2 tablets"
-            accessibilityLabel={`Dose for step ${n}`}
+            placeholder={t('medicineSteps.dosePlaceholder')}
+            accessibilityLabel={t('medicineSteps.doseForStep', { n })}
             maxLength={40}
             next={daysRef}
           />
@@ -812,11 +821,11 @@ function StepRow({
           <TextField
             ref={daysRef}
             returnKeyType="done"
-            label="Days"
+            label={t('medicineSteps.days')}
             value={step.daysText}
             onChangeText={(daysText) => onChange({ daysText })}
-            placeholder="e.g. 3"
-            accessibilityLabel={`Number of days for step ${n}`}
+            placeholder={t('medicineSteps.example', { value: '3' })}
+            accessibilityLabel={t('medicineSteps.daysForStep', { n })}
             keyboardType="number-pad"
             maxLength={3}
           />

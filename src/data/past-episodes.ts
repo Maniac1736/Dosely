@@ -1,4 +1,7 @@
+import type { TFunction } from '@/i18n';
+
 import type { Episode } from './episodes';
+import { joinWords } from './join-words';
 import { formatMonthYear } from './format';
 import { strengthLabel } from './schedule';
 import { outcomeSummary } from './outcomes';
@@ -30,34 +33,34 @@ export function findPastEpisodes(problem: string, episodes: Episode[], today: st
     .sort((a, b) => b.startDate.localeCompare(a.startDate));
 }
 
-/** "A", "A and B", "A, B and C". */
-function joinWords(items: string[]): string {
-  if (items.length <= 1) return items.join('');
-  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-}
-
 /** "Azithromycin 500 mg for 3 days", or "Metformin 500 mg (ongoing)". */
-function medicineText(medicine: Medicine): string {
-  const name = [medicine.name, strengthLabel(medicine)].filter(Boolean).join(' ');
+function medicineText(t: TFunction, medicine: Medicine): string {
+  const name = [medicine.name, strengthLabel(t, medicine)].filter(Boolean).join(' ');
   const days = medicine.durationDays;
-  if (days === null) return `${name} (ongoing)`;
-  return `${name} for ${days} ${days === 1 ? 'day' : 'days'}`;
+  if (days === null) return t('pastEpisode.medicineOngoing', { medicine: name });
+  return t('pastEpisode.medicineFor', { medicine: name, count: days });
 }
 
 /**
  * The sentences of the "Last time you had this" card, e.g. "You had Fever in Mar 2026.",
  * "Dr. Sharma gave Azithromycin 500 mg for 3 days.", "Outcome: Recovered in 4 days."
  */
-export function pastEpisodeSentences(episode: Episode): string[] {
+export function pastEpisodeSentences(t: TFunction, episode: Episode): string[] {
   const { prescription } = episode;
-  const when = formatMonthYear(prescription?.date ?? episode.startDate);
-  const sentences = [`You had ${episode.problem} in ${when}.`];
+  const when = formatMonthYear(t, prescription?.date ?? episode.startDate);
+  const sentences = [t('pastEpisode.youHad', { problem: episode.problem, when })];
 
   const doctor = prescription?.doctor ?? '';
-  const medicines = joinWords(episode.medicines.map(medicineText));
-  if (!medicines) sentences.push('No medicines were recorded.');
-  else sentences.push(doctor ? `${doctor} gave ${medicines}.` : `You took ${medicines}.`);
+  const medicines = joinWords(t, episode.medicines.map((m) => medicineText(t, m)));
+  if (!medicines) sentences.push(t('pastEpisode.noMedicines'));
+  else {
+    sentences.push(
+      doctor ? t('pastEpisode.doctorGave', { doctor, medicines }) : t('pastEpisode.youTook', { medicines })
+    );
+  }
 
-  if (prescription?.outcome) sentences.push(`Outcome: ${outcomeSummary(prescription, episode)}.`);
+  if (prescription?.outcome) {
+    sentences.push(t('pastEpisode.outcome', { outcome: outcomeSummary(t, prescription, episode) }));
+  }
   return sentences;
 }

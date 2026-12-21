@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { FieldFocusContext } from '@/hooks/use-keyboard';
@@ -34,10 +35,11 @@ type BottomSheetProps = {
 export function BottomSheet({
   visible,
   onClose,
-  closeLabel = 'Close',
+  closeLabel,
   locked = false,
   children,
 }: BottomSheetProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
   const close = () => {
@@ -59,7 +61,7 @@ export function BottomSheet({
         <Pressable
           style={StyleSheet.absoluteFill}
           accessibilityRole="button"
-          accessibilityLabel={closeLabel}
+          accessibilityLabel={closeLabel ?? t('common.close')}
           onPress={close}
         />
         <SafeAreaView

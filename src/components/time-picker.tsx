@@ -1,8 +1,11 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
+import { uses24HourClock } from '@/data/format';
 import { useResolvedScheme } from '@/hooks/use-theme';
+import { currentLocale } from '@/i18n';
 
 import { BottomSheet } from './bottom-sheet';
 import { Button } from './button';
@@ -42,6 +45,7 @@ export function useTimePicker({
   title: string;
   onPick: (time: string) => void;
 }): TimePicker {
+  const { t } = useTranslation();
   const scheme = useResolvedScheme();
   const [pending, setPending] = useState<Date | null>(null);
 
@@ -49,6 +53,7 @@ export function useTimePicker({
     if (Platform.OS === 'android') {
       DateTimePickerAndroid.open({
         mode: 'time',
+        is24Hour: uses24HourClock(t),
         value: toDate(time),
         onValueChange: (_, picked) => onPick(toTime(picked)),
       });
@@ -58,25 +63,26 @@ export function useTimePicker({
   };
 
   const sheet = pending ? (
-    <BottomSheet visible onClose={() => setPending(null)} closeLabel="Cancel">
+    <BottomSheet visible onClose={() => setPending(null)} closeLabel={t('common.cancel')}>
       <ThemedText type="section" accessibilityRole="header">
         {title}
       </ThemedText>
       <DateTimePicker
         mode="time"
         display="spinner"
+        locale={currentLocale()}
         themeVariant={scheme}
         value={pending}
         onValueChange={(_, picked) => setPending(picked)}
       />
       <Button
-        label="Done"
+        label={t('common.done')}
         onPress={() => {
           onPick(toTime(pending));
           setPending(null);
         }}
       />
-      <Button label="Cancel" variant="secondary" onPress={() => setPending(null)} />
+      <Button label={t('common.cancel')} variant="secondary" onPress={() => setPending(null)} />
     </BottomSheet>
   ) : null;
 

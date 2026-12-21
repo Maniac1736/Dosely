@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -19,6 +20,7 @@ type Mode = 'choose' | 'create' | 'join';
 
 /** Shown after sign-up (and to anyone not in a family yet): create a family or join one. */
 export default function FamilySetupScreen() {
+  const { t } = useTranslation();
   const { user, profile, signOut } = useSession();
   const [mode, setMode] = useState<Mode>('choose');
   const [familyName, setFamilyName] = useState('');
@@ -63,7 +65,7 @@ export default function FamilySetupScreen() {
     } catch (e) {
       setError(
         moving
-          ? `${dataErrorMessage(e)} Your data is safe. Please try again to finish moving it.`
+          ? t('familySetup.moveFailed', { error: dataErrorMessage(e) })
           : dataErrorMessage(e)
       );
       setBusy(false);
@@ -76,14 +78,15 @@ export default function FamilySetupScreen() {
 
   const heldNote = hasHeldData ? (
     <ThemedText themeColor="textSecondary">
-      Your medicines and history from your last family are saved. They will move into the family
-      you create or join.
+      {t('familySetup.heldNote')}
     </ThemedText>
   ) : null;
 
   const movingNote = progress ? (
     <ThemedText themeColor="textSecondary" accessibilityLiveRegion="polite">
-      Moving your data… {progress.total > 0 ? `${progress.done} of ${progress.total} done.` : ''}
+      {progress.total > 0
+        ? t('familySetup.movingCount', { done: progress.done, count: progress.total })
+        : t('familySetup.moving')}
     </ThemedText>
   ) : null;
 
@@ -95,15 +98,15 @@ export default function FamilySetupScreen() {
   if (mode === 'create') {
     return (
       <Screen
-        title="Create a family"
-        subtitle="You will get an invite code to share with your family."
-        back={{ label: 'Back', onPress: () => goTo('choose') }}>
+        title={t('familySetup.create')}
+        subtitle={t('familySetup.createSubtitle')}
+        back={{ label: t('common.back'), onPress: () => goTo('choose') }}>
         <Card style={styles.form}>
           <TextField
-            label="Family name"
+            label={t('familySetup.familyName')}
             value={familyName}
             onChangeText={setFamilyName}
-            placeholder="e.g. Gupta family"
+            placeholder={t('familySetup.familyNamePlaceholder')}
             autoCapitalize="words"
             maxLength={60}
             returnKeyType="done"
@@ -112,7 +115,7 @@ export default function FamilySetupScreen() {
           {heldNote}
           <FormError message={error} />
           <Button
-            label="Create family"
+            label={t('familySetup.createButton')}
             loading={busy}
             onPress={create}
           />
@@ -125,13 +128,13 @@ export default function FamilySetupScreen() {
   if (mode === 'join') {
     return (
       <Screen
-        title="Join a family"
-        subtitle="Ask someone in your family for the code on their Family tab."
-        back={{ label: 'Back', onPress: () => goTo('choose') }}>
+        title={t('familySetup.join')}
+        subtitle={t('familySetup.joinSubtitle')}
+        back={{ label: t('common.back'), onPress: () => goTo('choose') }}>
         <Card style={styles.form}>
           <TextField
-            label="Invite code"
-            hint={`${INVITE_CODE_LENGTH} letters and numbers, like K7P2QX`}
+            label={t('familySetup.inviteCode')}
+            hint={t('familySetup.inviteCodeHint', { count: INVITE_CODE_LENGTH })}
             value={code}
             onChangeText={(text) => setCode(normalizeInviteCode(text).slice(0, INVITE_CODE_LENGTH))}
             placeholder="K7P2QX"
@@ -144,7 +147,7 @@ export default function FamilySetupScreen() {
           {heldNote}
           <FormError message={error} />
           <Button
-            label="Join family"
+            label={t('familySetup.joinButton')}
             loading={busy}
             onPress={join}
           />
@@ -157,26 +160,26 @@ export default function FamilySetupScreen() {
   return (
     <Screen
       large
-      title={firstName ? `Welcome, ${firstName}!` : 'Welcome!'}
-      subtitle="Dosely works best with your family. Choose one:">
+      title={firstName ? t('familySetup.welcomeName', { name: firstName }) : t('familySetup.welcome')}
+      subtitle={t('familySetup.chooseSubtitle')}>
       {heldNote}
       <ChoiceCard
         icon="family"
-        title="Create a family"
-        description="Start a new family group and invite others."
+        title={t('familySetup.create')}
+        description={t('familySetup.createDescription')}
         onPress={() => goTo('create')}
       />
       <ChoiceCard
         icon="profile"
-        title="Join a family"
-        description="Someone already made one? Enter their invite code."
+        title={t('familySetup.join')}
+        description={t('familySetup.joinDescription')}
         onPress={() => goTo('join')}
       />
       <View style={styles.logOut}>
         <ThemedText themeColor="textSecondary">
-          Logged in as {user?.email ?? 'unknown'}
+          {t('familySetup.loggedInAs', { email: user?.email ?? t('familySetup.unknown') })}
         </ThemedText>
-        <Button label="Log out" variant="secondary" onPress={() => signOut()} />
+        <Button label={t('session.logOut')} variant="secondary" onPress={() => signOut()} />
       </View>
     </Screen>
   );

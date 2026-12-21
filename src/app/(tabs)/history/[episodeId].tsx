@@ -1,11 +1,13 @@
 import { useLocalSearchParams } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
 import { EpisodeDetails } from '@/components/episode-details';
 
-const BACK = { label: 'History', fallbackHref: '/history' } as const;
-
 /** One episode from the History tab. */
 export default function EpisodeDetailScreen() {
+  const { t } = useTranslation();
   const { episodeId } = useLocalSearchParams<{ episodeId: string }>();
-  return <EpisodeDetails episodeId={episodeId} back={BACK} />;
+  return (
+    <EpisodeDetails episodeId={episodeId} back={{ label: t('tabs.history'), fallbackHref: '/history' }} />
+  );
 }

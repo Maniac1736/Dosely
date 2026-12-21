@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { AddMenuButton } from '@/components/add-menu';
 import { AnytimeStrip } from '@/components/anytime-strip';
@@ -26,7 +27,7 @@ import { useDoseReminders } from '@/data/dose-reminder-data';
 import { hasDueTime } from '@/data/dose-timing';
 import { groupIntoEpisodes } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
-import { formatToday, PERIOD_PHRASE, periodTitle, timeOfDay, type TimeOfDay } from '@/data/format';
+import { formatToday, periodPhrase, periodTitle, timeOfDay, type TimeOfDay } from '@/data/format';
 import { todayMedicineLines } from '@/data/medicine-messages';
 import { askOutcomeOnToday } from '@/data/outcomes';
 import { usePreferences } from '@/data/preferences';
@@ -58,6 +59,7 @@ const seeHistory = () => router.push('/history');
  * banner says so when reminders can't show because notifications are off.
  */
 export default function TodayScreen() {
+  const { t } = useTranslation();
   const now = useNow();
   const partOfDay = useTimeOfDay(now);
   const currentTile = tileFor(partOfDay);
@@ -85,8 +87,8 @@ export default function TodayScreen() {
     () => todayDoses(medicines, logs, me.uid, today, beforeMorning),
     [medicines, logs, me.uid, today, beforeMorning]
   );
-  const lines = useMemo(() => todayMedicineLines(myDoses, logs), [myDoses, logs]);
-  const nightLines = useMemo(() => todayMedicineLines(lastNight, logs), [lastNight, logs]);
+  const lines = useMemo(() => todayMedicineLines(t, myDoses, logs), [t, myDoses, logs]);
+  const nightLines = useMemo(() => todayMedicineLines(t, lastNight, logs), [t, lastNight, logs]);
   // The dose a reminder opened Today for, while it is still to take.
   const { target, clearTarget } = reminders;
   const targetDose = target
@@ -126,6 +128,7 @@ export default function TodayScreen() {
 
   // Finished treatments to ask "How did it go?" about. Ongoing medicines never ask.
   const askAbout = groupIntoEpisodes(
+    t,
     medicines.filter((m) => m.ownerUid === me.uid),
     prescriptions.filter((p) => p.ownerUid === me.uid)
   ).filter((episode) => askOutcomeOnToday(episode, logs, now, me.graceMinutes));
@@ -139,8 +142,8 @@ export default function TodayScreen() {
   // "Good morning," over your name, as big as it gets; just the greeting if there is no name.
   // The "+" (Add prescription or Water reminder) sits level with the greeting.
   const headerProps = {
-    title: firstName || greetingFor(partOfDay),
-    kicker: firstName ? `${greetingFor(partOfDay)},` : undefined,
+    title: firstName || greetingFor(t, partOfDay),
+    kicker: firstName ? t('today.greetingKicker', { greeting: greetingFor(t, partOfDay) }) : undefined,
     large: true,
     headerRight: (
       <View style={styles.add}>
@@ -149,13 +152,13 @@ export default function TodayScreen() {
     ),
   };
   const water = waterOn ? <WaterCard /> : null;
-  const date = formatToday(new Date(now));
+  const date = formatToday(t, new Date(now));
 
   if (error || !loaded) {
     return (
       <Screen {...headerProps} subtitle={date}>
         <ThemedText themeColor={error ? 'dangerText' : 'textSecondary'}>
-          {error ?? 'Loading your medicines…'}
+          {error ?? t('today.loading')}
         </ThemedText>
       </Screen>
     );
@@ -195,7 +198,7 @@ export default function TodayScreen() {
   const anyTimeListed = anyTime.filter((d) => d.id !== urgent?.id);
   // Where the card's dose is from, when that is not the tile being looked at.
   const urgentTile = urgent && !urgent.medicine.anyTime ? timeOfDay(urgent.scheduledAt) : null;
-  const from = urgentTile && urgentTile !== selected ? `From ${PERIOD_PHRASE[urgentTile]}` : undefined;
+  const from = urgentTile && urgentTile !== selected ? t('today.from', { period: periodPhrase(t, urgentTile) }) : undefined;
 
   // "All done for this morning": the part of the day it is now had doses, and none is left.
   const period = currentTile;
@@ -263,7 +266,7 @@ export default function TodayScreen() {
         <View style={styles.section}>
           <FadeOnChange value={selected}>
             <DoseTimeline
-              heading={viewingLastNight ? 'Last night' : periodTitle(selected)}
+              heading={viewingLastNight ? t('today.lastNight') : periodTitle(t, selected)}
               doses={listed}
               lines={viewingLastNight ? nightLines : lines}
               highlightId={targetDose?.id}
@@ -271,24 +274,26 @@ export default function TodayScreen() {
               graceMinutes={me.graceMinutes}
               emptyText={
                 inSelected.length > 0
-                  ? `Nothing else ${PERIOD_PHRASE[selected]}.`
+                  ? t('today.nothingElse', { period: periodPhrase(t, selected) })
                   : viewingLastNight
-                    ? 'No medicines last night.'
-                    : `No medicines ${PERIOD_PHRASE[selected]}.`
+                    ? t('today.noneLastNight')
+                    : t('today.noneIn', { period: periodPhrase(t, selected) })
               }
             />
           </FadeOnChange>
         </View>
       ) : laterToday.length === 0 ? (
         <ThemedText themeColor="textSecondary" style={styles.section}>
-          {anyTime.length > 0 || whenNeeded.length > 0 ? 'No doses at set times today.' : 'No doses due today.'}
+          {anyTime.length > 0 || whenNeeded.length > 0
+            ? t('today.noSetTimes')
+            : t('today.noDoses')}
         </ThemedText>
       ) : null}
 
       {laterToday.length > 0 && (viewingLastNight || lastNight.length === 0) ? (
         <View style={styles.section}>
           <DoseTimeline
-            heading="Later today"
+            heading={t('today.laterToday')}
             doses={laterToday}
             highlightId={targetDose?.id}
             now={now}

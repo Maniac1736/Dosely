@@ -1,8 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { FontFamilies, Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { useControlFill } from '@/hooks/use-surface';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
+import type { TFunction } from '@/i18n';
 
 import { ThemedText } from './themed-text';
 
@@ -26,7 +28,6 @@ export const STATUS_UI: Record<
     /** The status as text. */
     textColor: ThemeColor;
     symbol: string;
-    label: string;
   }
 > = {
   taken: {
@@ -36,7 +37,6 @@ export const STATUS_UI: Record<
     soft: 'successSoft',
     textColor: 'successText',
     symbol: '✓',
-    label: 'Taken',
   },
   missed: {
     color: 'dangerText',
@@ -45,7 +45,6 @@ export const STATUS_UI: Record<
     soft: 'dangerSoft',
     textColor: 'dangerText',
     symbol: '!',
-    label: 'Missed',
   },
   due: {
     color: 'neutral',
@@ -54,7 +53,6 @@ export const STATUS_UI: Record<
     soft: 'neutralSoft',
     textColor: 'neutral',
     symbol: '–',
-    label: 'Due now',
   },
   skipped: {
     color: 'neutral',
@@ -63,7 +61,6 @@ export const STATUS_UI: Record<
     soft: 'neutralSoft',
     textColor: 'textSecondary',
     symbol: '–',
-    label: 'Skipped',
   },
   pending: {
     color: 'neutral',
@@ -72,9 +69,13 @@ export const STATUS_UI: Record<
     soft: 'neutralSoft',
     textColor: 'textSecondary',
     symbol: '–',
-    label: 'Pending',
   },
 };
+
+/** "Taken", "Missed", "Due now", "Skipped" or "Pending". */
+export function statusLabel(t: TFunction, status: BadgeStatus): string {
+  return t(`status.${status}`);
+}
 
 type StatusBadgeProps = {
   status: BadgeStatus;
@@ -98,13 +99,14 @@ export function StatusBadge({
   size = 24,
   accessibilityLabel,
 }: StatusBadgeProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const scale = useFontScale();
   const ui = STATUS_UI[status];
   // Neutral chips turn white on a soft tile, where the grey would vanish.
   const neutralFill = useControlFill('neutralSoft');
   const pillFill = ui.soft === 'neutralSoft' ? neutralFill : ui.soft;
-  const words = label ?? ui.label;
+  const words = label ?? statusLabel(t, status);
 
   if (variant === 'mark') {
     return (

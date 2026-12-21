@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { FullWindowOverlay } from 'react-native-screens';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useDoseReminders } from '@/data/dose-reminder-data';
@@ -59,6 +60,7 @@ const SWIPE_AWAY = 80;
  * "+1 more". With Reduce Motion it appears without sliding.
  */
 export function DoseReminderPopup() {
+  const { t } = useTranslation();
   const { status, user } = useSession();
   const { medicines, logs, loaded } = useFamilyData();
   const { doseReminders: prefs } = usePreferences();
@@ -144,7 +146,7 @@ export function DoseReminderPopup() {
     // Away at once; the saved snooze follows.
     setSnoozes((s) => ({ ...s, [dose.id]: Date.now() + SNOOZE_MINUTES * MINUTE }));
     snoozeDose(dose, uid).catch((e) => console.warn('Could not snooze the dose', e));
-    AccessibilityInfo.announceForAccessibility(`Snoozed for ${SNOOZE_MINUTES} minutes`);
+    AccessibilityInfo.announceForAccessibility(t('popup.snoozedFor', { count: SNOOZE_MINUTES }));
   };
 
   const take = async (dose: Dose) => {
@@ -216,6 +218,7 @@ function ReminderCard({
   onSnooze: () => void;
   onSkip: () => void;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const shadows = useShadows();
   const insets = useSafeAreaInsets();
@@ -236,8 +239,10 @@ function ReminderCard({
   }, [offset, reduceMotion]);
 
   const late = now - new Date(dose.scheduledAt).getTime() >= FOLLOW_UP_MINUTES * MINUTE;
-  const title = late ? `Did you take ${dose.medicine.name}?` : doseReminderTitle(dose);
-  const line = doseReminderLine(dose);
+  const title = late
+    ? t('reminders.followUpTitle', { medicine: dose.medicine.name })
+    : doseReminderTitle(t, dose);
+  const line = doseReminderLine(t, dose);
 
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(`${title}. ${line}`);
@@ -270,7 +275,7 @@ function ReminderCard({
       {...pan.panHandlers}
       accessibilityLiveRegion="assertive"
       // Swiping away is for fingers; screen readers get it as an action (and the button).
-      accessibilityActions={[{ name: 'snooze', label: `Snooze ${SNOOZE_MINUTES} minutes` }]}
+      accessibilityActions={[{ name: 'snooze', label: t('popup.snoozeMinutes', { count: SNOOZE_MINUTES }) }]}
       onAccessibilityAction={(e) => {
         if (e.nativeEvent.actionName === 'snooze') onSnooze();
       }}
@@ -299,16 +304,16 @@ function ReminderCard({
           {more > 0 ? (
             <View style={[styles.more, { backgroundColor: theme.tintSoft }]}>
               <ThemedText type="smallBold" themeColor="onTintSoft">
-                +{more} more
+                {t('popup.more', { count: more })}
               </ThemedText>
             </View>
           ) : null}
         </View>
-        <Button label="I took it" icon="check" loading={busy} onPress={onTake} />
+        <Button label={t('dose.iTookIt')} icon="check" loading={busy} onPress={onTake} />
         <View style={styles.row}>
           <View style={styles.flex}>
             <Button
-              label={`Snooze ${SNOOZE_MINUTES} min`}
+              label={t('notifications.snooze', { minutes: SNOOZE_MINUTES })}
               variant="secondary"
               size="compact"
               disabled={busy}
@@ -317,7 +322,7 @@ function ReminderCard({
           </View>
           <View style={styles.flex}>
             <Button
-              label="Skip"
+              label={t('dose.skip')}
               variant="secondary"
               size="compact"
               disabled={busy}

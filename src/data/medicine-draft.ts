@@ -1,5 +1,8 @@
 import { getRandomValues } from 'expo-crypto';
 
+import type { TFunction } from '@/i18n';
+
+
 import { addDays, daysBetween, toLocalIsoDate } from './format';
 import { guessMedicineForm } from './medicine-form';
 import { anyTimeSlots, courseEndDate, isValidIsoDate } from './schedule';
@@ -285,51 +288,47 @@ export function draftForm(draft: MedicineDraft): MedicineForm {
 }
 
 /** "Paracetamol 650 mg", or "Medicine 2" while it has no name. */
-export function draftTitle(draft: MedicineDraft, number: number): string {
+export function draftTitle(t: TFunction, draft: MedicineDraft, number: number): string {
   const name = draft.name.trim();
-  if (!name) return `Medicine ${number}`;
+  if (!name) return t('medicineCheck.untitled', { number });
   return [name, usesSteps(draft) ? '' : draftStrength(draft)].filter(Boolean).join(' ');
 }
 
 /** Step 2: what it is. A message saying what to fix, or null. */
-export function checkBasics(draft: MedicineDraft): string | null {
+export function checkBasics(t: TFunction, draft: MedicineDraft): string | null {
   const name = draft.name.trim();
-  if (!name) return 'Please enter the medicine name.';
+  if (!name) return t('medicineCheck.name');
   const amount = draft.amount.trim();
   if (amount && draft.unit && draft.unit !== 'other' && !/^\d+([.,]\d+)?$/.test(amount)) {
-    return `Please enter how much ${name} as a number, like 500 or 2.5. Or choose Other to type it in words.`;
+    return t('medicineCheck.amountNumber', { name });
   }
   return null;
 }
 
 /** Step 3: how often, its times and dose steps. A message saying what to fix, or null. */
-export function checkHowOften(draft: MedicineDraft): string | null {
-  const name = draft.name.trim() || 'this medicine';
-  if (!draft.how) return `Please choose how often to take ${name}.`;
+export function checkHowOften(t: TFunction, draft: MedicineDraft): string | null {
+  const name = draft.name.trim() || t('medicineCheck.thisMedicine');
+  if (!draft.how) return t('medicineCheck.howOften', { name });
   if (draft.how === 'custom') {
-    if (!draft.custom) return `Please choose Every X days or Specific days of the week for ${name}.`;
+    if (!draft.custom) return t('medicineCheck.customKind', { name });
     const schedule = draftSchedule(draft);
-    if (!schedule) return `Please choose every 2 to ${MAX_INTERVAL} days for ${name}.`;
+    if (!schedule) return t('medicineCheck.interval', { name, max: MAX_INTERVAL });
     if (schedule.type === 'weekdays' && schedule.weekdays.length === 0) {
-      return `Please choose at least one day of the week for ${name}.`;
+      return t('medicineCheck.weekday', { name });
     }
   }
   if (draft.how !== 'asNeeded' && draft.timing === 'set' && draft.times.length === 0) {
-    return `Add a time or choose Any time of day.`;
+    return t('medicineCheck.time');
   }
   if (usesSteps(draft)) {
-    if (draft.steps.length === 0) {
-      return `Please add at least one step for ${name}, or turn off "Does the dose change?".`;
-    }
-    if (draft.steps.length > MAX_STEPS) return `${name} can have up to ${MAX_STEPS} steps.`;
+    if (draft.steps.length === 0) return t('medicineCheck.noSteps', { name });
+    if (draft.steps.length > MAX_STEPS) return t('medicineCheck.tooManySteps', { name, max: MAX_STEPS });
     const steps = draftSteps(draft);
-    if (!steps) {
-      return `Please enter the number of days for each step of ${name} as a whole number, like 3.`;
-    }
+    if (!steps) return t('medicineCheck.stepDays', { name });
     const missing = steps.findIndex((s) => !s.amount);
-    if (missing >= 0) return `Please enter the amount for step ${missing + 1} of ${name}, like 1 tablet.`;
+    if (missing >= 0) return t('medicineCheck.stepAmount', { name, step: missing + 1 });
     const total = steps.reduce((sum, s) => sum + s.days, 0);
-    if (total > MAX_DAYS) return `The steps for ${name} add up to more than ${MAX_DAYS} days.`;
+    if (total > MAX_DAYS) return t('medicineCheck.stepsTooLong', { name, max: MAX_DAYS });
   }
   return null;
 }
@@ -338,54 +337,54 @@ export function checkHowOften(draft: MedicineDraft): string | null {
  * The course length in days: from the steps, the number of days or weeks (weeks × 7), or
  * up to the "until" date; null for ongoing. A message saying what to fix if it is not valid.
  */
-export function draftDuration(draft: MedicineDraft): number | null | string {
-  const name = draft.name.trim() || 'this medicine';
+export function draftDuration(t: TFunction, draft: MedicineDraft): number | null | string {
+  const name = draft.name.trim() || t('medicineCheck.thisMedicine');
   const startDate = draft.startDate.trim();
-  if (!isValidIsoDate(startDate)) return 'Choose a start date.';
+  if (!isValidIsoDate(startDate)) return t('medicineCheck.startDate');
   if (usesSteps(draft)) {
     const steps = draftSteps(draft);
-    return steps ? steps.reduce((sum, s) => sum + s.days, 0) : 'Please finish the dose steps first.';
+    return steps ? steps.reduce((sum, s) => sum + s.days, 0) : t('medicineCheck.finishSteps');
   }
-  if (!draft.length) return 'Choose how long or select Ongoing.';
+  if (!draft.length) return t('medicineCheck.howLong');
   if (draft.length === 'ongoing') return null;
   if (draft.length === 'until' && draft.how === 'asNeeded') {
     const until = draft.untilDate.trim();
-    if (!isValidIsoDate(until)) return 'Choose an end date or select Ongoing.';
+    if (!isValidIsoDate(until)) return t('medicineCheck.endDate');
     const days = daysBetween(startDate, until) + 1;
-    if (days < 1) return `The "until" date for ${name} is before its start date.`;
-    if (days > MAX_DAYS) return `The "until" date for ${name} is more than 10 years away.`;
+    if (days < 1) return t('medicineCheck.untilBeforeStart', { name });
+    if (days > MAX_DAYS) return t('medicineCheck.untilTooFar', { name });
     return days;
   }
   const weeks = draft.how === 'custom' && draft.countUnit === 'weeks';
   const count = Number(draft.countText.trim());
   const max = weeks ? Math.floor(MAX_DAYS / 7) : MAX_DAYS;
   if (!Number.isInteger(count) || count < 1 || count > max) {
-    return `Enter 1–${max} ${weeks ? 'weeks' : 'days'} or choose Ongoing.`;
+    return t(weeks ? 'medicineCheck.countWeeks' : 'medicineCheck.countDays', { max });
   }
   return weeks ? count * 7 : count;
 }
 
 /** Step 4: how long. A message saying what to fix, or null. */
-export function checkHowLong(draft: MedicineDraft): string | null {
-  const duration = draftDuration(draft);
+export function checkHowLong(t: TFunction, draft: MedicineDraft): string | null {
+  const duration = draftDuration(t, draft);
   return typeof duration === 'string' ? duration : null;
 }
 
 /** The last calendar day of the course as typed so far, or null if ongoing or not valid. */
-export function draftEndDate(draft: MedicineDraft): string | null {
-  const duration = draftDuration(draft);
+export function draftEndDate(t: TFunction, draft: MedicineDraft): string | null {
+  const duration = draftDuration(t, draft);
   if (typeof duration !== 'number') return null;
   return addDays(draft.startDate.trim(), duration - 1);
 }
 
 /** The medicine to save, or a message saying what to fix. */
-export function validateMedicineDraft(draft: MedicineDraft): MedicineInput | string {
-  const problem = checkBasics(draft) ?? checkHowOften(draft) ?? checkHowLong(draft);
+export function validateMedicineDraft(t: TFunction, draft: MedicineDraft): MedicineInput | string {
+  const problem = checkBasics(t, draft) ?? checkHowOften(t, draft) ?? checkHowLong(t, draft);
   if (problem) return problem;
   const schedule = draftSchedule(draft);
-  const durationDays = draftDuration(draft);
+  const durationDays = draftDuration(t, draft);
   if (!schedule || typeof durationDays === 'string') {
-    return 'Please check the medicine again.';
+    return t('medicineCheck.checkAgain');
   }
 
   const doseSteps = usesSteps(draft) ? (draftSteps(draft) ?? []) : [];

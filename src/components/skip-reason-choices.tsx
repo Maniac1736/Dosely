@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Spacing } from '@/constants/theme';
-import { MAX_SKIP_NOTE, SKIP_REASONS, type SkipDetails, type SkipReason } from '@/data/skip-reasons';
+import { MAX_SKIP_NOTE, SKIP_REASONS, skipReasonLabel, type SkipDetails, type SkipReason } from '@/data/skip-reasons';
 
 import { Button } from './button';
 import { Chip } from './chip';
@@ -17,6 +18,7 @@ type SkipReasonChoicesProps = {
 
 /** Forgot / Felt better / Side effect / Ran out / Other. One tap saves; Other can say more. */
 export function SkipReasonChoices({ medicineName, onSkip, onCancel }: SkipReasonChoicesProps) {
+  const { t } = useTranslation();
   const [typingOther, setTypingOther] = useState(false);
   const [note, setNote] = useState('');
 
@@ -29,12 +31,12 @@ export function SkipReasonChoices({ medicineName, onSkip, onCancel }: SkipReason
     return (
       <View style={styles.block}>
         <TextField
-          label="What happened?"
-          hint="Optional"
+          label={t('skip.whatHappened')}
+          hint={t('common.optional')}
           value={note}
           onChangeText={setNote}
           onSubmitEditing={() => onSkip({ reason: 'other', note })}
-          placeholder="e.g. Was travelling"
+          placeholder={t('skip.placeholder')}
           autoCapitalize="sentences"
           autoFocus
           maxLength={MAX_SKIP_NOTE}
@@ -42,11 +44,11 @@ export function SkipReasonChoices({ medicineName, onSkip, onCancel }: SkipReason
         />
         <View style={styles.row}>
           <View style={styles.flex}>
-            <Button label="Skip dose" onPress={() => onSkip({ reason: 'other', note })} />
+            <Button label={t('skip.skipDose')} onPress={() => onSkip({ reason: 'other', note })} />
           </View>
           <View style={styles.flex}>
             <Button
-              label="Back"
+              label={t('skip.back')}
               variant="secondary"
               onPress={() => setTypingOther(false)}
             />
@@ -60,31 +62,31 @@ export function SkipReasonChoices({ medicineName, onSkip, onCancel }: SkipReason
     <View
       style={styles.block}
       accessibilityRole="radiogroup"
-      accessibilityLabel={`Why are you skipping ${medicineName}?`}>
+      accessibilityLabel={t('skip.whyLabel', { medicine: medicineName })}>
       <ThemedText type="defaultBold">
-        Why are you skipping it?
+        {t('skip.why')}
       </ThemedText>
       <View style={styles.reasons}>
         {SKIP_REASONS.map((r) => (
           <Chip
-            key={r.value}
-            label={r.label}
-            accessibilityLabel={`Skip ${medicineName}: ${r.label}`}
-            onPress={() => choose(r.value)}
+            key={r}
+            label={skipReasonLabel(t, r)}
+            accessibilityLabel={t('skip.reasonLabel', { medicine: medicineName, reason: skipReasonLabel(t, r) })}
+            onPress={() => choose(r)}
           />
         ))}
       </View>
       <View style={styles.row}>
         <Button
-          label="Skip without reason"
+          label={t('skip.withoutReason')}
           variant="text"
           onPress={() => onSkip(null)}
         />
         <Button
-          label="Cancel"
+          label={t('common.cancel')}
           variant="secondary"
           size="compact"
-          accessibilityLabel={`Cancel, keep ${medicineName} pending`}
+          accessibilityLabel={t('skip.keepPending', { medicine: medicineName })}
           onPress={onCancel}
         />
       </View>

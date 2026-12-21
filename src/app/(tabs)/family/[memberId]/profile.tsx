@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
@@ -24,25 +25,26 @@ import type { UserProfile } from '@/data/types';
  * can be changed here.
  */
 export default function MemberProfileScreen() {
+  const { t } = useTranslation();
   const me = useCurrentUser();
   const { nicknames } = useFamilyData();
   const { members } = useSession();
   const { memberId } = useLocalSearchParams<{ memberId: string }>();
   const member = members.find((m) => m.uid === memberId);
   const back = {
-    label: 'Back',
+    label: t('common.back'),
     fallbackHref: { pathname: '/family/[memberId]', params: { memberId } },
   } as const;
 
   if (!member) {
     return (
-      <Screen title="Not found" back={back}>
-        <ThemedText themeColor="textSecondary">This family member could not be found.</ThemedText>
+      <Screen title={t('common.notFound')} back={back}>
+        <ThemedText themeColor="textSecondary">{t('member.notFound')}</ThemedText>
       </Screen>
     );
   }
 
-  const label = memberLabel(member, nicknames);
+  const label = memberLabel(t, member, nicknames);
   const isSelf = member.uid === me.uid;
 
   return (
@@ -69,9 +71,9 @@ export default function MemberProfileScreen() {
       }>
       {isSelf ? (
         <Button
-          label="Edit my profile"
+          label={t('nickname.editMyProfile')}
           variant="secondary"
-          accessibilityHint="Change your name, allergies and flagged medicines"
+          accessibilityHint={t('nickname.editMyProfileHint')}
           onPress={() => router.push('/profile-edit')}
         />
       ) : (
@@ -88,6 +90,7 @@ export default function MemberProfileScreen() {
  * Changing or removing an existing nickname asks first.
  */
 function NicknameEditor({ member, nickname }: { member: UserProfile; nickname: string }) {
+  const { t } = useTranslation();
   const { setNickname } = useFamilyData();
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(nickname);
@@ -134,12 +137,16 @@ function NicknameEditor({ member, nickname }: { member: UserProfile; nickname: s
         <ConfirmDialog
           question={
             trimmed
-              ? `Change the nickname "${nickname}" to "${trimmed}"?`
-              : `Remove the nickname "${nickname}"?`
+              ? t('nickname.changeQuestion', { from: nickname, to: trimmed })
+              : t('nickname.removeQuestion', { nickname })
           }
-          detail={!trimmed ? `You will see ${member.name || 'their name'} instead.` : undefined}
-          confirmLabel={trimmed ? 'Save nickname' : 'Remove nickname'}
-          cancelLabel="Go back"
+          detail={
+            !trimmed
+              ? t('nickname.removeDetail', { name: member.name || t('nickname.theirName') })
+              : undefined
+          }
+          confirmLabel={trimmed ? t('nickname.save') : t('nickname.remove')}
+          cancelLabel={t('nickname.goBack')}
           tone={trimmed ? 'default' : 'danger'}
           loading={saving}
           onConfirm={write}
@@ -154,13 +161,13 @@ function NicknameEditor({ member, nickname }: { member: UserProfile; nickname: s
     return (
       <View style={styles.editor}>
         <Button
-          label={nickname ? 'Edit nickname' : 'Add a nickname'}
+          label={nickname ? t('nickname.edit') : t('nickname.add')}
           variant="secondary"
-          accessibilityHint="A name for this person that only you can see"
+          accessibilityHint={t('nickname.addHint')}
           onPress={start}
         />
         <ThemedText type="small" themeColor="textSecondary">
-          Only you see the nickname.
+          {t('nickname.onlyYou')}
         </ThemedText>
       </View>
     );
@@ -169,21 +176,21 @@ function NicknameEditor({ member, nickname }: { member: UserProfile; nickname: s
   return (
     <View style={styles.editor}>
       <TextField
-        label="Nickname"
-        hint={`Only you see this, e.g. "Mom" for ${member.name || 'them'}. Leave it empty to remove it.`}
+        label={t('nickname.label')}
+        hint={t('nickname.hint', { name: member.name || t('nickname.them') })}
         value={text}
         onChangeText={setText}
         onSubmitEditing={save}
-        placeholder="e.g. Mom"
+        placeholder={t('nickname.placeholder')}
         autoCapitalize="words"
         autoFocus
         maxLength={40}
         returnKeyType="done"
       />
       <FormError message={error} />
-      <Button label="Save nickname" loading={saving} onPress={save} />
+      <Button label={t('nickname.save')} loading={saving} onPress={save} />
       <Button
-        label="Cancel"
+        label={t('common.cancel')}
         variant="secondary"
         disabled={saving}
         onPress={() => setEditing(false)}

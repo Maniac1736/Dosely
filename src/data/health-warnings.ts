@@ -1,3 +1,5 @@
+import type { TFunction } from '@/i18n';
+
 import type { DoseLogEntry, FlaggedMedicineNote, Medicine, UserProfile } from './types';
 
 /** Something on the person's profile that a medicine's name matches. */
@@ -64,10 +66,12 @@ export function medicineWarnings(medicine: Medicine, members: UserProfile[]): He
 }
 
 /** "You've marked Penicillin as an allergy." and similar, one line per match. */
-export function healthMatchLine(match: HealthMatch): string {
-  if (match.kind === 'allergy') return `You've marked ${match.label} as an allergy.`;
-  const why = match.reason ? ` (${match.reason})` : '';
-  return `You've marked ${match.label} as having caused a reaction before${why}.`;
+export function healthMatchLine(t: TFunction, match: HealthMatch): string {
+  // The names and reason are the person's own words, so they are shown as typed.
+  if (match.kind === 'allergy') return t('healthWarning.allergyLine', { name: match.label });
+  return match.reason
+    ? t('healthWarning.flaggedLineReason', { name: match.label, reason: match.reason })
+    : t('healthWarning.flaggedLine', { name: match.label });
 }
 
 /** "Side effect" skips of one medicine before Today suggests flagging it. */

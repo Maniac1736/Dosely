@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Card } from '@/components/card';
 import { HealthInfo } from '@/components/health-info';
@@ -17,6 +18,7 @@ import { useNow } from '@/hooks/use-now';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function ProfileScreen() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const member = useCurrentUser();
   const { family } = useSession();
@@ -26,7 +28,7 @@ export default function ProfileScreen() {
 
   return (
     <Screen
-      title="Profile"
+      title={t('tabs.profile')}
       titleNode={
         <View style={styles.identity} accessible accessibilityRole="header">
           <MemberAvatar
@@ -36,7 +38,7 @@ export default function ProfileScreen() {
             size={72}
           />
           <View style={styles.flex}>
-            <ThemedText type="title">{member.name || 'No name yet'}</ThemedText>
+            <ThemedText type="title">{member.name || t('family.noNameYet')}</ThemedText>
             {family ? <ThemedText themeColor="textSecondary">{family.name}</ThemedText> : null}
           </View>
         </View>
@@ -44,8 +46,8 @@ export default function ProfileScreen() {
       headerRight={
         <HeaderIconButton
           icon="edit"
-          accessibilityLabel="Edit profile"
-          accessibilityHint="Change your name, allergies and flagged medicines"
+          accessibilityLabel={t('profile.edit')}
+          accessibilityHint={t('nickname.editMyProfileHint')}
           onPress={() => router.push('/profile-edit')}
         />
       }>
@@ -55,12 +57,12 @@ export default function ProfileScreen() {
 
       <Card
         onPress={() => router.push('/settings')}
-        accessibilityLabel="Settings"
-        accessibilityHint="Reminders, grace period, theme, text size, tutorial and log out"
+        accessibilityLabel={t('settings.title')}
+        accessibilityHint={t('profile.settingsHint')}
         style={styles.settings}>
         <Icon name="settings" size={24} color={theme.text} />
         <ThemedText type="item" style={styles.flex}>
-          Settings
+          {t('settings.title')}
         </ThemedText>
         <Icon name="chevron" size={20} color={theme.textSecondary} />
       </Card>

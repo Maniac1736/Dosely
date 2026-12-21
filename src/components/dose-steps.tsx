@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { addDays, formatCourseRange } from '@/data/format';
@@ -11,10 +12,10 @@ import { ThemedText } from './themed-text';
 
 type StepState = 'done' | 'now' | 'later';
 
-const MARK: Record<StepState, { symbol: string; fill: ThemeColor; text: ThemeColor; word: string }> = {
-  done: { symbol: '✓', fill: 'success', text: 'onStatus', word: 'Done' },
-  now: { symbol: '●', fill: 'primary', text: 'onPrimary', word: 'Now' },
-  later: { symbol: '', fill: 'backgroundElement', text: 'textSecondary', word: 'Later' },
+const MARK: Record<StepState, { symbol: string; fill: ThemeColor; text: ThemeColor }> = {
+  done: { symbol: '✓', fill: 'success', text: 'onStatus' },
+  now: { symbol: '●', fill: 'primary', text: 'onPrimary' },
+  later: { symbol: '', fill: 'backgroundElement', text: 'textSecondary' },
 };
 
 /**
@@ -22,6 +23,7 @@ const MARK: Record<StepState, { symbol: string; fill: ThemeColor; text: ThemeCol
  * steps already done and ● on the one reached today. Nothing for a single dose.
  */
 export function DoseSteps({ medicine, today }: { medicine: Medicine; today: string }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const scale = useFontScale();
   const laterFill = useControlFill('backgroundElement');
@@ -47,18 +49,27 @@ export function DoseSteps({ medicine, today }: { medicine: Medicine; today: stri
 
   return (
     <View style={styles.root}>
-      <ThemedText type="defaultBold">Dose steps</ThemedText>
+      <ThemedText type="defaultBold">{t('doseSteps.title')}</ThemedText>
       {rows.map(({ step, index, from: start, to, state }) => {
         const ui = MARK[state];
-        const days = `${step.days} ${step.days === 1 ? 'day' : 'days'}`;
+        // The amount stays as typed (or as read from the prescription).
+        const amountFor = t('doseSteps.amountFor', { amount: step.amount, count: step.days });
+        const range = formatCourseRange(t, start, to);
         const reachedLine =
-          state === 'now' && reached ? `Day ${reached.dayInStep} of ${step.days} today` : null;
+          state === 'now' && reached
+            ? t('doseSteps.dayOfToday', { day: reached.dayInStep, total: step.days })
+            : null;
         return (
           <View
             key={index}
             style={styles.row}
             accessible
-            accessibilityLabel={`Step ${index + 1}: ${step.amount} for ${days}, ${formatCourseRange(start, to)}. ${reachedLine ?? ui.word}.`}>
+            accessibilityLabel={t('doseSteps.stepLabel', {
+              number: index + 1,
+              amountFor,
+              range,
+              state: reachedLine ?? t(`doseSteps.state.${state}`),
+            })}>
             <View style={styles.rail}>
               <View
                 style={[
@@ -85,10 +96,10 @@ export function DoseSteps({ medicine, today }: { medicine: Medicine; today: stri
             </View>
             <View style={styles.text}>
               <ThemedText type={state === 'now' ? 'defaultBold' : 'default'}>
-                {step.amount} for {days}
+                {amountFor}
               </ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                {formatCourseRange(start, to)}
+                {range}
               </ThemedText>
               {reachedLine ? (
                 <ThemedText type="smallBold" themeColor="onTintSoft">

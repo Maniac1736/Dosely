@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Spacing } from '@/constants/theme';
 import type { FlaggedMedicineNote } from '@/data/types';
@@ -19,16 +20,17 @@ type HealthInfoProps = {
  * Allergies are saffron chips; each flagged medicine is a saffron card with its reason.
  */
 export function HealthInfo({ allergies, flaggedMedicines }: HealthInfoProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   return (
     <>
       <View style={styles.section}>
         <ThemedText type="section" accessibilityRole="header">
-          Allergies
+          {t('health.allergies')}
         </ThemedText>
         {allergies.length === 0 ? (
-          <ThemedText themeColor="textSecondary">No known allergies</ThemedText>
+          <ThemedText themeColor="textSecondary">{t('health.noAllergies')}</ThemedText>
         ) : (
           <View style={styles.chips}>
             {allergies.map((allergy) => (
@@ -37,7 +39,7 @@ export function HealthInfo({ allergies, flaggedMedicines }: HealthInfoProps) {
                 label={allergy}
                 icon="warning"
                 tone="warning"
-                accessibilityLabel={`Allergy: ${allergy}`}
+                accessibilityLabel={t('health.allergyLabel', { name: allergy })}
               />
             ))}
           </View>
@@ -46,13 +48,13 @@ export function HealthInfo({ allergies, flaggedMedicines }: HealthInfoProps) {
 
       <View style={styles.section}>
         <ThemedText type="section" accessibilityRole="header">
-          Flagged medicines
+          {t('health.flagged')}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          Medicines that caused a problem before. Tell the doctor.
+          {t('health.flaggedHint')}
         </ThemedText>
         {flaggedMedicines.length === 0 ? (
-          <ThemedText themeColor="textSecondary">None</ThemedText>
+          <ThemedText themeColor="textSecondary">{t('health.none')}</ThemedText>
         ) : (
           flaggedMedicines.map((f, index) => (
             <Card key={`${f.name}-${index}`} tone="warning" style={styles.flagged}>

@@ -10,6 +10,7 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/button';
 import { Icon, type IconName } from '@/components/icon';
@@ -19,33 +20,14 @@ import { MaxContentWidth, MinTapTarget, Radius, Spacing } from '@/constants/them
 import { usePreferences } from '@/data/preferences';
 import { useTheme } from '@/hooks/use-theme';
 
-type Page = { icon: IconName; badge: IconName; title: string; line: string };
+type Page = { key: 'reminders' | 'family' | 'prescriptions' | 'history'; icon: IconName; badge: IconName };
 
+// The words are in "intro.<key>.title" and "intro.<key>.line".
 const PAGES: Page[] = [
-  {
-    icon: 'bell',
-    badge: 'check',
-    title: 'Never miss a dose',
-    line: 'Reminders you confirm with one tap.',
-  },
-  {
-    icon: 'family',
-    badge: 'checkCircle',
-    title: 'Your family, together',
-    line: 'See who has taken their medicines.',
-  },
-  {
-    icon: 'camera',
-    badge: 'pill',
-    title: 'Every prescription, saved',
-    line: 'Photos and courses in one place.',
-  },
-  {
-    icon: 'history',
-    badge: 'doctor',
-    title: 'Remember what worked',
-    line: 'A history of every illness and treatment.',
-  },
+  { key: 'reminders', icon: 'bell', badge: 'check' },
+  { key: 'family', icon: 'family', badge: 'checkCircle' },
+  { key: 'prescriptions', icon: 'camera', badge: 'pill' },
+  { key: 'history', icon: 'history', badge: 'doctor' },
 ];
 
 /**
@@ -54,6 +36,7 @@ const PAGES: Page[] = [
  * layout then shows Log in (or goes back, if it was opened from Settings).
  */
 export default function IntroScreen() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const { setIntroSeen } = usePreferences();
@@ -79,12 +62,12 @@ export default function IntroScreen() {
         {!last ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Skip the intro"
+            accessibilityLabel={t('intro.skipLabel')}
             onPress={finish}
             hitSlop={8}
             style={({ pressed }) => [styles.skip, pressed && styles.pressed]}>
             <ThemedText type="button" themeColor="tint">
-              Skip
+              {t('intro.skip')}
             </ThemedText>
           </Pressable>
         ) : null}
@@ -100,17 +83,22 @@ export default function IntroScreen() {
         style={styles.pages}>
         {PAGES.map((page, i) => (
           <View
-            key={page.title}
+            key={page.key}
             style={[styles.page, { width }]}
             accessible
-            accessibilityLabel={`${page.title}. ${page.line} Page ${i + 1} of ${PAGES.length}.`}>
+            accessibilityLabel={t('intro.pageLabel', {
+              title: t(`intro.${page.key}.title`),
+              line: t(`intro.${page.key}.line`),
+              page: i + 1,
+              count: PAGES.length,
+            })}>
             <Illustration icon={page.icon} badge={page.badge} />
             <View style={styles.words}>
               <ThemedText type="title" style={styles.center}>
-                {page.title}
+                {t(`intro.${page.key}.title`)}
               </ThemedText>
               <ThemedText themeColor="textSecondary" style={styles.center}>
-                {page.line}
+                {t(`intro.${page.key}.line`)}
               </ThemedText>
             </View>
           </View>
@@ -118,12 +106,12 @@ export default function IntroScreen() {
       </ScrollView>
 
       <View style={styles.bottom}>
-        <View style={styles.dots} accessibilityLabel={`Page ${index + 1} of ${PAGES.length}`}>
+        <View style={styles.dots} accessibilityLabel={t('intro.pageOf', { page: index + 1, count: PAGES.length })}>
           {PAGES.map((page, i) => (
             <Pressable
-              key={page.title}
+              key={page.key}
               accessibilityRole="button"
-              accessibilityLabel={`Go to page ${i + 1}`}
+              accessibilityLabel={t('intro.goToPage', { page: i + 1 })}
               onPress={() => goTo(i)}
               style={styles.dotTarget}>
               <View
@@ -138,7 +126,7 @@ export default function IntroScreen() {
           ))}
         </View>
         <Button
-          label={last ? 'Get started' : 'Next'}
+          label={last ? t('intro.getStarted') : t('intro.next')}
           onPress={last ? finish : () => goTo(index + 1)}
         />
       </View>

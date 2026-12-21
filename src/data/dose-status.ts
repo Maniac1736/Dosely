@@ -1,3 +1,5 @@
+import type { TFunction } from '@/i18n';
+
 import { formatTime } from './format';
 import { skipReasonText } from './skip-reasons';
 import type { Dose } from './types';
@@ -89,22 +91,26 @@ export function summarizeMemberDay(
  * One short line for a member: "Paracetamol 9:00 AM missed" (or "skipped", plus
  * "+1 more") when something is overdue, otherwise "2 of 3 taken today".
  */
-export function memberDayLine(summary: MemberDaySummary): string {
+export function memberDayLine(t: TFunction, summary: MemberDaySummary): string {
   const [first, ...rest] = summary.overdue;
   if (first) {
-    const name = first.medicine.name;
     const what =
       first.status !== 'skipped'
-        ? 'missed'
+        ? t('memberDay.missed')
         : first.skipReason
-          ? `skipped (${skipReasonText(first.skipReason, first.skipNote)})`
-          : 'skipped';
-    const more = rest.length > 0 ? ` (+${rest.length} more)` : '';
-    const at = first.medicine.anyTime ? '(any time)' : formatTime(first.scheduledAt);
-    return `${name} ${at} ${what}${more}`;
+          ? t('memberDay.skippedBecause', {
+              reason: skipReasonText(t, first.skipReason, first.skipNote),
+            })
+          : t('memberDay.skipped');
+    const line = t('memberDay.overdue', {
+      medicine: first.medicine.name,
+      time: first.medicine.anyTime ? t('memberDay.anyTime') : formatTime(t, first.scheduledAt),
+      what,
+    });
+    return rest.length > 0 ? t('memberDay.more', { line, count: rest.length }) : line;
   }
-  if (summary.total === 0) return 'No medicines today';
-  return `${summary.taken} of ${summary.total} taken today`;
+  if (summary.total === 0) return t('memberDay.none');
+  return t('memberDay.taken', { taken: summary.taken, total: summary.total });
 }
 
 /**

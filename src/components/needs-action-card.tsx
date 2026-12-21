@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { PersonColors, Radius, Spacing } from '@/constants/theme';
-import { formatTime, PERIOD_PHRASE, periodTitle, timeOfDay, type TimeOfDay } from '@/data/format';
+import { formatTime, periodPhrase, periodTitle, timeOfDay, type TimeOfDay } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
 import { useSession } from '@/data/session';
 import type { SkipDetails } from '@/data/skip-reasons';
@@ -39,20 +40,21 @@ type NeedsActionCardProps = {
  * another part of the day than the tile chosen below; `from` then says which.
  */
 export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: NeedsActionCardProps) {
+  const { t } = useTranslation();
   const { members } = useSession();
   const actions = useMedicineActions();
   const [choosingReason, setChoosingReason] = useState(false);
   const { medicine } = dose;
   const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
-  const time = formatTime(dose.scheduledAt);
+  const time = formatTime(t, dose.scheduledAt);
   // An any-time dose has no clock time to show, only its day.
   const when = medicine.anyTime
     ? kind === 'missed'
-      ? 'Missed today, any time'
-      : 'Due today, any time'
+      ? t('needsAction.missedAnyTime')
+      : t('needsAction.dueAnyTime')
     : kind === 'missed'
-      ? `Missed at ${time}`
-      : `Due now, ${time}`;
+      ? t('needsAction.missedAt', { time })
+      : t('memberTile.dueNow', { time });
 
   return (
     <View accessibilityLiveRegion="polite">
@@ -70,7 +72,7 @@ export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: Need
               {title}
             </ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
-              {medicineDetail(medicine)}
+              {medicineDetail(t, medicine)}
             </ThemedText>
             <TaperNote medicine={medicine} date={dose.date} />
           </View>
@@ -92,16 +94,16 @@ export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: Need
             <View style={styles.buttons}>
               <View style={styles.grow}>
                 <Button
-                  label="I took it"
-                  accessibilityLabel={`Mark ${medicine.name} as taken`}
+                  label={t('dose.iTookIt')}
+                  accessibilityLabel={t('dose.markTaken', { medicine: medicine.name })}
                   onPress={() => onChangeStatus('taken')}
                 />
               </View>
               <Button
-                label="Skip"
+                label={t('dose.skip')}
                 variant="secondary"
-                accessibilityLabel={`Skip ${medicine.name}`}
-                accessibilityHint="Asks why, then skips this dose"
+                accessibilityLabel={t('dose.skipMedicine', { medicine: medicine.name })}
+                accessibilityHint={t('dose.skipHint')}
                 onPress={() => setChoosingReason(true)}
               />
             </View>
@@ -110,7 +112,7 @@ export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: Need
 
         {more > 0 ? (
           <ThemedText type="smallBold" themeColor="textSecondary" style={styles.more}>
-            +{more} more {more === 1 ? 'needs' : 'need'} action today
+            {t('needsAction.more', { count: more })}
           </ThemedText>
         ) : null}
       </Card>
@@ -140,21 +142,22 @@ type AllDoneProps = {
  * went, and the next dose still to come.
  */
 export function AllDone({ scope, period, taken, total, next, nextLine, beforeMorning }: AllDoneProps) {
+  const { t } = useTranslation();
   const allTaken = taken === total;
   const title =
     scope === 'period'
-      ? `All done for ${PERIOD_PHRASE[period]}`
+      ? t('allDone.forPeriod', { period: periodPhrase(t, period) })
       : allTaken
-        ? 'All done for today'
-        : 'Nothing left for today';
+        ? t('allDone.forToday')
+        : t('allDone.nothingLeft');
   const body =
     scope === 'today'
       ? allTaken
-        ? `You took all ${total} ${total === 1 ? 'dose' : 'doses'} today. See you tomorrow.`
-        : `${taken} of ${total} taken. The rest were skipped.`
+        ? t('allDone.tookAll', { count: total })
+        : t('allDone.restSkipped', { taken, total })
       : total === 0
-        ? 'No doses due today.'
-        : `${taken} of ${total} taken so far today.`;
+        ? t('timeline.noDoses')
+        : t('allDone.soFar', { taken, total });
 
   return (
     <View style={styles.done} accessibilityLiveRegion="polite">
@@ -180,24 +183,28 @@ export function NextDoseCard({
   line?: string;
   beforeMorning: boolean;
 }) {
+  const { t } = useTranslation();
   const people = PersonColors[useResolvedScheme()];
   const { medicine } = dose;
   const period = timeOfDay(dose.scheduledAt);
   const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
   const when = medicine.anyTime
-    ? 'Any time today'
-    : `${beforeMorning ? 'Today' : periodTitle(period)} at ${formatTime(dose.scheduledAt)}`;
-  const detail = whenAndHow(when, medicine);
+    ? t('timeline.anyTimeToday')
+    : t('nextDose.when', {
+        period: beforeMorning ? t('dates.today') : periodTitle(t, period),
+        time: formatTime(t, dose.scheduledAt),
+      });
+  const detail = whenAndHow(t, when, medicine);
 
   return (
     <View
       accessible
-      accessibilityLabel={`Next dose: ${title}. ${detail}. ${line ?? ''}`.trim()}
+      accessibilityLabel={t('nextDose.label', { title, detail, line: line ?? '' }).trim()}
       style={[styles.next, { backgroundColor: people[PERIOD_TINT[period]].tile }]}>
       <MedicineIcon id={medicine.id} />
       <View style={styles.grow}>
         <ThemedText type="smallBold" themeColor="textSecondary">
-          Next dose
+          {t('nextDose.title')}
         </ThemedText>
         <ThemedText type="item">{title}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">

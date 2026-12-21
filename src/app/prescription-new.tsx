@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View, type TextInputInstance } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -50,6 +51,7 @@ import { isValidIsoDate } from '@/data/schedule';
 import type { NewMedicine, PrescriptionPhoto } from '@/data/types';
 import { usePhotoPicker } from '@/hooks/use-photo-picker';
 import { useTheme } from '@/hooks/use-theme';
+import type { TFunction } from '@/i18n';
 import { ReadPrescriptionError, readPrescription } from '@/lib/ai';
 
 /**
@@ -58,20 +60,20 @@ import { ReadPrescriptionError, readPrescription } from '@/lib/ai';
  */
 type Stage = { step: 1 } | { step: 2 } | { step: 3 | 4; index: number };
 
-function stepIssue(stage: Stage, drafts: MedicineDraft[]): string | null {
+function stepIssue(t: TFunction, stage: Stage, drafts: MedicineDraft[]): string | null {
   if (stage.step === 1) return null;
   if (stage.step === 2) {
     for (const [i, draft] of drafts.entries()) {
-      const issue = checkBasics(draft);
-      if (issue) return drafts.length > 1 ? `Medicine ${i + 1}: ${issue}` : issue;
+      const issue = checkBasics(t, draft);
+      if (issue) {
+        return drafts.length > 1 ? t('newPrescription.medicineIssue', { n: i + 1, issue }) : issue;
+      }
     }
     return null;
   }
   const draft = drafts[stage.index];
-  return stage.step === 3 ? checkHowOften(draft) : checkHowLong(draft);
+  return stage.step === 3 ? checkHowOften(t, draft) : checkHowLong(t, draft);
 }
-
-const STEP_TITLES = { 1: 'Photo', 2: 'For what', 3: 'How often', 4: 'How long' } as const;
 
 function close() {
   if (router.canGoBack()) router.back();
@@ -90,6 +92,7 @@ function close() {
  * prescription before Save. Any failure, or "I'll type it myself", leads to typing it in.
  */
 export default function NewPrescriptionScreen() {
+  const { t } = useTranslation();
   const me = useCurrentUser();
   const { createPrescription } = useFamilyData();
   const [stage, setStage] = useState<Stage>({ step: 1 });
@@ -208,7 +211,7 @@ export default function NewPrescriptionScreen() {
         setReadError(
           e instanceof ReadPrescriptionError && e.message
             ? e.message
-            : "Couldn't read the prescription right now. You can type it in."
+            : t('prescription.readError.unavailable')
         );
       }
     } finally {
@@ -259,14 +262,16 @@ export default function NewPrescriptionScreen() {
 
   const save = async () => {
     if (!allConfirmed) {
-      setError("Please tick each medicine once you've checked it against your prescription.");
+      setError(t('newPrescription.tickEach'));
       return;
     }
     const medicines: NewMedicine[] = [];
     for (const [i, draft] of drafts.entries()) {
-      const result = validateMedicineDraft(draft);
+      const result = validateMedicineDraft(t, draft);
       if (typeof result === 'string') {
-        setError(drafts.length > 1 ? `Medicine ${i + 1}: ${result}` : result);
+        setError(
+          drafts.length > 1 ? t('newPrescription.medicineIssue', { n: i + 1, issue: result }) : result
+        );
         return;
       }
       medicines.push({ id: draft.id, ...result, problem: problem.trim() });
@@ -277,7 +282,7 @@ export default function NewPrescriptionScreen() {
       await createPrescription(
         {
           // Firestore requires a nonempty title. Use History's generic label.
-          problem: problem.trim() || 'Prescription',
+          problem: problem.trim() || t('photos.prescription'),
           doctor: doctor.trim(),
           date,
           source: fromPhoto ? 'ai' : 'manual',
@@ -328,27 +333,30 @@ export default function NewPrescriptionScreen() {
   const medicineHeader =
     current && 'index' in stage
       ? drafts.length > 1
-        ? `Medicine ${stage.index + 1} of ${drafts.length}: ${draftTitle(current, stage.index + 1)}`
-        : draftTitle(current, 1)
+        ? t('newPrescription.medicineOf', {
+            n: stage.index + 1,
+            count: drafts.length,
+            title: draftTitle(t, current, stage.index + 1),
+          })
+        : draftTitle(t, current, 1)
       : null;
 
   const missing =
-    stepIssue(stage, drafts) ??
-    (isLast && !allConfirmed ? 'Check each medicine against your prescription and tick it.' : null);
+    stepIssue(t, stage, drafts) ?? (isLast && !allConfirmed ? t('newPrescription.checkEach') : null);
   const footer = warnings ? null : (
     <>
       <FormError message={error} />
       {stage.step === 1 && reading ? (
-        <Button label="Cancel" variant="secondary" onPress={cancelRead} />
+        <Button label={t('common.cancel')} variant="secondary" onPress={cancelRead} />
       ) : stage.step === 1 && photo && !fromPhoto ? (
         <>
           <Button
-            label={readError ? 'Try reading again' : 'Read my prescription'}
+            label={readError ? t('newPrescription.tryAgain') : t('newPrescription.read')}
             disabled={picker.preparing}
             onPress={readPhoto}
           />
           <Button
-            label="I'll type it myself"
+            label={t('newPrescription.typeMyself')}
             variant="secondary"
             disabled={picker.preparing}
             onPress={() => goTo({ step: 2 })}
@@ -356,7 +364,7 @@ export default function NewPrescriptionScreen() {
         </>
       ) : stage.step === 1 && !photo ? (
         <Button
-          label="Skip, no photo"
+          label={t('newPrescription.skipPhoto')}
           variant="secondary"
           disabled={picker.preparing}
           onPress={() => goTo({ step: 2 })}
@@ -369,21 +377,21 @@ export default function NewPrescriptionScreen() {
             </ThemedText>
           ) : null}
           <Button
-            label={isLast ? 'Save' : 'Next'}
+            label={isLast ? t('common.save') : t('intro.next')}
             loading={saving}
             disabled={picker.preparing || !!missing}
             accessibilityLabel={
               isLast
                 ? drafts.length > 1
-                  ? `Save prescription and ${drafts.length} medicines`
-                  : 'Save prescription'
-                : 'Next'
+                  ? t('newPrescription.saveWithMedicines', { count: drafts.length })
+                  : t('newPrescription.save')
+                : t('intro.next')
             }
             onPress={next}
           />
           {stage.step === 1 && photo && fromPhoto ? (
             <Button
-              label="Read it again"
+              label={t('newPrescription.readAgainButton')}
               variant="secondary"
               disabled={picker.preparing}
               onPress={() => setConfirmingReread(true)}
@@ -396,16 +404,19 @@ export default function NewPrescriptionScreen() {
 
   return (
     <Screen
-      title="Add prescription"
-      subtitle={`Step ${stage.step} of 4: ${STEP_TITLES[stage.step]}`}
+      title={t('newPrescription.title')}
+      subtitle={t('medicineForm.stepOf', {
+        step: stage.step,
+        count: 4,
+        name: t(`newPrescription.steps.${stage.step}`),
+      })}
       header={<StepDots step={stage.step} count={4} />}
-      back={{ label: 'Back', onPress: back }}
+      back={{ label: t('common.back'), onPress: back }}
       footer={footer}>
       {stage.step === 1 ? (
         <>
           <ThemedText themeColor="textSecondary">
-            A photo of the prescription helps you and your doctor later. You can also add it
-            afterwards from History.
+            {t('newPrescription.photoIntro')}
           </ThemedText>
 
           {photo ? (
@@ -418,14 +429,13 @@ export default function NewPrescriptionScreen() {
                   {readError ? <ReadFailed message={readError} /> : null}
                   {!fromPhoto ? (
                     <ThemedText themeColor="textSecondary">
-                      Dosely can read the medicines from this photo and fill them in. You’ll
-                      check every one before saving.
+                      {t('newPrescription.canRead')}
                     </ThemedText>
                   ) : null}
                   <View style={styles.row}>
                     <View style={styles.flex}>
                       <Button
-                        label="Retake"
+                        label={t('newPrescription.retake')}
                         variant="secondary"
                         loading={picker.preparing}
                         onPress={() => takeOrChoose(photoSource)}
@@ -433,7 +443,7 @@ export default function NewPrescriptionScreen() {
                     </View>
                     <View style={styles.flex}>
                       <Button
-                        label="Remove"
+                        label={t('removable.remove')}
                         variant="danger"
                         disabled={picker.preparing}
                         onPress={() => setConfirmingPhoto(true)}
@@ -444,9 +454,9 @@ export default function NewPrescriptionScreen() {
               )}
               {confirmingReread ? (
                 <ConfirmDialog
-                  question="Read the photo again?"
-                  detail="What is filled in now, and anything you changed, will be replaced by a new reading."
-                  confirmLabel="Read again"
+                  question={t('newPrescription.readAgainQuestion')}
+                  detail={t('newPrescription.readAgainDetail')}
+                  confirmLabel={t('newPrescription.readAgain')}
                   onConfirm={() => {
                     setConfirmingReread(false);
                     readPhoto();
@@ -456,9 +466,9 @@ export default function NewPrescriptionScreen() {
               ) : null}
               {confirmingPhoto ? (
                 <ConfirmDialog
-                  question="Remove this photo?"
-                  detail="It won't be saved with the prescription. You can take another one."
-                  confirmLabel="Remove"
+                  question={t('newPrescription.removePhoto')}
+                  detail={t('newPrescription.removePhotoDetail')}
+                  confirmLabel={t('removable.remove')}
                   tone="danger"
                   onConfirm={() => {
                     setConfirmingPhoto(false);
@@ -485,11 +495,11 @@ export default function NewPrescriptionScreen() {
         <>
           {fromPhoto ? <ReadWarnings warnings={fromPhoto.warnings} /> : null}
           <TextField
-            label="What is it for?"
-            hint="Optional"
+            label={t('medicineSteps.problem')}
+            hint={t('common.optional')}
             value={problem}
             onChangeText={setProblem}
-            placeholder="e.g. Fever"
+            placeholder={t('medicineSteps.problemPlaceholder')}
             autoCapitalize="sentences"
             maxLength={80}
             next={doctorRef}
@@ -498,23 +508,23 @@ export default function NewPrescriptionScreen() {
           <TextField
             ref={doctorRef}
             returnKeyType="done"
-            label="Doctor's name"
-            hint="Optional"
+            label={t('newPrescription.doctor')}
+            hint={t('common.optional')}
             value={doctor}
             onChangeText={setDoctor}
-            placeholder="e.g. Dr. Mehta"
+            placeholder={t('newPrescription.doctorPlaceholder')}
             autoCapitalize="words"
             maxLength={80}
           />
-          <DateField label="Date" value={date} onChange={setDate} />
+          <DateField label={t('newPrescription.date')} value={date} onChange={setDate} />
 
           <ThemedText type="section" accessibilityRole="header" style={styles.sectionTitle}>
-            Medicines on this prescription
+            {t('newPrescription.medicines')}
           </ThemedText>
           {photo ? (
             <View style={styles.photoHelp}>
               <ThemedText type="small" themeColor="textSecondary">
-                Your photo. Tap it to zoom while you type.
+                {t('newPrescription.photoHelp')}
               </ThemedText>
               <PrescriptionPhotos photos={[photo.uri]} />
             </View>
@@ -530,7 +540,7 @@ export default function NewPrescriptionScreen() {
             />
           ))}
           <Button
-            label="+ Add another medicine"
+            label={t('newPrescription.addMedicine')}
             variant="secondary"
             onPress={() => setDrafts([...drafts, newMedicineDraft({ startDate: date })])}
           />
@@ -538,7 +548,7 @@ export default function NewPrescriptionScreen() {
             <HealthWarningPanel
               warnings={warnings}
               saving={false}
-              continueLabel="Continue anyway"
+              continueLabel={t('medicineForm.continueAnyway')}
               onGoBack={() => setWarnings(null)}
               onSaveAnyway={() => detailsDone(true)}
             />
@@ -562,13 +572,13 @@ export default function NewPrescriptionScreen() {
               {isLast && drafts.length > 1 ? (
                 <View style={styles.all}>
                   <ThemedText type="section" accessibilityRole="header">
-                    All medicines
+                    {t('newPrescription.allMedicines')}
                   </ThemedText>
                   {drafts.map((draft, i) => (
                     <MedicineCheck
                       key={draft.id}
                       draft={draft}
-                      title={draftTitle(draft, i + 1)}
+                      title={draftTitle(t, draft, i + 1)}
                       confirm={confirmFor(draft)}
                     />
                   ))}
@@ -596,16 +606,17 @@ function MedicineCard({
   onChange: (draft: MedicineDraft) => void;
   onRemove: () => void;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [confirming, setConfirming] = useState(false);
-  const title = draftTitle(draft, number);
+  const title = draftTitle(t, draft, number);
   return (
     <Card style={styles.card}>
       {confirming ? (
         <ConfirmDialog
-          question={`Remove ${title}?`}
-          detail="It will be taken off this prescription, with what you typed for it."
-          confirmLabel="Remove"
+          question={t('newPrescription.removeMedicine', { title })}
+          detail={t('newPrescription.removeMedicineDetail')}
+          confirmLabel={t('removable.remove')}
           tone="danger"
           onConfirm={() => {
             setConfirming(false);
@@ -622,7 +633,7 @@ function MedicineCard({
         {canRemove ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Remove ${title}`}
+            accessibilityLabel={t('removable.removeLabel', { label: title })}
             onPress={() => setConfirming(true)}
             style={({ pressed }) => [
               styles.removeButton,

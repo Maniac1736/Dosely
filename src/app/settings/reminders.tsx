@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -23,17 +24,13 @@ import {
   openAppSettings,
 } from '@/lib/notifications';
 
-const GRACE_CHOICES = GRACE_OPTIONS.map((minutes) => ({
-  value: String(minutes),
-  label: `${minutes} min`,
-}));
-
 /**
  * Reminders and missed doses. Dose reminders on this phone (on or off, and the follow-up
  * 30 minutes later), with a way to the phone's settings when notifications are blocked.
  * Then the grace period before a dose counts as missed, saved to my account.
  */
 export default function RemindersScreen() {
+  const { t } = useTranslation();
   const { doseReminders: prefs, setDoseReminders } = usePreferences();
   const { permission, exactAlarms, refreshPermission } = useDoseReminders();
 
@@ -53,20 +50,20 @@ export default function RemindersScreen() {
 
   return (
     <Screen
-      title="Reminders and missed doses"
-      back={{ label: 'Settings', fallbackHref: '/settings' }}>
-      <SettingsSection icon="bell" title="Dose reminders">
+      title={t('settings.reminders')}
+      back={{ label: t('settings.title'), fallbackHref: '/settings' }}>
+      <SettingsSection icon="bell" title={t('notifications.doseChannel')}>
         {notificationsSupported ? (
           <>
             <SwitchRow
-              label="Remind me when a dose is due"
-              detail="For your own medicines with set times"
+              label={t('remindersSettings.remindMe')}
+              detail={t('remindersSettings.remindMeDetail')}
               value={prefs.enabled}
               onChange={toggleReminders}
             />
             <SwitchRow
-              label="Follow up after 30 minutes"
-              detail="Once, if a dose isn't marked by then"
+              label={t('remindersSettings.followUp', { count: 30 })}
+              detail={t('remindersSettings.followUpDetail')}
               value={prefs.enabled && prefs.followUp}
               disabled={!prefs.enabled}
               onChange={(on) => setDoseReminders({ followUp: on })}
@@ -74,20 +71,19 @@ export default function RemindersScreen() {
             {permission === 'denied' ? (
               <Card tone="warning" style={styles.blocked}>
                 <ThemedText>
-                  Notifications are off for Dosely, so reminders can&apos;t show.
+                  {t('remindersSettings.blocked')}
                 </ThemedText>
-                <Button label="Open settings" variant="secondary" onPress={openAppSettings} />
+                <Button label={t('waterScreen.openSettings')} variant="secondary" onPress={openAppSettings} />
               </Card>
             ) : permission === 'undecided' && prefs.enabled ? (
-              <Button label="Allow notifications" variant="secondary" onPress={ask} />
+              <Button label={t('remindersHelp.notifications.title')} variant="secondary" onPress={ask} />
             ) : permission === 'allowed' && prefs.enabled && exactAlarms === false ? (
               <Card tone="soft" style={styles.blocked}>
                 <ThemedText>
-                  Android may send reminders a few minutes late. Allow exact times so each one comes
-                  when the dose is due.
+                  {t('remindersSettings.exactLate')}
                 </ThemedText>
                 <Button
-                  label="Allow exact times"
+                  label={t('remindersIntro.allowExact')}
                   variant="secondary"
                   onPress={async () => {
                     await askForExactAlarms();
@@ -97,19 +93,19 @@ export default function RemindersScreen() {
               </Card>
             ) : null}
             <ThemedText type="small" themeColor="textSecondary">
-              Saved on this phone. Tap Taken, Snooze 15 min or Skip right on a reminder.
+              {t('remindersSettings.savedHere', { minutes: 15 })}
             </ThemedText>
           </>
         ) : (
-          <ThemedText themeColor="textSecondary">Reminders work in the phone app.</ThemedText>
+          <ThemedText themeColor="textSecondary">{t('waterScreen.phoneOnly')}</ThemedText>
         )}
       </SettingsSection>
 
       {notificationsSupported ? (
         <SettingsLink
           icon="warning"
-          title="Reminders not arriving?"
-          detail="How to allow notifications and stop the battery saver holding them back"
+          title={t('remindersHelp.title')}
+          detail={t('remindersSettings.helpDetail')}
           onPress={() => router.push('/settings/reminders-help')}
         />
       ) : null}
@@ -121,6 +117,7 @@ export default function RemindersScreen() {
 
 /** How long after its time a dose waits before it turns red as missed. */
 function GraceSection() {
+  const { t } = useTranslation();
   const me = useCurrentUser();
 
   // Shown straight away while the save is on its way; undone if it fails.
@@ -143,15 +140,18 @@ function GraceSection() {
   };
 
   return (
-    <SettingsSection icon="timer" title="Missed-dose grace period">
+    <SettingsSection icon="timer" title={t('remindersSettings.grace')}>
       <ChoiceButtons
-        label="Wait before marking a dose missed"
-        options={GRACE_CHOICES}
+        label={t('remindersSettings.graceLabel')}
+        options={GRACE_OPTIONS.map((minutes) => ({
+          value: String(minutes),
+          label: t('units.minutesShort', { count: minutes }),
+        }))}
         value={String(grace)}
         onChange={change}
       />
       <ThemedText type="small" themeColor="textSecondary">
-        A dose not taken this long after its time turns red for you and your family.
+        {t('remindersSettings.graceDetail')}
       </ThemedText>
       <FormError message={error} />
     </SettingsSection>

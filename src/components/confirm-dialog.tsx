@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Spacing } from '@/constants/theme';
 
@@ -40,7 +41,7 @@ export function ConfirmDialog({
   question,
   detail,
   confirmLabel,
-  cancelLabel = 'Cancel',
+  cancelLabel,
   onConfirm,
   onCancel,
   tone = 'default',
@@ -50,8 +51,9 @@ export function ConfirmDialog({
   visible = true,
   children,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation();
   return (
-    <BottomSheet visible={visible} onClose={onCancel} closeLabel={cancelLabel} locked={loading}>
+    <BottomSheet visible={visible} onClose={onCancel} closeLabel={cancelLabel ?? t('common.cancel')} locked={loading}>
       <ConfirmContent
         question={question}
         detail={detail}
@@ -74,7 +76,7 @@ export function ConfirmContent({
   question,
   detail,
   confirmLabel,
-  cancelLabel = 'Cancel',
+  cancelLabel,
   onConfirm,
   onCancel,
   tone = 'default',
@@ -83,6 +85,7 @@ export function ConfirmContent({
   error = null,
   children,
 }: Omit<ConfirmDialogProps, 'visible'>) {
+  const { t } = useTranslation();
   return (
     <View style={styles.content} accessibilityLiveRegion="polite">
       <ThemedText type="cardName" accessibilityRole="header">
@@ -94,7 +97,7 @@ export function ConfirmContent({
       <View style={styles.row}>
         <View style={styles.flex}>
           <Button
-            label={cancelLabel}
+            label={cancelLabel ?? t('common.cancel')}
             variant="secondary"
             disabled={loading}
             onPress={onCancel}

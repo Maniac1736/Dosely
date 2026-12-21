@@ -8,8 +8,10 @@ import {
   type PropsWithChildren,
 } from 'react';
 import { AppState } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { useNow } from '@/hooks/use-now';
+import i18n from '@/i18n';
 import { notificationsSupported, replaceScheduled } from '@/lib/notifications';
 
 import { dataErrorMessage } from './firebase-errors';
@@ -50,6 +52,7 @@ type Loaded<T> = { key: string; value: T; error: string | null };
  * glass" tapped while the app is open (see lib/notification-task for when it is closed).
  */
 export function WaterProvider({ children }: PropsWithChildren) {
+  const { t } = useTranslation();
   const { status, user } = useSession();
   const uid = status === 'ready' ? (user?.uid ?? null) : null;
   const now = useNow();
@@ -103,7 +106,8 @@ export function WaterProvider({ children }: PropsWithChildren) {
     scheduleWaterReminders(JSON.parse(settingsKey) as WaterSettings, { [day]: glasses }).catch((e) =>
       console.warn('Could not schedule water reminders', e)
     );
-  }, [status, loaded, dayLoaded, settingsKey, day, glasses, foregrounds]);
+    // `t` changes with the language: the reminders are written again in the new one.
+  }, [t, status, loaded, dayLoaded, settingsKey, day, glasses, foregrounds]);
 
   // "Drank a glass" while the app is running, and one tapped just before it opened.
   useEffect(() => {
@@ -118,7 +122,7 @@ export function WaterProvider({ children }: PropsWithChildren) {
   }, []);
 
   const requireUid = () => {
-    if (!uid) throw new Error('You need to be logged in.');
+    if (!uid) throw new Error(i18n.t('errors.needLogin'));
     return uid;
   };
 

@@ -1,5 +1,6 @@
 import { deleteDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore';
 
+import i18n from '@/i18n';
 import { db } from '@/lib/firebase';
 
 import { canMarkDose, doseMinutesOffset, hasDueTime } from './dose-timing';
@@ -23,7 +24,7 @@ export async function writeDoseLog(
 ): Promise<void> {
   // The rules enforce this too; checking here gives a clear message.
   if (dose.medicine.ownerUid !== uid) {
-    throw new Error('Only the person who takes this medicine can mark it.');
+    throw new Error(i18n.t('errors.onlyTakerMark'));
   }
   const ref = doc(db, 'families', familyId, 'doseLogs', doseLogId(dose.medicine.id, dose.date, dose.time));
   if (status === 'pending') {
@@ -31,7 +32,7 @@ export async function writeDoseLog(
     return;
   }
   if (!canMarkDose(dose, now)) {
-    throw new Error('You can mark this dose once its day starts.');
+    throw new Error(i18n.t('errors.markOnceDayStarts'));
   }
   const reason =
     status === 'skipped' && skip

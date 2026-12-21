@@ -1,6 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/button';
 import { FormError } from '@/components/form-error';
@@ -40,6 +41,7 @@ function close() {
 
 /** Edit or delete one of your own medicines (?id=...). New ones come with a prescription. */
 export default function MedicineFormScreen() {
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const me = useCurrentUser();
   const { medicines, loaded } = useFamilyData();
@@ -50,15 +52,15 @@ export default function MedicineFormScreen() {
   const medicine = medicines.find((m) => m.id === id);
   if (!medicine || medicine.ownerUid !== me.uid) {
     return (
-      <Screen title="Edit medicine">
+      <Screen title={t('medicineForm.title')}>
         <ThemedText themeColor="textSecondary">
           {!loaded
-              ? 'Loading…'
-              : medicine
-                ? 'You can only change your own medicines.'
-                : 'This medicine could not be found. It may have been deleted.'}
+            ? t('common.loading')
+            : medicine
+              ? t('medicineForm.notYours')
+              : t('medicineForm.notFound')}
         </ThemedText>
-        <Button label="Go back" variant="secondary" onPress={close} />
+        <Button label={t('nickname.goBack')} variant="secondary" onPress={close} />
       </Screen>
     );
   }
@@ -67,7 +69,6 @@ export default function MedicineFormScreen() {
 }
 
 type EditStep = 1 | 2 | 3;
-const EDIT_TITLES: Record<EditStep, string> = { 1: 'The medicine', 2: 'How often', 3: 'How long' };
 
 /**
  * Edit a medicine in the same steps it was added with: 1. its part of "For what" (name,
@@ -75,6 +76,7 @@ const EDIT_TITLES: Record<EditStep, string> = { 1: 'The medicine', 2: 'How often
  * Next (or Save) stays at the bottom. Delete is on the first step.
  */
 function EditMedicineForm({ medicine }: { medicine: Medicine }) {
+  const { t } = useTranslation();
   const me = useCurrentUser();
   const { saveMedicine } = useFamilyData();
   const [step, setStep] = useState<EditStep>(1);
@@ -126,7 +128,7 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
   };
 
   const save = async () => {
-    const result = validateMedicineDraft(draft);
+    const result = validateMedicineDraft(t, draft);
     if (typeof result === 'string') {
       setError(result);
       return;
@@ -151,22 +153,26 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
     else save();
   };
 
-  const missing = step === 1 ? checkBasics(draft) : step === 2 ? checkHowOften(draft) : checkHowLong(draft);
+  const missing = step === 1
+      ? checkBasics(t, draft)
+      : step === 2
+        ? checkHowOften(t, draft)
+        : checkHowLong(t, draft);
 
   return (
     <Screen
-      title="Edit medicine"
-      subtitle={`Step ${step} of 3: ${EDIT_TITLES[step]}`}
+      title={t('medicineForm.title')}
+      subtitle={t('medicineForm.stepOf', { step, count: 3, name: t(`medicineForm.steps.${step}`) })}
       header={<StepDots step={step} count={3} />}
-      back={{ label: 'Back', onPress: back }}
+      back={{ label: t('common.back'), onPress: back }}
       footer={
         warnings ? null : (
           <>
             <FormError message={error} />
             {missing ? <ThemedText type="small" themeColor="textSecondary">{missing}</ThemedText> : null}
             <Button
-              label={step === 3 ? 'Save' : 'Next'}
-              accessibilityLabel={step === 3 ? 'Save changes' : 'Next'}
+              label={step === 3 ? t('common.save') : t('intro.next')}
+              accessibilityLabel={step === 3 ? t('medicineForm.saveChanges') : t('intro.next')}
               loading={saving}
               disabled={!!missing}
               onPress={next}
@@ -186,7 +192,7 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
             <HealthWarningPanel
               warnings={warnings}
               saving={false}
-              continueLabel="Continue anyway"
+              continueLabel={t('medicineForm.continueAnyway')}
               onGoBack={() => setWarnings(null)}
               onSaveAnyway={() => basicsDone(true)}
             />
@@ -195,7 +201,7 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
           <View style={styles.danger}>
             {stoppable ? (
               <Button
-                label="Stop taking"
+                label={t('medicineActions.stop')}
                 icon="stop"
                 variant="secondary"
                 disabled={saving}
@@ -203,7 +209,7 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
               />
             ) : null}
             <Button
-              label="Delete medicine"
+              label={t('medicineForm.delete')}
               icon="trash"
               variant="danger"
               disabled={saving}
@@ -215,7 +221,7 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
       ) : (
         <>
           <ThemedText type="cardName" accessibilityRole="header">
-            {draftTitle(draft, 1)}
+            {draftTitle(t, draft, 1)}
           </ThemedText>
           {step === 2 ? (
             <HowOftenFields draft={draft} onChange={changeDraft} />

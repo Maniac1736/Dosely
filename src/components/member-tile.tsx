@@ -1,9 +1,11 @@
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import type { MemberDaySummary } from '@/data/dose-status';
 import { formatTime } from '@/data/format';
 import type { Dose } from '@/data/types';
+import type { TFunction } from '@/i18n';
 import { usePersonColor } from '@/hooks/use-person-color';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -16,32 +18,33 @@ import { ThemedText } from './themed-text';
  * `doses` and `summary` are the member's day, with their own grace period applied.
  */
 export function memberTileLine(
+  t: TFunction,
   summary: MemberDaySummary,
   doses: Dose[],
   now: number
 ): { text: string; color: ThemeColor } {
   const [first, ...rest] = summary.overdue;
   if (first) {
-    const word = first.status === 'skipped' ? 'Skipped' : 'Missed';
-    const more = rest.length > 0 ? ` (+${rest.length})` : '';
-    const at = first.medicine.anyTime ? 'any-time dose' : formatTime(first.scheduledAt);
+    const skipped = first.status === 'skipped';
+    const at = first.medicine.anyTime ? t('memberTile.anyTimeDose') : formatTime(t, first.scheduledAt);
+    const text = t(skipped ? 'memberTile.skipped' : 'memberTile.missed', { time: at });
     return {
-      text: `${word} ${at}${more}`,
-      color: word === 'Missed' ? 'dangerText' : 'textSecondary',
+      text: rest.length > 0 ? t('memberTile.more', { text, count: rest.length }) : text,
+      color: skipped ? 'textSecondary' : 'dangerText',
     };
   }
-  if (summary.total === 0) return { text: 'No medicines today', color: 'textSecondary' };
+  if (summary.total === 0) return { text: t('memberDay.none'), color: 'textSecondary' };
   const next = doses
     .filter((d) => d.status === 'pending')
     .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))[0];
   if (next) {
-    const time = formatTime(next.scheduledAt);
+    const time = formatTime(t, next.scheduledAt);
     const due = new Date(next.scheduledAt).getTime() <= now;
-    if (next.medicine.anyTime) return { text: 'Any time today', color: 'text' };
-    return { text: due ? `Due now, ${time}` : `Next at ${time}`, color: 'text' };
+    if (next.medicine.anyTime) return { text: t('timeline.anyTimeToday'), color: 'text' };
+    return { text: t(due ? 'memberTile.dueNow' : 'memberTile.nextAt', { time }), color: 'text' };
   }
-  if (summary.taken === summary.total) return { text: 'All taken', color: 'successText' };
-  return { text: 'Done for today', color: 'textSecondary' };
+  if (summary.taken === summary.total) return { text: t('memberTile.allTaken'), color: 'successText' };
+  return { text: t('memberTile.doneForToday'), color: 'textSecondary' };
 }
 
 type MemberTileProps = {
@@ -77,6 +80,7 @@ export function MemberTile({
   accessibilityLabel,
   width,
 }: MemberTileProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const person = usePersonColor(uid);
 
@@ -84,7 +88,7 @@ export function MemberTile({
     <Card
       onPress={onPress}
       accessibilityLabel={accessibilityLabel}
-      accessibilityHint="Opens their doses for today"
+      accessibilityHint={t('memberTile.hint')}
       style={[styles.tile, { width, backgroundColor: person.tile }]}>
       <MemberAvatar uid={uid} initial={initial} isMe={isMe} summary={summary} />
       <View style={styles.text}>
@@ -92,7 +96,7 @@ export function MemberTile({
           {title}
         </ThemedText>
         {detail ? (
-          <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} style={styles.center}>
+          <ThemedText type="small" themeColor="textSecondary" numberOfLines={2} style={styles.center}>
             {detail}
           </ThemedText>
         ) : null}

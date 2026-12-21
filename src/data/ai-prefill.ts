@@ -1,4 +1,5 @@
 import type { PrescriptionReading, ReadMedicine } from '@/lib/ai';
+import i18n from '@/i18n';
 
 import { addDays } from './format';
 import {
@@ -35,7 +36,7 @@ export function prefillFromReading(reading: PrescriptionReading, today: string):
   const warnings = [...reading.warnings];
   const drafts = reading.medicines.map((m) => draftFromReading(m, date));
   if (drafts.length === 0) {
-    warnings.push("No medicines could be read from the photo. Please type them in.");
+    warnings.push(i18n.t('prescription.noMedicinesRead'));
     // Nothing read, so nothing chosen for them either.
     drafts.push(
       newMedicineDraft({
@@ -60,7 +61,7 @@ function draftFromReading(m: ReadMedicine, startDate: string): MedicineDraft {
   const form = m.form === 'other' ? null : m.form;
   const withFood = unsure('food') ? null : m.food;
   const notes = [
-    m.amount && !unsure('amount') ? `Amount per dose: ${m.amount}` : '',
+    m.amount && !unsure('amount') ? i18n.t('prescription.amountPerDose', { amount: m.amount }) : '',
     unsure('notes') ? '' : m.notes,
   ]
     .filter(Boolean)

@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Spacing } from '@/constants/theme';
 import { formatDay, withFoodLabel } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
 import {
   isActive,
+  isEveryDay,
   lastDueDate,
   medicineTimesLabel,
   scheduleLabel,
@@ -32,6 +34,7 @@ const editMedicine = (id: string) => router.push({ pathname: '/medicine-form', p
  * edit it; "…" has Edit, Stop taking and Delete. `medicines` are all of yours.
  */
 export function MyMedicines({ medicines, today }: { medicines: Medicine[]; today: string }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [showPast, setShowPast] = useState(false);
   const actions = useMedicineActions();
@@ -45,11 +48,11 @@ export function MyMedicines({ medicines, today }: { medicines: Medicine[]; today
   return (
     <View style={styles.section}>
       <ThemedText type="section" accessibilityRole="header">
-        My medicines
+        {t('myMedicines.title')}
       </ThemedText>
       {current.length === 0 ? (
         <ThemedText themeColor="textSecondary">
-          Nothing to take right now. Add a prescription on Today.
+          {t('myMedicines.empty')}
         </ThemedText>
       ) : (
         <View style={styles.list}>
@@ -69,11 +72,11 @@ export function MyMedicines({ medicines, today }: { medicines: Medicine[]; today
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded: showPast }}
-            accessibilityLabel={`Finished and stopped, ${past.length} ${past.length === 1 ? 'medicine' : 'medicines'}`}
+            accessibilityLabel={t('myMedicines.pastLabel', { count: past.length })}
             onPress={() => setShowPast((s) => !s)}
             style={({ pressed }) => [styles.toggle, pressed && styles.pressed]}>
             <ThemedText type="defaultBold" style={styles.flex}>
-              Finished and stopped ({past.length})
+              {t('myMedicines.past', { count: past.length })}
             </ThemedText>
             <Icon name={showPast ? 'up' : 'down'} size={22} color={theme.text} />
           </Pressable>
@@ -111,32 +114,34 @@ function MedicineRow({
   today: string;
   onMore: () => void;
 }) {
+  const { t } = useTranslation();
   const { members } = useSession();
   const warnings = medicineWarnings(medicine, members);
-  const times = medicineTimesLabel(medicine);
+  const times = medicineTimesLabel(t, medicine);
   const end = lastDueDate(medicine);
   const stopped = stoppedOn(medicine);
   const when =
     stopped !== null && stopped <= today
-      ? `Stopped on ${formatDay(stopped)}`
+      ? t('courseCard.stoppedOn', { date: formatDay(t, stopped) })
       : medicine.startDate > today
-        ? `Starts ${formatDay(medicine.startDate)}`
+        ? t('myMedicines.starts', { date: formatDay(t, medicine.startDate) })
         : end === null
-          ? 'Ongoing'
+          ? t('episodeState.ongoing')
           : end < today
-            ? `Finished ${formatDay(end)}`
-            : `Until ${formatDay(end)}`;
+            ? t('myMedicines.finished', { date: formatDay(t, end) })
+            : t('myMedicines.until', { date: formatDay(t, end) });
   const asNeeded = medicine.schedule.type === 'asNeeded';
-  const dose = [
-    strengthLabel(medicine),
-    asNeeded || medicine.anyTime ? times.toLowerCase() : `at ${times}`,
-  ]
-    .filter(Boolean)
-    .join(' ');
-  const often = scheduleLabel(medicine.schedule);
+  const amount = strengthLabel(t, medicine);
+  const noSetTime = asNeeded || medicine.anyTime;
+  const dose = amount
+    ? t(noSetTime ? 'myMedicines.amountTimes' : 'myMedicines.amountAtTimes', { amount, times })
+    : noSetTime
+      ? times
+      : t('myMedicines.atTimes', { times });
+  const often = scheduleLabel(t, medicine.schedule);
   const course = [
-    withFoodLabel(medicine.withFood),
-    often === 'Every day' || asNeeded ? '' : often,
+    withFoodLabel(t, medicine.withFood),
+    isEveryDay(medicine.schedule) || asNeeded ? '' : often,
     when,
   ]
     .filter(Boolean)
@@ -147,8 +152,12 @@ function MedicineRow({
   return (
     <Card
       onPress={() => editMedicine(medicine.id)}
-      accessibilityLabel={`${medicine.name}. ${details}${warnings.length > 0 ? '. Warning: matches your allergies or flagged medicines' : ''}`}
-      accessibilityHint="Opens it to edit"
+      accessibilityLabel={
+        warnings.length > 0
+          ? t('myMedicines.rowLabelWarning', { medicine: medicine.name, details })
+          : t('myMedicines.rowLabel', { medicine: medicine.name, details })
+      }
+      accessibilityHint={t('myMedicines.rowHint')}
       style={styles.row}>
       <MedicineIcon id={medicine.id} />
       <View style={styles.rowText}>
@@ -162,7 +171,7 @@ function MedicineRow({
         <MedicineWarningBadge matches={warnings} />
         {medicine.problem ? (
           <ThemedText type="small" themeColor="textSecondary">
-            For: {medicine.problem}
+            {t('myMedicines.for', { problem: medicine.problem })}
           </ThemedText>
         ) : null}
       </View>

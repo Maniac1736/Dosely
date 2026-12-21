@@ -1,5 +1,16 @@
+import type { TFunction } from '@/i18n';
+
 import { doseMinutesOffset, hasDueTime, isMisdatedNightLog } from './dose-timing';
-import { addDays, daysBetween, formatShortDay, formatTime, toLocalIsoDate } from './format';
+import {
+  addDays,
+  daysBetween,
+  formatHourMinute,
+  formatShortDay,
+  formatTime,
+  toLocalIsoDate,
+  weekdayName,
+} from './format';
+import { joinWords } from './join-words';
 import type { Dose, DoseLogEntry, DoseStep, Medicine, Schedule } from './types';
 
 /** "HH:MM" on a 24-hour clock. */
@@ -33,33 +44,22 @@ export function anyTimeSlots(count: number): string[] {
 }
 
 /** A dose's time for people: "9:00 PM", or "Any time" for an any-time medicine. */
-export function doseTimeLabel(dose: Dose): string {
-  return dose.medicine.anyTime ? 'Any time' : formatTime(dose.scheduledAt);
+export function doseTimeLabel(t: TFunction, dose: Dose): string {
+  return dose.medicine.anyTime ? t('schedule.anyTime') : formatTime(t, dose.scheduledAt);
 }
 
 /** "8:00 AM, 9:00 PM", "Any time of day", "Twice a day, any time", or "When needed". */
 export function medicineTimesLabel(
+  t: TFunction,
   medicine: Pick<Medicine, 'anyTime' | 'times' | 'schedule'>
 ): string {
-  if (medicine.schedule.type === 'asNeeded') return 'When needed';
+  if (medicine.schedule.type === 'asNeeded') return t('schedule.whenNeeded');
   if (medicine.anyTime) {
     const n = medicine.times.length;
-    return n <= 1 ? 'Any time of day' : `${n === 2 ? 'Twice' : `${n} times`} a day, any time`;
+    return n <= 1 ? t('schedule.anyTimeOfDay') : t('schedule.timesADayAnyTime', { count: n });
   }
-  return medicine.times.map((t) => formatTime(`0000-00-00T${t}`)).join(', ');
+  return medicine.times.map((time) => formatHourMinute(t, time)).join(t('list.separator'));
 }
-
-/** Short and long names of the days of the week, Sunday first (the order of Date.getDay). */
-export const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-export const WEEKDAY_LONG = [
-  'Sunday',
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-];
 
 /** Day of the week of an ISO date: 0 Sunday to 6 Saturday. */
 export function weekdayOf(isoDate: string): number {
@@ -122,34 +122,42 @@ export function nextDueDate(medicine: DueFields, from: string): string | null {
 }
 
 /** "Next: tomorrow", "Next: Sunday" (within a week) or "Next: 3 Jan". Null if none is left. */
-export function nextDueLabel(medicine: DueFields, today: string): string | null {
+export function nextDueLabel(t: TFunction, medicine: DueFields, today: string): string | null {
   const next = nextDueDate(medicine, addDays(today, 1));
   if (next === null) return null;
   const gap = daysBetween(today, next);
-  if (gap === 1) return 'Next: tomorrow';
-  if (gap < 7) return `Next: ${WEEKDAY_LONG[weekdayOf(next)]}`;
-  return `Next: ${formatShortDay(next)}`;
+  if (gap === 1) return t('schedule.nextTomorrow');
+  if (gap < 7) return t('schedule.next', { when: weekdayName(t, weekdayOf(next), 'long') });
+  return t('schedule.next', { when: formatShortDay(t, next) });
+}
+
+/** True for a schedule that is every day (daily, or all seven weekdays). */
+export function isEveryDay(schedule: Schedule): boolean {
+  return schedule.type === 'daily' || (schedule.type === 'weekdays' && schedule.weekdays.length === 7);
 }
 
 /** "Every day", "Every other day", "Every 3 days", "Every Mon, Wed and Fri", "Every Sunday". */
-export function scheduleLabel(schedule: Schedule): string {
+export function scheduleLabel(t: TFunction, schedule: Schedule): string {
   switch (schedule.type) {
     case 'daily':
-      return 'Every day';
+      return t('schedule.everyDay');
     case 'everyNDays':
-      return schedule.interval === 2 ? 'Every other day' : `Every ${schedule.interval} days`;
+      return schedule.interval === 2
+        ? t('schedule.everyOtherDay')
+        : t('schedule.everyNDays', { count: schedule.interval });
     case 'weekdays': {
-      if (schedule.weekdays.length === 7) return 'Every day';
+      if (schedule.weekdays.length === 7) return t('schedule.everyDay');
+      if (schedule.weekdays.length === 1) {
+        return t('schedule.everyWeekday', { day: weekdayName(t, schedule.weekdays[0], 'long') });
+      }
       // Monday first, as people read a week.
       const names = [1, 2, 3, 4, 5, 6, 0]
         .filter((d) => schedule.weekdays.includes(d))
-        .map((d) => WEEKDAY_SHORT[d]);
-      return names.length === 1
-        ? `Every ${WEEKDAY_LONG[schedule.weekdays[0]]}`
-        : `Every ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+        .map((d) => weekdayName(t, d, 'short'));
+      return t('schedule.everyWeekdays', { days: joinWords(t, names) });
     }
     case 'asNeeded':
-      return 'Only when needed';
+      return t('schedule.onlyWhenNeeded');
   }
 }
 
@@ -157,12 +165,16 @@ export function scheduleLabel(schedule: Schedule): string {
  * The amount to show next to the name where no single day is meant (lists, History):
  * the single dose, or "2 tablets to half a tablet" for a changing dose.
  */
-export function strengthLabel(medicine: Pick<Medicine, 'strength' | 'doseSteps'>): string {
+export function strengthLabel(
+  t: TFunction,
+  medicine: Pick<Medicine, 'strength' | 'doseSteps'>
+): string {
+  // Amounts stay as typed (or as read from the prescription).
   const steps = medicine.doseSteps;
   if (steps.length === 0) return medicine.strength;
   const first = steps[0].amount;
   const last = steps[steps.length - 1].amount;
-  return first === last ? first : `${first} to ${last}`;
+  return first === last ? first : t('schedule.amountRange', { first, last });
 }
 
 /** Which dose step a date falls in, counting calendar days from the start. Null without steps. */
@@ -209,22 +221,24 @@ export function doseOn(medicine: Medicine, date: string): string | null {
  * without dose steps, or outside the course.
  */
 export function stepProgress(
+  t: TFunction,
   medicine: DueFields & Pick<Medicine, 'doseSteps'>,
   date: string
 ): { line: string; change: string | null } | null {
   const at = stepOn(medicine, date);
   if (!at) return null;
   const next = medicine.doseSteps[at.index + 1];
-  const where = `${at.step.amount} today (day ${at.dayInStep} of ${at.step.days})`;
+  // Amounts stay as typed (or as read from the prescription).
+  const where = t('steps.today', { amount: at.step.amount, day: at.dayInStep, total: at.step.days });
   const line = next
-    ? `${where}, then ${next.amount} for ${next.days} ${next.days === 1 ? 'day' : 'days'}`
-    : `${where}, last step`;
+    ? t('steps.then', { where, amount: next.amount, count: next.days })
+    : t('steps.lastStep', { where });
   // The first due day of this step: no earlier day in it had a dose.
   let firstDue = at.index > 0;
   for (let day = 1; firstDue && day < at.dayInStep; day++) {
     if (isDueOn(medicine, addDays(date, -day))) firstDue = false;
   }
-  const change = firstDue ? `Dose changes today: now ${at.step.amount}` : null;
+  const change = firstDue ? t('steps.changesToday', { amount: at.step.amount }) : null;
   return { line, change };
 }
 

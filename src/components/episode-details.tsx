@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
@@ -39,6 +40,7 @@ type Back = NonNullable<ComponentProps<typeof Screen>['back']>;
  * course. Used by the History tab and, on top of Add prescription, by "Last time you had this".
  */
 export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: Back }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const now = useNow();
   const me = useCurrentUser();
@@ -47,15 +49,16 @@ export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: B
 
   const today = isoDateOf(now);
   const episode = groupIntoEpisodes(
+    t,
     medicines.filter((m) => m.ownerUid === me.uid),
     prescriptions.filter((p) => p.ownerUid === me.uid)
   ).find((e) => e.id === episodeId);
 
   if (!episode) {
     return (
-      <Screen title={loaded ? 'Not found' : 'Loading…'} back={back}>
+      <Screen title={loaded ? t('common.notFound') : t('common.loading')} back={back}>
         {loaded ? (
-          <ThemedText themeColor="textSecondary">This episode could not be found.</ThemedText>
+          <ThemedText themeColor="textSecondary">{t('episode.notFound')}</ThemedText>
         ) : null}
       </Screen>
     );
@@ -67,13 +70,15 @@ export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: B
     <Screen
       title={episode.title}
       back={back}
-      subtitle={`Course: ${formatEpisodeDates(episode.startDate, episode.endDate)}`}
+      subtitle={t('episode.course', { dates: formatEpisodeDates(t, episode.startDate, episode.endDate) })}
       header={
         <View style={styles.headerFacts}>
           {prescription ? (
             <View style={styles.row}>
               <Icon name="today" size={20} color={theme.textSecondary} />
-              <ThemedText themeColor="text">Prescribed {formatDay(prescription.date)}</ThemedText>
+              <ThemedText themeColor="text">
+                {t('episode.prescribed', { date: formatDay(t, prescription.date) })}
+              </ThemedText>
             </View>
           ) : null}
           {prescription?.doctor ? (
@@ -95,7 +100,7 @@ export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: B
       ) : null}
 
       {prescription ? (
-        <Section title="Prescription photo">
+        <Section title={t('episode.photo')}>
           <PrescriptionPhotoSection
             prescription={prescription}
             isOwner={prescription.ownerUid === me.uid}
@@ -103,9 +108,9 @@ export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: B
         </Section>
       ) : null}
 
-      <Section title="Medicines and course">
+      <Section title={t('episode.medicinesAndCourse')}>
         {episode.medicines.length === 0 ? (
-          <ThemedText themeColor="textSecondary">No medicines recorded.</ThemedText>
+          <ThemedText themeColor="textSecondary">{t('episode.noMedicines')}</ThemedText>
         ) : (
           episode.medicines.map((medicine) => (
             <MedicineCourseCard
@@ -137,8 +142,7 @@ export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: B
       ) : null}
 
       <ThemedText type="small" themeColor="textSecondary" style={styles.safety}>
-        This is a record of a past prescription. Ask your doctor before taking any of these
-        medicines again.
+        {t('episode.safety')}
       </ThemedText>
     </Screen>
   );
@@ -156,6 +160,7 @@ function leave(back: Back) {
  * after asking. Then back to History.
  */
 function DeleteCourse({ episode, onDeleted }: { episode: Episode; onDeleted: () => void }) {
+  const { t } = useTranslation();
   const deletes = useDeletes();
   const toast = useToast();
   const [asking, setAsking] = useState(false);
@@ -163,15 +168,13 @@ function DeleteCourse({ episode, onDeleted }: { episode: Episode; onDeleted: () 
   const [error, setError] = useState<string | null>(null);
 
   const count = episode.medicines.length;
-  const name = `${episode.problem} (${formatMonthYear(episode.prescription?.date ?? episode.startDate)})`;
+  const name = t('episode.deleteName', {
+    problem: episode.problem,
+    date: formatMonthYear(t, episode.prescription?.date ?? episode.startDate),
+  });
   const question =
-    count === 0
-      ? `Delete ${name}?`
-      : `Delete ${name} and its ${count === 1 ? 'medicine' : `${count} medicines`}?`;
-  const detail =
-    count === 0
-      ? "It will be removed from History, with its photo. This can't be undone."
-      : `${count === 1 ? "It'll" : "They'll"} be removed from Today and History. This can't be undone.`;
+    count === 0 ? t('episode.deleteQuestion', { name }) : t('episode.deleteWithMedicines', { name, count });
+  const detail = count === 0 ? t('episode.deleteDetail') : t('episode.deleteDetailMedicines', { count });
 
   const remove = async () => {
     setError(null);
@@ -180,7 +183,7 @@ function DeleteCourse({ episode, onDeleted }: { episode: Episode; onDeleted: () 
       if (episode.prescription) await deletes.deletePrescription(episode.prescription.id);
       else await deletes.deleteMedicines(episode.medicines.map((m) => m.id));
       setAsking(false);
-      toast(`${episode.problem} deleted`);
+      toast(t('episode.deleted', { name: episode.problem }));
       onDeleted();
     } catch (e) {
       setError(dataErrorMessage(e));
@@ -191,7 +194,7 @@ function DeleteCourse({ episode, onDeleted }: { episode: Episode; onDeleted: () 
   return (
     <>
       <Button
-        label="Delete this course"
+        label={t('episode.deleteCourse')}
         icon="trash"
         variant="danger"
         onPress={() => {
@@ -203,7 +206,7 @@ function DeleteCourse({ episode, onDeleted }: { episode: Episode; onDeleted: () 
         <ConfirmDialog
           question={question}
           detail={detail}
-          confirmLabel="Delete"
+          confirmLabel={t('common.delete')}
           tone="danger"
           loading={deleting}
           error={error}
@@ -228,20 +231,21 @@ function OutcomeSection({
   isOwner: boolean;
   due: boolean;
 }) {
+  const { t } = useTranslation();
   const [changing, setChanging] = useState(false);
   const { prescription } = episode;
 
   if (!prescription.outcome) {
     if (!due || !isOwner) return null;
     return (
-      <Section title="Outcome">
+      <Section title={t('outcome.title')}>
         <OutcomeForm episode={episode} />
       </Section>
     );
   }
   if (changing) {
     return (
-      <Section title="Outcome">
+      <Section title={t('outcome.title')}>
         <OutcomeForm
           episode={episode}
           onDone={() => setChanging(false)}
@@ -251,12 +255,12 @@ function OutcomeSection({
     );
   }
   return (
-    <Section title="Outcome">
+    <Section title={t('outcome.title')}>
       <OutcomeBadge outcome={prescription.outcome} />
-      <ThemedText type="defaultBold">{outcomeSummary(prescription, episode)}</ThemedText>
+      <ThemedText type="defaultBold">{outcomeSummary(t, prescription, episode)}</ThemedText>
       {prescription.outcomeNote ? <ThemedText>“{prescription.outcomeNote}”</ThemedText> : null}
       {isOwner ? (
-        <Button label="Change outcome" variant="secondary" onPress={() => setChanging(true)} />
+        <Button label={t('outcome.change')} variant="secondary" onPress={() => setChanging(true)} />
       ) : null}
     </Section>
   );
@@ -270,6 +274,7 @@ function PrescriptionPhotoSection({
   prescription: Prescription;
   isOwner: boolean;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const photo = usePrescriptionPhoto(prescription.photoId);
   const { addPrescriptionPhoto } = useFamilyData();
@@ -295,7 +300,7 @@ function PrescriptionPhotoSection({
     return (
       <View style={styles.row}>
         <ActivityIndicator color={theme.tint} />
-        <ThemedText themeColor="textSecondary">Loading photo…</ThemedText>
+        <ThemedText themeColor="textSecondary">{t('photos.loading')}</ThemedText>
       </View>
     );
   }
@@ -304,7 +309,7 @@ function PrescriptionPhotoSection({
       <>
         <PrescriptionPhotos photos={[photoDataUri(photo.base64)]} large />
         <ThemedText type="small" themeColor="textSecondary">
-          Tap the photo to see it full screen and zoom in.
+          {t('photos.tapToZoom')}
         </ThemedText>
       </>
     );
@@ -314,10 +319,10 @@ function PrescriptionPhotoSection({
   }
 
   // No photo yet.
-  if (!isOwner) return <ThemedText themeColor="textSecondary">No photo added.</ThemedText>;
+  if (!isOwner) return <ThemedText themeColor="textSecondary">{t('photos.noPhoto')}</ThemedText>;
   return (
     <>
-      <ThemedText themeColor="textSecondary">No photo yet. Add photo:</ThemedText>
+      <ThemedText themeColor="textSecondary">{t('photos.noPhotoYetAdd')}</ThemedText>
       {picker.preparing || saving ? <PreparingPhoto /> : null}
       <PhotoChoiceButtons disabled={picker.preparing || saving} onChoose={add} />
       <FormError message={picker.error ?? error} />

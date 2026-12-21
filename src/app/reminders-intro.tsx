@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -17,10 +18,11 @@ function close() {
   else router.replace('/');
 }
 
-const POINTS: { icon: IconName; text: string }[] = [
-  { icon: 'bell', text: 'A reminder when each dose is due, with how to take it.' },
-  { icon: 'check', text: 'Tap Taken, Snooze 15 min or Skip right on the reminder.' },
-  { icon: 'timer', text: 'One gentle follow-up if a dose isn’t marked after 30 minutes.' },
+// The words are in "remindersIntro.points.<key>".
+const POINTS: { key: 'due' | 'buttons' | 'followUp'; icon: IconName }[] = [
+  { key: 'due', icon: 'bell' },
+  { key: 'buttons', icon: 'check' },
+  { key: 'followUp', icon: 'timer' },
 ];
 
 /**
@@ -33,6 +35,7 @@ const POINTS: { icon: IconName; text: string }[] = [
  * come a few minutes late.
  */
 export default function RemindersIntroScreen() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const { refreshPermission } = useDoseReminders();
   const [asking, setAsking] = useState(false);
@@ -62,19 +65,18 @@ export default function RemindersIntroScreen() {
   if (exactStep) {
     return (
       <Screen
-        title="One more thing"
-        subtitle="So each reminder comes right when the dose is due."
-        back={{ label: 'Not now', onPress: close }}
+        title={t('remindersIntro.exactTitle')}
+        subtitle={t('remindersIntro.exactSubtitle')}
+        back={{ label: t('common.notNow'), onPress: close }}
         footer={
           <>
-            <Button label="Allow exact times" icon="timer" loading={asking} onPress={allowExact} />
-            <Button label="Not now" variant="text" disabled={asking} onPress={close} />
+            <Button label={t('remindersIntro.allowExact')} icon="timer" loading={asking} onPress={allowExact} />
+            <Button label={t('common.notNow')} variant="text" disabled={asking} onPress={close} />
           </>
         }>
         <Card style={styles.card}>
           <ThemedText>
-            To save battery, Android can hold a reminder back by a few minutes. Your phone will
-            open “Alarms & reminders”: turn it on for Dosely, then come back.
+            {t('remindersIntro.exactBody')}
           </ThemedText>
         </Card>
       </Screen>
@@ -83,28 +85,27 @@ export default function RemindersIntroScreen() {
 
   return (
     <Screen
-      title="Never miss a dose"
-      subtitle="Dosely will remind you when each dose is due."
-      back={{ label: 'Not now', onPress: close }}
+      title={t('intro.reminders.title')}
+      subtitle={t('remindersIntro.subtitle')}
+      back={{ label: t('common.notNow'), onPress: close }}
       footer={
         <>
-          <Button label="Turn on reminders" icon="bell" loading={asking} onPress={turnOn} />
-          <Button label="Not now" variant="text" disabled={asking} onPress={close} />
+          <Button label={t('remindersIntro.turnOn')} icon="bell" loading={asking} onPress={turnOn} />
+          <Button label={t('common.notNow')} variant="text" disabled={asking} onPress={close} />
         </>
       }>
       <Card style={styles.card}>
         {POINTS.map((point) => (
-          <View key={point.text} style={styles.row}>
+          <View key={point.key} style={styles.row}>
             <View style={[styles.circle, { backgroundColor: theme.tintSoft }]}>
               <Icon name={point.icon} size={20} color={theme.onTintSoft} />
             </View>
-            <ThemedText style={styles.flex}>{point.text}</ThemedText>
+            <ThemedText style={styles.flex}>{t(`remindersIntro.points.${point.key}`, { minutes: point.key === 'buttons' ? 15 : 30 })}</ThemedText>
           </View>
         ))}
       </Card>
       <ThemedText type="small" themeColor="textSecondary">
-        Your phone will ask next. Reminders stay on this phone, and you can change them any
-        time in Settings.
+        {t('remindersIntro.footnote')}
       </ThemedText>
     </Screen>
   );

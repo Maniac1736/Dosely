@@ -1,6 +1,7 @@
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { intervalPhrase } from '@/data/water';
@@ -19,6 +20,7 @@ import { ThemedText } from './themed-text';
  * empty-state card goes straight to Add prescription.)
  */
 export function AddMenuButton() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { settings } = useWater();
 
@@ -32,37 +34,37 @@ export function AddMenuButton() {
       <HeaderIconButton
         icon="add"
         tone="ink"
-        accessibilityLabel="Add"
-        accessibilityHint="Add a prescription or set up a water reminder"
+        accessibilityLabel={t('addMenu.add')}
+        accessibilityHint={t('addMenu.addHint')}
         onPress={() => setOpen(true)}
       />
       <BottomSheet visible={open} onClose={() => setOpen(false)}>
         <ThemedText type="cardName" accessibilityRole="header">
-          Add
+          {t('addMenu.add')}
         </ThemedText>
         <View style={styles.options}>
           <Choice
             icon="pill"
             iconColor="primary"
             iconFill="tintSoft"
-            title="Add prescription"
-            line="Medicines from your doctor, with their times"
+            title={t('addMenu.prescription')}
+            line={t('addMenu.prescriptionLine')}
             onPress={() => go('/prescription-new')}
           />
           <Choice
             icon="water"
             iconColor="water"
             iconFill="waterSoft"
-            title="Water reminder"
+            title={t('addMenu.water')}
             line={
               settings.enabled
-                ? `On, ${intervalPhrase(settings.intervalMin)}. Tap to change.`
-                : 'A gentle nudge to drink, with a daily goal'
+                ? t('addMenu.waterOn', { every: intervalPhrase(t, settings.intervalMin) })
+                : t('addMenu.waterLine')
             }
             onPress={() => go('/water')}
           />
         </View>
-        <Button label="Cancel" variant="text" onPress={() => setOpen(false)} />
+        <Button label={t('common.cancel')} variant="text" onPress={() => setOpen(false)} />
       </BottomSheet>
     </>
   );

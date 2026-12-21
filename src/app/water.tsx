@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, StyleSheet, Switch, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -56,6 +57,7 @@ function close() {
  * says how to turn them on. Turning reminders off asks first and takes effect straight away.
  */
 export default function WaterScreen() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const toast = useToast();
   const water = useWater();
@@ -103,7 +105,7 @@ export default function WaterScreen() {
     try {
       await water.saveSettings(off);
     } catch (e) {
-      setError(`Couldn't save your water settings. ${dataErrorMessage(e)}`);
+      setError(t('waterScreen.saveFailed', { error: dataErrorMessage(e) }));
       setSaving(false);
       return;
     }
@@ -112,13 +114,13 @@ export default function WaterScreen() {
     setBlocked(false);
     setReminderProblem(null);
     setSaving(false);
-    toast('Water reminders off');
+    toast(t('waterScreen.off'));
     // Cancels the reminders; never throws.
     void setUpWaterReminders(off, {});
   };
 
   const save = async () => {
-    const problem = settings.enabled ? checkWater(settings) : null;
+    const problem = settings.enabled ? checkWater(t, settings) : null;
     if (problem) {
       setError(problem);
       return;
@@ -131,7 +133,7 @@ export default function WaterScreen() {
     try {
       await water.saveSettings(settings);
     } catch (e) {
-      setError(`Couldn't save your water settings. ${dataErrorMessage(e)}`);
+      setError(t('waterScreen.saveFailed', { error: dataErrorMessage(e) }));
       setSaving(false);
       return;
     }
@@ -139,7 +141,7 @@ export default function WaterScreen() {
 
     if (!settings.enabled) {
       setSaving(false);
-      toast('Water reminders off');
+      toast(t('waterScreen.off'));
       void setUpWaterReminders(settings, {});
       close();
       return;
@@ -148,13 +150,13 @@ export default function WaterScreen() {
     // 2. Then the reminders, which never throw (see setUpWaterReminders).
     const setup: ReminderSetup = await setUpWaterReminders(settings, { [water.day]: water.glasses });
     setSaving(false);
-    const saved = `Water reminders on: ${waterSummary(settings)}`;
+    const saved = t('waterScreen.on', { summary: waterSummary(t, settings) });
     if (setup.status === 'scheduled') {
       setBlocked(false);
       toast(saved);
       close();
     } else if (setup.status === 'unsupported') {
-      toast(`${saved}. Reminders work in the phone app.`);
+      toast(t('waterScreen.onUnsupported', { saved }));
       close();
     } else if (setup.status === 'denied') {
       // Saved; stay here so the note and Open settings can be seen.
@@ -162,7 +164,7 @@ export default function WaterScreen() {
       toast(saved);
     } else {
       setReminderProblem(
-        `Your settings are saved, but the reminders couldn't be set up: ${setup.message}`
+        t('waterScreen.setupFailed', { message: setup.message })
       );
       toast(saved);
     }
@@ -171,32 +173,38 @@ export default function WaterScreen() {
   const stepTime = (field: 'from' | 'to', by: -1 | 1) =>
     change({ [field]: fromMinutes(toMinutes(settings[field]) + by * TIME_STEP) });
   // Tapping From or To opens the phone's clock, for a time far from the current one.
-  const fromPicker = useTimePicker({ title: 'Remind me from', onPick: (from) => change({ from }) });
-  const toPicker = useTimePicker({ title: 'Remind me until', onPick: (to) => change({ to }) });
+  const fromPicker = useTimePicker({
+    title: t('waterScreen.remindFrom'),
+    onPick: (from) => change({ from }),
+  });
+  const toPicker = useTimePicker({
+    title: t('waterScreen.remindUntil'),
+    onPick: (to) => change({ to }),
+  });
 
   return (
     <Screen
-      title="Water reminder"
-      subtitle="A gentle nudge to drink through the day. Only you can see this."
-      back={{ label: 'Back', onPress: close }}
+      title={t('waterScreen.title')}
+      subtitle={t('waterScreen.subtitle')}
+      back={{ label: t('common.back'), onPress: close }}
       footer={
         <>
           <FormError message={error} />
-          <Button label="Save" loading={saving} disabled={!water.loaded} onPress={save} />
+          <Button label={t('common.save')} loading={saving} disabled={!water.loaded} onPress={save} />
         </>
       }>
       <Card style={styles.switchRow}>
         <Icon name="water" size={26} color={theme.water} />
         <View style={styles.flex}>
-          <ThemedText type="item">Remind me to drink water</ThemedText>
+          <ThemedText type="item">{t('waterScreen.remindMe')}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            {settings.enabled ? 'On' : 'Off'}
+            {settings.enabled ? t('waterScreen.stateOn') : t('waterScreen.stateOff')}
           </ThemedText>
         </View>
         <Switch
           value={settings.enabled}
           onValueChange={toggle}
-          accessibilityLabel="Remind me to drink water"
+          accessibilityLabel={t('waterScreen.remindMe')}
           trackColor={{ false: theme.borderStrong, true: theme.primary }}
           thumbColor={theme.surface}
           ios_backgroundColor={theme.borderStrong}
@@ -204,17 +212,17 @@ export default function WaterScreen() {
       </Card>
 
       {!notificationsSupported ? (
-        <ThemedText themeColor="textSecondary">Reminders work in the phone app.</ThemedText>
+        <ThemedText themeColor="textSecondary">{t('waterScreen.phoneOnly')}</ThemedText>
       ) : null}
 
       {blocked ? (
         <Card tone="warning" style={styles.blocked}>
           <ThemedText type="defaultBold">
-            Turn on notifications in phone settings to get reminders
+            {t('waterScreen.blocked')}
           </ThemedText>
-          <ThemedText>Your water settings are saved.</ThemedText>
+          <ThemedText>{t('waterScreen.saved')}</ThemedText>
           <Button
-            label="Open settings"
+            label={t('waterScreen.openSettings')}
             variant="secondary"
             onPress={() => Linking.openSettings().catch(() => {})}
           />
@@ -231,19 +239,19 @@ export default function WaterScreen() {
         <>
           <Card style={styles.group}>
             <Stepper
-              label="From"
-              valueText={waterTimeLabel(settings.from)}
+              label={t('waterScreen.from')}
+              valueText={waterTimeLabel(t, settings.from)}
               onStep={(by) => stepTime('from', by)}
               onValuePress={() => fromPicker.open(settings.from)}
-              valueHint="Opens a clock to pick the time"
+              valueHint={t('medicineSteps.addAnotherTimeHint')}
             />
             <Stepper
-              label="To"
-              valueText={waterTimeLabel(settings.to)}
-              describe={crossesMidnight(settings) ? 'The next day' : undefined}
+              label={t('waterScreen.to')}
+              valueText={waterTimeLabel(t, settings.to)}
+              describe={crossesMidnight(settings) ? t('waterScreen.nextDay') : undefined}
               onStep={(by) => stepTime('to', by)}
               onValuePress={() => toPicker.open(settings.to)}
-              valueHint="Opens a clock to pick the time"
+              valueHint={t('medicineSteps.addAnotherTimeHint')}
             />
             {fromPicker.sheet}
             {toPicker.sheet}
@@ -253,13 +261,13 @@ export default function WaterScreen() {
             <View
               style={styles.field}
               accessibilityRole="radiogroup"
-              accessibilityLabel="Remind me every">
-              <ThemedText type="defaultBold">Remind me every</ThemedText>
+              accessibilityLabel={t('waterScreen.every')}>
+              <ThemedText type="defaultBold">{t('waterScreen.every')}</ThemedText>
               <View style={styles.chips}>
                 {INTERVAL_CHOICES.map((minutes) => (
                   <Chip
                     key={minutes}
-                    label={intervalLabel(minutes)}
+                    label={intervalLabel(t, minutes)}
                     selected={!custom && settings.intervalMin === minutes}
                     accessibilityRole="radio"
                     onPress={() => {
@@ -269,7 +277,7 @@ export default function WaterScreen() {
                   />
                 ))}
                 <Chip
-                  label="Custom"
+                  label={t('medicineSteps.how.custom.title')}
                   selected={custom}
                   accessibilityRole="radio"
                   onPress={() => setCustomText(String(settings.intervalMin))}
@@ -278,8 +286,8 @@ export default function WaterScreen() {
             </View>
             {custom ? (
               <TextField
-                label="Minutes between reminders"
-                hint={`${MIN_INTERVAL} to ${MAX_INTERVAL} minutes`}
+                label={t('waterScreen.minutesBetween')}
+                hint={t('waterScreen.minutesRange', { min: MIN_INTERVAL, max: MAX_INTERVAL })}
                 value={customText ?? String(settings.intervalMin)}
                 keyboardType="number-pad"
                 returnKeyType="done"
@@ -295,9 +303,9 @@ export default function WaterScreen() {
 
           <Card style={styles.group}>
             <Stepper
-              label="Daily goal"
-              valueText={`${settings.goalGlasses} ${settings.goalGlasses === 1 ? 'glass' : 'glasses'}`}
-              describe={`${litres(settings.goalGlasses)} (1 glass is 250 ml)`}
+              label={t('waterScreen.goal')}
+              valueText={t('waterScreen.glasses', { count: settings.goalGlasses })}
+              describe={t('waterScreen.goalDescribe', { amount: litres(t, settings.goalGlasses) })}
               canDecrease={settings.goalGlasses > MIN_GOAL}
               canIncrease={settings.goalGlasses < MAX_GOAL}
               onStep={(by) => change({ goalGlasses: settings.goalGlasses + by })}
@@ -306,11 +314,10 @@ export default function WaterScreen() {
 
           <Card tone="soft" style={styles.preview}>
             <ThemedText type="defaultBold" accessibilityLiveRegion="polite">
-              {checkWater(settings) ?? waterPreview(settings)}
+              {checkWater(t, settings) ?? waterPreview(t, settings)}
             </ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
-              No more reminders once you reach your goal for the day. They stay quiet while Do
-              Not Disturb is on.
+              {t('waterScreen.quietNote')}
             </ThemedText>
           </Card>
         </>
@@ -318,9 +325,9 @@ export default function WaterScreen() {
 
       {confirmingOff ? (
         <ConfirmDialog
-          question="Turn off water reminders?"
-          detail="You won't get reminders to drink water any more. The glasses you've counted are kept."
-          confirmLabel="Turn off"
+          question={t('waterScreen.offQuestion')}
+          detail={t('waterScreen.offDetail')}
+          confirmLabel={t('waterScreen.turnOff')}
           tone="danger"
           loading={saving}
           error={error}

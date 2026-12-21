@@ -1,6 +1,7 @@
 import { router, usePreventRemove } from 'expo-router';
 import { useRef, useState } from 'react';
 import { StyleSheet, View, type TextInputInstance } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -27,6 +28,7 @@ function close() {
  * Save shows what changed and asks first; leaving with unsaved changes asks to discard them.
  */
 export default function ProfileEditScreen() {
+  const { t } = useTranslation();
   const me = useCurrentUser();
   // The profile as it was when editing started, to see what changed.
   const [initial] = useState<ProfileFields>(() => ({
@@ -57,7 +59,7 @@ export default function ProfileEditScreen() {
     allergyText.trim() !== '' || flagName.trim() !== '' || flagReason.trim() !== '';
   const unsaved =
     typedButNotAdded ||
-    profileChanges(initial, { name, allergies, flaggedMedicines: flagged }).length > 0;
+    profileChanges(t, initial, { name, allergies, flaggedMedicines: flagged }).length > 0;
 
   // Back button, swipe down or browser back with unsaved changes: ask first.
   const disablePrevention = usePreventRemove(unsaved && !leaving, ({ repeat }) => {
@@ -74,9 +76,9 @@ export default function ProfileEditScreen() {
   /** The list with the typed allergy added, or an error message. */
   const withAllergy = (list: string[], text: string): string[] | string => {
     const allergy = text.trim();
-    if (!allergy) return 'Type an allergy first, e.g. Penicillin.';
-    if (hasSameText(list, allergy)) return `${allergy} is already in the list.`;
-    if (list.length >= MAX_HEALTH_ITEMS) return `You can list up to ${MAX_HEALTH_ITEMS} allergies.`;
+    if (!allergy) return t('profileEdit.typeAllergy');
+    if (hasSameText(list, allergy)) return t('profileEdit.allergyExists', { name: allergy });
+    if (list.length >= MAX_HEALTH_ITEMS) return t('profileEdit.maxAllergies', { max: MAX_HEALTH_ITEMS });
     return [...list, allergy];
   };
 
@@ -86,10 +88,10 @@ export default function ProfileEditScreen() {
     reason: string
   ): FlaggedMedicineNote[] | string => {
     const flagName = medicine.trim();
-    if (!flagName) return 'Type the medicine name first.';
-    if (hasSameText(list.map((f) => f.name), flagName)) return `${flagName} is already flagged.`;
+    if (!flagName) return t('profileEdit.typeMedicine');
+    if (hasSameText(list.map((f) => f.name), flagName)) return t('profileEdit.flaggedExists', { name: flagName });
     if (list.length >= MAX_HEALTH_ITEMS) {
-      return `You can flag up to ${MAX_HEALTH_ITEMS} medicines.`;
+      return t('profileEdit.maxFlagged', { max: MAX_HEALTH_ITEMS });
     }
     return [...list, { name: flagName, reason: reason.trim() }];
   };
@@ -120,7 +122,7 @@ export default function ProfileEditScreen() {
   /** The profile to save, including anything typed but not added yet, or an error. */
   const prepare = (): ProfileFields | string => {
     const trimmedName = name.trim();
-    if (!trimmedName) return 'Please enter your name.';
+    if (!trimmedName) return t('profileEdit.enterName');
     // Something typed but not added yet is saved too, so it is not lost.
     let finalAllergies = allergies;
     if (allergyText.trim()) {
@@ -135,7 +137,7 @@ export default function ProfileEditScreen() {
       finalFlagged = result;
     }
     const unique = new Set(finalAllergies.map((a) => a.trim().toLowerCase()));
-    if (unique.size !== finalAllergies.length) return 'Each allergy can only be listed once.';
+    if (unique.size !== finalAllergies.length) return t('profileEdit.allergyOnce');
     return { name: trimmedName, allergies: finalAllergies, flaggedMedicines: finalFlagged };
   };
 
@@ -147,7 +149,7 @@ export default function ProfileEditScreen() {
       return;
     }
     setError(null);
-    if (profileChanges(initial, result).length === 0) leave();
+    if (profileChanges(t, initial, result).length === 0) leave();
     else setAsking('save');
   };
 
@@ -195,24 +197,24 @@ export default function ProfileEditScreen() {
 
   const prepared = asking === 'save' ? prepare() : null;
   const summary =
-    prepared && typeof prepared !== 'string' ? profileChanges(initial, prepared) : [];
+    prepared && typeof prepared !== 'string' ? profileChanges(t, initial, prepared) : [];
 
   // Next on "Medicine name" goes to "What happened?"; Done there adds the medicine.
   const flagReasonRef = useRef<TextInputInstance>(null);
 
   return (
     <Screen
-      title="Edit profile"
-      subtitle="Your family can see this, to help in an emergency."
+      title={t('profile.edit')}
+      subtitle={t('profileEdit.subtitle')}
       // Shown at the top, where it is seen even after pressing back from further down.
       header={
         asking === 'discard' ? (
           <View style={styles.headerDialog}>
             <ConfirmDialog
-              question="Discard changes?"
-              detail="Your changes to your profile will not be saved."
-              confirmLabel="Discard"
-              cancelLabel="Keep editing"
+              question={t('profileEdit.discardQuestion')}
+              detail={t('profileEdit.discardDetail')}
+              confirmLabel={t('profileEdit.discard')}
+              cancelLabel={t('profileEdit.keepEditing')}
               tone="danger"
               onConfirm={discard}
               onCancel={keepEditing}
@@ -221,7 +223,7 @@ export default function ProfileEditScreen() {
         ) : null
       }>
       <TextField
-        label="Name"
+        label={t('profileEdit.name')}
         value={name}
         onChangeText={setName}
         autoCapitalize="words"
@@ -232,90 +234,90 @@ export default function ProfileEditScreen() {
 
       <Card style={styles.group}>
         <ThemedText type="section" accessibilityRole="header">
-          Allergies
+          {t('profileEdit.allergies')}
         </ThemedText>
         {allergies.length === 0 ? (
-          <ThemedText themeColor="textSecondary">No allergies listed.</ThemedText>
+          <ThemedText themeColor="textSecondary">{t('profileEdit.noAllergies')}</ThemedText>
         ) : (
           allergies.map((allergy) => (
             <RemovableChip
               key={allergy}
               label={allergy}
-              confirmQuestion={`Remove the allergy ${allergy}?`}
+              confirmQuestion={t('profileEdit.removeAllergy', { name: allergy })}
               onRemove={() => setAllergies(allergies.filter((a) => a !== allergy))}
             />
           ))
         )}
         <TextField
-          label="Add allergy"
+          label={t('profileEdit.addAllergy')}
           value={allergyText}
           onChangeText={(text) => {
             setAllergyText(text);
             setAllergyError(null);
           }}
           onSubmitEditing={addAllergy}
-          placeholder="e.g. Penicillin"
+          placeholder={t('profileEdit.allergyPlaceholder')}
           autoCapitalize="words"
           returnKeyType="done"
           maxLength={60}
         />
-        <Button label="Add allergy" variant="secondary" onPress={addAllergy} />
+        <Button label={t('profileEdit.addAllergy')} variant="secondary" onPress={addAllergy} />
         <FormError message={allergyError} />
       </Card>
 
       <Card style={styles.group}>
         <ThemedText type="section" accessibilityRole="header">
-          Flagged medicines
+          {t('profileEdit.flagged')}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          Medicines that caused a problem before.
+          {t('profileEdit.flaggedHint')}
         </ThemedText>
         {flagged.length === 0 ? (
-          <ThemedText themeColor="textSecondary">None listed.</ThemedText>
+          <ThemedText themeColor="textSecondary">{t('profileEdit.noneListed')}</ThemedText>
         ) : (
           flagged.map((f) => (
             <RemovableChip
               key={f.name}
               label={f.name}
               detail={f.reason}
-              confirmQuestion={`Remove ${f.name} from your flagged medicines?`}
+              confirmQuestion={t('profileEdit.removeFlagged', { name: f.name })}
               onRemove={() => setFlagged(flagged.filter((x) => x.name !== f.name))}
             />
           ))
         )}
         <TextField
-          label="Medicine name"
+          label={t('medicineSteps.name')}
           value={flagName}
           onChangeText={(text) => {
             setFlagName(text);
             setFlagError(null);
           }}
-          placeholder="e.g. Amoxicillin"
+          placeholder={t('profileEdit.flaggedPlaceholder')}
           autoCapitalize="words"
           maxLength={60}
           next={flagReasonRef}
         />
         <TextField
           ref={flagReasonRef}
-          label="What happened?"
-          hint="Optional, short"
+          label={t('skip.whatHappened')}
+          hint={t('profileEdit.reasonHint')}
           value={flagReason}
           onChangeText={setFlagReason}
           onSubmitEditing={addFlagged}
-          placeholder="e.g. caused rash, Jul 2025"
+          placeholder={t('profileEdit.reasonPlaceholder')}
           returnKeyType="done"
           maxLength={120}
         />
-        <Button label="Add flagged medicine" variant="secondary" onPress={addFlagged} />
+        <Button label={t('profileEdit.addFlagged')} variant="secondary" onPress={addFlagged} />
         <FormError message={flagError} />
       </Card>
 
       <FormError message={error} />
       {asking === 'save' ? (
         <ConfirmDialog
-          question="Save changes to your profile?"
-          confirmLabel="Save"
-          cancelLabel="Go back"
+          question={t('profileEdit.saveQuestion')}
+          confirmLabel={t('common.save')}
+          cancelLabel={t('nickname.goBack')}
           loading={saving}
           error={error}
           onConfirm={confirmSave}
@@ -326,8 +328,8 @@ export default function ProfileEditScreen() {
         </ConfirmDialog>
       ) : (
         <>
-          <Button label="Save" onPress={save} />
-          <Button label="Cancel" variant="secondary" onPress={cancel} />
+          <Button label={t('common.save')} onPress={save} />
+          <Button label={t('common.cancel')} variant="secondary" onPress={cancel} />
         </>
       )}
     </Screen>

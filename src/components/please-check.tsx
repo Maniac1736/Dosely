@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -14,14 +15,15 @@ import { ThemedText } from './themed-text';
  * focus when the label goes away as the person types.
  */
 export function PleaseCheck({ active, children }: { active: boolean; children: ReactNode }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   return (
     <View style={[styles.box, active && { backgroundColor: theme.warningSoft, ...styles.active }]}>
       {active ? (
-        <View style={styles.label} accessible accessibilityLabel="Please check the next field">
+        <View style={styles.label} accessible accessibilityLabel={t('pleaseCheck.label')}>
           <Icon name="warning" size={16} color={theme.warning} />
           <ThemedText type="smallBold" themeColor="warningText">
-            Please check
+            {t('pleaseCheck.title')}
           </ThemedText>
         </View>
       ) : null}
@@ -38,8 +40,9 @@ export function CheckedAgainstPrescription({
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
-  const label = "I've checked this against my prescription";
+  const label = t('pleaseCheck.checked');
   return (
     <Pressable
       accessibilityRole="checkbox"

@@ -9,6 +9,7 @@ import {
 import { useEffect, useState, type ComponentProps } from 'react';
 import { Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 import {
   MaxContentWidth,
@@ -29,6 +30,7 @@ import { ThemedText } from './themed-text';
  * marigold pill behind its icon. Screens leave room for the bar through TabBarInsetContext.
  */
 export default function AppTabs() {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const keyboardOpen = useKeyboardOpen();
   const bottom = insets.bottom + TabBarMargin;
@@ -40,16 +42,16 @@ export default function AppTabs() {
         <TabList asChild>
           <TabBar bottom={bottom} hidden={keyboardOpen}>
             <TabTrigger name="index" href="/" asChild>
-              <TabButton icon="today">Today</TabButton>
+              <TabButton icon="today">{t('tabs.today')}</TabButton>
             </TabTrigger>
             <TabTrigger name="family" href="/family" asChild>
-              <TabButton icon="family">Family</TabButton>
+              <TabButton icon="family">{t('tabs.family')}</TabButton>
             </TabTrigger>
             <TabTrigger name="history" href="/history" asChild>
-              <TabButton icon="history">History</TabButton>
+              <TabButton icon="history">{t('tabs.history')}</TabButton>
             </TabTrigger>
             <TabTrigger name="profile" href="/profile" asChild>
-              <TabButton icon="profile">Profile</TabButton>
+              <TabButton icon="profile">{t('tabs.profile')}</TabButton>
             </TabTrigger>
           </TabBar>
         </TabList>

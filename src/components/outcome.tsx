@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
@@ -8,7 +9,7 @@ import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
 import { formatMonthYear } from '@/data/format';
 import { namesMatch } from '@/data/health-warnings';
-import { MAX_OUTCOME_NOTE, OUTCOME_UI, OUTCOMES } from '@/data/outcomes';
+import { MAX_OUTCOME_NOTE, OUTCOME_UI, OUTCOMES, outcomeLabel } from '@/data/outcomes';
 import { MAX_HEALTH_ITEMS } from '@/data/profile-actions';
 import { strengthLabel } from '@/data/schedule';
 import type { FlaggedMedicineNote, Outcome, Prescription } from '@/data/types';
@@ -21,12 +22,7 @@ import { FormError } from './form-error';
 import { TextField } from './text-field';
 import { ThemedText } from './themed-text';
 
-const OUTCOME_OPTIONS = OUTCOMES.map((value) => ({ value, label: OUTCOME_UI[value].label }));
 const NOT_SURE = 'notSure';
-const YES_NO = [
-  { value: 'yes', label: 'Yes, flag it' },
-  { value: 'no', label: 'No' },
-] as const;
 
 /** The colour of each outcome tag: the same colours as dose status. */
 const OUTCOME_TONE: Record<Outcome, ChipTone> = {
@@ -38,8 +34,9 @@ const OUTCOME_TONE: Record<Outcome, ChipTone> = {
 
 /** "✓ Recovered", "! Had a reaction" and so on: symbol and words, not only colour. */
 export function OutcomeBadge({ outcome }: { outcome: Outcome }) {
+  const { t } = useTranslation();
   const ui = OUTCOME_UI[outcome];
-  return <Chip label={ui.label} symbol={ui.symbol} tone={OUTCOME_TONE[outcome]} />;
+  return <Chip label={outcomeLabel(t, outcome)} symbol={ui.symbol} tone={OUTCOME_TONE[outcome]} />;
 }
 
 type OutcomeFormProps = {
@@ -57,6 +54,7 @@ type OutcomeFormProps = {
  * add it to the user's flagged medicines with the note.
  */
 export function OutcomeForm({ episode, card = false, onDone, onCancel }: OutcomeFormProps) {
+  const { t } = useTranslation();
   const me = useCurrentUser();
   const { saveOutcome } = useFamilyData();
   const { prescription } = episode;
@@ -73,13 +71,18 @@ export function OutcomeForm({ episode, card = false, onDone, onCancel }: Outcome
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const outcomeOptions = OUTCOMES.map((value) => ({ value, label: outcomeLabel(t, value) }));
+  const yesNo = [
+    { value: 'yes', label: t('outcome.yesFlag') },
+    { value: 'no', label: t('common.no') },
+  ] as { value: 'yes' | 'no'; label: string }[];
   // Medicine names can repeat in one prescription, so choices are by id.
   const medicineOptions = [
     ...episode.medicines.map((m) => ({
       value: m.id,
-      label: [m.name, strengthLabel(m)].filter(Boolean).join(' '),
+      label: [m.name, strengthLabel(t, m)].filter(Boolean).join(' '),
     })),
-    { value: NOT_SURE, label: 'Not sure' },
+    { value: NOT_SURE, label: t('outcome.notSure') },
   ];
   const reactionMedicine = episode.medicines.find((m) => m.id === reactionTo) ?? null;
   const alreadyFlagged =
@@ -89,25 +92,29 @@ export function OutcomeForm({ episode, card = false, onDone, onCancel }: Outcome
 
   const save = async () => {
     if (!outcome) {
-      setError('Please choose how it went.');
+      setError(t('outcome.chooseHow'));
       return;
     }
     if (outcome === 'reaction' && reactionTo === null) {
-      setError('Please choose which medicine caused it, or "Not sure".');
+      setError(t('outcome.chooseMedicine'));
       return;
     }
     let flag: FlaggedMedicineNote | null = null;
     if (canFlag && flagIt === 'yes') {
       if (me.flaggedMedicines.length >= MAX_HEALTH_ITEMS) {
-        setError(
-          `You already have ${MAX_HEALTH_ITEMS} flagged medicines. Choose "No", or remove one in Edit profile first.`
-        );
+        setError(t('outcome.tooManyFlagged', { max: MAX_HEALTH_ITEMS }));
         return;
       }
-      const when = `${episode.problem}, ${formatMonthYear(prescription.date)}`;
+      const when = t('outcome.when', {
+        problem: episode.problem,
+        date: formatMonthYear(t, prescription.date),
+      });
+      // Saved as the reason, in the language chosen now; the note stays as typed.
       flag = {
         name: reactionMedicine.name,
-        reason: note.trim() ? `${note.trim()} (${when})` : `Reaction during treatment for ${when}`,
+        reason: note.trim()
+          ? t('outcome.reasonWithNote', { note: note.trim(), when })
+          : t('outcome.reason', { when }),
       };
     }
     setError(null);
@@ -129,17 +136,17 @@ export function OutcomeForm({ episode, card = false, onDone, onCancel }: Outcome
   const form = (
     <>
       <ThemedText type="section" accessibilityRole="header">
-        How did your {episode.problem} treatment go?
+        {t('outcome.question', { problem: episode.problem })}
       </ThemedText>
       {card ? (
         <ThemedText type="small" themeColor="textSecondary">
-          The course has finished. Your answer is saved in History for next time.
+          {t('outcome.finished')}
         </ThemedText>
       ) : null}
 
       <ChoiceButtons
-        label="How it went"
-        options={OUTCOME_OPTIONS}
+        label={t('outcome.howItWent')}
+        options={outcomeOptions}
         value={outcome}
         onChange={(value) => {
           setOutcome(value);
@@ -150,7 +157,7 @@ export function OutcomeForm({ episode, card = false, onDone, onCancel }: Outcome
       {outcome === 'reaction' ? (
         <>
           <ChoiceButtons
-            label="Which medicine caused it?"
+            label={t('outcome.whichMedicine')}
             options={medicineOptions}
             value={reactionTo}
             onChange={(value) => {
@@ -160,13 +167,13 @@ export function OutcomeForm({ episode, card = false, onDone, onCancel }: Outcome
           />
           {alreadyFlagged ? (
             <ThemedText themeColor="textSecondary">
-              {reactionMedicine.name} is already in your flagged medicines.
+              {t('outcome.alreadyFlagged', { medicine: reactionMedicine.name })}
             </ThemedText>
           ) : null}
           {canFlag ? (
             <ChoiceButtons
-              label={`Add ${reactionMedicine.name} to your flagged medicines, with your note?`}
-              options={[...YES_NO]}
+              label={t('outcome.addFlagged', { medicine: reactionMedicine.name })}
+              options={yesNo}
               value={flagIt}
               onChange={setFlagIt}
             />
@@ -175,20 +182,20 @@ export function OutcomeForm({ episode, card = false, onDone, onCancel }: Outcome
       ) : null}
 
       <TextField
-        label="Note"
-        hint="Optional"
+        label={t('outcome.note')}
+        hint={t('common.optional')}
         value={note}
         onChangeText={setNote}
-        placeholder={outcome === 'reaction' ? 'e.g. Rash on day 2' : 'e.g. Fever gone by day 3'}
+        placeholder={outcome === 'reaction' ? t('outcome.placeholderReaction') : t('outcome.placeholder')}
         autoCapitalize="sentences"
         multiline
         maxLength={MAX_OUTCOME_NOTE}
       />
 
       <FormError message={error} />
-      <Button label="Save" loading={saving} onPress={save} />
+      <Button label={t('common.save')} loading={saving} onPress={save} />
       {onCancel ? (
-        <Button label="Cancel" variant="secondary" disabled={saving} onPress={onCancel} />
+        <Button label={t('common.cancel')} variant="secondary" disabled={saving} onPress={onCancel} />
       ) : null}
     </>
   );

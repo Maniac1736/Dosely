@@ -1,6 +1,8 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
+import i18n from '@/i18n';
+
 import type { PrescriptionPhoto } from './types';
 
 /** Longest side of a saved photo, in pixels. Enough to read handwriting. */
@@ -34,9 +36,7 @@ export async function pickPrescriptionPhoto(source: PhotoSource): Promise<Prescr
   if (source === 'camera') {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) {
-      throw new PhotoPermissionError(
-        'Dosely needs the camera to take a photo. You can allow it in your phone settings, or choose a photo from the gallery instead.'
-      );
+      throw new PhotoPermissionError(i18n.t('photos.cameraPermission'));
     }
   }
   const options: ImagePicker.ImagePickerOptions = { mediaTypes: 'images', quality: 1 };
@@ -62,9 +62,7 @@ export async function compressPhoto(
     const photo = await render(uri, width, height, attempt.side, attempt.compress);
     if (photo.base64.length <= MAX_BYTES) return photo;
   }
-  throw new Error(
-    'This photo is too large to save, even after making it smaller. Please try another photo.'
-  );
+  throw new Error(i18n.t('photos.tooLarge'));
 }
 
 async function render(
@@ -83,7 +81,7 @@ async function render(
   const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress, base64: true });
   context.release();
   image.release();
-  if (!saved.base64) throw new Error('Could not prepare the photo. Please try again.');
+  if (!saved.base64) throw new Error(i18n.t('photos.prepareFailed'));
   return { uri: saved.uri, base64: saved.base64, width: saved.width, height: saved.height };
 }
 

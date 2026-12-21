@@ -1,3 +1,5 @@
+import type { TFunction } from '@/i18n';
+
 /** Why a dose was skipped. Saved on its dose log; the rules allow only these. */
 export type SkipReason = 'forgot' | 'feltBetter' | 'sideEffect' | 'ranOut' | 'other';
 
@@ -5,28 +7,30 @@ export type SkipReason = 'forgot' | 'feltBetter' | 'sideEffect' | 'ranOut' | 'ot
 export type SkipDetails = { reason: SkipReason; note: string };
 
 /** In the order the buttons appear. */
-export const SKIP_REASONS: { value: SkipReason; label: string }[] = [
-  { value: 'forgot', label: 'Forgot' },
-  { value: 'feltBetter', label: 'Felt better' },
-  { value: 'sideEffect', label: 'Side effect' },
-  { value: 'ranOut', label: 'Ran out' },
-  { value: 'other', label: 'Other' },
-];
+export const SKIP_REASONS: SkipReason[] = ['forgot', 'feltBetter', 'sideEffect', 'ranOut', 'other'];
+
+/** "Forgot", "Felt better", …: the button for a reason. */
+export function skipReasonLabel(t: TFunction, reason: SkipReason): string {
+  return t(`skipReasons.label.${reason}`);
+}
 
 /** Longest "Other" note. The rules check this too. */
 export const MAX_SKIP_NOTE = 200;
 
 export function isSkipReason(value: unknown): value is SkipReason {
-  return SKIP_REASONS.some((r) => r.value === value);
+  return SKIP_REASONS.some((r) => r === value);
 }
 
 /** "side effect", or the typed note for Other: the words after "Skipped: ". */
-export function skipReasonText(reason: SkipReason, note = ''): string {
-  if (reason === 'other') return note.trim() || 'other reason';
-  return (SKIP_REASONS.find((r) => r.value === reason)?.label ?? '').toLowerCase();
+export function skipReasonText(t: TFunction, reason: SkipReason, note = ''): string {
+  // The note is the person's own words, so it is shown as typed.
+  if (reason === 'other') return note.trim() || t('skipReasons.phrase.other');
+  return t(`skipReasons.phrase.${reason}`);
 }
 
 /** "Skipped: side effect", or just "Skipped". */
-export function skippedLabel(reason: SkipReason | null | undefined, note?: string): string {
-  return reason ? `Skipped: ${skipReasonText(reason, note)}` : 'Skipped';
+export function skippedLabel(t: TFunction, reason: SkipReason | null | undefined, note?: string): string {
+  return reason
+    ? t('skipReasons.skippedBecause', { reason: skipReasonText(t, reason, note) })
+    : t('skipReasons.skipped');
 }

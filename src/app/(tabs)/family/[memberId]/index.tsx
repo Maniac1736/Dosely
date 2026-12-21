@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -23,8 +24,6 @@ import { useSession } from '@/data/session';
 import { useNow } from '@/hooks/use-now';
 import { useTheme } from '@/hooks/use-theme';
 
-const BACK = { label: 'Family', fallbackHref: '/family' } as const;
-
 /**
  * One member's day: their ringed avatar, name, dose bar and status in the header, then
  * today's doses and their "only when needed" medicines with the times taken today.
@@ -33,6 +32,7 @@ const BACK = { label: 'Family', fallbackHref: '/family' } as const;
  * their profile ("View profile"); your own profile is in the Profile tab.
  */
 export default function MemberDayScreen() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const now = useNow();
   const me = useCurrentUser();
@@ -41,11 +41,12 @@ export default function MemberDayScreen() {
   // memberId is the member's Firebase user id.
   const { memberId } = useLocalSearchParams<{ memberId: string }>();
   const member = members.find((m) => m.uid === memberId);
+  const BACK = { label: t('tabs.family'), fallbackHref: '/family' } as const;
 
   if (!member) {
     return (
-      <Screen title="Not found" back={BACK}>
-        <ThemedText themeColor="textSecondary">This family member could not be found.</ThemedText>
+      <Screen title={t('common.notFound')} back={BACK}>
+        <ThemedText themeColor="textSecondary">{t('member.notFound')}</ThemedText>
       </Screen>
     );
   }
@@ -60,10 +61,10 @@ export default function MemberDayScreen() {
       m.startDate <= today &&
       isActive(m, today)
   );
-  const label = memberLabel(member, nicknames);
+  const label = memberLabel(t, member, nicknames);
   const summary = summarizeMemberDay(memberDoses, now, member.graceMinutes);
   const isMe = member.uid === me.uid;
-  const answer = dabbaAnswer(memberDoses, now, member.graceMinutes, isMe ? null : label.title);
+  const answer = dabbaAnswer(t, memberDoses, now, member.graceMinutes, isMe ? null : label.title);
 
   const statuses = memberDoses.map((d) => timelineStatus(d, now, member.graceMinutes));
   const name = isMe ? member.name || label.title : label.title;
@@ -97,7 +98,7 @@ export default function MemberDayScreen() {
         <View style={styles.headerExtras}>
           {statuses.length > 0 ? <DayProgress statuses={statuses} /> : null}
           <ThemedText type="small" themeColor="textSecondary">
-            {formatToday(new Date(now))}
+            {formatToday(t, new Date(now))}
           </ThemedText>
           <View
             style={[styles.strip, { backgroundColor: stripFill }]}
@@ -116,21 +117,21 @@ export default function MemberDayScreen() {
           </View>
           {isMe ? (
             <Button
-              label="Edit in Profile tab"
+              label={t('member.editInProfile')}
               variant="secondary"
               size="compact"
               icon="profile"
-              accessibilityLabel="Edit your profile in the Profile tab"
+              accessibilityLabel={t('member.editInProfileLabel')}
               onPress={() => router.navigate('/profile')}
             />
           ) : (
             <Button
-              label="View profile"
+              label={t('member.viewProfile')}
               variant="secondary"
               size="compact"
               icon="profile"
-              accessibilityLabel={`View profile of ${label.title}`}
-              accessibilityHint="Allergies, flagged medicines and nickname"
+              accessibilityLabel={t('member.viewProfileOf', { name: label.title })}
+              accessibilityHint={t('member.viewProfileHint')}
               onPress={() =>
                 router.push({
                   pathname: '/family/[memberId]/profile',
@@ -146,13 +147,13 @@ export default function MemberDayScreen() {
           doses={memberDoses}
           now={now}
           graceMinutes={member.graceMinutes}
-          emptyText={whenNeeded.length > 0 ? 'No doses at set times today.' : 'No doses due today.'}
+          emptyText={whenNeeded.length > 0 ? t('today.noSetTimes') : t('today.noDoses')}
         />
       </View>
       {whenNeeded.length > 0 ? (
         <View style={styles.section}>
           <ThemedText type="section" accessibilityRole="header">
-            When needed
+            {t('schedule.whenNeeded')}
           </ThemedText>
           <Card style={styles.whenNeeded}>
             {whenNeeded.map((medicine) => (
