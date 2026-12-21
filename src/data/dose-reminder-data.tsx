@@ -13,6 +13,7 @@ import { AppState } from 'react-native';
 
 import { useNow } from '@/hooks/use-now';
 import {
+  exactAlarmsAllowed,
   notificationPermission,
   notificationsSupported,
   type NotificationPermission,
@@ -34,7 +35,12 @@ import { useSession } from './session';
 type DoseReminders = {
   /** Null until checked. Checked again whenever the app comes back. */
   permission: NotificationPermission | null;
-  /** Checks the permission again, e.g. after asking for it. */
+  /**
+   * Android 12+: whether reminders come at the exact minute ("Alarms & reminders" allowed).
+   * Always true on iOS. Null until checked.
+   */
+  exactAlarms: boolean | null;
+  /** Checks both again, e.g. after asking. */
   refreshPermission: () => void;
   /** The dose a tap on a reminder opened Today for, until Today is done with it. */
   target: DoseTarget | null;
@@ -80,6 +86,7 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
   }, []);
 
   const [permission, setPermission] = useState<NotificationPermission | null>(null);
+  const [exactAlarms, setExactAlarms] = useState<boolean | null>(null);
   const [checks, setChecks] = useState(0);
   const refreshPermission = useCallback(() => setChecks((n) => n + 1), []);
   useEffect(() => {
@@ -87,6 +94,11 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
     notificationPermission()
       .then((p) => {
         if (!cancelled) setPermission(p);
+      })
+      .catch(() => {});
+    exactAlarmsAllowed()
+      .then((allowed) => {
+        if (!cancelled) setExactAlarms(allowed);
       })
       .catch(() => {});
     return () => {
@@ -110,7 +122,8 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
     scheduleDoseReminders(revive(dueKey), prefs).catch((e) =>
       console.warn('Could not schedule dose reminders', e)
     );
-  }, [status, dueKey, prefsLoaded, prefs, permission, foregrounds]);
+    // Also when exact alarms are turned on: reminders already set stay inexact until then.
+  }, [status, dueKey, prefsLoaded, prefs, permission, exactAlarms, foregrounds]);
 
   // Taps on a reminder while the app runs, and the one that opened it.
   const [target, setTarget] = useState<DoseTarget | null>(null);
@@ -158,6 +171,7 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
 
   const value: DoseReminders = {
     permission,
+    exactAlarms,
     refreshPermission,
     target,
     clearTarget: () => setTarget(null),

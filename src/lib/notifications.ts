@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 // Named, not Notifications.X: eslint-plugin-import can't follow how these enums are built.
 import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 
 /**
  * Local notifications for the whole app, in one place: dose reminders and the water
@@ -13,6 +13,10 @@ import { Platform } from 'react-native';
  * - iOS keeps at most 64 scheduled notifications per app, so all kinds together stay under
  *   MAX_SCHEDULED. Doses take up to DOSE_SHARE and come first; water leaves room for them
  *   (at least DOSE_RESERVE).
+ * - Every reminder is a local notification scheduled with the phone (a date trigger), so it
+ *   arrives with Dosely closed, in the background or with the phone locked. On Android 12+
+ *   it comes at the exact minute once "Alarms & reminders" is allowed for Dosely (see
+ *   exactAlarmsAllowed); without it Android may hold it back a few minutes to save battery.
  * - Do Not Disturb and Focus are respected: the channels never bypass it and no reminder
  *   is time-sensitive or critical, so the phone keeps them quiet while it is on.
  */
@@ -217,6 +221,53 @@ export async function askForNotifications(): Promise<boolean> {
   return notificationsAllowed();
 }
 
+/**
+ * True if Android lets Dosely deliver reminders at the exact minute ("Alarms & reminders").
+ * Always true on iOS and below Android 12. Android 14+ turns it off for new installs.
+ */
+export async function exactAlarmsAllowed(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  try {
+    return (await Notifications.getExactAlarmPermissionsAsync()).granted;
+  } catch {
+    // An older Expo Go without the call: nothing to ask for.
+    return true;
+  }
+}
+
+/**
+ * Opens Android's "Alarms & reminders" switch for Dosely and says whether it is on when
+ * the person comes back. Where the app can't ask for it (Expo Go doesn't declare the
+ * permission), opens Dosely's app settings instead and returns false.
+ */
+export async function askForExactAlarms(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  try {
+    return (await Notifications.requestExactAlarmPermissionsAsync()).granted;
+  } catch {
+    await openAppSettings();
+    return false;
+  }
+}
+
+/** Dosely's page in the phone's settings (notifications, battery, permissions). */
+export function openAppSettings(): Promise<void> {
+  return Linking.openSettings().catch(() => {});
+}
+
+/**
+ * Android's list of apps that may run without battery optimisation, where Dosely can be set
+ * to "Don't optimise". Falls back to Dosely's app settings where a phone doesn't have it.
+ */
+export async function openBatterySettings(): Promise<void> {
+  if (Platform.OS !== 'android') return openAppSettings();
+  try {
+    await Linking.sendIntent('android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS');
+  } catch {
+    await openAppSettings();
+  }
+}
+
 const prefix = (kind: ReminderKind) => `${kind}-`;
 
 /**
@@ -276,6 +327,10 @@ async function schedule(kind: ReminderKind, reminder: Reminder): Promise<void> {
       type: Notifications.SchedulableTriggerInputTypes.DATE,
       date: reminder.at,
       channelId: CHANNELS[kind],
+      // Exact (setExactAndAllowWhileIdle) when "Alarms & reminders" is allowed. Not
+      // 'alarmClock': that would keep an alarm icon in the status bar and show each dose
+      // as the phone's next alarm.
+      delivery: 'bestEffort',
     },
   });
 }
