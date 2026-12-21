@@ -101,6 +101,18 @@ export function doseReminderBody(dose: Dose): string {
 }
 
 /**
+ * The in-app reminder's line: what the notification says, then when it is due, e.g.
+ * "1 tablet, after food, due 9:00 PM" or "After food, due 9:00 PM".
+ */
+export function doseReminderLine(dose: Dose): string {
+  const { medicine } = dose;
+  const amount = medicine.doseSteps.length > 0 ? dose.amount : '';
+  const food = medicine.withFood === 'any' ? '' : withFoodLabel(medicine.withFood).toLowerCase();
+  const due = `due ${formatTime(dose.scheduledAt)}`;
+  return capitalize([amount, food, due].filter(Boolean).join(', '));
+}
+
+/**
  * The reminders for every dose of mine still to take with a set time, from yesterday to
  * WINDOW_DAYS ahead, earliest first. Past ones are dropped when scheduling.
  */
@@ -195,6 +207,11 @@ async function readSnoozes(): Promise<Record<string, number>> {
   }
 }
 
+/** Doses snoozed on this phone, and until when (ms), e.g. for the in-app reminder. */
+export function snoozedDoses(): Promise<Record<string, number>> {
+  return readSnoozes();
+}
+
 async function saveSnooze(doseId: string, at: number): Promise<void> {
   const snoozes = await readSnoozes();
   await AsyncStorage.setItem(SNOOZES_KEY, JSON.stringify({ ...snoozes, [doseId]: at }));
@@ -257,6 +274,26 @@ async function dismissSettled(stillDue: Set<string>): Promise<void> {
 function clearDose(doseId: string): Promise<void> {
   dismissReminders('dose', allIds(doseId));
   return cancelScheduled('dose', allIds(doseId));
+}
+
+/**
+ * Snooze from the in-app reminder: the reminder again in SNOOZE_MINUTES (as a notification,
+ * so it comes even if Dosely is closed by then), with the follow-up after it if that is on.
+ * Unlike the notification's button, it can be snoozed again. Returns when it comes back.
+ */
+export function snoozeDose(dose: Dose, uid: string): Promise<number> {
+  const reminder = dueReminder(dose, uid);
+  return inTurn(async () => {
+    const at = Date.now() + SNOOZE_MINUTES * MINUTE;
+    await saveSnooze(dose.id, at);
+    // The reminder or follow-up already in the notification list has been seen here.
+    dismissReminders('dose', allIds(dose.id));
+    await cancelScheduled('dose', [lateId(dose.id)]);
+    await scheduleOne('dose', snoozed(reminder, reminder.data, at));
+    const prefs = await readReminderPrefs();
+    if (prefs.followUp) await scheduleOne('dose', followUp(reminder.data, at));
+    return at;
+  });
 }
 
 /**

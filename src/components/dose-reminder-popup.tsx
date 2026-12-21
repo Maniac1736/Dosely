@@ -1,0 +1,378 @@
+import * as Notifications from 'expo-notifications';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  AccessibilityInfo,
+  Animated,
+  PanResponder,
+  Platform,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { FullWindowOverlay } from 'react-native-screens';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { useDoseReminders } from '@/data/dose-reminder-data';
+import {
+  FOLLOW_UP_MINUTES,
+  doseReminderLine,
+  doseReminderTitle,
+  snoozeDose,
+  snoozedDoses,
+  SNOOZE_MINUTES,
+} from '@/data/dose-reminders';
+import { canMarkDose, hasDueTime } from '@/data/dose-timing';
+import { useFamilyData } from '@/data/family-data';
+import { addDays } from '@/data/format';
+import { usePreferences } from '@/data/preferences';
+import { isoDateOf, memberDosesOn } from '@/data/schedule';
+import { useSession } from '@/data/session';
+import type { SkipDetails } from '@/data/skip-reasons';
+import type { Dose } from '@/data/types';
+import { useDoseAction } from '@/hooks/use-dose-action';
+import { useNow } from '@/hooks/use-now';
+import { useReduceMotion } from '@/hooks/use-reduce-motion';
+import { useShadows, useTheme } from '@/hooks/use-theme';
+import { notificationsSupported, showInAppWhileOpen } from '@/lib/notifications';
+
+import { Button } from './button';
+import { FormError } from './form-error';
+import { MedicineIcon } from './medicine-icon';
+import { SkipSheet } from './skip-sheet';
+import { ThemedText } from './themed-text';
+
+const MINUTE = 60_000;
+/** How far back a dose not marked yet still gets the in-app reminder. */
+const LOOK_BACK_HOURS = 12;
+/** A swipe this far (or a quick flick) puts the reminder away. */
+const SWIPE_AWAY = 80;
+
+/**
+ * Dosely's own reminder at the top of the screen, on every screen, while the app is open.
+ * It takes the place of the system banner for dose reminders (see showInAppWhileOpen), and
+ * also shows, when the app opens or comes back, a dose of mine that came due meanwhile and
+ * isn't marked yet (up to LOOK_BACK_HOURS back).
+ *
+ * "I took it" marks it taken (the same as on Today); "Snooze 15 min" brings it back in 15
+ * minutes, as a notification too; "Skip" asks why in a sheet. It stays until one of those,
+ * or until swiped away, which snoozes it. Several at once are stacked, earliest first, with
+ * "+1 more". With Reduce Motion it appears without sliding.
+ */
+export function DoseReminderPopup() {
+  const { status, user } = useSession();
+  const { medicines, logs, loaded } = useFamilyData();
+  const { doseReminders: prefs } = usePreferences();
+  const { target } = useDoseReminders();
+  const uid = status === 'ready' && loaded ? (user?.uid ?? null) : null;
+  const active = notificationsSupported && uid !== null && prefs.enabled;
+
+  // The minute clock, nudged forward when a reminder arrives so it shows straight away.
+  const minute = useNow();
+  const [nudged, setNudged] = useState(0);
+  const now = Math.max(minute, nudged);
+
+  // Snoozed doses (from here or the notification's button) wait until their time.
+  const [snoozes, setSnoozes] = useState<Record<string, number>>({});
+  useEffect(() => {
+    if (!active) return;
+    let cancelled = false;
+    snoozedDoses()
+      .then((saved) => {
+        if (!cancelled) setSnoozes(saved);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // Read again on each minute, which also covers coming back to the app.
+  }, [active, minute]);
+
+  // While it can show them, dose reminders don't also come as a banner.
+  useEffect(() => {
+    if (!active) return;
+    showInAppWhileOpen((data) => data.kind === 'dose' && data.uid === uid);
+    const subscription = Notifications.addNotificationReceivedListener((notification) => {
+      const data = (notification.request.content.data ?? {}) as Record<string, unknown>;
+      if (data.kind !== 'dose') return;
+      // A snoozed reminder or follow-up arriving: show it now, not at the next minute.
+      if (typeof data.doseId === 'string') {
+        const doseId = data.doseId;
+        setSnoozes((s) => {
+          const rest = { ...s };
+          delete rest[doseId];
+          return rest;
+        });
+      }
+      setNudged(Date.now());
+    });
+    return () => {
+      showInAppWhileOpen(null);
+      subscription.remove();
+    };
+  }, [active, uid]);
+
+  const due = useMemo(() => {
+    if (!active || !uid) return [];
+    const today = isoDateOf(now);
+    const since = now - LOOK_BACK_HOURS * 60 * MINUTE;
+    return [addDays(today, -1), today]
+      .flatMap((date) => memberDosesOn(medicines, logs, uid, date))
+      .filter((dose) => {
+        const at = new Date(dose.scheduledAt).getTime();
+        return (
+          dose.status === 'pending' &&
+          hasDueTime(dose) &&
+          at <= now &&
+          at > since &&
+          canMarkDose(dose, now) &&
+          (snoozes[dose.id] ?? 0) <= now &&
+          // Tapping its notification already opened Today on it.
+          dose.id !== target?.doseId
+        );
+      })
+      .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
+  }, [active, uid, medicines, logs, now, snoozes, target]);
+
+  const { changeStatus, error } = useDoseAction();
+  const [busy, setBusy] = useState(false);
+  const [skipping, setSkipping] = useState<Dose | null>(null);
+
+  const first = due[0];
+
+  const snooze = (dose: Dose) => {
+    if (!uid) return;
+    // Away at once; the saved snooze follows.
+    setSnoozes((s) => ({ ...s, [dose.id]: Date.now() + SNOOZE_MINUTES * MINUTE }));
+    snoozeDose(dose, uid).catch((e) => console.warn('Could not snooze the dose', e));
+    AccessibilityInfo.announceForAccessibility(`Snoozed for ${SNOOZE_MINUTES} minutes`);
+  };
+
+  const take = async (dose: Dose) => {
+    setBusy(true);
+    await changeStatus(dose, 'taken');
+    setBusy(false);
+  };
+
+  const skip = async (dose: Dose, details: SkipDetails | null) => {
+    setSkipping(null);
+    setBusy(true);
+    await changeStatus(dose, 'skipped', details);
+    setBusy(false);
+  };
+
+  if (!first && !skipping) return null;
+
+  return (
+    <>
+      {first && !skipping ? (
+        <Overlay>
+          <ReminderCard
+            key={first.id}
+            dose={first}
+            now={now}
+            more={due.length - 1}
+            busy={busy}
+            error={error}
+            onTake={() => take(first)}
+            onSnooze={() => snooze(first)}
+            onSkip={() => setSkipping(first)}
+          />
+        </Overlay>
+      ) : null}
+      <SkipSheet dose={skipping} onSkip={skip} onClose={() => setSkipping(null)} />
+    </>
+  );
+}
+
+/**
+ * Above everything: on iOS that needs its own window (screens opened as a sheet sit above
+ * the app's main view); on Android the last view on the page is already on top.
+ */
+function Overlay({ children }: { children: ReactNode }) {
+  const content = (
+    <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+      {children}
+    </View>
+  );
+  return Platform.OS === 'ios' ? <FullWindowOverlay>{content}</FullWindowOverlay> : content;
+}
+
+function ReminderCard({
+  dose,
+  now,
+  more,
+  busy,
+  error,
+  onTake,
+  onSnooze,
+  onSkip,
+}: {
+  dose: Dose;
+  now: number;
+  more: number;
+  busy: boolean;
+  error: string | null;
+  onTake: () => void;
+  onSnooze: () => void;
+  onSkip: () => void;
+}) {
+  const theme = useTheme();
+  const shadows = useShadows();
+  const insets = useSafeAreaInsets();
+  const reduceMotion = useReduceMotion();
+
+  // Slides down from above the screen; swiping moves it, and far enough puts it away.
+  const [offset] = useState(() => new Animated.ValueXY({ x: 0, y: reduceMotion ? 0 : -240 }));
+  useEffect(() => {
+    if (reduceMotion) {
+      offset.setValue({ x: 0, y: 0 });
+      return;
+    }
+    Animated.spring(offset, {
+      toValue: { x: 0, y: 0 },
+      useNativeDriver: true,
+      bounciness: 4,
+    }).start();
+  }, [offset, reduceMotion]);
+
+  const late = now - new Date(dose.scheduledAt).getTime() >= FOLLOW_UP_MINUTES * MINUTE;
+  const title = late ? `Did you take ${dose.medicine.name}?` : doseReminderTitle(dose);
+  const line = doseReminderLine(dose);
+
+  useEffect(() => {
+    AccessibilityInfo.announceForAccessibility(`${title}. ${line}`);
+  }, [title, line]);
+
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        // Only a clear drag sideways or up, so the buttons still get their taps.
+        onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 12 || g.dy < -12,
+        onPanResponderMove: (_, g) => offset.setValue({ x: g.dx, y: Math.min(0, g.dy) }),
+        onPanResponderRelease: (_, g) => {
+          const sideways = Math.abs(g.dx) > SWIPE_AWAY || Math.abs(g.vx) > 0.8;
+          const up = g.dy < -SWIPE_AWAY / 2 || g.vy < -0.8;
+          if (sideways || up) {
+            const to = sideways ? { x: Math.sign(g.dx || 1) * 500, y: 0 } : { x: 0, y: -300 };
+            Animated.timing(offset, { toValue: to, duration: 160, useNativeDriver: true }).start(
+              () => onSnooze()
+            );
+          } else {
+            Animated.spring(offset, { toValue: { x: 0, y: 0 }, useNativeDriver: true }).start();
+          }
+        },
+      }),
+    [offset, onSnooze]
+  );
+
+  return (
+    <Animated.View
+      {...pan.panHandlers}
+      accessibilityLiveRegion="assertive"
+      // Swiping away is for fingers; screen readers get it as an action (and the button).
+      accessibilityActions={[{ name: 'snooze', label: `Snooze ${SNOOZE_MINUTES} minutes` }]}
+      onAccessibilityAction={(e) => {
+        if (e.nativeEvent.actionName === 'snooze') onSnooze();
+      }}
+      style={[
+        styles.wrap,
+        { top: insets.top + Spacing.two },
+        { transform: offset.getTranslateTransform() },
+      ]}>
+      {more > 0 ? (
+        // The edge of the next one, peeking out underneath.
+        <View
+          style={[styles.peek, { backgroundColor: theme.surface, boxShadow: shadows.object }]}
+        />
+      ) : null}
+      <View style={[styles.card, { backgroundColor: theme.surface, boxShadow: shadows.object }]}>
+        <View style={styles.head}>
+          <MedicineIcon id={dose.medicine.id} />
+          <View style={styles.text}>
+            <ThemedText type="item" accessibilityRole="header">
+              {title}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {line}
+            </ThemedText>
+          </View>
+          {more > 0 ? (
+            <View style={[styles.more, { backgroundColor: theme.tintSoft }]}>
+              <ThemedText type="smallBold" themeColor="onTintSoft">
+                +{more} more
+              </ThemedText>
+            </View>
+          ) : null}
+        </View>
+        <Button label="I took it" icon="check" loading={busy} onPress={onTake} />
+        <View style={styles.row}>
+          <View style={styles.flex}>
+            <Button
+              label={`Snooze ${SNOOZE_MINUTES} min`}
+              variant="secondary"
+              size="compact"
+              disabled={busy}
+              onPress={onSnooze}
+            />
+          </View>
+          <View style={styles.flex}>
+            <Button
+              label="Skip"
+              variant="secondary"
+              size="compact"
+              disabled={busy}
+              onPress={onSkip}
+            />
+          </View>
+        </View>
+        <FormError message={error} />
+      </View>
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: {
+    position: 'absolute',
+    left: Spacing.three,
+    right: Spacing.three,
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+  },
+  card: {
+    borderRadius: Radius.box,
+    padding: Spacing.three + 2,
+    gap: Spacing.twoHalf,
+  },
+  peek: {
+    position: 'absolute',
+    left: Spacing.three,
+    right: Spacing.three,
+    bottom: -Spacing.two,
+    height: 40,
+    borderRadius: Radius.box,
+    opacity: 0.7,
+  },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.twoHalf,
+  },
+  text: {
+    flex: 1,
+    gap: Spacing.half,
+  },
+  more: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.half,
+    borderRadius: Radius.pill,
+  },
+  row: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+  flex: {
+    flex: 1,
+  },
+});

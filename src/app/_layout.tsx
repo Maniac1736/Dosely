@@ -15,6 +15,7 @@ import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { DoseReminderPopup } from '@/components/dose-reminder-popup';
 import { SessionOverlay } from '@/components/session-overlay';
 import { ToastProvider } from '@/components/toast';
 import { Colors } from '@/constants/theme';
@@ -79,6 +80,7 @@ function ThemedRoot() {
               <DoseRemindersProvider>
                 <ToastProvider>
                   <RootNavigator />
+                  <DoseReminderPopup />
                   <SessionOverlay />
                 </ToastProvider>
               </DoseRemindersProvider>

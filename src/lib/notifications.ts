@@ -77,6 +77,16 @@ export type Reminder = {
 let setup: Promise<void> | null = null;
 
 /**
+ * Which reminders to keep off the system banner while Dosely is open, because Dosely shows
+ * its own (the in-app dose reminder). Set by that popup while it can show them.
+ */
+let shownInApp: (data: Record<string, unknown>) => boolean = () => false;
+
+export function showInAppWhileOpen(test: ((data: Record<string, unknown>) => boolean) | null): void {
+  shownInApp = test ?? (() => false);
+}
+
+/**
  * A short reason for a failed notification call. Native errors come with a long Java
  * trace ("Call to function ... has been rejected. → Caused by: ..."); the first line is enough.
  */
@@ -96,8 +106,8 @@ async function tryStep(what: string, step: () => Promise<unknown>): Promise<void
 }
 
 /**
- * Shows reminders even while the app is open, and creates the Android channels and the
- * water category. Safe to call often: it only runs once, and it never fails. If a channel
+ * Shows reminders while the app is open too (as a banner, or as Dosely's own popup for the
+ * ones showInAppWhileOpen picks), and creates the Android channels and the water category. Safe to call often: it only runs once, and it never fails. If a channel
  * can't be created (expo-notifications can throw a NullPointerException while reading a
  * new channel back, e.g. in Expo Go), Android shows the reminders in Expo's default
  * channel instead, so they still arrive.
@@ -106,12 +116,17 @@ export function setUpNotifications(): Promise<void> {
   if (!notificationsSupported) return Promise.resolve();
   if (!setup) {
     Notifications.setNotificationHandler({
-      handleNotification: async () => ({
-        shouldShowBanner: true,
-        shouldShowList: true,
-        shouldPlaySound: true,
-        shouldSetBadge: false,
-      }),
+      // Only called while Dosely is open: closed or in the background, the phone shows it.
+      handleNotification: async (notification) => {
+        const data = (notification.request.content.data ?? {}) as Record<string, unknown>;
+        const inApp = shownInApp(data);
+        return {
+          shouldShowBanner: !inApp,
+          shouldShowList: !inApp,
+          shouldPlaySound: !inApp,
+          shouldSetBadge: false,
+        };
+      },
     });
     setup = (async () => {
       if (Platform.OS === 'android') {
