@@ -18,6 +18,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SessionOverlay } from '@/components/session-overlay';
 import { ToastProvider } from '@/components/toast';
 import { Colors } from '@/constants/theme';
+import { DoseRemindersProvider } from '@/data/dose-reminder-data';
 import { FamilyDataProvider } from '@/data/family-data';
 import { WaterProvider } from '@/data/water-data';
 import { PreferencesProvider, usePreferences } from '@/data/preferences';
@@ -75,10 +76,12 @@ function ThemedRoot() {
         <SessionProvider>
           <FamilyDataProvider>
             <WaterProvider>
-              <ToastProvider>
-                <RootNavigator />
-                <SessionOverlay />
-              </ToastProvider>
+              <DoseRemindersProvider>
+                <ToastProvider>
+                  <RootNavigator />
+                  <SessionOverlay />
+                </ToastProvider>
+              </DoseRemindersProvider>
             </WaterProvider>
           </FamilyDataProvider>
         </SessionProvider>
@@ -112,6 +115,7 @@ function RootNavigator() {
         <Stack.Screen name="episode/[episodeId]" options={{ presentation: 'modal' }} />
         <Stack.Screen name="settings" />
         <Stack.Screen name="water" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="reminders-intro" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={loggedIn && !inFamily}>
         <Stack.Screen name="family-setup" />
