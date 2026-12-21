@@ -1,1 +1,1330 @@
-{}
+{
+  "_meta": {
+    "language": "Bahasa Indonesia (Indonesian)",
+    "status": "Machine-drafted translation. Needs review by a native Indonesian speaker before release."
+  },
+  "dates": {
+    "today": "Hari ini",
+    "yesterday": "Kemarin",
+    "relativeDate": "{{relative}}, {{date}}",
+    "since": "Sejak {{date}}",
+    "range": "{{from}} – {{to}}"
+  },
+  "periods": {
+    "phrase": {
+      "Morning": "pagi ini",
+      "Afternoon": "siang ini",
+      "Night": "malam ini"
+    },
+    "title": {
+      "Morning": "Pagi ini",
+      "Afternoon": "Siang ini",
+      "Night": "Malam ini"
+    },
+    "name": {
+      "Morning": "Pagi",
+      "Afternoon": "Siang",
+      "Night": "Malam"
+    }
+  },
+  "withFood": {
+    "before": "Sebelum makan",
+    "after": "Sesudah makan",
+    "with": "Saat makan",
+    "any": "Kapan saja",
+    "phrase": {
+      "before": "sebelum makan",
+      "after": "sesudah makan",
+      "with": "saat makan",
+      "any": "kapan saja"
+    }
+  },
+  "list": {
+    "separator": ", ",
+    "and": "{{head}} dan {{last}}"
+  },
+  "dabba": {
+    "none": "Tidak ada",
+    "missed": "Terlewat",
+    "done": "Selesai",
+    "skipped": "Dilewati",
+    "today": "hari ini",
+    "next": {
+      "anyTime": "Untuk hari ini: {{medicine}}, kapan saja.",
+      "dueNow": "Waktunya sekarang: {{medicine}} ({{time}}).",
+      "at": "Berikutnya: {{medicine}} pukul {{time}}."
+    },
+    "youMissed_one": "Anda melewatkan {{count}} dosis {{when}}.",
+    "youMissed_other": "Anda melewatkan {{count}} dosis {{when}}.",
+    "theyMissed_one": "{{name}} melewatkan {{count}} dosis {{when}}.",
+    "theyMissed_other": "{{name}} melewatkan {{count}} dosis {{when}}.",
+    "youNoneDue": "Hari ini tidak ada obat yang perlu diminum.",
+    "theyNoneDue": "Hari ini {{name}} tidak punya obat untuk diminum.",
+    "nothingLeft": "Tidak ada lagi untuk hari ini.",
+    "youAllToday": "Anda sudah minum semua obat hari ini.",
+    "theyAllToday": "{{name}} sudah minum semua obat hari ini.",
+    "youAllSoFar": "Anda sudah minum semua obat sampai sekarang.",
+    "theyAllSoFar": "{{name}} sudah minum semua obat sampai sekarang.",
+    "youTime": "Waktunya minum obat Anda.",
+    "theyTime": "Waktunya obat {{name}}.",
+    "nothingNow": "Tidak ada yang perlu diminum sekarang.",
+    "nothingYet": "Belum ada yang perlu diminum."
+  },
+  "memberDay": {
+    "missed": "terlewat",
+    "skipped": "dilewati",
+    "skippedBecause": "dilewati ({{reason}})",
+    "anyTime": "(kapan saja)",
+    "overdue": "{{medicine}} {{time}} {{what}}",
+    "more": "{{line}} (+{{count}} lagi)",
+    "none": "Tidak ada obat hari ini",
+    "taken": "{{taken}} dari {{total}} diminum hari ini"
+  },
+  "skipReasons": {
+    "label": {
+      "forgot": "Lupa",
+      "feltBetter": "Sudah merasa baikan",
+      "sideEffect": "Efek samping",
+      "ranOut": "Obat habis",
+      "other": "Lainnya"
+    },
+    "phrase": {
+      "forgot": "lupa",
+      "feltBetter": "sudah baikan",
+      "sideEffect": "efek samping",
+      "ranOut": "obat habis",
+      "other": "alasan lain"
+    },
+    "skipped": "Dilewati",
+    "skippedBecause": "Dilewati: {{reason}}"
+  },
+  "outcomes": {
+    "label": {
+      "recovered": "Sembuh",
+      "partly": "Sedikit membaik",
+      "noChange": "Tidak ada perubahan",
+      "reaction": "Ada reaksi"
+    },
+    "reactionTo": "Reaksi terhadap {{medicine}}",
+    "recoveredIn_one": "Sembuh dalam {{count}} hari",
+    "recoveredIn_other": "Sembuh dalam {{count}} hari"
+  },
+  "episodes": {
+    "prescription": "Resep",
+    "otherMedicines": "Obat lainnya",
+    "title": "{{problem}} – {{date}}"
+  },
+  "pastEpisode": {
+    "medicineOngoing": "{{medicine}} (masih diminum)",
+    "medicineFor_one": "{{medicine}} selama {{count}} hari",
+    "medicineFor_other": "{{medicine}} selama {{count}} hari",
+    "youHad": "Anda pernah sakit {{problem}} pada {{when}}.",
+    "noMedicines": "Tidak ada obat yang dicatat.",
+    "doctorGave": "{{doctor}} memberi {{medicines}}.",
+    "youTook": "Anda minum {{medicines}}.",
+    "outcome": "Hasil: {{outcome}}."
+  },
+  "schedule": {
+    "anyTime": "Kapan saja",
+    "whenNeeded": "Bila perlu",
+    "anyTimeOfDay": "Kapan saja dalam sehari",
+    "timesADayAnyTime_one": "{{count}} kali sehari, kapan saja",
+    "timesADayAnyTime_other": "{{count}} kali sehari, kapan saja",
+    "nextTomorrow": "Berikutnya: besok",
+    "next": "Berikutnya: {{when}}",
+    "everyDay": "Setiap hari",
+    "everyOtherDay": "Selang sehari",
+    "everyNDays_one": "Setiap hari",
+    "everyNDays_other": "Setiap {{count}} hari",
+    "everyWeekday": "Setiap {{day}}",
+    "everyWeekdays": "Setiap {{days}}",
+    "onlyWhenNeeded": "Hanya bila perlu",
+    "amountRange": "{{first}} sampai {{last}}"
+  },
+  "summary": {
+    "anyTimeOfDay": "Kapan saja dalam sehari",
+    "timesADayAnyTime_one": "{{count}} kali sehari, kapan saja",
+    "timesADayAnyTime_other": "{{count}} kali sehari, kapan saja",
+    "atTimes": "pukul {{times}}",
+    "oftenAt": "{{often}} {{times}}",
+    "food": {
+      "before": {
+        "breakfast": "sebelum sarapan",
+        "lunch": "sebelum makan siang",
+        "dinner": "sebelum makan malam",
+        "food": "sebelum makan"
+      },
+      "after": {
+        "breakfast": "sesudah sarapan",
+        "lunch": "sesudah makan siang",
+        "dinner": "sesudah makan malam",
+        "food": "sesudah makan"
+      },
+      "with": {
+        "breakfast": "saat sarapan",
+        "lunch": "saat makan siang",
+        "dinner": "saat makan malam",
+        "food": "saat makan"
+      }
+    },
+    "forWeeks_one": "selama {{count}} minggu",
+    "forWeeks_other": "selama {{count}} minggu",
+    "forDays_one": "selama {{count}} hari",
+    "forDays_other": "selama {{count}} hari",
+    "until": "{{how}}, sampai {{until}}.",
+    "ongoing": "{{how}}. Tanpa tanggal selesai.",
+    "stepFor_one": "{{amount}} selama {{count}} hari",
+    "stepFor_other": "{{amount}} selama {{count}} hari",
+    "stepThen": ", lalu ",
+    "stepsTotal_one": "{{count}} hari",
+    "stepsTotal_other": "{{count}} hari",
+    "stepsTotalUntil_one": "{{count}} hari, sampai {{until}}",
+    "stepsTotalUntil_other": "{{count}} hari, sampai {{until}}",
+    "withSteps": "{{when}}: {{steps}} ({{total}}).",
+    "forUntil": "{{when}}, {{duration}} (sampai {{until}})."
+  },
+  "units": {
+    "minutesShort_one": "{{count}} mnt",
+    "minutesShort_other": "{{count}} mnt",
+    "hoursShort": "{{hours}} jam"
+  },
+  "doseTiming": {
+    "taken": "Diminum",
+    "early": "Diminum {{duration}} lebih awal",
+    "late": "Diminum {{duration}} terlambat"
+  },
+  "greeting": {
+    "Morning": "Selamat pagi",
+    "Afternoon": "Selamat siang",
+    "Evening": "Selamat sore",
+    "Night": "Selamat malam"
+  },
+  "water": {
+    "ml": "{{amount}} ml",
+    "litres_one": "{{amount}} liter",
+    "litres_other": "{{amount}} liter",
+    "everyHour": "Setiap jam",
+    "everyHours_one": "Setiap {{hours}} jam",
+    "everyHours_other": "Setiap {{hours}} jam",
+    "everyMinutes_one": "Setiap {{count}} menit",
+    "everyMinutes_other": "Setiap {{count}} menit",
+    "summary": "{{every}}, {{from}}–{{to}}",
+    "preview_one": "Anda akan mendapat {{count}} pengingat sehari, dari {{from}} sampai {{to}}, {{every}}.",
+    "preview_other": "Anda akan mendapat {{count}} pengingat sehari, dari {{from}} sampai {{to}}, {{every}}.",
+    "previewOvernight_one": "Anda akan mendapat {{count}} pengingat sehari, dari {{from}} sampai {{to}} keesokan harinya, {{every}}.",
+    "previewOvernight_other": "Anda akan mendapat {{count}} pengingat sehari, dari {{from}} sampai {{to}} keesokan harinya, {{every}}.",
+    "errorSameTimes": "Jam \"Dari\" dan \"Sampai\" harus berbeda.",
+    "errorInterval": "Pilih pengingat setiap {{min}} sampai {{max}} menit.",
+    "errorTooFarApart": "Jarak antar pengingat lebih panjang dari waktu antara \"Dari\" dan \"Sampai\". Pilih jarak yang lebih pendek.",
+    "errorGoal": "Target harus {{min}} sampai {{max}} gelas."
+  },
+  "reminders": {
+    "dueTitle": "Waktunya minum {{medicine}}",
+    "amountFood": "{{amount}}, {{food}}",
+    "dueAt": "Diminum pukul {{time}}",
+    "changesToday": "{{text}} (dosis berubah hari ini)",
+    "lineAmountFood": "{{amount}}, {{food}}, pukul {{time}}",
+    "lineAmount": "{{amount}}, pukul {{time}}",
+    "lineFood": "{{food}}, pukul {{time}}",
+    "lineDue": "Diminum pukul {{time}}",
+    "followUpTitle": "Sudah minum {{medicine}}?",
+    "followUpBody": "Seharusnya pukul {{time}}.",
+    "testTitle": "Waktunya minum obat Anda",
+    "testBody": "Ini hanya uji coba. Beginilah tampilan pengingat obat."
+  },
+  "care": {
+    "days_one": "{{count}} hari",
+    "days_other": "{{count}} hari",
+    "scheduledDays_one": "{{count}} hari terjadwal",
+    "scheduledDays_other": "{{count}} hari terjadwal",
+    "thanks": {
+      "1": "Selesai! Terima kasih sudah mencatat.",
+      "2": "Satu lagi beres.",
+      "3": "Hebat!",
+      "4": "Semoga lekas sembuh!",
+      "5": "Semua tercatat. Satu kemenangan kecil hari ini."
+    },
+    "first": {
+      "1": "Hari pertama. Kami bersama Anda.",
+      "2": "Hari pertama. Awal yang baik.",
+      "3": "Hari pertama. Pelan-pelan saja."
+    },
+    "middle": {
+      "1": "Hari ke-{{day}} dari {{total}}. Pelan-pelan saja.",
+      "2": "Hari ke-{{day}} dari {{total}}. Terus begitu.",
+      "3": "Hari ke-{{day}} dari {{total}}. Kami mendukung Anda."
+    },
+    "midpoint": {
+      "1": "Hari ke-{{day}} dari {{total}}. Sudah setengah jalan.",
+      "2": "Hari ke-{{day}} dari {{total}}. Sudah separuh!",
+      "3": "Hari ke-{{day}} dari {{total}}. Tepat di tengah."
+    },
+    "last": {
+      "1": "Hari terakhir! Anda berhasil.",
+      "2": "Hari terakhir sudah tiba. Hebat!",
+      "3": "Hari terakhir pengobatan ini. Saatnya tersenyum."
+    },
+    "steady": {
+      "1": "{{days}} berturut-turut. Terus begitu.",
+      "2": "{{days}} berturut-turut. Kebiasaan yang bagus!",
+      "3": "{{days}} berturut-turut. Hebat!"
+    },
+    "oneDay": {
+      "1": "Satu hari penuh tercatat. Bagus.",
+      "2": "Satu hari tercatat. Hebat!",
+      "3": "Satu hari selesai. Bagus."
+    },
+    "ongoing": {
+      "1": "Pelan-pelan saja.",
+      "2": "Jaga diri baik-baik hari ini.",
+      "3": "Kami bersama Anda hari ini."
+    },
+    "night": {
+      "1": "Yang terakhir hari ini. Selamat tidur.",
+      "2": "Yang terakhir hari ini. Semoga malam Anda nyenyak.",
+      "3": "Yang terakhir di daftar hari ini. Selamat malam."
+    },
+    "evening": {
+      "1": "Semoga malam Anda tenang.",
+      "2": "Nikmati malam yang santai.",
+      "3": "Luangkan waktu untuk diri sendiri malam ini."
+    },
+    "taper": {
+      "1": "Dosis berubah besok: {{amount}}.",
+      "2": "Besok dosisnya menjadi {{amount}}.",
+      "3": "Dosis baru besok: {{amount}}."
+    },
+    "asNeeded": {
+      "1": "Catatannya ada di sini saat Anda butuh.",
+      "2": "Tempat untuk catatan dan jam Anda.",
+      "3": "Catatan Anda menunggu di sini kapan saja."
+    },
+    "offDay": {
+      "1": "Hari berikutnya sudah ada di kalender.",
+      "2": "Istirahat sebentar dari obat ini.",
+      "3": "Tanggal berikutnya sudah ditetapkan."
+    }
+  },
+  "common": {
+    "cancel": "Batal",
+    "close": "Tutup",
+    "done": "Selesai",
+    "notFound": "Tidak ditemukan",
+    "loading": "Memuat…",
+    "delete": "Hapus",
+    "continue": "Lanjut",
+    "notNow": "Nanti saja",
+    "error": "Kesalahan",
+    "edit": "Ubah",
+    "no": "Tidak",
+    "optional": "Opsional",
+    "save": "Simpan",
+    "back": "Kembali"
+  },
+  "addMenu": {
+    "add": "Tambah",
+    "addHint": "Tambah resep atau pengingat minum air",
+    "prescription": "Tambah resep",
+    "prescriptionLine": "Obat dari dokter, beserta jadwalnya",
+    "water": "Pengingat air",
+    "waterOn": "Aktif, {{every}}. Ketuk untuk mengubah.",
+    "waterLine": "Pengingat ringan untuk minum air, dengan target harian"
+  },
+  "today": {
+    "anytime": "Kapan saja",
+    "greetingKicker": "{{greeting}},",
+    "loading": "Memuat obat Anda…",
+    "from": "Dari {{period}}",
+    "lastNight": "tadi malam",
+    "nothingElse": "Tidak ada lagi {{period}}.",
+    "noneLastNight": "Tidak ada obat tadi malam.",
+    "noneIn": "Tidak ada obat {{period}}.",
+    "noSetTimes": "Hari ini tidak ada dosis dengan jam tetap.",
+    "noDoses": "Hari ini tidak ada dosis.",
+    "laterToday": "Nanti hari ini"
+  },
+  "tabs": {
+    "today": "Hari ini",
+    "family": "Keluarga",
+    "history": "Riwayat",
+    "profile": "Profil"
+  },
+  "dayProgress": {
+    "withMissed_one": "{{words}}, {{count}} terlewat",
+    "withMissed_other": "{{words}}, {{count}} terlewat"
+  },
+  "doseSteps": {
+    "title": "Tahap dosis",
+    "amountFor_one": "{{amount}} selama {{count}} hari",
+    "amountFor_other": "{{amount}} selama {{count}} hari",
+    "dayOfToday": "Hari ke-{{day}} dari {{total}} hari ini",
+    "stepLabel": "Tahap {{number}}: {{amountFor}}, {{range}}. {{state}}.",
+    "state": {
+      "done": "Selesai",
+      "now": "Sekarang",
+      "later": "Nanti"
+    }
+  },
+  "timeline": {
+    "anyTimeToday": "Kapan saja hari ini",
+    "noDoses": "Tidak ada dosis hari ini."
+  },
+  "episodeState": {
+    "ongoing": "Berjalan",
+    "upcoming": "Akan datang",
+    "finished": "Selesai",
+    "stopped": "Dihentikan"
+  },
+  "popup": {
+    "snoozedFor_one": "Ditunda {{count}} menit",
+    "snoozedFor_other": "Ditunda {{count}} menit",
+    "snoozeMinutes_one": "{{count}} mnt",
+    "snoozeMinutes_other": "{{count}} mnt",
+    "more_one": "+{{count}} lagi",
+    "more_other": "+{{count}} lagi"
+  },
+  "dose": {
+    "iTookIt": "Sudah saya minum",
+    "skip": "Lewati",
+    "markTaken": "Tandai {{medicine}} sudah diminum",
+    "skipMedicine": "Lewati {{medicine}}",
+    "skipHint": "Menanyakan alasannya, lalu melewati dosis ini"
+  },
+  "notifications": {
+    "doseChannel": "Pengingat obat",
+    "doseChannelDescription": "Saat setiap dosis obat Anda tiba waktunya",
+    "waterChannel": "Pengingat air",
+    "waterChannelDescription": "Pengingat ringan untuk minum segelas air",
+    "drankAGlass": "Sudah minum segelas",
+    "taken": "Diminum",
+    "skip": "Lewati",
+    "snooze": "{{minutes}} mnt",
+    "waterTitle": "Waktunya minum segelas air",
+    "waterBody_one": "Target hari ini: {{count}} gelas.",
+    "waterBody_other": "Target hari ini: {{count}} gelas."
+  },
+  "episode": {
+    "notFound": "Catatan ini tidak ditemukan.",
+    "course": "Pengobatan: {{dates}}",
+    "prescribed": "Diresepkan {{date}}",
+    "photo": "Foto resep",
+    "medicinesAndCourse": "Obat dan pengobatan",
+    "noMedicines": "Tidak ada obat yang dicatat.",
+    "safety": "Ini catatan resep lama. Tanyakan dokter Anda sebelum minum obat-obat ini lagi.",
+    "deleteName": "{{problem}} ({{date}})",
+    "deleteQuestion": "Hapus {{name}}?",
+    "deleteWithMedicines_one": "Hapus {{name}} dan obatnya?",
+    "deleteWithMedicines_other": "Hapus {{name}} dan {{count}} obatnya?",
+    "deleteDetail": "Akan dihapus dari Riwayat, termasuk fotonya. Tidak bisa dibatalkan.",
+    "deleteDetailMedicines_one": "Akan dihapus dari Hari ini dan Riwayat. Tidak bisa dibatalkan.",
+    "deleteDetailMedicines_other": "Akan dihapus dari Hari ini dan Riwayat. Tidak bisa dibatalkan.",
+    "deleted": "{{name}} dihapus",
+    "deleteCourse": "Hapus pengobatan ini"
+  },
+  "outcome": {
+    "title": "Hasil",
+    "change": "Ubah hasil",
+    "yesFlag": "Ya, tandai",
+    "notSure": "Tidak yakin",
+    "chooseHow": "Silakan pilih bagaimana hasilnya.",
+    "chooseMedicine": "Silakan pilih obat yang mana, atau \"Tidak yakin\".",
+    "tooManyFlagged": "Anda sudah punya {{max}} obat yang ditandai. Pilih \"Tidak\", atau hapus satu dulu di Ubah profil.",
+    "when": "{{problem}}, {{date}}",
+    "reasonWithNote": "{{note}} ({{when}})",
+    "reason": "Reaksi saat {{when}}",
+    "question": "Bagaimana hasil pengobatan {{problem}}?",
+    "finished": "Pengobatan sudah selesai. Jawaban Anda disimpan di Riwayat untuk lain kali.",
+    "howItWent": "Bagaimana hasilnya",
+    "whichMedicine": "Obat yang mana?",
+    "alreadyFlagged": "{{medicine}} sudah ada di obat yang Anda tandai.",
+    "addFlagged": "Tambahkan {{medicine}} ke obat yang ditandai, dengan catatan Anda?",
+    "note": "Catatan",
+    "placeholderReaction": "mis. ruam di hari kedua",
+    "placeholder": "mis. demam turun di hari ketiga"
+  },
+  "photos": {
+    "loading": "Memuat foto…",
+    "tapToZoom": "Ketuk foto untuk melihatnya layar penuh dan memperbesar.",
+    "noPhoto": "Belum ada foto.",
+    "noPhotoYetAdd": "Belum ada foto. Tambahkan satu:",
+    "cameraPermission": "Dosely butuh kamera untuk mengambil foto. Anda bisa mengizinkannya di pengaturan HP, atau memilih foto dari galeri.",
+    "tooLarge": "Foto ini terlalu besar untuk disimpan, meski sudah diperkecil. Silakan ambil foto lain.",
+    "prepareFailed": "Foto tidak bisa disiapkan. Silakan coba lagi.",
+    "notFound": "Foto ini tidak ditemukan.",
+    "take": "Ambil foto",
+    "choose": "Pilih dari galeri",
+    "preparing": "Menyiapkan foto…",
+    "none": "Belum ada foto.",
+    "thumbOfLabel": "Foto resep, {{index}} dari {{count}}. Terbuka layar penuh.",
+    "thumbLabel": "Foto resep. Terbuka layar penuh untuk diperbesar.",
+    "photoOf": "Foto {{index}} dari {{count}}",
+    "prescription": "Resep",
+    "closePhoto": "Tutup foto",
+    "zoomHint": "Rentangkan dua jari atau ketuk dua kali untuk memperbesar. Seret untuk menggeser.",
+    "previous": "Sebelumnya",
+    "next": "Berikutnya",
+    "photo": "Foto resep"
+  },
+  "familySettings": {
+    "yourFamily": "keluarga Anda",
+    "theNewFamily": "keluarga baru",
+    "nextMember": "anggota berikutnya",
+    "sameFamily": "Itu kode {{family}}, keluarga tempat Anda sudah bergabung.",
+    "switchFailed": "Pindah belum selesai. {{error}} Tidak ada yang hilang: yang belum dipindah masih ada di {{family}}. Ketuk \"Ya, pindah\" lagi untuk menyelesaikan.",
+    "leaveFailed": "Keluar belum selesai. {{error}} Tidak ada yang hilang: yang belum dipindah masih ada di {{family}}. Ketuk \"Ya, keluar\" lagi untuk menyelesaikan.",
+    "onlyMember": "Anda satu-satunya anggota, jadi {{family}} dan kode undangannya akan dihapus.",
+    "successor": "Anda yang membuat {{family}}, jadi mulai sekarang {{name}} yang mengurusnya.",
+    "moving": "Memindahkan data Anda…",
+    "movingProgress": "{{done}} dari {{total}} selesai. Biarkan Dosely tetap terbuka sampai selesai.",
+    "keepOpen": "Biarkan Dosely tetap terbuka sampai selesai.",
+    "codeLabel": "Kode undangan keluarga baru",
+    "codeHint_one": "{{count}} huruf atau angka, dari tab Keluarga mereka",
+    "codeHint_other": "{{count}} huruf dan angka, dari tab Keluarga mereka",
+    "joinQuestion": "Gabung ke {{to}}? Obat, resep, dan riwayat Anda ikut pindah. Anda akan keluar dari {{family}}.",
+    "yesSwitch": "Ya, pindah ke {{to}}",
+    "leaveQuestion": "Keluar dari {{family}}? Obat dan riwayat Anda tetap ada, dan akan pindah ke keluarga berikutnya yang Anda buat atau ikuti.",
+    "yesLeave": "Ya, keluar dari keluarga",
+    "switched": "Anda sekarang di {{family}}. Obat dan riwayat Anda ikut pindah.",
+    "switch": "Pindah ke keluarga lain",
+    "switchHint": "Gabung ke keluarga lain dengan kode undangan. Data Anda ikut pindah.",
+    "leave": "Keluar dari keluarga",
+    "youAreIn": "Anda di",
+    "justYou": "Baru Anda sendiri",
+    "members_one": "{{count}} anggota",
+    "members_other": "{{count}} anggota"
+  },
+  "flagSuggestion": {
+    "twice": "dua kali",
+    "times_one": "{{count}} kali",
+    "times_other": "{{count}} kali",
+    "reason": "Efek samping (dilewati {{times}})",
+    "title": "Anda melewatkan {{medicine}} {{times}} karena efek samping.",
+    "body": "Tambahkan ke obat yang ditandai? Keluarga Anda bisa melihatnya, dan Dosely akan memperingatkan jika obat ini diresepkan lagi. Beri tahu dokter Anda juga.",
+    "add": "Tambah ke obat yang ditandai"
+  },
+  "health": {
+    "allergies": "Alergi",
+    "noAllergies": "Tidak ada alergi yang diketahui",
+    "allergyLabel": "Alergi: {{name}}",
+    "flagged": "Obat yang ditandai",
+    "flaggedHint": "Obat yang pernah bermasalah. Beri tahu dokter.",
+    "none": "Tidak ada"
+  },
+  "healthWarning": {
+    "title": "Periksa sebelum menyimpan",
+    "askDoctor": "Tanyakan dokter Anda sebelum minum obat ini.",
+    "goBack": "Kembali",
+    "saveAnyway": "Tetap simpan",
+    "allergy": "Alergi",
+    "reactedBefore": "Pernah bereaksi",
+    "badgeAllergy": "Perhatian: alergi, cocok dengan {{names}}",
+    "badgeReacted": "Perhatian: pernah bereaksi, cocok dengan {{names}}",
+    "allergyLine": "Anda mencatat {{name}} sebagai alergi.",
+    "flaggedLine": "Anda mencatat {{name}} pernah menimbulkan reaksi.",
+    "flaggedLineReason": "Anda mencatat {{name}} pernah menimbulkan reaksi ({{reason}}).",
+    "tooManyFlagged": "Anda sudah punya {{max}} obat yang ditandai. Hapus satu dulu di Ubah profil."
+  },
+  "invite": {
+    "message": "Gabung ke keluarga kita di Dosely dengan kode {{code}}",
+    "shareCopied": "Tidak bisa berbagi di sini, jadi pesan undangan sudah disalin. Tempel di WhatsApp atau SMS.",
+    "shareFailed": "Tidak bisa berbagi. Bacakan kodenya atau tuliskan.",
+    "title": "Undang keluarga Anda",
+    "howTo": "Mereka membuat akun Dosely, memilih “Gabung ke keluarga”, lalu memasukkan kode ini:",
+    "codeLabel": "Kode undangan: {{code}}",
+    "copied": "Disalin",
+    "copy": "Salin",
+    "codeCopied": "Kode undangan disalin",
+    "copyCode": "Salin kode undangan",
+    "share": "Bagikan",
+    "shareCode": "Bagikan kode undangan",
+    "shareHint": "Membuka pilihan berbagi, misalnya untuk dikirim lewat WhatsApp",
+    "copyFailed": "Tidak bisa menyalin. Bacakan kodenya atau tuliskan.",
+    "invite": "Undang",
+    "inviteLabel": "Undang seseorang ke keluarga",
+    "closeInvite": "Tutup undangan"
+  },
+  "lastTime": {
+    "label": "Terakhir kali Anda mengalami ini. {{sentences}}",
+    "hint": "Membuka catatan itu. Resep Anda tetap terisi.",
+    "title": "Terakhir kali Anda mengalami ini",
+    "open": "Buka ›",
+    "older_one": "Sebelum itu Anda pernah mengalami hal serupa {{count}} kali. Lihat di Riwayat.",
+    "older_other": "Sebelum itu Anda pernah mengalami hal serupa {{count}} kali. Lihat di Riwayat.",
+    "reference": "Hanya sebagai rujukan. Dokter Anda yang menentukan pengobatan hari ini."
+  },
+  "medicineActions": {
+    "stopped": "{{medicine}} dihentikan",
+    "deleted": "{{medicine}} dihapus",
+    "stopQuestion": "Berhenti minum {{medicine}}?",
+    "stopDetail": "Obat ini hilang dari Hari ini, beserta sisa dosisnya. Tetap ada di riwayat Anda.",
+    "stop": "Berhenti minum",
+    "deleteQuestion": "Hapus {{medicine}} dari semua tempat?",
+    "deleteDetail": "Dosis dan riwayatnya akan dihapus. Tidak bisa dibatalkan.",
+    "moreFor": "Pilihan lain untuk {{name}}",
+    "moreHint": "Ubah, berhenti minum, atau hapus"
+  },
+  "courseCard": {
+    "ongoingSince": "Berjalan, sejak {{date}}",
+    "daysRange_one": "{{count}} hari, {{range}}",
+    "daysRange_other": "{{count}} hari, {{range}}",
+    "when": "Kapan",
+    "days": "Hari",
+    "food": "Makan",
+    "course": "Pengobatan",
+    "stopped": "Dihentikan",
+    "stoppedOn": "Dihentikan {{date}}",
+    "notes": "Catatan",
+    "notTakenYet": "Belum diminum",
+    "takenTimes_one": "Diminum {{count}} kali",
+    "takenTimes_other": "Diminum {{count}} kali",
+    "noneDueYet": "Belum ada dosis",
+    "takenOfDue_one": "{{taken}} dari {{count}} dosis diminum",
+    "takenOfDue_other": "{{taken}} dari {{count}} dosis diminum",
+    "percentTaken": "{{percent}} persen dosis diminum",
+    "skippedDoses_one": "{{count}} dosis dilewati",
+    "skippedDoses_other": "{{count}} dosis dilewati",
+    "dayPrefix": "{{date}}: ",
+    "dayTimePrefix": "{{date}}, {{time}}: ",
+    "dayTimeDot": "{{date}}, {{time}} · ",
+    "andMore_one": "dan {{count}} lagi",
+    "andMore_other": "dan {{count}} lagi",
+    "editLabel": "Ubah {{medicine}}",
+    "deleteLabel": "Hapus {{medicine}}",
+    "showOlder": "Lihat dosis lama",
+    "takenOn": "Diminum pada",
+    "timesCount": "{{times}} ({{count}})",
+    "andMoreDays_one": "dan {{count}} hari lagi",
+    "andMoreDays_other": "dan {{count}} hari lagi"
+  },
+  "memberTile": {
+    "anyTimeDose": "Dosis kapan saja",
+    "skipped": "Melewatkan yang {{time}}",
+    "missed": "Terlewat yang {{time}}",
+    "more": "{{text}} (+{{count}})",
+    "dueNow": "Waktunya sekarang, {{time}}",
+    "nextAt": "Berikutnya pukul {{time}}",
+    "allTaken": "Semua sudah diminum",
+    "doneForToday": "Selesai untuk hari ini",
+    "hint": "Membuka dosis mereka hari ini"
+  },
+  "myMedicines": {
+    "title": "Obat saya",
+    "empty": "Tidak ada yang perlu diminum sekarang. Tambahkan resep di tab Hari ini.",
+    "pastLabel_one": "Selesai dan dihentikan, {{count}} obat",
+    "pastLabel_other": "Selesai dan dihentikan, {{count}} obat",
+    "past": "Selesai dan dihentikan ({{count}})",
+    "starts": "Mulai {{date}}",
+    "finished": "Selesai {{date}}",
+    "until": "Sampai {{date}}",
+    "amountTimes": "{{amount}}, {{times}}",
+    "amountAtTimes": "{{amount}} pukul {{times}}",
+    "atTimes": "Pukul {{times}}",
+    "rowLabel": "{{medicine}}. {{details}}",
+    "rowLabelWarning": "{{medicine}}. {{details}}. Perhatian: cocok dengan alergi atau obat yang Anda tandai",
+    "rowHint": "Membuka untuk mengubah",
+    "for": "Untuk: {{problem}}"
+  },
+  "needsAction": {
+    "missedAnyTime": "Terlewat hari ini, kapan saja",
+    "dueAnyTime": "Untuk hari ini, kapan saja",
+    "missedAt": "Terlewat pukul {{time}}",
+    "more_one": "+{{count}} lagi untuk hari ini",
+    "more_other": "+{{count}} lagi untuk hari ini"
+  },
+  "allDone": {
+    "forPeriod": "Semua beres {{period}}",
+    "forToday": "Semua beres hari ini",
+    "nothingLeft": "Tidak ada lagi untuk hari ini",
+    "tookAll_one": "Anda sudah minum {{count}} dosis hari ini. Sampai besok.",
+    "tookAll_other": "Anda sudah minum semua {{count}} dosis hari ini. Sampai besok.",
+    "restSkipped": "{{taken}} dari {{total}} diminum. Sisanya dilewati.",
+    "soFar": "{{taken}} dari {{total}} diminum hari ini, sampai sekarang."
+  },
+  "nextDose": {
+    "when": "{{period}} pukul {{time}}",
+    "label": "Dosis berikutnya: {{title}}. {{detail}}. {{line}}",
+    "title": "Dosis berikutnya"
+  },
+  "status": {
+    "taken": "Diminum",
+    "missed": "Terlewat",
+    "due": "Waktunya",
+    "skipped": "Dilewati",
+    "pending": "Belum"
+  },
+  "memberStatus": {
+    "missed": "Ada dosis terlewat",
+    "done": "Semua dosis diminum",
+    "none": "Tidak ada yang perlu diminum sekarang"
+  },
+  "detail": {
+    "joined": "{{first}}, {{second}}"
+  },
+  "timelineItem": {
+    "label": "{{time}}, {{title}}, {{detail}}. {{next}}{{status}}. {{caring}}",
+    "hintPending": "Menampilkan Sudah saya minum dan Lewati. Tekan lama untuk pilihan lain.",
+    "hintDone": "Menampilkan pilihan obat.",
+    "undoTakenLabel": "Batalkan, tandai {{medicine}} belum diminum",
+    "undoSkippedLabel": "Batalkan, tandai {{medicine}} tidak dilewati",
+    "undo": "Batalkan",
+    "earlyQuestion": "Dosis ini untuk pukul {{time}}. Tandai sudah diminum sekarang?",
+    "markTaken": "Tandai sudah diminum",
+    "undoQuestion": "Batalkan {{title}} pukul {{time}}?",
+    "undoTakenDetail": "Akan tampil lagi sebagai belum diminum.",
+    "undoSkippedDetail": "Akan tampil lagi sebagai tidak dilewati."
+  },
+  "notToday": {
+    "title": "Bukan hari ini",
+    "when": "{{often}}. {{next}}",
+    "label": "{{title}}. {{when}}. {{line}}"
+  },
+  "periodTiles": {
+    "missed_one": "{{count}} terlewat",
+    "missed_other": "{{count}} terlewat",
+    "doses_one": "{{count}} dosis",
+    "doses_other": "{{count}} dosis",
+    "label": "{{period}}: {{state}}",
+    "hint": {
+      "Morning": "Menampilkan obat pagi",
+      "Afternoon": "Menampilkan obat siang",
+      "Night": "Menampilkan obat malam"
+    }
+  },
+  "pleaseCheck": {
+    "label": "Mohon periksa isian berikutnya",
+    "title": "Mohon periksa",
+    "checked": "Sudah saya cocokkan dengan resep"
+  },
+  "reading": {
+    "reading": "Membaca resep Anda… butuh beberapa detik",
+    "readFromPhoto": "Dibaca dari foto Anda. Cocokkan setiap obat dengan resep sebelum menyimpan.",
+    "pleaseNote": "Harap diperhatikan"
+  },
+  "remindersBanner": {
+    "off": "Notifikasi mati, jadi Dosely tidak bisa mengingatkan saat waktunya minum obat.",
+    "turnOn": "Nyalakan di Pengaturan",
+    "turnOnHint": "Membuka pengaturan Dosely di HP Anda"
+  },
+  "removable": {
+    "removeLabel": "Hapus {{label}}",
+    "remove": "Hapus"
+  },
+  "repeatPreview": {
+    "none": "Tidak ada dosis dalam 2 minggu ke depan.",
+    "summary_one": "Terjadwal {{count}} hari dari {{days}} hari ke depan.",
+    "summary_other": "Terjadwal {{count}} hari dari {{days}} hari ke depan.",
+    "next2Weeks": "2 minggu ke depan",
+    "from": "2 minggu sejak {{date}}"
+  },
+  "screen": {
+    "backTo": "Kembali ke {{label}}"
+  },
+  "session": {
+    "couldNotLoad": "Akun Anda tidak bisa dimuat",
+    "logOut": "Keluar"
+  },
+  "skip": {
+    "whatHappened": "Apa yang terjadi?",
+    "placeholder": "mis. sedang bepergian",
+    "skipDose": "Lewati dosis",
+    "back": "Kembali",
+    "whyLabel": "Kenapa Anda melewatkan {{medicine}}?",
+    "why": "Kenapa Anda melewatkannya?",
+    "reasonLabel": "Lewati {{medicine}}: {{reason}}",
+    "withoutReason": "Lewati tanpa alasan",
+    "keepPending": "Batal, biarkan {{medicine}} belum diminum",
+    "sheetTitle": "Lewati {{title}} pukul {{time}}?"
+  },
+  "startCard": {
+    "new": {
+      "title": "Tambahkan resep pertama Anda",
+      "body": "Ambil foto atau ketik. Kami akan mengingatkan Anda di setiap waktu minum obat."
+    },
+    "finished": {
+      "title": "Semua pengobatan Anda sudah selesai",
+      "body": "Tambahkan resep baru saat dokter memberikannya."
+    },
+    "add": "Tambah resep",
+    "history": "Lihat riwayat Anda"
+  },
+  "stepDots": {
+    "label": "Langkah {{step}} dari {{count}}"
+  },
+  "textField": {
+    "hidePassword": "Sembunyikan kata sandi",
+    "showPassword": "Tampilkan kata sandi",
+    "hide": "Sembunyikan",
+    "show": "Tampilkan"
+  },
+  "waterCard": {
+    "title": "Air",
+    "settings": "Pengaturan pengingat air",
+    "glassesToday_one": "{{glasses}} dari {{count}} gelas hari ini",
+    "glassesToday_other": "{{glasses}} dari {{count}} gelas hari ini",
+    "glassesOf_one": "{{glasses}} dari {{count}} gelas",
+    "glassesOf_other": "{{glasses}} dari {{count}} gelas",
+    "reached": "Target tercapai, {{amount}} hari ini. Bagus sekali. Tidak ada pengingat lagi hari ini.",
+    "toGo": "Kurang {{amount}} dari {{total}} hari ini.",
+    "addGlass": "+1 gelas",
+    "addGlassLabel": "Saya minum segelas air",
+    "undo": "Batalkan gelas terakhir",
+    "undoLabel": "Batalkan gelas terakhir, kembali ke {{glasses}} dari {{count}}"
+  },
+  "whenNeeded": {
+    "countToday_one": "{{count}} hari ini",
+    "countToday_other": "{{count}} hari ini",
+    "countTimes_one": "{{count}} kali",
+    "countTimes_other": "{{count}} kali",
+    "notTakenToday": "Belum diminum hari ini",
+    "notTakenOn": "Tidak diminum pada {{date}}",
+    "takenTodayAt": "Diminum hari ini pukul {{times}}.",
+    "takenOnAt": "Diminum pada {{date}} pukul {{times}}.",
+    "takenLabel": "{{taken}} {{count}}.",
+    "takenTodayAtPrefix": "Diminum hari ini pukul",
+    "takenOnAtPrefix": "Diminum pada {{date}} pukul",
+    "removeLabel": "Hapus dosis pukul {{time}}",
+    "removeQuestion": "Hapus dosis pukul {{time}}?",
+    "removeDetailToday": "{{medicine}} tidak akan lagi tampil diminum pukul {{time}}.",
+    "removeDetailOn": "{{medicine}} tidak akan lagi tampil diminum pada {{date}} pukul {{time}}.",
+    "title": "Bila perlu",
+    "titleWithFood": "Bila perlu, {{food}}",
+    "lastTaken": "Terakhir diminum {{date}} pukul {{time}}",
+    "tookOne": "Baru minum satu",
+    "tookOneLabel": "Saya baru minum {{medicine}}",
+    "tookOneHint": "Menyimpan jamnya. Ketuk setiap kali Anda minum."
+  },
+  "medicineSteps": {
+    "unitDrops": "tetes",
+    "unitOther": "Lainnya",
+    "atSetTimes": "Pada jam tetap",
+    "once": "Sekali",
+    "twice": "Dua kali",
+    "nTimes_one": "{{count}} kali",
+    "nTimes_other": "{{count}} kali",
+    "how": {
+      "daily": {
+        "title": "Setiap hari",
+        "detail": "Pada jam yang sama setiap hari"
+      },
+      "asNeeded": {
+        "title": "Hanya bila perlu",
+        "detail": "Tanpa jam tetap, misalnya untuk nyeri atau demam"
+      },
+      "custom": {
+        "title": "Atur sendiri",
+        "detail": "Setiap beberapa hari, atau hari tertentu dalam seminggu"
+      }
+    },
+    "everyXDays": "Setiap beberapa hari",
+    "specificDays": "Hari tertentu dalam seminggu",
+    "name": "Nama obat",
+    "namePlaceholder": "mis. Paracetamol",
+    "amountInSteps": "Dosis berubah per hari: jumlahnya ada di tahap dosis.",
+    "strength": "Kekuatan atau jumlah",
+    "strengthHintOther": "Opsional. Tulis dengan kata-kata, mis. 1 tablet atau setengah sendok teh",
+    "strengthHint": "Opsional. mg untuk tablet, ml untuk sirup",
+    "strengthPlaceholderOther": "mis. 1 tablet",
+    "example": "mis. {{value}}",
+    "unit": "Satuan (opsional)",
+    "food": "Makan (opsional)",
+    "problem": "Untuk apa obat ini?",
+    "problemHint": "Opsional. Obat untuk masalah yang sama dikumpulkan di Riwayat",
+    "problemPlaceholder": "mis. Demam",
+    "notes": "Catatan",
+    "notesPlaceholder": "mis. Hentikan jika ruam muncul lagi",
+    "howOften": "Seberapa sering",
+    "whichDays": "Hari apa saja?",
+    "everyHowMany": "Setiap berapa hari?",
+    "everyTwoDays": "Setiap 2 hari (selang sehari)",
+    "onWhichDays": "Pada hari apa saja?",
+    "daysOfWeek": "Hari dalam seminggu",
+    "weekdaysHint": "Satu atau lebih. Untuk obat mingguan, pilih harinya saja.",
+    "asNeededHint": "Tanpa jam tetap. Ketuk “Baru minum satu” di Hari ini setiap kali Anda minum. Tidak pernah dihitung terlewat.",
+    "timeAlreadyAdded": "{{time}} sudah ditambahkan.",
+    "maxTimes_one": "Anda bisa menambah paling banyak {{count}} jam sehari.",
+    "maxTimes_other": "Anda bisa menambah paling banyak {{count}} jam sehari.",
+    "addATime": "Tambah jam",
+    "timesOfDay": "Jam dalam sehari",
+    "howManyTimes": "Berapa kali sehari",
+    "anyTimeHint": "Minum kapan pun Anda sempat. Dosis baru dihitung terlewat jika seharian berlalu tanpa diminum.",
+    "noTimes": "Belum ada jam yang ditambahkan.",
+    "removeTime": "Hapus {{time}}?",
+    "removeTimeDetail": "{{medicine}} tidak lagi diminum pukul {{time}}.",
+    "thisMedicine": "Obat ini",
+    "addTime": "Tambah {{time}}",
+    "addAnotherTime": "Tambah jam lain",
+    "addAnotherTimeHint": "Membuka jam untuk memilih waktu",
+    "doseChanges": "Apakah dosis berubah per hari?",
+    "doseChangesHint": "mis. 2 tablet selama 3 hari, lalu 1 tablet selama 5 hari",
+    "addStep": "Tambah tahap",
+    "stepsSafety": "Masukkan dosis persis seperti yang ditulis dokter. Jangan mengubah atau menghentikan dosis yang menurun tanpa bertanya ke dokter.",
+    "numberOfDays": "Jumlah hari",
+    "numberOfWeeks": "Jumlah minggu",
+    "ongoing": "Terus",
+    "daysOrWeeks": "Hari atau minggu",
+    "untilADate": "Sampai tanggal",
+    "days": "Hari",
+    "weeks": "Minggu",
+    "howLong": "Berapa lama",
+    "setBySteps": "Ditentukan oleh tahap dosis",
+    "daysInAll_one": "Total {{count}} hari",
+    "daysInAll_other": "Total {{count}} hari",
+    "notSetYet": "Belum ditentukan",
+    "stepsAddUp": "Tahap dosis berjumlah sebanyak ini. Kembali ke \"Seberapa sering\" untuk mengubahnya.",
+    "until": "Sampai",
+    "in": "Dalam",
+    "startDate": "Tanggal mulai",
+    "ongoingNoEnd": "Terus, tanpa tanggal selesai",
+    "ends": "Selesai {{date}}",
+    "checkBeforeSaving": "Periksa sebelum menyimpan",
+    "removeStep": "Hapus tahap {{n}}?",
+    "removeStepDetail_one": "{{amount}} selama {{days}} hari akan dihapus dari tahap.",
+    "removeStepDetail_other": "{{amount}} selama {{days}} hari akan dihapus dari tahap.",
+    "removeStepDetailEmpty": "Akan dihapus dari tahap.",
+    "stepOne": "Tahap 1",
+    "thenStep": "Lalu, tahap {{n}}",
+    "moveUp": "Naikkan tahap {{n}}",
+    "moveDown": "Turunkan tahap {{n}}",
+    "removeStepLabel": "Hapus tahap {{n}}",
+    "dose": "Dosis",
+    "dosePlaceholder": "mis. 2 tablet",
+    "doseForStep": "Dosis tahap {{n}}",
+    "daysForStep": "Hari tahap {{n}}"
+  },
+  "family": {
+    "noNameYet": "Belum ada nama",
+    "youInList": "Anda",
+    "youMissed": "Anda melewatkan satu dosis",
+    "missed_one": "{{names}} melewatkan satu dosis",
+    "missed_other": "{{names}} melewatkan satu dosis",
+    "title": "Keluarga Anda",
+    "edit": "Ubah keluarga",
+    "editHint": "Pindah ke keluarga lain atau keluar dari keluarga ini",
+    "takenOf_one": "{{taken}} dari {{count}} diminum",
+    "takenOf_other": "{{taken}} dari {{count}} diminum",
+    "you": "Anda",
+    "tileLabel": "{{who}}{{you}}: {{status}}. {{line}}.",
+    "nameWithReal": "{{name}} ({{realName}})",
+    "youSuffix": ", Anda"
+  },
+  "profileChanges": {
+    "name": "Nama: {{name}}",
+    "addedAllergy": "Alergi ditambahkan: {{name}}",
+    "removedAllergy": "Alergi dihapus: {{name}}",
+    "addedFlagged": "Obat ditandai ditambahkan: {{name}}",
+    "changedReason": "Alasan diubah untuk {{name}}",
+    "removedFlagged": "Obat ditandai dihapus: {{name}}"
+  },
+  "steps": {
+    "today": "{{amount}} hari ini (hari ke-{{day}} dari {{total}})",
+    "then_one": "{{where}}, lalu {{amount}} selama {{count}} hari",
+    "then_other": "{{where}}, lalu {{amount}} selama {{count}} hari",
+    "lastStep": "{{where}}, tahap terakhir",
+    "changesToday": "Dosis berubah hari ini: sekarang {{amount}}"
+  },
+  "medicineCheck": {
+    "untitled": "Obat {{number}}",
+    "name": "Silakan ketik nama obat.",
+    "amountNumber": "Silakan ketik jumlah {{name}} dengan angka, mis. 500 atau 2,5. Atau pilih \"Lainnya\" untuk menulisnya dengan kata-kata.",
+    "thisMedicine": "obat ini",
+    "howOften": "Silakan pilih seberapa sering minum {{name}}.",
+    "customKind": "Silakan pilih \"Setiap beberapa hari\" atau \"Hari tertentu dalam seminggu\" untuk {{name}}.",
+    "interval": "Silakan pilih setiap 2 sampai {{max}} hari untuk {{name}}.",
+    "weekday": "Silakan pilih minimal satu hari untuk {{name}}.",
+    "time": "Tambah jam atau pilih \"Kapan saja dalam sehari\".",
+    "noSteps": "Silakan tambah minimal satu tahap untuk {{name}}, atau matikan \"Apakah dosis berubah?\".",
+    "tooManySteps": "{{name}} paling banyak boleh punya {{max}} tahap.",
+    "stepDays": "Silakan ketik jumlah hari setiap tahap {{name}} dengan bilangan bulat, mis. 3.",
+    "stepAmount": "Silakan ketik jumlah untuk tahap {{step}} {{name}}, mis. 1 tablet.",
+    "stepsTooLong": "Tahap {{name}} berjumlah lebih dari {{max}} hari.",
+    "startDate": "Pilih tanggal mulai.",
+    "finishSteps": "Silakan selesaikan tahap dosis dulu.",
+    "howLong": "Pilih berapa lama, atau \"Terus\".",
+    "endDate": "Pilih tanggal selesai, atau \"Terus\".",
+    "untilBeforeStart": "Tanggal \"Sampai\" {{name}} lebih awal dari tanggal mulainya.",
+    "untilTooFar": "Tanggal \"Sampai\" {{name}} lebih dari 10 tahun lagi.",
+    "countWeeks": "Ketik 1 sampai {{max}} minggu, atau pilih \"Terus\".",
+    "countDays": "Ketik 1 sampai {{max}} hari, atau pilih \"Terus\".",
+    "checkAgain": "Silakan periksa obatnya lagi."
+  },
+  "prescription": {
+    "noMedicinesRead": "Tidak ada obat yang terbaca dari foto. Silakan ketik sendiri.",
+    "amountPerDose": "Jumlah per dosis: {{amount}}",
+    "readError": {
+      "offline": "Anda sedang offline. Anda bisa mengetik obatnya.",
+      "rateLimited": "Terlalu banyak pemindaian sekarang. Coba lagi sebentar lagi, atau ketik sendiri.",
+      "unavailable": "Resep belum bisa dibaca sekarang. Anda bisa mengetiknya."
+    }
+  },
+  "errors": {
+    "onlyOwnerDelete": "Hanya pemiliknya yang bisa menghapus ini.",
+    "onlyTakerDelete": "Hanya orang yang meminumnya yang bisa menghapus ini.",
+    "onlyTakerStop": "Hanya orang yang meminumnya yang bisa menghentikan ini.",
+    "notStartedYet": "{{medicine}} belum dimulai. Hapus saja.",
+    "needFamily": "Untuk ini, Anda harus masuk dan tergabung dalam keluarga.",
+    "needLogin": "Untuk ini, Anda harus masuk.",
+    "onlyTakerMark": "Hanya orang yang minum obat ini yang bisa menandainya.",
+    "markOnceDayStarts": "Anda bisa menandai dosis ini saat harinya dimulai.",
+    "inviteCodeFailed": "Kode undangan baru tidak bisa dibuat. Silakan coba lagi.",
+    "familyName": "Silakan ketik nama keluarga Anda.",
+    "inviteCodeFormat": "Kode undangan terdiri dari 6 huruf dan angka, seperti K7P2QX. Silakan periksa.",
+    "inviteCodeUnknown": "Tidak ada keluarga yang memakai kode {{code}}. Silakan periksa dan coba lagi.",
+    "alreadyInFamily": "Anda sudah ada di keluarga ini.",
+    "somethingWrongCode": "Terjadi kesalahan ({{code}}). Silakan coba lagi.",
+    "somethingWrong": "Terjadi kesalahan. Silakan coba lagi.",
+    "auth": {
+      "invalidCredential": "Email atau kata sandi salah. Silakan periksa dan coba lagi.",
+      "wrongPassword": "Kata sandi salah. Silakan coba lagi.",
+      "userNotFound": "Tidak ada akun dengan email ini. Periksa emailnya, atau buat akun baru.",
+      "emailInUse": "Sudah ada akun dengan email ini. Silakan masuk saja.",
+      "weakPassword": "Kata sandi terlalu lemah. Gunakan minimal 6 karakter.",
+      "passwordRequirements": "Kata sandi terlalu lemah. Coba yang lebih panjang.",
+      "invalidEmail": "Alamat email itu sepertinya salah. Silakan periksa.",
+      "missingEmail": "Silakan ketik email Anda.",
+      "missingPassword": "Silakan ketik kata sandi Anda.",
+      "userDisabled": "Akun ini dinonaktifkan. Minta bantuan admin keluarga Anda.",
+      "tooManyRequests": "Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.",
+      "offline": "Tidak ada koneksi internet. Silakan periksa dan coba lagi.",
+      "operationNotAllowed": "Masuk dengan email dan kata sandi belum diaktifkan di proyek Firebase ini (Authentication → Sign-in method)."
+    },
+    "data": {
+      "permissionDenied": "Aturan database tidak mengizinkan ini. Pastikan firestore.rules terbaru sudah diterbitkan.",
+      "offline": "Tidak ada koneksi internet. Silakan periksa dan coba lagi.",
+      "slow": "Koneksi terlalu lambat. Silakan coba lagi.",
+      "notFound": "Tidak ditemukan. Mungkin sudah dihapus.",
+      "loggedOut": "Anda sudah keluar. Silakan masuk lagi."
+    }
+  },
+  "member": {
+    "notFound": "Anggota keluarga ini tidak ditemukan.",
+    "editInProfile": "Ubah di tab Profil",
+    "editInProfileLabel": "Ubah profil Anda di tab Profil",
+    "viewProfile": "Lihat profil",
+    "viewProfileOf": "Lihat profil {{name}}",
+    "viewProfileHint": "Alergi, obat yang ditandai, dan nama panggilan"
+  },
+  "nickname": {
+    "editMyProfile": "Ubah profil saya",
+    "editMyProfileHint": "Ubah nama, alergi, dan obat yang ditandai",
+    "changeQuestion": "Ubah nama panggilan dari \"{{from}}\" menjadi \"{{to}}\"?",
+    "removeQuestion": "Hapus nama panggilan \"{{nickname}}\"?",
+    "removeDetail": "Anda akan melihat {{name}} sebagai gantinya.",
+    "theirName": "namanya",
+    "save": "Simpan nama panggilan",
+    "remove": "Hapus nama panggilan",
+    "goBack": "Kembali",
+    "edit": "Ubah nama panggilan",
+    "add": "Tambah nama panggilan",
+    "addHint": "Nama untuk orang ini yang hanya Anda lihat",
+    "onlyYou": "Hanya Anda yang melihat nama panggilan ini.",
+    "label": "Nama panggilan",
+    "hint": "Hanya Anda yang melihatnya, seperti \"Ibu\" untuk {{name}}. Kosongkan untuk menghapus.",
+    "them": "orang ini",
+    "placeholder": "mis. Ibu"
+  },
+  "history": {
+    "title": "Pengobatan sebelumnya",
+    "emptyTitle": "Belum ada pengobatan sebelumnya",
+    "emptyBody": "Setiap resep yang Anda tambahkan di Hari ini disimpan di sini, per penyakit, agar Anda bisa melihat apa yang berhasil terakhir kali.",
+    "searchPlaceholder": "Cari penyakit, obat, atau dokter",
+    "searchLabel": "Cari riwayat berdasarkan penyakit, obat, atau dokter",
+    "clearSearch": "Hapus pencarian",
+    "nothingFound": "Tidak ada hasil untuk “{{query}}”.",
+    "openHint": "Membuka semua detail",
+    "noMedicines": "Tidak ada obat",
+    "photo": "Foto"
+  },
+  "profile": {
+    "edit": "Ubah profil",
+    "settingsHint": "Bahasa, tema, ukuran teks, pengingat, waktu tenggang, perkenalan, dan keluar"
+  },
+  "settings": {
+    "title": "Pengaturan",
+    "remindersPhoneOnly": "Berfungsi di aplikasi HP",
+    "remindersOff": "Mati",
+    "remindersBlocked": "Diblokir oleh HP",
+    "remindersOnFollowUp": "Aktif, dengan pengingat ulang",
+    "remindersOn": "Aktif",
+    "reminders": "Pengingat dan dosis terlewat",
+    "remindersDetail": "Pengingat: {{reminders}}. Dihitung terlewat setelah {{minutes}} mnt.",
+    "remindersHint": "Pengingat dosis, pengingat ulang, dan kapan dosis dihitung terlewat",
+    "tutorial": "Perkenalan",
+    "tutorialDetail": "Lihat lagi cara kerja Dosely",
+    "tutorialHint": "Menampilkan lagi empat layar selamat datang",
+    "testing": "Pengujian",
+    "testingDetail": "Pengingat uji coba dan pratinjau waktu. Hanya di versi pengembangan.",
+    "account": "Akun",
+    "logOutQuestion": "Keluar dari Dosely di HP ini?",
+    "logOutConfirm": "Ya, keluar",
+    "version": "Dosely versi {{version}}"
+  },
+  "familySetup": {
+    "moveFailed": "{{error}} Data Anda aman. Coba lagi untuk menyelesaikan pemindahan.",
+    "heldNote": "Obat dan riwayat dari keluarga Anda sebelumnya sudah disimpan. Semuanya akan pindah ke keluarga yang Anda buat atau ikuti.",
+    "moving": "Memindahkan data Anda…",
+    "movingCount_one": "Memindahkan data Anda… {{done}} dari {{count}} selesai.",
+    "movingCount_other": "Memindahkan data Anda… {{done}} dari {{count}} selesai.",
+    "create": "Buat keluarga",
+    "createSubtitle": "Anda akan mendapat kode undangan untuk dibagikan ke keluarga.",
+    "familyName": "Nama keluarga",
+    "familyNamePlaceholder": "mis. Keluarga Santoso",
+    "createButton": "Buat keluarga",
+    "join": "Gabung ke keluarga",
+    "joinSubtitle": "Minta kode dari anggota keluarga, dari tab Keluarga mereka.",
+    "inviteCode": "Kode undangan",
+    "inviteCodeHint_one": "{{count}} huruf atau angka, seperti K7P2QX",
+    "inviteCodeHint_other": "{{count}} huruf dan angka, seperti K7P2QX",
+    "joinButton": "Gabung ke keluarga",
+    "welcomeName": "Selamat datang, {{name}}!",
+    "welcome": "Selamat datang!",
+    "chooseSubtitle": "Dosely paling berguna bersama keluarga. Pilih satu:",
+    "createDescription": "Buat keluarga baru dan undang yang lain.",
+    "joinDescription": "Sudah ada yang membuat? Masukkan kode undangannya.",
+    "loggedInAs": "Masuk sebagai {{email}}",
+    "unknown": "tidak diketahui"
+  },
+  "intro": {
+    "reminders": {
+      "title": "Jangan lewatkan dosis",
+      "line": "Pengingat yang Anda konfirmasi dengan sekali ketuk."
+    },
+    "family": {
+      "title": "Keluarga Anda, bersama",
+      "line": "Lihat siapa yang sudah minum obat."
+    },
+    "prescriptions": {
+      "title": "Setiap resep tersimpan",
+      "line": "Foto dan pengobatan di satu tempat."
+    },
+    "history": {
+      "title": "Ingat apa yang berhasil",
+      "line": "Catatan setiap penyakit dan pengobatannya."
+    },
+    "skipLabel": "Lewati perkenalan",
+    "skip": "Lewati",
+    "pageLabel": "{{title}}. {{line}} Halaman {{page}} dari {{count}}.",
+    "pageOf": "Halaman {{page}} dari {{count}}",
+    "goToPage": "Ke halaman {{page}}",
+    "getStarted": "Mulai",
+    "next": "Berikutnya"
+  },
+  "medicineForm": {
+    "title": "Ubah obat",
+    "notYours": "Anda hanya bisa mengubah obat Anda sendiri.",
+    "notFound": "Obat ini tidak ditemukan. Mungkin sudah dihapus.",
+    "stepOf": "Langkah {{step}} dari {{count}}: {{name}}",
+    "steps": {
+      "1": "Obat",
+      "2": "Seberapa sering",
+      "3": "Berapa lama"
+    },
+    "saveChanges": "Simpan perubahan",
+    "continueAnyway": "Tetap lanjut",
+    "delete": "Hapus obat"
+  },
+  "newPrescription": {
+    "medicineIssue": "Obat {{n}}: {{issue}}",
+    "tickEach": "Silakan centang setiap obat setelah mencocokkannya dengan resep.",
+    "medicineOf": "Obat {{n}} dari {{count}}: {{title}}",
+    "checkEach": "Cocokkan setiap obat dengan resep dan centang.",
+    "tryAgain": "Coba baca lagi",
+    "read": "Baca resep saya",
+    "typeMyself": "Saya ketik sendiri",
+    "skipPhoto": "Lewati, tanpa foto",
+    "saveWithMedicines_one": "Simpan resep dan {{count}} obat",
+    "saveWithMedicines_other": "Simpan resep dan {{count}} obat",
+    "save": "Simpan resep",
+    "readAgainButton": "Baca lagi",
+    "title": "Tambah resep",
+    "steps": {
+      "1": "Foto",
+      "2": "Untuk apa",
+      "3": "Seberapa sering",
+      "4": "Berapa lama"
+    },
+    "photoIntro": "Foto resep berguna bagi Anda dan dokter nanti. Anda juga bisa menambahkannya nanti dari Riwayat.",
+    "canRead": "Dosely bisa membaca obat dari foto ini dan mengisinya. Anda akan memeriksa satu per satu sebelum menyimpan.",
+    "retake": "Ambil ulang",
+    "readAgainQuestion": "Baca foto lagi?",
+    "readAgainDetail": "Isian sekarang, termasuk perubahan Anda, akan diganti dengan hasil baca yang baru.",
+    "readAgain": "Baca lagi",
+    "removePhoto": "Hapus foto ini?",
+    "removePhotoDetail": "Foto ini tidak akan disimpan bersama resep. Anda bisa mengambil foto lain.",
+    "doctor": "Nama dokter",
+    "doctorPlaceholder": "mis. dr. Wulan",
+    "date": "Tanggal",
+    "medicines": "Obat di resep ini",
+    "photoHelp": "Foto Anda. Ketuk untuk memperbesar saat mengetik.",
+    "addMedicine": "+ Tambah obat lain",
+    "allMedicines": "Semua obat",
+    "removeMedicine": "Hapus {{title}}?",
+    "removeMedicineDetail": "Akan dihapus dari resep ini, beserta isian yang Anda ketik untuknya."
+  },
+  "profileEdit": {
+    "typeAllergy": "Ketik alergi dulu, seperti Penisilin.",
+    "allergyExists": "{{name}} sudah ada di daftar.",
+    "maxAllergies": "Anda bisa mencatat paling banyak {{max}} alergi.",
+    "typeMedicine": "Ketik nama obat dulu.",
+    "flaggedExists": "{{name}} sudah ditandai.",
+    "maxFlagged": "Anda bisa menandai paling banyak {{max}} obat.",
+    "enterName": "Silakan ketik nama Anda.",
+    "allergyOnce": "Setiap alergi hanya bisa dicatat sekali.",
+    "subtitle": "Keluarga Anda bisa melihat ini, untuk membantu saat darurat.",
+    "discardQuestion": "Buang perubahan?",
+    "discardDetail": "Perubahan pada profil Anda tidak akan disimpan.",
+    "discard": "Buang",
+    "keepEditing": "Lanjut mengubah",
+    "name": "Nama",
+    "allergies": "Alergi",
+    "noAllergies": "Belum ada alergi yang dicatat.",
+    "removeAllergy": "Hapus alergi {{name}}?",
+    "addAllergy": "Tambah alergi",
+    "allergyPlaceholder": "mis. Penisilin",
+    "flagged": "Obat yang ditandai",
+    "flaggedHint": "Obat yang pernah bermasalah bagi Anda.",
+    "noneListed": "Belum ada yang dicatat.",
+    "removeFlagged": "Hapus {{name}} dari obat yang ditandai?",
+    "flaggedPlaceholder": "mis. Amoksisilin",
+    "reasonHint": "Opsional, singkat saja",
+    "reasonPlaceholder": "mis. ruam, Juli 2025",
+    "addFlagged": "Tambah obat yang ditandai",
+    "saveQuestion": "Simpan perubahan profil?"
+  },
+  "remindersIntro": {
+    "points": {
+      "due": "Pengingat di setiap waktu minum obat, dengan cara meminumnya.",
+      "buttons": "Ketuk Diminum, {{minutes}} mnt, atau Lewati langsung di pengingat.",
+      "followUp": "Satu pengingat ulang jika dosis belum ditandai setelah {{minutes}} menit."
+    },
+    "exactTitle": "Satu hal lagi",
+    "exactSubtitle": "Agar setiap pengingat datang tepat di waktu minum obat.",
+    "allowExact": "Izinkan waktu tepat",
+    "exactBody": "Untuk menghemat baterai, Android bisa menunda pengingat beberapa menit. HP Anda akan membuka “Alarms & reminders”: nyalakan untuk Dosely, lalu kembali.",
+    "subtitle": "Dosely akan mengingatkan Anda di setiap waktu minum obat.",
+    "turnOn": "Nyalakan pengingat",
+    "footnote": "HP Anda akan bertanya sekarang. Pengingat tersimpan di HP ini, dan bisa Anda ubah kapan saja di Pengaturan."
+  },
+  "auth": {
+    "logIn": "Masuk",
+    "signInSubtitle": "Selamat datang di Dosely, pendamping obat keluarga Anda.",
+    "email": "Email",
+    "password": "Kata sandi",
+    "newToDosely": "Baru di Dosely?",
+    "createAccount": "Buat akun",
+    "choosePassword": "Silakan pilih kata sandi.",
+    "signUpSubtitle": "Hanya butuh satu menit.",
+    "yourName": "Nama Anda",
+    "namePlaceholder": "mis. Siti",
+    "passwordHint_one": "Minimal {{count}} karakter",
+    "passwordHint_other": "Minimal {{count}} karakter",
+    "createAccountButton": "Buat akun",
+    "haveAccount": "Sudah punya akun?"
+  },
+  "waterScreen": {
+    "saveFailed": "Pengaturan air tidak bisa disimpan. {{error}}",
+    "off": "Pengingat air mati",
+    "on": "Pengingat air aktif: {{summary}}",
+    "onUnsupported": "{{saved}}. Pengingat berfungsi di aplikasi HP.",
+    "setupFailed": "Pengaturan Anda tersimpan, tapi pengingat tidak bisa dijadwalkan: {{message}}",
+    "remindFrom": "Ingatkan mulai",
+    "remindUntil": "Ingatkan sampai",
+    "title": "Pengingat air",
+    "subtitle": "Pengingat ringan untuk minum air sepanjang hari. Hanya Anda yang melihatnya.",
+    "remindMe": "Ingatkan saya minum air",
+    "stateOn": "Aktif",
+    "stateOff": "Mati",
+    "phoneOnly": "Pengingat berfungsi di aplikasi HP.",
+    "blocked": "Nyalakan notifikasi di pengaturan HP untuk menerima pengingat",
+    "saved": "Pengaturan air Anda tersimpan.",
+    "openSettings": "Buka Pengaturan",
+    "from": "Dari",
+    "to": "Sampai",
+    "nextDay": "hari berikutnya",
+    "every": "Ingatkan setiap",
+    "minutesBetween": "Menit antar pengingat",
+    "minutesRange": "{{min}} sampai {{max}} menit",
+    "goal": "Target harian",
+    "glasses_one": "{{count}} gelas",
+    "glasses_other": "{{count}} gelas",
+    "goalDescribe": "{{amount}} (1 gelas = 250 ml)",
+    "quietNote": "Pengingat berhenti saat target harian tercapai. Saat \"Jangan Ganggu\" aktif, pengingat datang tanpa suara.",
+    "offQuestion": "Matikan pengingat air?",
+    "offDetail": "Anda tidak akan lagi diingatkan minum air. Gelas yang sudah dihitung tetap ada.",
+    "turnOff": "Matikan"
+  },
+  "personalise": {
+    "title": "Sesuaikan",
+    "language": "Bahasa",
+    "languageHint": "Membuka daftar bahasa",
+    "themeLabel": "Tema",
+    "themeHint": "Ikuti HP, terang, atau gelap",
+    "textSizeLabel": "Ukuran teks",
+    "textSizeHint": "Ukuran semua teks di Dosely",
+    "theme": {
+      "system": "Ikuti HP",
+      "light": "Terang",
+      "dark": "Gelap"
+    },
+    "themeSystemDetail": "Mengikuti pengaturan terang atau gelap HP Anda",
+    "textSize": {
+      "normal": "Normal",
+      "large": "Besar",
+      "extraLarge": "Sangat besar"
+    },
+    "previewLabel": "Pratinjau",
+    "previewLine": "Beginilah tampilan teks di Dosely."
+  },
+  "language": {
+    "title": "Pilih bahasa Anda",
+    "changeLater": "Anda bisa mengubahnya kapan saja di Pengaturan.",
+    "notTranslated": "Nama obat, catatan, dan apa pun yang Anda atau dokter tulis tetap seperti aslinya."
+  },
+  "remindersHelp": {
+    "notifications": {
+      "title": "Izinkan notifikasi",
+      "text": "Di pengaturan Dosely, buka Notifikasi dan nyalakan, termasuk “Pengingat obat”."
+    },
+    "exact": {
+      "title": "Izinkan waktu tepat",
+      "text": "Nyalakan “Alarms & reminders” untuk Dosely. Tanpa ini, Android bisa menunda pengingat beberapa menit."
+    },
+    "battery": {
+      "title": "Matikan penghemat baterai",
+      "text": "Atur penggunaan baterai Dosely ke “Unrestricted” (atau “Don’t optimise”). Di HP Xiaomi, Redmi, Oppo, Vivo, Realme, dan OnePlus, nyalakan juga “Autostart” dan keluarkan Dosely dari “Sleeping apps”."
+    },
+    "openOften": {
+      "title": "Buka Dosely setiap beberapa hari",
+      "text": "Pengingat dijadwalkan {{days}} hari ke depan, dan diperbarui setiap kali Anda membuka Dosely."
+    },
+    "iosNotifications": {
+      "title": "Izinkan notifikasi",
+      "text": "Di Pengaturan → Notifikasi → Dosely, nyalakan Izinkan Notifikasi, dengan banner dan suara."
+    },
+    "focus": {
+      "title": "Periksa Fokus dan Jangan Ganggu",
+      "text": "Keduanya membuat pengingat tanpa suara. Tambahkan Dosely ke aplikasi yang diizinkan di Fokus Anda agar pengingat masuk."
+    },
+    "title": "Pengingat tidak muncul?",
+    "subtitle": "Periksa hal-hal ini di HP Anda. Masing-masing hanya sebentar.",
+    "numbered": "{{n}}. {{title}}",
+    "openAppSettings": "Buka pengaturan Dosely",
+    "openBattery": "Buka pengaturan baterai",
+    "openBatteryHint": "Cari Dosely di daftar dan pilih Don't optimise",
+    "alreadyOn": "Sudah aktif."
+  },
+  "remindersSettings": {
+    "back": "Pengingat",
+    "remindMe": "Ingatkan saat waktunya minum obat",
+    "remindMeDetail": "Untuk obat Anda sendiri dengan jam tetap",
+    "followUp_one": "Ingatkan ulang setelah {{count}} menit",
+    "followUp_other": "Ingatkan ulang setelah {{count}} menit",
+    "followUpDetail": "Sekali, jika dosis belum ditandai",
+    "blocked": "Notifikasi untuk Dosely mati, jadi pengingat tidak bisa muncul.",
+    "exactLate": "Android bisa mengirim pengingat beberapa menit terlambat. Izinkan waktu tepat agar setiap pengingat datang tepat di waktu minum obat.",
+    "savedHere": "Tersimpan di HP ini. Ketuk Diminum, {{minutes}} mnt, atau Lewati langsung di pengingat.",
+    "helpDetail": "Cara mengizinkan notifikasi dan mencegah penghemat baterai memblokirnya",
+    "grace": "Waktu tenggang dosis terlewat",
+    "graceLabel": "Berapa lama menunggu sebelum dosis dihitung terlewat",
+    "graceDetail": "Dosis yang belum diminum sampai selama ini setelah jadwalnya akan berwarna merah untuk Anda dan keluarga."
+  }
+}
