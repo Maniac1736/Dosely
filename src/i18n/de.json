@@ -1,1 +1,1330 @@
-{}
+{
+  "_meta": {
+    "language": "Deutsch (German)",
+    "status": "Machine-drafted translation. Needs review by a native German speaker before release."
+  },
+  "dates": {
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "relativeDate": "{{relative}}, {{date}}",
+    "since": "Seit {{date}}",
+    "range": "{{from}} – {{to}}"
+  },
+  "periods": {
+    "phrase": {
+      "Morning": "heute Morgen",
+      "Afternoon": "heute Nachmittag",
+      "Night": "heute Abend"
+    },
+    "title": {
+      "Morning": "Heute Morgen",
+      "Afternoon": "Heute Nachmittag",
+      "Night": "Heute Abend"
+    },
+    "name": {
+      "Morning": "Morgen",
+      "Afternoon": "Nachmittag",
+      "Night": "Abend"
+    }
+  },
+  "withFood": {
+    "before": "Vor dem Essen",
+    "after": "Nach dem Essen",
+    "with": "Zum Essen",
+    "any": "Egal wann",
+    "phrase": {
+      "before": "vor dem Essen",
+      "after": "nach dem Essen",
+      "with": "zum Essen",
+      "any": "egal wann"
+    }
+  },
+  "list": {
+    "separator": ", ",
+    "and": "{{head}} und {{last}}"
+  },
+  "dabba": {
+    "none": "Keine",
+    "missed": "Vergessen",
+    "done": "Erledigt",
+    "skipped": "Ausgelassen",
+    "today": "heute",
+    "next": {
+      "anyTime": "Heute fällig: {{medicine}}, jederzeit.",
+      "dueNow": "Jetzt fällig: {{medicine}} ({{time}}).",
+      "at": "Als Nächstes: {{medicine}} um {{time}}."
+    },
+    "youMissed_one": "Sie haben {{when}} {{count}} Einnahme vergessen.",
+    "youMissed_other": "Sie haben {{when}} {{count}} Einnahmen vergessen.",
+    "theyMissed_one": "{{name}} hat {{when}} {{count}} Einnahme vergessen.",
+    "theyMissed_other": "{{name}} hat {{when}} {{count}} Einnahmen vergessen.",
+    "youNoneDue": "Heute sind keine Medikamente fällig.",
+    "theyNoneDue": "Für {{name}} sind heute keine Medikamente fällig.",
+    "nothingLeft": "Für heute ist nichts mehr übrig.",
+    "youAllToday": "Sie haben alle Medikamente für heute genommen.",
+    "theyAllToday": "{{name}} hat alle Medikamente für heute genommen.",
+    "youAllSoFar": "Sie haben bisher alle Medikamente genommen.",
+    "theyAllSoFar": "{{name}} hat bisher alle Medikamente genommen.",
+    "youTime": "Zeit für Ihr Medikament.",
+    "theyTime": "Zeit für das Medikament von {{name}}.",
+    "nothingNow": "Gerade ist nichts fällig.",
+    "nothingYet": "Noch ist nichts fällig."
+  },
+  "memberDay": {
+    "missed": "vergessen",
+    "skipped": "ausgelassen",
+    "skippedBecause": "ausgelassen ({{reason}})",
+    "anyTime": "(jederzeit)",
+    "overdue": "{{medicine}} {{time}} {{what}}",
+    "more": "{{line}} (+{{count}} weitere)",
+    "none": "Heute keine Medikamente",
+    "taken": "{{taken}} von {{total}} heute genommen"
+  },
+  "skipReasons": {
+    "label": {
+      "forgot": "Vergessen",
+      "feltBetter": "Ging mir besser",
+      "sideEffect": "Nebenwirkung",
+      "ranOut": "Aufgebraucht",
+      "other": "Anderes"
+    },
+    "phrase": {
+      "forgot": "vergessen",
+      "feltBetter": "ging besser",
+      "sideEffect": "Nebenwirkung",
+      "ranOut": "aufgebraucht",
+      "other": "anderer Grund"
+    },
+    "skipped": "Ausgelassen",
+    "skippedBecause": "Ausgelassen: {{reason}}"
+  },
+  "outcomes": {
+    "label": {
+      "recovered": "Gesund",
+      "partly": "Etwas besser",
+      "noChange": "Keine Änderung",
+      "reaction": "Reaktion"
+    },
+    "reactionTo": "Reaktion auf {{medicine}}",
+    "recoveredIn_one": "In {{count}} Tag gesund",
+    "recoveredIn_other": "In {{count}} Tagen gesund"
+  },
+  "episodes": {
+    "prescription": "Rezept",
+    "otherMedicines": "Andere Medikamente",
+    "title": "{{problem}} – {{date}}"
+  },
+  "pastEpisode": {
+    "medicineOngoing": "{{medicine}} (läuft noch)",
+    "medicineFor_one": "{{medicine}} für {{count}} Tag",
+    "medicineFor_other": "{{medicine}} für {{count}} Tage",
+    "youHad": "Sie hatten {{problem}} im {{when}}.",
+    "noMedicines": "Es wurden keine Medikamente notiert.",
+    "doctorGave": "{{doctor}} hat {{medicines}} verschrieben.",
+    "youTook": "Sie haben {{medicines}} genommen.",
+    "outcome": "Ergebnis: {{outcome}}."
+  },
+  "schedule": {
+    "anyTime": "Jederzeit",
+    "whenNeeded": "Bei Bedarf",
+    "anyTimeOfDay": "Jederzeit am Tag",
+    "timesADayAnyTime_one": "{{count}}-mal am Tag, jederzeit",
+    "timesADayAnyTime_other": "{{count}}-mal am Tag, jederzeit",
+    "nextTomorrow": "Als Nächstes: morgen",
+    "next": "Als Nächstes: {{when}}",
+    "everyDay": "Jeden Tag",
+    "everyOtherDay": "Jeden zweiten Tag",
+    "everyNDays_one": "Jeden Tag",
+    "everyNDays_other": "Alle {{count}} Tage",
+    "everyWeekday": "Jeden {{day}}",
+    "everyWeekdays": "Jeden {{days}}",
+    "onlyWhenNeeded": "Nur bei Bedarf",
+    "amountRange": "{{first}} bis {{last}}"
+  },
+  "summary": {
+    "anyTimeOfDay": "Jederzeit am Tag",
+    "timesADayAnyTime_one": "{{count}}-mal am Tag, jederzeit",
+    "timesADayAnyTime_other": "{{count}}-mal am Tag, jederzeit",
+    "atTimes": "um {{times}}",
+    "oftenAt": "{{often}} {{times}}",
+    "food": {
+      "before": {
+        "breakfast": "vor dem Frühstück",
+        "lunch": "vor dem Mittagessen",
+        "dinner": "vor dem Abendessen",
+        "food": "vor dem Essen"
+      },
+      "after": {
+        "breakfast": "nach dem Frühstück",
+        "lunch": "nach dem Mittagessen",
+        "dinner": "nach dem Abendessen",
+        "food": "nach dem Essen"
+      },
+      "with": {
+        "breakfast": "zum Frühstück",
+        "lunch": "zum Mittagessen",
+        "dinner": "zum Abendessen",
+        "food": "zum Essen"
+      }
+    },
+    "forWeeks_one": "für {{count}} Woche",
+    "forWeeks_other": "für {{count}} Wochen",
+    "forDays_one": "für {{count}} Tag",
+    "forDays_other": "für {{count}} Tage",
+    "until": "{{how}}, bis {{until}}.",
+    "ongoing": "{{how}}. Ohne Enddatum.",
+    "stepFor_one": "{{amount}} für {{count}} Tag",
+    "stepFor_other": "{{amount}} für {{count}} Tage",
+    "stepThen": ", dann ",
+    "stepsTotal_one": "{{count}} Tag",
+    "stepsTotal_other": "{{count}} Tage",
+    "stepsTotalUntil_one": "{{count}} Tag, bis {{until}}",
+    "stepsTotalUntil_other": "{{count}} Tage, bis {{until}}",
+    "withSteps": "{{when}}: {{steps}} ({{total}}).",
+    "forUntil": "{{when}}, {{duration}} (bis {{until}})."
+  },
+  "units": {
+    "minutesShort_one": "{{count}} Min.",
+    "minutesShort_other": "{{count}} Min.",
+    "hoursShort": "{{hours}} Std."
+  },
+  "doseTiming": {
+    "taken": "Genommen",
+    "early": "{{duration}} früher genommen",
+    "late": "{{duration}} später genommen"
+  },
+  "greeting": {
+    "Morning": "Guten Morgen",
+    "Afternoon": "Guten Tag",
+    "Evening": "Guten Abend",
+    "Night": "Gute Nacht"
+  },
+  "water": {
+    "ml": "{{amount}} ml",
+    "litres_one": "{{amount}} Liter",
+    "litres_other": "{{amount}} Liter",
+    "everyHour": "Jede Stunde",
+    "everyHours_one": "Alle {{hours}} Stunde",
+    "everyHours_other": "Alle {{hours}} Stunden",
+    "everyMinutes_one": "Alle {{count}} Minute",
+    "everyMinutes_other": "Alle {{count}} Minuten",
+    "summary": "{{every}}, {{from}}–{{to}}",
+    "preview_one": "Sie bekommen {{count}} Erinnerung am Tag, von {{from}} bis {{to}}, {{every}}.",
+    "preview_other": "Sie bekommen {{count}} Erinnerungen am Tag, von {{from}} bis {{to}}, {{every}}.",
+    "previewOvernight_one": "Sie bekommen {{count}} Erinnerung am Tag, von {{from}} bis {{to}} am nächsten Tag, {{every}}.",
+    "previewOvernight_other": "Sie bekommen {{count}} Erinnerungen am Tag, von {{from}} bis {{to}} am nächsten Tag, {{every}}.",
+    "errorSameTimes": "\"Von\" und \"Bis\" müssen verschiedene Uhrzeiten sein.",
+    "errorInterval": "Wählen Sie eine Erinnerung alle {{min}} bis {{max}} Minuten.",
+    "errorTooFarApart": "Der Abstand zwischen den Erinnerungen ist länger als die Zeit von \"Von\" bis \"Bis\". Wählen Sie einen kürzeren Abstand.",
+    "errorGoal": "Das Ziel muss zwischen {{min}} und {{max}} Gläsern liegen."
+  },
+  "reminders": {
+    "dueTitle": "Zeit für {{medicine}}",
+    "amountFood": "{{amount}}, {{food}}",
+    "dueAt": "Fällig um {{time}}",
+    "changesToday": "{{text}} (Dosis ändert sich heute)",
+    "lineAmountFood": "{{amount}}, {{food}}, um {{time}}",
+    "lineAmount": "{{amount}}, um {{time}}",
+    "lineFood": "{{food}}, um {{time}}",
+    "lineDue": "Fällig um {{time}}",
+    "followUpTitle": "Haben Sie {{medicine}} genommen?",
+    "followUpBody": "Es war um {{time}} fällig.",
+    "testTitle": "Zeit für Ihr Medikament",
+    "testBody": "Das ist ein Test. So sieht eine Erinnerung an ein Medikament aus."
+  },
+  "care": {
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "scheduledDays_one": "{{count}} geplanter Tag",
+    "scheduledDays_other": "{{count}} geplante Tage",
+    "thanks": {
+      "1": "Erledigt! Danke fürs Eintragen.",
+      "2": "Eins weniger.",
+      "3": "Gut gemacht!",
+      "4": "Gute Besserung!",
+      "5": "Alles notiert. Ein kleiner Erfolg heute."
+    },
+    "first": {
+      "1": "Erster Tag. Wir sind bei Ihnen.",
+      "2": "Erster Tag. Ein guter Anfang.",
+      "3": "Erster Tag. Schritt für Schritt."
+    },
+    "middle": {
+      "1": "Tag {{day}} von {{total}}. Schritt für Schritt.",
+      "2": "Tag {{day}} von {{total}}. Weiter so.",
+      "3": "Tag {{day}} von {{total}}. Wir drücken die Daumen."
+    },
+    "midpoint": {
+      "1": "Tag {{day}} von {{total}}. Die Hälfte ist geschafft.",
+      "2": "Tag {{day}} von {{total}}. Schon halb geschafft!",
+      "3": "Tag {{day}} von {{total}}. Genau in der Mitte."
+    },
+    "last": {
+      "1": "Letzter Tag! Geschafft.",
+      "2": "Der letzte Tag ist da. Gut gemacht!",
+      "3": "Letzter Tag der Behandlung. Ein Grund zum Lächeln."
+    },
+    "steady": {
+      "1": "{{days}} am Stück. Weiter so.",
+      "2": "{{days}} am Stück. Eine schöne Gewohnheit!",
+      "3": "{{days}} am Stück. Gut gemacht!"
+    },
+    "oneDay": {
+      "1": "Ein ganzer Tag notiert. Gut gemacht.",
+      "2": "Ein Tag notiert. Prima!",
+      "3": "Ein Tag geschafft. Gut gemacht."
+    },
+    "ongoing": {
+      "1": "Schritt für Schritt.",
+      "2": "Passen Sie heute gut auf sich auf.",
+      "3": "Wir sind heute bei Ihnen."
+    },
+    "night": {
+      "1": "Das letzte für heute. Schlafen Sie gut.",
+      "2": "Das letzte für heute. Eine gute Nacht.",
+      "3": "Das letzte auf der Liste. Gute Nacht."
+    },
+    "evening": {
+      "1": "Einen ruhigen Abend.",
+      "2": "Genießen Sie den ruhigen Abend.",
+      "3": "Nehmen Sie sich heute Abend Zeit für sich."
+    },
+    "taper": {
+      "1": "Ab morgen neue Dosis: {{amount}}.",
+      "2": "Morgen ändert sich die Dosis auf {{amount}}.",
+      "3": "Neue Dosis morgen: {{amount}}."
+    },
+    "asNeeded": {
+      "1": "Ihre Einträge sind hier, wenn Sie sie brauchen.",
+      "2": "Ein Platz für Ihre Notizen und Zeiten.",
+      "3": "Ihre Einträge warten hier, wann immer Sie möchten."
+    },
+    "offDay": {
+      "1": "Der nächste Tag steht schon im Kalender.",
+      "2": "Eine kleine Pause von diesem Medikament.",
+      "3": "Der nächste Termin steht fest."
+    }
+  },
+  "common": {
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "done": "Fertig",
+    "notFound": "Nicht gefunden",
+    "loading": "Wird geladen…",
+    "delete": "Löschen",
+    "continue": "Weiter",
+    "notNow": "Nicht jetzt",
+    "error": "Fehler",
+    "edit": "Ändern",
+    "no": "Nein",
+    "optional": "Optional",
+    "save": "Speichern",
+    "back": "Zurück"
+  },
+  "addMenu": {
+    "add": "Hinzufügen",
+    "addHint": "Rezept oder Wasser-Erinnerung hinzufügen",
+    "prescription": "Rezept hinzufügen",
+    "prescriptionLine": "Medikamente vom Arzt, mit ihren Zeiten",
+    "water": "Wasser-Erinnerung",
+    "waterOn": "An, {{every}}. Zum Ändern tippen.",
+    "waterLine": "Sanfte Erinnerungen zum Trinken, mit einem Tagesziel"
+  },
+  "today": {
+    "anytime": "Jederzeit",
+    "greetingKicker": "{{greeting}},",
+    "loading": "Ihre Medikamente werden geladen…",
+    "from": "Von {{period}}",
+    "lastNight": "gestern Abend",
+    "nothingElse": "Sonst nichts {{period}}.",
+    "noneLastNight": "Gestern Abend gab es keine Medikamente.",
+    "noneIn": "Keine Medikamente {{period}}.",
+    "noSetTimes": "Heute keine Einnahmen zu festen Zeiten.",
+    "noDoses": "Heute keine Einnahmen fällig.",
+    "laterToday": "Später heute"
+  },
+  "tabs": {
+    "today": "Heute",
+    "family": "Familie",
+    "history": "Verlauf",
+    "profile": "Profil"
+  },
+  "dayProgress": {
+    "withMissed_one": "{{words}}, {{count}} vergessen",
+    "withMissed_other": "{{words}}, {{count}} vergessen"
+  },
+  "doseSteps": {
+    "title": "Dosis-Stufen",
+    "amountFor_one": "{{amount}} für {{count}} Tag",
+    "amountFor_other": "{{amount}} für {{count}} Tage",
+    "dayOfToday": "Heute Tag {{day}} von {{total}}",
+    "stepLabel": "Stufe {{number}}: {{amountFor}}, {{range}}. {{state}}.",
+    "state": {
+      "done": "Fertig",
+      "now": "Jetzt",
+      "later": "Später"
+    }
+  },
+  "timeline": {
+    "anyTimeToday": "Heute jederzeit",
+    "noDoses": "Heute keine Einnahmen."
+  },
+  "episodeState": {
+    "ongoing": "Läuft",
+    "upcoming": "Beginnt bald",
+    "finished": "Beendet",
+    "stopped": "Abgesetzt"
+  },
+  "popup": {
+    "snoozedFor_one": "Um {{count}} Minute verschoben",
+    "snoozedFor_other": "Um {{count}} Minuten verschoben",
+    "snoozeMinutes_one": "{{count}} Min.",
+    "snoozeMinutes_other": "{{count}} Min.",
+    "more_one": "+{{count}} weitere",
+    "more_other": "+{{count}} weitere"
+  },
+  "dose": {
+    "iTookIt": "Genommen",
+    "skip": "Auslassen",
+    "markTaken": "{{medicine}} als genommen eintragen",
+    "skipMedicine": "{{medicine}} auslassen",
+    "skipHint": "Fragt nach dem Grund und lässt diese Einnahme dann aus"
+  },
+  "notifications": {
+    "doseChannel": "Medikamenten-Erinnerungen",
+    "doseChannelDescription": "Wenn eine Einnahme Ihres Medikaments fällig ist",
+    "waterChannel": "Wasser-Erinnerungen",
+    "waterChannelDescription": "Sanfte Erinnerungen an ein Glas Wasser",
+    "drankAGlass": "Ein Glas getrunken",
+    "taken": "Genommen",
+    "skip": "Auslassen",
+    "snooze": "{{minutes}} Min.",
+    "waterTitle": "Zeit für ein Glas Wasser",
+    "waterBody_one": "Tagesziel: {{count}} Glas.",
+    "waterBody_other": "Tagesziel: {{count}} Gläser."
+  },
+  "episode": {
+    "notFound": "Dieser Eintrag wurde nicht gefunden.",
+    "course": "Behandlung: {{dates}}",
+    "prescribed": "Verschrieben am {{date}}",
+    "photo": "Foto vom Rezept",
+    "medicinesAndCourse": "Medikamente und Behandlung",
+    "noMedicines": "Keine Medikamente notiert.",
+    "safety": "Das ist ein Eintrag zu einem alten Rezept. Fragen Sie Ihren Arzt, bevor Sie eines dieser Medikamente wieder nehmen.",
+    "deleteName": "{{problem}} ({{date}})",
+    "deleteQuestion": "{{name}} löschen?",
+    "deleteWithMedicines_one": "{{name}} und das Medikament löschen?",
+    "deleteWithMedicines_other": "{{name}} und die {{count}} Medikamente löschen?",
+    "deleteDetail": "Es wird aus dem Verlauf entfernt, mit Foto. Das lässt sich nicht rückgängig machen.",
+    "deleteDetailMedicines_one": "Es wird aus Heute und dem Verlauf entfernt. Das lässt sich nicht rückgängig machen.",
+    "deleteDetailMedicines_other": "Sie werden aus Heute und dem Verlauf entfernt. Das lässt sich nicht rückgängig machen.",
+    "deleted": "{{name}} gelöscht",
+    "deleteCourse": "Diese Behandlung löschen"
+  },
+  "outcome": {
+    "title": "Ergebnis",
+    "change": "Ergebnis ändern",
+    "yesFlag": "Ja, markieren",
+    "notSure": "Weiß nicht",
+    "chooseHow": "Bitte wählen Sie, wie es gelaufen ist.",
+    "chooseMedicine": "Bitte wählen Sie das Medikament, oder \"Weiß nicht\".",
+    "tooManyFlagged": "Sie haben schon {{max}} markierte Medikamente. Wählen Sie \"Nein\", oder entfernen Sie zuerst eines unter Profil ändern.",
+    "when": "{{problem}}, {{date}}",
+    "reasonWithNote": "{{note}} ({{when}})",
+    "reason": "Reaktion während: {{when}}",
+    "question": "Wie lief die Behandlung von {{problem}}?",
+    "finished": "Die Behandlung ist beendet. Ihre Antwort bleibt im Verlauf für das nächste Mal.",
+    "howItWent": "Wie es lief",
+    "whichMedicine": "Welches Medikament war es?",
+    "alreadyFlagged": "{{medicine}} ist schon bei Ihren markierten Medikamenten.",
+    "addFlagged": "{{medicine}} mit Ihrer Notiz zu den markierten Medikamenten hinzufügen?",
+    "note": "Notiz",
+    "placeholderReaction": "z. B. Ausschlag am zweiten Tag",
+    "placeholder": "z. B. Fieber war am dritten Tag weg"
+  },
+  "photos": {
+    "loading": "Foto wird geladen…",
+    "tapToZoom": "Tippen Sie auf das Foto, um es groß anzusehen und zu zoomen.",
+    "noPhoto": "Kein Foto hinzugefügt.",
+    "noPhotoYetAdd": "Noch kein Foto. Fügen Sie eins hinzu:",
+    "cameraPermission": "Dosely braucht die Kamera für ein Foto. Sie können das in den Handy-Einstellungen erlauben oder ein Foto aus der Galerie wählen.",
+    "tooLarge": "Dieses Foto ist auch verkleinert zu groß zum Speichern. Bitte machen Sie ein neues.",
+    "prepareFailed": "Das Foto konnte nicht vorbereitet werden. Bitte versuchen Sie es noch einmal.",
+    "notFound": "Dieses Foto wurde nicht gefunden.",
+    "take": "Foto machen",
+    "choose": "Aus Galerie wählen",
+    "preparing": "Foto wird vorbereitet…",
+    "none": "Kein Foto hinzugefügt.",
+    "thumbOfLabel": "Foto vom Rezept, {{index}} von {{count}}. Öffnet groß.",
+    "thumbLabel": "Foto vom Rezept. Öffnet groß zum Zoomen.",
+    "photoOf": "Foto {{index}} von {{count}}",
+    "prescription": "Rezept",
+    "closePhoto": "Foto schließen",
+    "zoomHint": "Mit zwei Fingern auseinanderziehen oder doppelt tippen zum Zoomen. Ziehen zum Verschieben.",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "photo": "Foto vom Rezept"
+  },
+  "familySettings": {
+    "yourFamily": "Ihre Familie",
+    "theNewFamily": "die neue Familie",
+    "nextMember": "das nächste Mitglied",
+    "sameFamily": "Das ist der Code von {{family}}, der Familie, in der Sie schon sind.",
+    "switchFailed": "Der Wechsel wurde nicht beendet. {{error}} Nichts ist verloren: Was noch nicht umgezogen ist, ist noch in {{family}}. Tippen Sie noch einmal auf \"Ja, wechseln\", um es abzuschließen.",
+    "leaveFailed": "Das Verlassen wurde nicht beendet. {{error}} Nichts ist verloren: Was noch nicht umgezogen ist, ist noch in {{family}}. Tippen Sie noch einmal auf \"Ja, verlassen\", um es abzuschließen.",
+    "onlyMember": "Sie sind das einzige Mitglied, daher werden {{family}} und der Einladungscode gelöscht.",
+    "successor": "Sie haben {{family}} gegründet, daher kümmert sich ab jetzt {{name}} darum.",
+    "moving": "Ihre Daten werden umgezogen…",
+    "movingProgress": "{{done}} von {{total}} fertig. Lassen Sie Dosely offen, bis es fertig ist.",
+    "keepOpen": "Lassen Sie Dosely offen, bis es fertig ist.",
+    "codeLabel": "Einladungscode der neuen Familie",
+    "codeHint_one": "{{count}} Buchstabe oder Ziffer, aus deren Tab Familie",
+    "codeHint_other": "{{count}} Buchstaben und Ziffern, aus deren Tab Familie",
+    "joinQuestion": "{{to}} beitreten? Ihre Medikamente, Rezepte und Ihr Verlauf kommen mit. Sie verlassen {{family}}.",
+    "yesSwitch": "Ja, zu {{to}} wechseln",
+    "leaveQuestion": "{{family}} verlassen? Sie behalten Ihre Medikamente und Ihren Verlauf. Sie kommen in die nächste Familie, die Sie gründen oder der Sie beitreten.",
+    "yesLeave": "Ja, Familie verlassen",
+    "switched": "Sie sind jetzt in {{family}}. Ihre Medikamente und Ihr Verlauf sind mitgekommen.",
+    "switch": "Familie wechseln",
+    "switchHint": "Mit einem Einladungscode einer anderen Familie beitreten. Ihre Daten kommen mit.",
+    "leave": "Familie verlassen",
+    "youAreIn": "Sie sind in",
+    "justYou": "Bisher nur Sie",
+    "members_one": "{{count}} Mitglied",
+    "members_other": "{{count}} Mitglieder"
+  },
+  "flagSuggestion": {
+    "twice": "zweimal",
+    "times_one": "{{count}}-mal",
+    "times_other": "{{count}}-mal",
+    "reason": "Nebenwirkung ({{times}} ausgelassen)",
+    "title": "Sie haben {{medicine}} {{times}} wegen einer Nebenwirkung ausgelassen.",
+    "body": "Zu Ihren markierten Medikamenten hinzufügen? Ihre Familie sieht es, und Dosely warnt Sie, wenn es wieder verschrieben wird. Sagen Sie es auch Ihrem Arzt.",
+    "add": "Zu markierten hinzufügen"
+  },
+  "health": {
+    "allergies": "Allergien",
+    "noAllergies": "Keine bekannten Allergien",
+    "allergyLabel": "Allergie: {{name}}",
+    "flagged": "Markierte Medikamente",
+    "flaggedHint": "Medikamente, die früher Probleme gemacht haben. Sagen Sie es dem Arzt.",
+    "none": "Keine"
+  },
+  "healthWarning": {
+    "title": "Vor dem Speichern prüfen",
+    "askDoctor": "Fragen Sie Ihren Arzt, bevor Sie dieses Medikament nehmen.",
+    "goBack": "Zurück",
+    "saveAnyway": "Trotzdem speichern",
+    "allergy": "Allergie",
+    "reactedBefore": "Frühere Reaktion",
+    "badgeAllergy": "Achtung: Allergie, passt zu {{names}}",
+    "badgeReacted": "Achtung: frühere Reaktion, passt zu {{names}}",
+    "allergyLine": "Sie haben {{name}} als Allergie eingetragen.",
+    "flaggedLine": "Sie haben notiert, dass {{name}} früher eine Reaktion ausgelöst hat.",
+    "flaggedLineReason": "Sie haben notiert, dass {{name}} früher eine Reaktion ausgelöst hat ({{reason}}).",
+    "tooManyFlagged": "Sie haben schon {{max}} markierte Medikamente. Entfernen Sie zuerst eines unter Profil ändern."
+  },
+  "invite": {
+    "message": "Komm in unsere Familie bei Dosely mit dem Code {{code}}",
+    "shareCopied": "Teilen geht hier nicht, daher wurde die Einladung kopiert. Fügen Sie sie in WhatsApp oder eine SMS ein.",
+    "shareFailed": "Teilen hat nicht geklappt. Lesen Sie den Code vor oder schreiben Sie ihn auf.",
+    "title": "Laden Sie Ihre Familie ein",
+    "howTo": "Sie erstellen ein Dosely-Konto, wählen „Familie beitreten“ und geben diesen Code ein:",
+    "codeLabel": "Einladungscode: {{code}}",
+    "copied": "Kopiert",
+    "copy": "Kopieren",
+    "codeCopied": "Einladungscode kopiert",
+    "copyCode": "Einladungscode kopieren",
+    "share": "Teilen",
+    "shareCode": "Einladungscode teilen",
+    "shareHint": "Öffnet die Teilen-Optionen, zum Beispiel für WhatsApp",
+    "copyFailed": "Kopieren hat nicht geklappt. Lesen Sie den Code vor oder schreiben Sie ihn auf.",
+    "invite": "Einladen",
+    "inviteLabel": "Jemanden in die Familie einladen",
+    "closeInvite": "Einladung schließen"
+  },
+  "lastTime": {
+    "label": "Als Sie das zuletzt hatten. {{sentences}}",
+    "hint": "Öffnet diesen Eintrag. Ihr Rezept bleibt ausgefüllt.",
+    "title": "Als Sie das zuletzt hatten",
+    "open": "Öffnen ›",
+    "older_one": "Sie hatten davor schon {{count}}-mal etwas Ähnliches. Siehe Verlauf.",
+    "older_other": "Sie hatten davor schon {{count}}-mal etwas Ähnliches. Siehe Verlauf.",
+    "reference": "Nur zur Information. Ihr Arzt entscheidet über die heutige Behandlung."
+  },
+  "medicineActions": {
+    "stopped": "{{medicine}} abgesetzt",
+    "deleted": "{{medicine}} gelöscht",
+    "stopQuestion": "{{medicine}} absetzen?",
+    "stopDetail": "Es verschwindet aus Heute, mit den übrigen Einnahmen. Im Verlauf bleibt es.",
+    "stop": "Absetzen",
+    "deleteQuestion": "{{medicine}} überall löschen?",
+    "deleteDetail": "Die Einnahmen und der Verlauf werden gelöscht. Das lässt sich nicht rückgängig machen.",
+    "moreFor": "Mehr Optionen für {{name}}",
+    "moreHint": "Ändern, absetzen oder löschen"
+  },
+  "courseCard": {
+    "ongoingSince": "Läuft seit {{date}}",
+    "daysRange_one": "{{count}} Tag, {{range}}",
+    "daysRange_other": "{{count}} Tage, {{range}}",
+    "when": "Wann",
+    "days": "Tage",
+    "food": "Essen",
+    "course": "Behandlung",
+    "stopped": "Abgesetzt",
+    "stoppedOn": "Abgesetzt am {{date}}",
+    "notes": "Notizen",
+    "notTakenYet": "Noch nicht genommen",
+    "takenTimes_one": "{{count}}-mal genommen",
+    "takenTimes_other": "{{count}}-mal genommen",
+    "noneDueYet": "Noch keine Einnahme fällig",
+    "takenOfDue_one": "{{taken}} von {{count}} Einnahme genommen",
+    "takenOfDue_other": "{{taken}} von {{count}} Einnahmen genommen",
+    "percentTaken": "{{percent}} Prozent der Einnahmen genommen",
+    "skippedDoses_one": "{{count}} Einnahme ausgelassen",
+    "skippedDoses_other": "{{count}} Einnahmen ausgelassen",
+    "dayPrefix": "{{date}}: ",
+    "dayTimePrefix": "{{date}}, {{time}}: ",
+    "dayTimeDot": "{{date}}, {{time}} · ",
+    "andMore_one": "und {{count}} weitere",
+    "andMore_other": "und {{count}} weitere",
+    "editLabel": "{{medicine}} ändern",
+    "deleteLabel": "{{medicine}} löschen",
+    "showOlder": "Ältere Einnahmen zeigen",
+    "takenOn": "Genommen am",
+    "timesCount": "{{times}} ({{count}})",
+    "andMoreDays_one": "und {{count}} weiterer Tag",
+    "andMoreDays_other": "und {{count}} weitere Tage"
+  },
+  "memberTile": {
+    "anyTimeDose": "Einnahme jederzeit",
+    "skipped": "{{time}} ausgelassen",
+    "missed": "{{time}} vergessen",
+    "more": "{{text}} (+{{count}})",
+    "dueNow": "Jetzt fällig, {{time}}",
+    "nextAt": "Als Nächstes um {{time}}",
+    "allTaken": "Alles genommen",
+    "doneForToday": "Für heute fertig",
+    "hint": "Öffnet die heutigen Einnahmen"
+  },
+  "myMedicines": {
+    "title": "Meine Medikamente",
+    "empty": "Gerade ist nichts fällig. Fügen Sie im Tab Heute ein Rezept hinzu.",
+    "pastLabel_one": "Beendet und abgesetzt, {{count}} Medikament",
+    "pastLabel_other": "Beendet und abgesetzt, {{count}} Medikamente",
+    "past": "Beendet und abgesetzt ({{count}})",
+    "starts": "Beginnt am {{date}}",
+    "finished": "Beendet am {{date}}",
+    "until": "Bis {{date}}",
+    "amountTimes": "{{amount}}, {{times}}",
+    "amountAtTimes": "{{amount}} um {{times}}",
+    "atTimes": "Um {{times}}",
+    "rowLabel": "{{medicine}}. {{details}}",
+    "rowLabelWarning": "{{medicine}}. {{details}}. Achtung: passt zu Ihren Allergien oder markierten Medikamenten",
+    "rowHint": "Öffnet zum Ändern",
+    "for": "Für: {{problem}}"
+  },
+  "needsAction": {
+    "missedAnyTime": "Heute vergessen, jederzeit",
+    "dueAnyTime": "Heute fällig, jederzeit",
+    "missedAt": "Um {{time}} vergessen",
+    "more_one": "+{{count}} weitere heute fällig",
+    "more_other": "+{{count}} weitere heute fällig"
+  },
+  "allDone": {
+    "forPeriod": "Alles erledigt {{period}}",
+    "forToday": "Für heute alles erledigt",
+    "nothingLeft": "Für heute nichts mehr übrig",
+    "tookAll_one": "Sie haben Ihre {{count}} Einnahme für heute genommen. Bis morgen.",
+    "tookAll_other": "Sie haben alle {{count}} Einnahmen für heute genommen. Bis morgen.",
+    "restSkipped": "{{taken}} von {{total}} genommen. Der Rest wurde ausgelassen.",
+    "soFar": "Heute bisher {{taken}} von {{total}} genommen."
+  },
+  "nextDose": {
+    "when": "{{period}} um {{time}}",
+    "label": "Nächste Einnahme: {{title}}. {{detail}}. {{line}}",
+    "title": "Nächste Einnahme"
+  },
+  "status": {
+    "taken": "Genommen",
+    "missed": "Vergessen",
+    "due": "Fällig",
+    "skipped": "Ausgelassen",
+    "pending": "Offen"
+  },
+  "memberStatus": {
+    "missed": "Einnahme vergessen",
+    "done": "Alle Einnahmen genommen",
+    "none": "Gerade nichts fällig"
+  },
+  "detail": {
+    "joined": "{{first}}, {{second}}"
+  },
+  "timelineItem": {
+    "label": "{{time}}, {{title}}, {{detail}}. {{next}}{{status}}. {{caring}}",
+    "hintPending": "Zeigt Genommen und Auslassen. Lange drücken für mehr Optionen.",
+    "hintDone": "Zeigt die Optionen für das Medikament.",
+    "undoTakenLabel": "Rückgängig, {{medicine}} als nicht genommen eintragen",
+    "undoSkippedLabel": "Rückgängig, {{medicine}} als nicht ausgelassen eintragen",
+    "undo": "Rückgängig",
+    "earlyQuestion": "Diese Einnahme ist um {{time}} fällig. Jetzt schon als genommen eintragen?",
+    "markTaken": "Als genommen eintragen",
+    "undoQuestion": "{{title}} um {{time}} rückgängig machen?",
+    "undoTakenDetail": "Es wird wieder als nicht genommen angezeigt.",
+    "undoSkippedDetail": "Es wird wieder als nicht ausgelassen angezeigt."
+  },
+  "notToday": {
+    "title": "Nicht heute",
+    "when": "{{often}}. {{next}}",
+    "label": "{{title}}. {{when}}. {{line}}"
+  },
+  "periodTiles": {
+    "missed_one": "{{count}} vergessen",
+    "missed_other": "{{count}} vergessen",
+    "doses_one": "{{count}} Einnahme",
+    "doses_other": "{{count}} Einnahmen",
+    "label": "{{period}}: {{state}}",
+    "hint": {
+      "Morning": "Zeigt die Medikamente am Morgen",
+      "Afternoon": "Zeigt die Medikamente am Nachmittag",
+      "Night": "Zeigt die Medikamente am Abend"
+    }
+  },
+  "pleaseCheck": {
+    "label": "Bitte prüfen Sie das nächste Feld",
+    "title": "Bitte prüfen",
+    "checked": "Mit meinem Rezept verglichen"
+  },
+  "reading": {
+    "reading": "Ihr Rezept wird gelesen… das dauert ein paar Sekunden",
+    "readFromPhoto": "Aus Ihrem Foto gelesen. Vergleichen Sie jedes Medikament vor dem Speichern mit Ihrem Rezept.",
+    "pleaseNote": "Bitte beachten"
+  },
+  "remindersBanner": {
+    "off": "Mitteilungen sind aus, daher kann Dosely Sie nicht an fällige Einnahmen erinnern.",
+    "turnOn": "In Einstellungen einschalten",
+    "turnOnHint": "Öffnet die Einstellungen von Dosely auf Ihrem Handy"
+  },
+  "removable": {
+    "removeLabel": "{{label}} entfernen",
+    "remove": "Entfernen"
+  },
+  "repeatPreview": {
+    "none": "In den nächsten 2 Wochen keine Einnahmen.",
+    "summary_one": "Fällig an {{count}} der nächsten {{days}} Tage.",
+    "summary_other": "Fällig an {{count}} der nächsten {{days}} Tage.",
+    "next2Weeks": "Nächste 2 Wochen",
+    "from": "2 Wochen ab {{date}}"
+  },
+  "screen": {
+    "backTo": "Zurück zu {{label}}"
+  },
+  "session": {
+    "couldNotLoad": "Ihr Konto konnte nicht geladen werden",
+    "logOut": "Abmelden"
+  },
+  "skip": {
+    "whatHappened": "Was ist passiert?",
+    "placeholder": "z. B. war unterwegs",
+    "skipDose": "Einnahme auslassen",
+    "back": "Zurück",
+    "whyLabel": "Warum lassen Sie {{medicine}} aus?",
+    "why": "Warum lassen Sie es aus?",
+    "reasonLabel": "{{medicine}} auslassen: {{reason}}",
+    "withoutReason": "Ohne Grund auslassen",
+    "keepPending": "Abbrechen, {{medicine}} offen lassen",
+    "sheetTitle": "{{title}} um {{time}} auslassen?"
+  },
+  "startCard": {
+    "new": {
+      "title": "Fügen Sie Ihr erstes Rezept hinzu",
+      "body": "Machen Sie ein Foto oder tippen Sie es ein. Wir erinnern Sie an jede Einnahme."
+    },
+    "finished": {
+      "title": "Sie haben alle Behandlungen beendet",
+      "body": "Fügen Sie ein neues Rezept hinzu, wenn der Arzt Ihnen eins gibt."
+    },
+    "add": "Rezept hinzufügen",
+    "history": "Ihren Verlauf ansehen"
+  },
+  "stepDots": {
+    "label": "Schritt {{step}} von {{count}}"
+  },
+  "textField": {
+    "hidePassword": "Passwort verbergen",
+    "showPassword": "Passwort zeigen",
+    "hide": "Verbergen",
+    "show": "Zeigen"
+  },
+  "waterCard": {
+    "title": "Wasser",
+    "settings": "Einstellungen Wasser-Erinnerung",
+    "glassesToday_one": "{{glasses}} von {{count}} Glas heute",
+    "glassesToday_other": "{{glasses}} von {{count}} Gläsern heute",
+    "glassesOf_one": "{{glasses}} von {{count}} Glas",
+    "glassesOf_other": "{{glasses}} von {{count}} Gläsern",
+    "reached": "Ziel erreicht, heute {{amount}}. Prima. Heute keine Erinnerungen mehr.",
+    "toGo": "Noch {{amount}} von {{total}} heute.",
+    "addGlass": "+1 Glas",
+    "addGlassLabel": "Ich habe ein Glas Wasser getrunken",
+    "undo": "Letztes Glas zurücknehmen",
+    "undoLabel": "Letztes Glas zurücknehmen, zurück auf {{glasses}} von {{count}}"
+  },
+  "whenNeeded": {
+    "countToday_one": "{{count}} heute",
+    "countToday_other": "{{count}} heute",
+    "countTimes_one": "{{count}}-mal",
+    "countTimes_other": "{{count}}-mal",
+    "notTakenToday": "Heute nicht genommen",
+    "notTakenOn": "Am {{date}} nicht genommen",
+    "takenTodayAt": "Heute um {{times}} genommen.",
+    "takenOnAt": "Am {{date}} um {{times}} genommen.",
+    "takenLabel": "{{taken}} {{count}}.",
+    "takenTodayAtPrefix": "Heute genommen um",
+    "takenOnAtPrefix": "Am {{date}} genommen um",
+    "removeLabel": "Einnahme um {{time}} entfernen",
+    "removeQuestion": "Einnahme um {{time}} entfernen?",
+    "removeDetailToday": "{{medicine}} wird nicht mehr als um {{time}} genommen angezeigt.",
+    "removeDetailOn": "{{medicine}} wird nicht mehr als am {{date}} um {{time}} genommen angezeigt.",
+    "title": "Bei Bedarf",
+    "titleWithFood": "Bei Bedarf, {{food}}",
+    "lastTaken": "Zuletzt genommen am {{date}} um {{time}}",
+    "tookOne": "Eben eins genommen",
+    "tookOneLabel": "Ich habe eben {{medicine}} genommen",
+    "tookOneHint": "Speichert die Uhrzeit. Bei jeder Einnahme erneut tippen."
+  },
+  "medicineSteps": {
+    "unitDrops": "Tropfen",
+    "unitOther": "Andere",
+    "atSetTimes": "Zu festen Zeiten",
+    "once": "Einmal",
+    "twice": "Zweimal",
+    "nTimes_one": "{{count}}-mal",
+    "nTimes_other": "{{count}}-mal",
+    "how": {
+      "daily": {
+        "title": "Jeden Tag",
+        "detail": "Jeden Tag zu den gleichen Zeiten"
+      },
+      "asNeeded": {
+        "title": "Nur bei Bedarf",
+        "detail": "Keine feste Zeit, zum Beispiel bei Schmerzen oder Fieber"
+      },
+      "custom": {
+        "title": "Eigener Plan",
+        "detail": "Alle paar Tage oder an bestimmten Wochentagen"
+      }
+    },
+    "everyXDays": "Alle paar Tage",
+    "specificDays": "Bestimmte Wochentage",
+    "name": "Name des Medikaments",
+    "namePlaceholder": "z. B. Paracetamol",
+    "amountInSteps": "Die Dosis ändert sich je nach Tag: Die Mengen stehen in den Dosis-Stufen.",
+    "strength": "Stärke oder Menge",
+    "strengthHintOther": "Optional. In Worten, z. B. 1 Tablette oder ein halber Teelöffel",
+    "strengthHint": "Optional. mg für Tabletten, ml für Säfte",
+    "strengthPlaceholderOther": "z. B. 1 Tablette",
+    "example": "z. B. {{value}}",
+    "unit": "Einheit (optional)",
+    "food": "Essen (optional)",
+    "problem": "Wofür ist es?",
+    "problemHint": "Optional. Medikamente für dasselbe Problem stehen im Verlauf zusammen",
+    "problemPlaceholder": "z. B. Fieber",
+    "notes": "Notizen",
+    "notesPlaceholder": "z. B. Absetzen, wenn der Ausschlag wiederkommt",
+    "howOften": "Wie oft",
+    "whichDays": "Welche Tage?",
+    "everyHowMany": "Alle wie viele Tage?",
+    "everyTwoDays": "Alle 2 Tage (jeden zweiten Tag)",
+    "onWhichDays": "An welchen Tagen?",
+    "daysOfWeek": "Wochentage",
+    "weekdaysHint": "Einer oder mehrere. Für ein wöchentliches Medikament nur den einen Tag wählen.",
+    "asNeededHint": "Keine festen Zeiten. Tippen Sie bei jeder Einnahme unter Heute auf „Eben eins genommen“. Es zählt nie als vergessen.",
+    "timeAlreadyAdded": "{{time}} ist schon eingetragen.",
+    "maxTimes_one": "Sie können höchstens {{count}} Uhrzeit pro Tag eintragen.",
+    "maxTimes_other": "Sie können höchstens {{count}} Uhrzeiten pro Tag eintragen.",
+    "addATime": "Uhrzeit hinzufügen",
+    "timesOfDay": "Uhrzeiten",
+    "howManyTimes": "Wie oft am Tag",
+    "anyTimeHint": "Nehmen Sie es, wann es Ihnen passt. Eine Einnahme gilt nur als vergessen, wenn der ganze Tag ohne sie vergeht.",
+    "noTimes": "Noch keine Uhrzeiten eingetragen.",
+    "removeTime": "{{time}} entfernen?",
+    "removeTimeDetail": "{{medicine}} ist dann nicht mehr um {{time}} fällig.",
+    "thisMedicine": "Dieses Medikament",
+    "addTime": "{{time}} hinzufügen",
+    "addAnotherTime": "Weitere Uhrzeit hinzufügen",
+    "addAnotherTimeHint": "Öffnet eine Uhr zum Auswählen",
+    "doseChanges": "Ändert sich die Dosis je nach Tag?",
+    "doseChangesHint": "z. B. 2 Tabletten für 3 Tage, dann 1 Tablette für 5 Tage",
+    "addStep": "Stufe hinzufügen",
+    "stepsSafety": "Tragen Sie die Dosen genau so ein, wie der Arzt sie verschrieben hat. Ändern oder beenden Sie eine sinkende Dosis nicht, ohne Ihren Arzt zu fragen.",
+    "numberOfDays": "Anzahl Tage",
+    "numberOfWeeks": "Anzahl Wochen",
+    "ongoing": "Ohne Ende",
+    "daysOrWeeks": "Tage oder Wochen",
+    "untilADate": "Bis zu einem Datum",
+    "days": "Tage",
+    "weeks": "Wochen",
+    "howLong": "Wie lange",
+    "setBySteps": "Durch die Dosis-Stufen festgelegt",
+    "daysInAll_one": "{{count}} Tag insgesamt",
+    "daysInAll_other": "{{count}} Tage insgesamt",
+    "notSetYet": "Noch nicht festgelegt",
+    "stepsAddUp": "So viel ergeben die Dosis-Stufen. Zum Ändern zurück zu \"Wie oft\".",
+    "until": "Bis",
+    "in": "In",
+    "startDate": "Startdatum",
+    "ongoingNoEnd": "Ohne Ende, kein Enddatum",
+    "ends": "Endet am {{date}}",
+    "checkBeforeSaving": "Vor dem Speichern prüfen",
+    "removeStep": "Stufe {{n}} entfernen?",
+    "removeStepDetail_one": "{{amount}} für {{days}} Tag wird aus den Stufen entfernt.",
+    "removeStepDetail_other": "{{amount}} für {{days}} Tage wird aus den Stufen entfernt.",
+    "removeStepDetailEmpty": "Sie wird aus den Stufen entfernt.",
+    "stepOne": "Stufe 1",
+    "thenStep": "Dann Stufe {{n}}",
+    "moveUp": "Stufe {{n}} nach oben",
+    "moveDown": "Stufe {{n}} nach unten",
+    "removeStepLabel": "Stufe {{n}} entfernen",
+    "dose": "Dosis",
+    "dosePlaceholder": "z. B. 2 Tabletten",
+    "doseForStep": "Dosis für Stufe {{n}}",
+    "daysForStep": "Tage für Stufe {{n}}"
+  },
+  "family": {
+    "noNameYet": "Noch kein Name",
+    "youInList": "Sie",
+    "youMissed": "Sie haben eine Einnahme vergessen",
+    "missed_one": "{{names}} hat eine Einnahme vergessen",
+    "missed_other": "{{names}} haben eine Einnahme vergessen",
+    "title": "Ihre Familie",
+    "edit": "Familie ändern",
+    "editHint": "Familie wechseln oder diese verlassen",
+    "takenOf_one": "{{taken}} von {{count}} genommen",
+    "takenOf_other": "{{taken}} von {{count}} genommen",
+    "you": "Sie",
+    "tileLabel": "{{who}}{{you}}: {{status}}. {{line}}.",
+    "nameWithReal": "{{name}} ({{realName}})",
+    "youSuffix": ", Sie"
+  },
+  "profileChanges": {
+    "name": "Name: {{name}}",
+    "addedAllergy": "Allergie hinzugefügt: {{name}}",
+    "removedAllergy": "Allergie entfernt: {{name}}",
+    "addedFlagged": "Markiertes Medikament hinzugefügt: {{name}}",
+    "changedReason": "Grund geändert für {{name}}",
+    "removedFlagged": "Markiertes Medikament entfernt: {{name}}"
+  },
+  "steps": {
+    "today": "{{amount}} heute (Tag {{day}} von {{total}})",
+    "then_one": "{{where}}, dann {{amount}} für {{count}} Tag",
+    "then_other": "{{where}}, dann {{amount}} für {{count}} Tage",
+    "lastStep": "{{where}}, letzte Stufe",
+    "changesToday": "Dosis ändert sich heute: jetzt {{amount}}"
+  },
+  "medicineCheck": {
+    "untitled": "Medikament {{number}}",
+    "name": "Bitte geben Sie den Namen des Medikaments ein.",
+    "amountNumber": "Bitte geben Sie die Menge für {{name}} als Zahl ein, z. B. 500 oder 2,5. Oder wählen Sie \"Andere\", um sie in Worten zu schreiben.",
+    "thisMedicine": "dieses Medikament",
+    "howOften": "Bitte wählen Sie, wie oft {{name}} genommen wird.",
+    "customKind": "Bitte wählen Sie \"Alle paar Tage\" oder \"Bestimmte Wochentage\" für {{name}}.",
+    "interval": "Bitte wählen Sie alle 2 bis {{max}} Tage für {{name}}.",
+    "weekday": "Bitte wählen Sie mindestens einen Wochentag für {{name}}.",
+    "time": "Tragen Sie eine Uhrzeit ein oder wählen Sie \"Jederzeit am Tag\".",
+    "noSteps": "Bitte fügen Sie für {{name}} mindestens eine Stufe hinzu, oder schalten Sie \"Ändert sich die Dosis?\" aus.",
+    "tooManySteps": "{{name}} kann höchstens {{max}} Stufen haben.",
+    "stepDays": "Bitte geben Sie die Tage jeder Stufe von {{name}} als ganze Zahl ein, z. B. 3.",
+    "stepAmount": "Bitte geben Sie die Menge für Stufe {{step}} von {{name}} ein, z. B. 1 Tablette.",
+    "stepsTooLong": "Die Stufen von {{name}} ergeben mehr als {{max}} Tage.",
+    "startDate": "Wählen Sie ein Startdatum.",
+    "finishSteps": "Bitte füllen Sie zuerst die Dosis-Stufen aus.",
+    "howLong": "Wählen Sie, wie lange, oder \"Ohne Ende\".",
+    "endDate": "Wählen Sie ein Enddatum, oder \"Ohne Ende\".",
+    "untilBeforeStart": "Das \"Bis\"-Datum von {{name}} liegt vor dem Start.",
+    "untilTooFar": "Das \"Bis\"-Datum von {{name}} liegt mehr als 10 Jahre in der Zukunft.",
+    "countWeeks": "Geben Sie 1 bis {{max}} Wochen ein, oder wählen Sie \"Ohne Ende\".",
+    "countDays": "Geben Sie 1 bis {{max}} Tage ein, oder wählen Sie \"Ohne Ende\".",
+    "checkAgain": "Bitte prüfen Sie das Medikament noch einmal."
+  },
+  "prescription": {
+    "noMedicinesRead": "Auf dem Foto konnten keine Medikamente gelesen werden. Bitte tippen Sie sie ein.",
+    "amountPerDose": "Menge pro Einnahme: {{amount}}",
+    "readError": {
+      "offline": "Sie sind offline. Sie können die Medikamente eintippen.",
+      "rateLimited": "Gerade zu viele Lesevorgänge. Versuchen Sie es gleich noch einmal, oder tippen Sie es ein.",
+      "unavailable": "Das Rezept konnte gerade nicht gelesen werden. Sie können es eintippen."
+    }
+  },
+  "errors": {
+    "onlyOwnerDelete": "Nur die Person, der es gehört, kann es löschen.",
+    "onlyTakerDelete": "Nur die Person, die es nimmt, kann es löschen.",
+    "onlyTakerStop": "Nur die Person, die es nimmt, kann es absetzen.",
+    "notStartedYet": "{{medicine}} hat noch nicht begonnen. Löschen Sie es stattdessen.",
+    "needFamily": "Dafür müssen Sie angemeldet und in einer Familie sein.",
+    "needLogin": "Dafür müssen Sie angemeldet sein.",
+    "onlyTakerMark": "Nur die Person, die dieses Medikament nimmt, kann es eintragen.",
+    "markOnceDayStarts": "Sie können diese Einnahme eintragen, sobald ihr Tag beginnt.",
+    "inviteCodeFailed": "Es konnte kein neuer Einladungscode erstellt werden. Bitte versuchen Sie es noch einmal.",
+    "familyName": "Bitte geben Sie den Namen Ihrer Familie ein.",
+    "inviteCodeFormat": "Einladungscodes haben 6 Buchstaben und Ziffern, wie K7P2QX. Bitte prüfen Sie ihn.",
+    "inviteCodeUnknown": "Keine Familie nutzt den Code {{code}}. Bitte prüfen Sie ihn und versuchen Sie es noch einmal.",
+    "alreadyInFamily": "Sie sind schon in dieser Familie.",
+    "somethingWrongCode": "Etwas ist schiefgelaufen ({{code}}). Bitte versuchen Sie es noch einmal.",
+    "somethingWrong": "Etwas ist schiefgelaufen. Bitte versuchen Sie es noch einmal.",
+    "auth": {
+      "invalidCredential": "E-Mail oder Passwort stimmt nicht. Bitte prüfen Sie es und versuchen Sie es noch einmal.",
+      "wrongPassword": "Das Passwort stimmt nicht. Bitte versuchen Sie es noch einmal.",
+      "userNotFound": "Mit dieser E-Mail gibt es kein Konto. Prüfen Sie die E-Mail oder erstellen Sie ein Konto.",
+      "emailInUse": "Mit dieser E-Mail gibt es schon ein Konto. Melden Sie sich stattdessen an.",
+      "weakPassword": "Das Passwort ist zu schwach. Nutzen Sie mindestens 6 Zeichen.",
+      "passwordRequirements": "Das Passwort ist zu schwach. Versuchen Sie ein längeres.",
+      "invalidEmail": "Diese E-Mail-Adresse sieht nicht richtig aus. Bitte prüfen Sie sie.",
+      "missingEmail": "Bitte geben Sie Ihre E-Mail ein.",
+      "missingPassword": "Bitte geben Sie Ihr Passwort ein.",
+      "userDisabled": "Dieses Konto wurde gesperrt. Fragen Sie den Admin Ihrer Familie um Hilfe.",
+      "tooManyRequests": "Zu viele Versuche. Warten Sie ein paar Minuten und versuchen Sie es noch einmal.",
+      "offline": "Keine Internetverbindung. Bitte prüfen Sie sie und versuchen Sie es noch einmal.",
+      "operationNotAllowed": "Die Anmeldung mit E-Mail und Passwort ist in diesem Firebase-Projekt nicht aktiviert (Authentication → Sign-in method)."
+    },
+    "data": {
+      "permissionDenied": "Die Datenbankregeln erlauben das nicht. Prüfen Sie, ob die neueste firestore.rules veröffentlicht wurde.",
+      "offline": "Keine Internetverbindung. Bitte prüfen Sie sie und versuchen Sie es noch einmal.",
+      "slow": "Die Verbindung ist zu langsam. Bitte versuchen Sie es noch einmal.",
+      "notFound": "Nicht gefunden. Vielleicht wurde es gelöscht.",
+      "loggedOut": "Sie wurden abgemeldet. Bitte melden Sie sich wieder an."
+    }
+  },
+  "member": {
+    "notFound": "Dieses Familienmitglied wurde nicht gefunden.",
+    "editInProfile": "Im Tab Profil ändern",
+    "editInProfileLabel": "Ihr Profil im Tab Profil ändern",
+    "viewProfile": "Profil ansehen",
+    "viewProfileOf": "Profil von {{name}} ansehen",
+    "viewProfileHint": "Allergien, markierte Medikamente und Spitzname"
+  },
+  "nickname": {
+    "editMyProfile": "Mein Profil ändern",
+    "editMyProfileHint": "Namen, Allergien und markierte Medikamente ändern",
+    "changeQuestion": "Spitznamen von \"{{from}}\" in \"{{to}}\" ändern?",
+    "removeQuestion": "Spitznamen \"{{nickname}}\" entfernen?",
+    "removeDetail": "Sie sehen dann stattdessen {{name}}.",
+    "theirName": "den Namen",
+    "save": "Spitznamen speichern",
+    "remove": "Spitznamen entfernen",
+    "goBack": "Zurück",
+    "edit": "Spitznamen ändern",
+    "add": "Spitznamen hinzufügen",
+    "addHint": "Ein Name für diese Person, den nur Sie sehen",
+    "onlyYou": "Nur Sie sehen den Spitznamen.",
+    "label": "Spitzname",
+    "hint": "Nur Sie sehen ihn, wie \"Mama\" für {{name}}. Leer lassen zum Entfernen.",
+    "them": "diese Person",
+    "placeholder": "z. B. Mama"
+  },
+  "history": {
+    "title": "Frühere Behandlungen",
+    "emptyTitle": "Noch keine früheren Behandlungen",
+    "emptyBody": "Jedes Rezept, das Sie unter Heute hinzufügen, wird hier nach Krankheit gesammelt, damit Sie sehen, was beim letzten Mal geholfen hat.",
+    "searchPlaceholder": "Krankheit, Medikament oder Arzt suchen",
+    "searchLabel": "Verlauf nach Krankheit, Medikament oder Arzt durchsuchen",
+    "clearSearch": "Suche löschen",
+    "nothingFound": "Nichts gefunden für „{{query}}“.",
+    "openHint": "Öffnet alle Details",
+    "noMedicines": "Keine Medikamente",
+    "photo": "Foto"
+  },
+  "profile": {
+    "edit": "Profil ändern",
+    "settingsHint": "Sprache, Design, Textgröße, Erinnerungen, Wartezeit, Einführung und Abmelden"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "remindersPhoneOnly": "Gehen in der Handy-App",
+    "remindersOff": "Aus",
+    "remindersBlocked": "Vom Handy blockiert",
+    "remindersOnFollowUp": "An, mit Nachfrage",
+    "remindersOn": "An",
+    "reminders": "Erinnerungen und vergessene Einnahmen",
+    "remindersDetail": "Erinnerungen: {{reminders}}. Gilt nach {{minutes}} Min. als vergessen.",
+    "remindersHint": "Erinnerungen, Nachfragen und wann eine Einnahme als vergessen gilt",
+    "tutorial": "Einführung",
+    "tutorialDetail": "Noch einmal sehen, wie Dosely funktioniert",
+    "tutorialHint": "Zeigt die vier Willkommensseiten noch einmal",
+    "testing": "Testen",
+    "testingDetail": "Test-Erinnerungen und Vorschau der Tageszeit. Nur in Entwickler-Versionen.",
+    "account": "Konto",
+    "logOutQuestion": "Auf diesem Handy von Dosely abmelden?",
+    "logOutConfirm": "Ja, abmelden",
+    "version": "Dosely Version {{version}}"
+  },
+  "familySetup": {
+    "moveFailed": "{{error}} Ihre Daten sind sicher. Versuchen Sie es noch einmal, um den Umzug abzuschließen.",
+    "heldNote": "Medikamente und Verlauf aus Ihrer früheren Familie sind gespeichert. Sie kommen in die Familie, die Sie gründen oder der Sie beitreten.",
+    "moving": "Ihre Daten werden umgezogen…",
+    "movingCount_one": "Ihre Daten werden umgezogen… {{done}} von {{count}} fertig.",
+    "movingCount_other": "Ihre Daten werden umgezogen… {{done}} von {{count}} fertig.",
+    "create": "Familie gründen",
+    "createSubtitle": "Sie bekommen einen Einladungscode für Ihre Familie.",
+    "familyName": "Familienname",
+    "familyNamePlaceholder": "z. B. Familie Müller",
+    "createButton": "Familie gründen",
+    "join": "Familie beitreten",
+    "joinSubtitle": "Fragen Sie ein Familienmitglied nach dem Code aus dessen Tab Familie.",
+    "inviteCode": "Einladungscode",
+    "inviteCodeHint_one": "{{count}} Buchstabe oder Ziffer, wie K7P2QX",
+    "inviteCodeHint_other": "{{count}} Buchstaben und Ziffern, wie K7P2QX",
+    "joinButton": "Familie beitreten",
+    "welcomeName": "Willkommen, {{name}}!",
+    "welcome": "Willkommen!",
+    "chooseSubtitle": "Dosely ist mit Familie am besten. Wählen Sie:",
+    "createDescription": "Neue Familie gründen und andere einladen.",
+    "joinDescription": "Hat schon jemand eine gegründet? Code eingeben.",
+    "loggedInAs": "Angemeldet als {{email}}",
+    "unknown": "unbekannt"
+  },
+  "intro": {
+    "reminders": {
+      "title": "Keine Einnahme vergessen",
+      "line": "Erinnerungen, die Sie mit einem Tipp bestätigen."
+    },
+    "family": {
+      "title": "Ihre Familie, gemeinsam",
+      "line": "Sehen Sie, wer seine Medikamente genommen hat."
+    },
+    "prescriptions": {
+      "title": "Jedes Rezept gespeichert",
+      "line": "Fotos und Behandlungen an einem Ort."
+    },
+    "history": {
+      "title": "Wissen, was geholfen hat",
+      "line": "Ein Verlauf jeder Krankheit und Behandlung."
+    },
+    "skipLabel": "Einführung überspringen",
+    "skip": "Überspringen",
+    "pageLabel": "{{title}}. {{line}} Seite {{page}} von {{count}}.",
+    "pageOf": "Seite {{page}} von {{count}}",
+    "goToPage": "Zu Seite {{page}}",
+    "getStarted": "Los geht’s",
+    "next": "Weiter"
+  },
+  "medicineForm": {
+    "title": "Medikament ändern",
+    "notYours": "Sie können nur Ihre eigenen Medikamente ändern.",
+    "notFound": "Dieses Medikament wurde nicht gefunden. Vielleicht wurde es gelöscht.",
+    "stepOf": "Schritt {{step}} von {{count}}: {{name}}",
+    "steps": {
+      "1": "Medikament",
+      "2": "Wie oft",
+      "3": "Wie lange"
+    },
+    "saveChanges": "Änderungen speichern",
+    "continueAnyway": "Trotzdem weiter",
+    "delete": "Medikament löschen"
+  },
+  "newPrescription": {
+    "medicineIssue": "Medikament {{n}}: {{issue}}",
+    "tickEach": "Bitte haken Sie jedes Medikament ab, nachdem Sie es mit Ihrem Rezept verglichen haben.",
+    "medicineOf": "Medikament {{n}} von {{count}}: {{title}}",
+    "checkEach": "Vergleichen Sie jedes Medikament mit Ihrem Rezept und haken Sie es ab.",
+    "tryAgain": "Noch einmal lesen",
+    "read": "Mein Rezept lesen",
+    "typeMyself": "Ich tippe es selbst",
+    "skipPhoto": "Ohne Foto weiter",
+    "saveWithMedicines_one": "Rezept und {{count}} Medikament speichern",
+    "saveWithMedicines_other": "Rezept und {{count}} Medikamente speichern",
+    "save": "Rezept speichern",
+    "readAgainButton": "Neu lesen",
+    "title": "Rezept hinzufügen",
+    "steps": {
+      "1": "Foto",
+      "2": "Wofür",
+      "3": "Wie oft",
+      "4": "Wie lange"
+    },
+    "photoIntro": "Ein Foto vom Rezept hilft Ihnen und Ihrem Arzt später. Sie können es auch später im Verlauf hinzufügen.",
+    "canRead": "Dosely kann die Medikamente auf diesem Foto lesen und eintragen. Sie prüfen jedes vor dem Speichern.",
+    "retake": "Neu machen",
+    "readAgainQuestion": "Foto neu lesen?",
+    "readAgainDetail": "Was jetzt eingetragen ist, auch Ihre Änderungen, wird durch das neue Lesen ersetzt.",
+    "readAgain": "Neu lesen",
+    "removePhoto": "Dieses Foto entfernen?",
+    "removePhotoDetail": "Es wird nicht mit dem Rezept gespeichert. Sie können ein neues machen.",
+    "doctor": "Name des Arztes",
+    "doctorPlaceholder": "z. B. Dr. Schmidt",
+    "date": "Datum",
+    "medicines": "Medikamente auf diesem Rezept",
+    "photoHelp": "Ihr Foto. Tippen Sie darauf, um es beim Eintippen zu vergrößern.",
+    "addMedicine": "+ Weiteres Medikament",
+    "allMedicines": "Alle Medikamente",
+    "removeMedicine": "{{title}} entfernen?",
+    "removeMedicineDetail": "Es wird von diesem Rezept entfernt, mit allem, was Sie dafür eingetragen haben."
+  },
+  "profileEdit": {
+    "typeAllergy": "Geben Sie zuerst eine Allergie ein, wie Penicillin.",
+    "allergyExists": "{{name}} ist schon in der Liste.",
+    "maxAllergies": "Sie können höchstens {{max}} Allergien eintragen.",
+    "typeMedicine": "Geben Sie zuerst den Namen eines Medikaments ein.",
+    "flaggedExists": "{{name}} ist schon markiert.",
+    "maxFlagged": "Sie können höchstens {{max}} Medikamente markieren.",
+    "enterName": "Bitte geben Sie Ihren Namen ein.",
+    "allergyOnce": "Jede Allergie kann nur einmal eingetragen werden.",
+    "subtitle": "Ihre Familie kann das sehen, um im Notfall zu helfen.",
+    "discardQuestion": "Änderungen verwerfen?",
+    "discardDetail": "Die Änderungen an Ihrem Profil werden nicht gespeichert.",
+    "discard": "Verwerfen",
+    "keepEditing": "Weiter ändern",
+    "name": "Name",
+    "allergies": "Allergien",
+    "noAllergies": "Keine Allergien eingetragen.",
+    "removeAllergy": "Allergie {{name}} entfernen?",
+    "addAllergy": "Allergie hinzufügen",
+    "allergyPlaceholder": "z. B. Penicillin",
+    "flagged": "Markierte Medikamente",
+    "flaggedHint": "Medikamente, die Ihnen früher Probleme gemacht haben.",
+    "noneListed": "Keine eingetragen.",
+    "removeFlagged": "{{name}} aus den markierten Medikamenten entfernen?",
+    "flaggedPlaceholder": "z. B. Amoxicillin",
+    "reasonHint": "Optional, kurz",
+    "reasonPlaceholder": "z. B. Ausschlag, Juli 2025",
+    "addFlagged": "Markiertes Medikament hinzufügen",
+    "saveQuestion": "Änderungen am Profil speichern?"
+  },
+  "remindersIntro": {
+    "points": {
+      "due": "Eine Erinnerung zu jeder Einnahme, mit Hinweis zur Einnahme.",
+      "buttons": "Tippen Sie direkt in der Erinnerung auf Genommen, {{minutes}} Min. oder Auslassen.",
+      "followUp": "Eine sanfte Nachfrage, wenn die Einnahme nach {{minutes}} Minuten noch nicht eingetragen ist."
+    },
+    "exactTitle": "Noch eine Sache",
+    "exactSubtitle": "Damit jede Erinnerung genau zur Einnahmezeit kommt.",
+    "allowExact": "Genaue Zeiten erlauben",
+    "exactBody": "Um Akku zu sparen, kann Android Erinnerungen ein paar Minuten verzögern. Ihr Handy öffnet „Alarms & reminders“: Schalten Sie es für Dosely ein und kommen Sie zurück.",
+    "subtitle": "Dosely erinnert Sie an jede Einnahme.",
+    "turnOn": "Erinnerungen einschalten",
+    "footnote": "Ihr Handy fragt jetzt nach. Erinnerungen bleiben auf diesem Handy, und Sie können sie jederzeit in den Einstellungen ändern."
+  },
+  "auth": {
+    "logIn": "Anmelden",
+    "signInSubtitle": "Willkommen bei Dosely, dem Medikamenten-Helfer Ihrer Familie.",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "newToDosely": "Neu bei Dosely?",
+    "createAccount": "Konto erstellen",
+    "choosePassword": "Bitte wählen Sie ein Passwort.",
+    "signUpSubtitle": "Es dauert nur eine Minute.",
+    "yourName": "Ihr Name",
+    "namePlaceholder": "z. B. Ursula",
+    "passwordHint_one": "Mindestens {{count}} Zeichen",
+    "passwordHint_other": "Mindestens {{count}} Zeichen",
+    "createAccountButton": "Konto erstellen",
+    "haveAccount": "Schon ein Konto?"
+  },
+  "waterScreen": {
+    "saveFailed": "Die Wasser-Einstellungen konnten nicht gespeichert werden. {{error}}",
+    "off": "Wasser-Erinnerungen aus",
+    "on": "Wasser-Erinnerungen an: {{summary}}",
+    "onUnsupported": "{{saved}}. Erinnerungen gehen in der Handy-App.",
+    "setupFailed": "Ihre Einstellungen sind gespeichert, aber die Erinnerungen konnten nicht geplant werden: {{message}}",
+    "remindFrom": "Erinnern ab",
+    "remindUntil": "Erinnern bis",
+    "title": "Wasser-Erinnerung",
+    "subtitle": "Sanfte Erinnerungen, über den Tag Wasser zu trinken. Nur Sie sehen sie.",
+    "remindMe": "Mich ans Trinken erinnern",
+    "stateOn": "An",
+    "stateOff": "Aus",
+    "phoneOnly": "Erinnerungen gehen in der Handy-App.",
+    "blocked": "Schalten Sie Mitteilungen in den Handy-Einstellungen ein, um Erinnerungen zu bekommen",
+    "saved": "Ihre Wasser-Einstellungen sind gespeichert.",
+    "openSettings": "Einstellungen öffnen",
+    "from": "Von",
+    "to": "Bis",
+    "nextDay": "nächster Tag",
+    "every": "Erinnern alle",
+    "minutesBetween": "Minuten zwischen Erinnerungen",
+    "minutesRange": "{{min}} bis {{max}} Minuten",
+    "goal": "Tagesziel",
+    "glasses_one": "{{count}} Glas",
+    "glasses_other": "{{count}} Gläser",
+    "goalDescribe": "{{amount}} (1 Glas = 250 ml)",
+    "quietNote": "Wenn Sie das Tagesziel erreichen, hören die Erinnerungen auf. Bei \"Nicht stören\" bleiben sie stumm.",
+    "offQuestion": "Wasser-Erinnerungen ausschalten?",
+    "offDetail": "Sie werden nicht mehr ans Trinken erinnert. Ihre gezählten Gläser bleiben.",
+    "turnOff": "Ausschalten"
+  },
+  "personalise": {
+    "title": "Anpassen",
+    "language": "Sprache",
+    "languageHint": "Öffnet die Liste der Sprachen",
+    "themeLabel": "Design",
+    "themeHint": "Wie Handy, hell oder dunkel",
+    "textSizeLabel": "Textgröße",
+    "textSizeHint": "Größe aller Texte in Dosely",
+    "theme": {
+      "system": "Wie Handy",
+      "light": "Hell",
+      "dark": "Dunkel"
+    },
+    "themeSystemDetail": "Folgt der hellen oder dunklen Einstellung Ihres Handys",
+    "textSize": {
+      "normal": "Normal",
+      "large": "Groß",
+      "extraLarge": "Sehr groß"
+    },
+    "previewLabel": "Vorschau",
+    "previewLine": "So sieht der Text in Dosely aus."
+  },
+  "language": {
+    "title": "Wählen Sie Ihre Sprache",
+    "changeLater": "Sie können sie jederzeit in den Einstellungen ändern.",
+    "notTranslated": "Namen von Medikamenten, Notizen und alles, was Sie oder Ihr Arzt geschrieben haben, bleiben, wie sie sind."
+  },
+  "remindersHelp": {
+    "notifications": {
+      "title": "Mitteilungen erlauben",
+      "text": "Öffnen Sie in den Einstellungen von Dosely die Mitteilungen und schalten Sie sie ein, auch die „Medikamenten-Erinnerungen“."
+    },
+    "exact": {
+      "title": "Genaue Zeiten erlauben",
+      "text": "Schalten Sie „Alarms & reminders“ für Dosely ein. Sonst kann Android Erinnerungen ein paar Minuten verzögern."
+    },
+    "battery": {
+      "title": "Akku-Sparen ausschalten",
+      "text": "Stellen Sie die Akku-Nutzung von Dosely auf „Unrestricted“ (oder „Don’t optimise“). Auf Xiaomi-, Redmi-, Oppo-, Vivo-, Realme- und OnePlus-Handys auch „Autostart“ einschalten und Dosely aus „Sleeping apps“ entfernen."
+    },
+    "openOften": {
+      "title": "Öffnen Sie Dosely alle paar Tage",
+      "text": "Erinnerungen werden {{days}} Tage im Voraus geplant und bei jedem Öffnen von Dosely erneuert."
+    },
+    "iosNotifications": {
+      "title": "Mitteilungen erlauben",
+      "text": "Unter Einstellungen → Mitteilungen → Dosely „Mitteilungen erlauben“ einschalten, mit Bannern und Tönen."
+    },
+    "focus": {
+      "title": "Fokus und Nicht stören prüfen",
+      "text": "Sie schalten Erinnerungen stumm. Fügen Sie Dosely zu den erlaubten Apps in Ihrem Fokus hinzu."
+    },
+    "title": "Keine Erinnerungen?",
+    "subtitle": "Prüfen Sie diese Punkte auf Ihrem Handy. Jeder dauert nur einen Moment.",
+    "numbered": "{{n}}. {{title}}",
+    "openAppSettings": "Dosely-Einstellungen öffnen",
+    "openBattery": "Akku-Einstellungen öffnen",
+    "openBatteryHint": "Dosely in der Liste suchen und Don't optimise wählen",
+    "alreadyOn": "Schon eingeschaltet."
+  },
+  "remindersSettings": {
+    "back": "Erinnerungen",
+    "remindMe": "Bei fälliger Einnahme erinnern",
+    "remindMeDetail": "Für Ihre eigenen Medikamente zu festen Zeiten",
+    "followUp_one": "Nachfrage nach {{count}} Minute",
+    "followUp_other": "Nachfrage nach {{count}} Minuten",
+    "followUpDetail": "Einmal, wenn die Einnahme noch nicht eingetragen ist",
+    "blocked": "Mitteilungen für Dosely sind aus, daher können keine Erinnerungen erscheinen.",
+    "exactLate": "Android kann Erinnerungen ein paar Minuten zu spät senden. Erlauben Sie genaue Zeiten, damit jede Erinnerung pünktlich kommt.",
+    "savedHere": "Auf diesem Handy gespeichert. Tippen Sie direkt in der Erinnerung auf Genommen, {{minutes}} Min. oder Auslassen.",
+    "helpDetail": "Wie Sie Mitteilungen erlauben und Akku-Sparen daran hindern, sie zu blockieren",
+    "grace": "Wartezeit bis vergessen",
+    "graceLabel": "Wie lange warten, bis eine Einnahme als vergessen gilt",
+    "graceDetail": "Eine Einnahme, die so lange nach ihrer Zeit nicht genommen wurde, wird für Sie und Ihre Familie rot."
+  }
+}
