@@ -79,6 +79,8 @@ type TimelineItemProps = {
   graceMinutes: number;
   /** False for someone else's dose: status only, no actions. */
   canEdit: boolean;
+  /** Opened from its reminder: shown tinted, with I took it / Skip already open. */
+  highlighted?: boolean;
   onChangeStatus: (status: DoseStatus, skip?: SkipDetails | null) => void;
 };
 
@@ -88,13 +90,23 @@ type TimelineItemProps = {
  * struck through. Tap a pending dose for I took it / Skip. Undo sits under the mark,
  * and the menu stays at the right edge. A long press also opens the menu.
  */
-export function TimelineItem({ dose, line, now, graceMinutes, canEdit: owner, onChangeStatus }: TimelineItemProps) {
+export function TimelineItem({
+  dose,
+  line,
+  now,
+  graceMinutes,
+  canEdit: owner,
+  highlighted = false,
+  onChangeStatus,
+}: TimelineItemProps) {
   const theme = useTheme();
   const scale = useFontScale();
   const { members } = useSession();
   // On a soft tile (e.g. Today's Anytime strip) the open row turns white instead.
   const openFill = useControlFill('backgroundElement');
-  const [open, setOpen] = useState(false);
+  // Until tapped, a highlighted dose starts open.
+  const [openChoice, setOpen] = useState<boolean | null>(null);
+  const open = openChoice ?? highlighted;
   const [choosingReason, setChoosingReason] = useState(false);
   const canEdit = owner && canMarkDose(dose, now);
   const [confirmingEarly, setConfirmingEarly] = useState(false);
@@ -119,6 +131,7 @@ export function TimelineItem({ dose, line, now, graceMinutes, canEdit: owner, on
   const next = nextHint(medicine, dose.date);
   const warnings = medicineWarnings(medicine, members);
   const pending = dose.status === 'pending';
+  const lit = highlighted && pending;
 
   const change = (next: DoseStatus, skip?: SkipDetails | null) => {
     setOpen(false);
@@ -168,11 +181,12 @@ export function TimelineItem({ dose, line, now, graceMinutes, canEdit: owner, on
             accessibilityLabel={label}
             accessibilityHint={pending ? 'Shows I took it and Skip. Long press for more options.' : 'Shows medicine options.'}
             accessibilityState={pending ? { expanded: open } : undefined}
-            onPress={() => pending ? setOpen((o) => !o) : actions.open(medicine)}
+            onPress={() => (pending ? setOpen(!open) : actions.open(medicine))}
             onLongPress={() => actions.open(medicine)}
             style={({ pressed }) => [
               styles.content,
               (pressed || open) && { backgroundColor: theme[openFill] },
+              lit && { backgroundColor: theme.tintSoft },
             ]}>
             {row}
           </Pressable>

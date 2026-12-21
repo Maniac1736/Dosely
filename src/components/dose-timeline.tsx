@@ -30,6 +30,8 @@ type DoseTimelineProps = {
    * morning" for the tile chosen on Today. It shows even when there are no doses.
    */
   heading?: string;
+  /** The dose a reminder opened Today for, shown highlighted. */
+  highlightId?: string;
 };
 
 /**
@@ -44,6 +46,7 @@ export function DoseTimeline({
   graceMinutes,
   emptyText = 'No doses today.',
   heading,
+  highlightId,
 }: DoseTimelineProps) {
   const me = useCurrentUser();
   const { changeStatus, error } = useDoseAction();
@@ -61,6 +64,7 @@ export function DoseTimeline({
           now={now}
           graceMinutes={graceMinutes}
           canEdit={dose.medicine.ownerUid === me.uid}
+          highlighted={dose.id === highlightId}
           onChangeStatus={(status, skip) => changeStatus(dose, status, skip)}
         />
       ))}

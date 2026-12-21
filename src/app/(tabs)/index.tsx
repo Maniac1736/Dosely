@@ -13,18 +13,23 @@ import { AllDone, NeedsActionCard, NextDoseCard } from '@/components/needs-actio
 import { NotDueToday } from '@/components/not-due-today';
 import { OutcomeForm } from '@/components/outcome';
 import { PeriodTiles } from '@/components/period-tiles';
+import { RemindersBlockedBanner } from '@/components/reminders-banner';
 import { Screen } from '@/components/screen';
+import { SkipSheet } from '@/components/skip-sheet';
 import { StartCard } from '@/components/start-card';
 import { ThemedText } from '@/components/themed-text';
 import { timelineStatus } from '@/components/timeline-item';
 import { WaterCard } from '@/components/water-card';
 import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
+import { useDoseReminders } from '@/data/dose-reminder-data';
+import { hasDueTime } from '@/data/dose-timing';
 import { groupIntoEpisodes } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
 import { formatToday, PERIOD_PHRASE, periodTitle, timeOfDay, type TimeOfDay } from '@/data/format';
 import { todayMedicineLines } from '@/data/medicine-messages';
 import { askOutcomeOnToday } from '@/data/outcomes';
+import { usePreferences } from '@/data/preferences';
 import { isActive, isoDateOf } from '@/data/schedule';
 import { greetingFor, MORNING_START_HOUR, tileFor } from '@/data/time-of-day';
 import { todayDoses } from '@/data/today-doses';
@@ -32,6 +37,7 @@ import { useWater } from '@/data/water-data';
 import { useDoseAction } from '@/hooks/use-dose-action';
 import { useNow } from '@/hooks/use-now';
 import { useTimeOfDay } from '@/hooks/use-time-of-day';
+import { notificationsSupported } from '@/lib/notifications';
 
 const addPrescription = () => router.push('/prescription-new');
 const seeHistory = () => router.push('/history');
@@ -46,6 +52,10 @@ const seeHistory = () => router.push('/history');
  *
  * The header art and greeting always follow the clock; choosing a tile changes only the
  * tiles and the list.
+ *
+ * Opened from a dose reminder, the dose's tile is chosen and the dose highlighted with its
+ * buttons open; from the reminder's Skip, the skip reasons come up in a sheet. A small
+ * banner says so when reminders can't show because notifications are off.
  */
 export default function TodayScreen() {
   const now = useNow();
@@ -55,11 +65,13 @@ export default function TodayScreen() {
   const waterOn = useWater().settings.enabled;
   const { medicines, prescriptions, logs, loaded, error } = useFamilyData();
   const { changeStatus, error: actionError } = useDoseAction();
+  const reminders = useDoseReminders();
+  const remindersOn = usePreferences().doseReminders.enabled;
 
   // The tile for the time now is chosen when the app opens, when it comes back to the
   // foreground and when the part of the day changes; a tap chooses another until then.
   const [picked, setPicked] = useState<{ tile: TimeOfDay; when: TimeOfDay } | null>(null);
-  const selected = picked && picked.when === currentTile ? picked.tile : currentTile;
+  const pickedTile = picked && picked.when === currentTile ? picked.tile : currentTile;
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') setPicked(null);
@@ -75,6 +87,20 @@ export default function TodayScreen() {
   );
   const lines = useMemo(() => todayMedicineLines(myDoses, logs), [myDoses, logs]);
   const nightLines = useMemo(() => todayMedicineLines(lastNight, logs), [lastNight, logs]);
+  // The dose a reminder opened Today for, while it is still to take.
+  const { target, clearTarget } = reminders;
+  const targetDose = target
+    ? ([...myDoses, ...lastNight].find((d) => d.id === target.doseId && d.status === 'pending') ?? null)
+    : null;
+  const targetTile =
+    targetDose && !targetDose.medicine.anyTime && timed.includes(targetDose)
+      ? timeOfDay(targetDose.scheduledAt)
+      : null;
+  const selected = targetTile ?? pickedTile;
+  // Once it is marked (or isn't there), Today is done with it.
+  useEffect(() => {
+    if (target && loaded && !targetDose) clearTarget();
+  }, [target, loaded, targetDose, clearTarget]);
   const viewingLastNight = beforeMorning && selected === 'Night';
   // Active medicines: still being taken (ongoing and "when needed" ones included) or not
   // started yet. Finished ones are in History; the list itself is on Profile.
@@ -86,6 +112,11 @@ export default function TodayScreen() {
   // "Only when needed" medicines that can be taken today: their own section, never missed.
   const whenNeeded = current.filter((m) => m.schedule.type === 'asNeeded' && m.startDate <= today);
   // Medicines taken on some days only, with nothing due today: shown with their next day.
+  const blocked =
+    notificationsSupported &&
+    remindersOn &&
+    reminders.permission === 'denied' &&
+    current.some((m) => hasDueTime({ medicine: m }));
   const notToday = current.filter(
     (m) =>
       m.schedule.type !== 'asNeeded' &&
@@ -206,13 +237,18 @@ export default function TodayScreen() {
           </ThemedText>
         </View>
       }>
+      {blocked ? <RemindersBlockedBanner /> : null}
+
       {timed.length > 0 ? (
         <PeriodTiles
           doses={timed}
           now={now}
           graceMinutes={me.graceMinutes}
           selected={selected}
-          onSelect={(tile) => setPicked({ tile, when: currentTile })}
+          onSelect={(tile) => {
+            clearTarget();
+            setPicked({ tile, when: currentTile });
+          }}
         />
       ) : null}
 
@@ -230,6 +266,7 @@ export default function TodayScreen() {
               heading={viewingLastNight ? 'Last night' : periodTitle(selected)}
               doses={listed}
               lines={viewingLastNight ? nightLines : lines}
+              highlightId={targetDose?.id}
               now={now}
               graceMinutes={me.graceMinutes}
               emptyText={
@@ -253,6 +290,7 @@ export default function TodayScreen() {
           <DoseTimeline
             heading="Later today"
             doses={laterToday}
+            highlightId={targetDose?.id}
             now={now}
             graceMinutes={me.graceMinutes}
           />
@@ -270,6 +308,15 @@ export default function TodayScreen() {
         logs={logs}
         now={now}
         graceMinutes={me.graceMinutes}
+      />
+
+      <SkipSheet
+        dose={target?.skip ? targetDose : null}
+        onClose={clearTarget}
+        onSkip={(dose, skip) => {
+          clearTarget();
+          changeStatus(dose, 'skipped', skip);
+        }}
       />
     </Screen>
   );
