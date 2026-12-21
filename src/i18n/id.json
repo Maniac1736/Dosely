@@ -636,7 +636,7 @@
     "forToday": "Semua beres hari ini",
     "nothingLeft": "Tidak ada lagi untuk hari ini",
     "tookAll_one": "Anda sudah minum {{count}} dosis hari ini. Sampai besok.",
-    "tookAll_other": "Anda sudah minum semua {{count}} dosis hari ini. Sampai besok.",
+    "tookAll_other": "Anda sudah minum {{count}} dosis hari ini. Sampai besok.",
     "restSkipped": "{{taken}} dari {{total}} diminum. Sisanya dilewati.",
     "soFar": "{{taken}} dari {{total}} diminum hari ini, sampai sekarang."
   },
