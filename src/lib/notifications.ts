@@ -11,7 +11,8 @@ import { Platform } from 'react-native';
  *   "dose-") and replaces them all at once (see replaceScheduled), so changing a setting
  *   never leaves old reminders behind.
  * - iOS keeps at most 64 scheduled notifications per app, so all kinds together stay under
- *   MAX_SCHEDULED, and water leaves DOSE_RESERVE free for dose reminders.
+ *   MAX_SCHEDULED. Doses take up to DOSE_SHARE and come first; water leaves room for them
+ *   (at least DOSE_RESERVE).
  * - Do Not Disturb and Focus are respected: the channels never bypass it and no reminder
  *   is time-sensitive or critical, so the phone keeps them quiet while it is on.
  */
@@ -25,9 +26,30 @@ export const notificationsSupported = Platform.OS === 'ios' || Platform.OS === '
 export const MAX_SCHEDULED = 60;
 /** Always left free for dose reminders, whatever water has scheduled. */
 export const DOSE_RESERVE = 24;
+/**
+ * The most dose reminders scheduled at once (due, follow-up and snoozed together). They
+ * come before water: if there isn't room, the latest water reminders make way.
+ */
+export const DOSE_SHARE = 40;
 
-/** Android channels, one per kind, so each can be muted on its own in the phone's settings. */
-export const CHANNELS: Record<ReminderKind, string> = { dose: 'doses', water: 'water' };
+/**
+ * Android channels, one per kind, so each can be muted on its own in the phone's settings.
+ * Android only lets a channel's name and description change once it exists, so dose
+ * reminders moved to a new channel to get vibration (OLD_DOSE_CHANNEL is removed).
+ */
+export const CHANNELS: Record<ReminderKind, string> = { dose: 'dose-reminders', water: 'water' };
+const OLD_DOSE_CHANNEL = 'doses';
+
+/**
+ * Dose reminder categories (no ":" or "-" in the identifiers): a reminder when a dose is
+ * due has Taken, Snooze 15 min and Skip; a snoozed one and the follow-up only Taken and
+ * Skip, so a dose is snoozed at most once.
+ */
+export const DOSE_CATEGORY = 'dose';
+export const DOSE_LATE_CATEGORY = 'dose_late';
+export const TAKEN_ACTION = 'taken';
+export const SNOOZE_ACTION = 'snooze';
+export const SKIP_ACTION = 'skip';
 
 /** The water reminder's category and its "Drank a glass" button. */
 export const WATER_CATEGORY = 'water';
@@ -89,8 +111,14 @@ export function setUpNotifications(): Promise<void> {
         await tryStep('create the dose reminder channel', () =>
           Notifications.setNotificationChannelAsync(CHANNELS.dose, {
             name: 'Dose reminders',
+            description: 'When each dose of your medicines is due',
             importance: AndroidImportance.HIGH,
+            enableVibrate: true,
+            vibrationPattern: [0, 250, 250, 250],
           })
+        );
+        await tryStep('remove the old dose reminder channel', () =>
+          Notifications.deleteNotificationChannelAsync(OLD_DOSE_CHANNEL)
         );
         await tryStep('create the water reminder channel', () =>
           Notifications.setNotificationChannelAsync(CHANNELS.water, {
@@ -110,6 +138,27 @@ export function setUpNotifications(): Promise<void> {
           },
         ])
       );
+      // Taken and Snooze work without opening the app; Skip opens it to ask why.
+      const taken = {
+        identifier: TAKEN_ACTION,
+        buttonTitle: 'Taken',
+        options: { opensAppToForeground: false },
+      };
+      const skip = { identifier: SKIP_ACTION, buttonTitle: 'Skip', options: { opensAppToForeground: true } };
+      await tryStep('add the dose reminder buttons', () =>
+        Notifications.setNotificationCategoryAsync(DOSE_CATEGORY, [
+          taken,
+          {
+            identifier: SNOOZE_ACTION,
+            buttonTitle: 'Snooze 15 min',
+            options: { opensAppToForeground: false },
+          },
+          skip,
+        ])
+      );
+      await tryStep('add the follow-up buttons', () =>
+        Notifications.setNotificationCategoryAsync(DOSE_LATE_CATEGORY, [taken, skip])
+      );
     })();
   }
   return setup;
@@ -128,6 +177,22 @@ export async function notificationsAllowed(): Promise<boolean> {
     );
   }
   return status.granted;
+}
+
+/**
+ * Where the phone's notification permission stands for Dosely:
+ * - allowed
+ * - undecided: never asked, so the phone can still ask
+ * - denied: said no (or turned off), so only the phone's settings can turn it back on
+ * - unsupported: the web app
+ */
+export type NotificationPermission = 'allowed' | 'undecided' | 'denied' | 'unsupported';
+
+export async function notificationPermission(): Promise<NotificationPermission> {
+  if (!notificationsSupported) return 'unsupported';
+  if (await notificationsAllowed()) return 'allowed';
+  const current = await Notifications.getPermissionsAsync();
+  return current.canAskAgain && current.status !== 'denied' ? 'undecided' : 'denied';
 }
 
 /**
@@ -151,8 +216,8 @@ const prefix = (kind: ReminderKind) => `${kind}-`;
 
 /**
  * Replaces all reminders of one kind with these (earliest first), keeping the total
- * under MAX_SCHEDULED. Water also leaves DOSE_RESERVE free for dose reminders. Returns
- * how many were scheduled.
+ * under MAX_SCHEDULED (see the top of this file for how doses and water share it).
+ * Returns how many were scheduled.
  */
 export async function replaceScheduled(kind: ReminderKind, reminders: Reminder[]): Promise<number> {
   if (!notificationsSupported) return 0;
@@ -162,29 +227,76 @@ export async function replaceScheduled(kind: ReminderKind, reminders: Reminder[]
   await Promise.all(mine.map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)));
   if (reminders.length === 0 || !(await notificationsAllowed())) return 0;
 
-  const others = scheduled.length - mine.length;
-  const reserve = kind === 'water' ? DOSE_RESERVE : 0;
-  const room = Math.max(0, MAX_SCHEDULED - reserve - others);
+  const others = scheduled.filter((n) => !n.identifier.startsWith(prefix(kind)));
   const now = Date.now();
-  const upcoming = reminders.filter((r) => r.at.getTime() > now).slice(0, room);
-  for (const reminder of upcoming) {
-    await Notifications.scheduleNotificationAsync({
-      identifier: `${prefix(kind)}${reminder.id}`,
-      content: {
-        title: reminder.title,
-        body: reminder.body,
-        data: { kind, ...reminder.data },
-        sound: 'default',
-        ...(reminder.categoryIdentifier ? { categoryIdentifier: reminder.categoryIdentifier } : {}),
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DATE,
-        date: reminder.at,
-        channelId: CHANNELS[kind],
-      },
-    });
+  const future = reminders.filter((r) => r.at.getTime() > now);
+  let upcoming: Reminder[];
+  if (kind === 'water') {
+    // Leaves room for the dose reminders there are, and at least DOSE_RESERVE.
+    const doses = others.filter((n) => n.identifier.startsWith(prefix('dose'))).length;
+    const rest = others.length - doses;
+    upcoming = future.slice(0, Math.max(0, MAX_SCHEDULED - Math.max(doses, DOSE_RESERVE) - rest));
+  } else {
+    upcoming = future.slice(0, DOSE_SHARE);
+    // Doses come first: the latest water reminders make way (water tops itself up later).
+    const water = others
+      .filter((n) => n.identifier.startsWith(prefix('water')))
+      .sort((a, b) => triggerTime(b) - triggerTime(a));
+    const freed = water.slice(0, Math.max(0, others.length + upcoming.length - MAX_SCHEDULED));
+    await Promise.all(freed.map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)));
+    upcoming = upcoming.slice(0, Math.max(0, MAX_SCHEDULED - (others.length - freed.length)));
   }
+  for (const reminder of upcoming) await schedule(kind, reminder);
   return upcoming.length;
+}
+
+/** When a scheduled notification fires, in ms (0 if its trigger has no date). */
+function triggerTime(request: Notifications.NotificationRequest): number {
+  const trigger = request.trigger as { value?: number; date?: number | string } | null;
+  const at = trigger?.value ?? trigger?.date;
+  return typeof at === 'number' ? at : typeof at === 'string' ? new Date(at).getTime() : 0;
+}
+
+async function schedule(kind: ReminderKind, reminder: Reminder): Promise<void> {
+  await Notifications.scheduleNotificationAsync({
+    identifier: `${prefix(kind)}${reminder.id}`,
+    content: {
+      title: reminder.title,
+      body: reminder.body,
+      data: { kind, ...reminder.data },
+      sound: 'default',
+      ...(reminder.categoryIdentifier ? { categoryIdentifier: reminder.categoryIdentifier } : {}),
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: reminder.at,
+      channelId: CHANNELS[kind],
+    },
+  });
+}
+
+/**
+ * Schedules one reminder of a kind next to the others (e.g. a snoozed dose), replacing
+ * one with the same id. Only if notifications are allowed.
+ */
+export async function scheduleOne(kind: ReminderKind, reminder: Reminder): Promise<void> {
+  if (!notificationsSupported || reminder.at.getTime() <= Date.now()) return;
+  await setUpNotifications();
+  if (!(await notificationsAllowed())) return;
+  await schedule(kind, reminder);
+}
+
+/** Cancels these reminders of a kind (by the ids they were scheduled with), if waiting. */
+export async function cancelScheduled(kind: ReminderKind, ids: string[]): Promise<void> {
+  if (!notificationsSupported) return;
+  await Promise.all(
+    ids.map((id) => Notifications.cancelScheduledNotificationAsync(`${prefix(kind)}${id}`).catch(() => {}))
+  );
+}
+
+/** Takes reminders of a kind off the screen, by the ids they were scheduled with. */
+export function dismissReminders(kind: ReminderKind, ids: string[]): void {
+  for (const id of ids) dismissNotification(`${prefix(kind)}${id}`);
 }
 
 /** Takes a delivered notification off the screen, e.g. after "Drank a glass". */
