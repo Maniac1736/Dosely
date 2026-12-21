@@ -1,5 +1,7 @@
 import { Timestamp, type DocumentSnapshot, type QueryDocumentSnapshot } from 'firebase/firestore';
 
+import { isLanguageCode } from '@/i18n/languages';
+
 import { DEFAULT_GRACE_MINUTES, isGraceMinutes } from './dose-status';
 import { DATE_PATTERN, TIME_PATTERN } from './schedule';
 import { isSkipReason } from './skip-reasons';
@@ -47,6 +49,7 @@ export function toUserProfile(snap: DocumentSnapshot): UserProfile | null {
     allergies: strings(data.allergies),
     flaggedMedicines: flaggedNotes(data.flaggedMedicines),
     graceMinutes: isGraceMinutes(data.graceMinutes) ? data.graceMinutes : DEFAULT_GRACE_MINUTES,
+    language: isLanguageCode(data.language) ? data.language : null,
   };
 }
 

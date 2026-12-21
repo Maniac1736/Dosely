@@ -1,15 +1,16 @@
 rules_version = '2';
 
 // Dosely Firestore security rules.
-// Version: 2026-12-21c (minutesOffset for taken doses, formGuessed for automatic icons.
+// Version: 2026-12-21d (language on users/{uid}, the language chosen in the app;
+// minutesOffset for taken doses, formGuessed for automatic icons.
 // Prescriptions say how their medicines were entered: source "ai"
 // when read from the photo, "manual" when typed in; private water reminder under
 // users/{uid}/water; stoppedAt on medicines for "Stop taking"; medicine form, e.g.
 // tablet or liquid; "only when needed" doses logged to the second, so several a day, even
 // in the same minute; "weekly" still accepted for medicines saved by older versions). If
 // the console does not show this line, it is running older rules, and saving a prescription,
-// the water reminder, "Stop taking", saving a medicine with a form or tapping "Took one
-// now" twice in a minute fail with a permission error.
+// the water reminder, "Stop taking", saving a medicine with a form, tapping "Took one
+// now" twice in a minute or choosing a language fail with a permission error.
 // Paste this whole file into Firebase console → Firestore Database → Rules, then Publish.
 // Anything not matched below (including the old temporary "test" collection) is denied.
 
@@ -46,12 +47,14 @@ service cloud.firestore {
     function validProfile(uid) {
       let d = request.resource.data;
       let fid = d.get('familyId', null);
-      return d.keys().hasOnly(['name', 'familyId', 'allergies', 'flaggedMedicines', 'graceMinutes'])
+      return d.keys().hasOnly(['name', 'familyId', 'allergies', 'flaggedMedicines', 'graceMinutes', 'language'])
         && d.get('name', '') is string && d.get('name', '').size() <= 80
         && d.get('allergies', []) is list && d.get('allergies', []).size() <= 30
         && d.get('flaggedMedicines', []) is list && d.get('flaggedMedicines', []).size() <= 30
         // Minutes before a dose counts as missed. Chosen in Settings.
         && d.get('graceMinutes', 30) in [15, 30, 60]
+        // The app's language: a short code like "en", "hi" or "pt" (see src/i18n/languages.ts).
+        && (d.get('language', 'en') is string && d.get('language', 'en').matches('^[a-z]{2,3}(-[A-Z]{2})?$'))
         && (fid == null || uid in getAfter(familyPath(fid)).data.memberUids);
     }
 

@@ -9,6 +9,7 @@ import {
 import { collection, doc, onSnapshot, query, setDoc, where } from 'firebase/firestore';
 import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
 
+import { currentLanguage } from '@/i18n';
 import { db } from '@/lib/firebase';
 import { auth } from '@/lib/firebase-auth';
 
@@ -133,6 +134,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
       familyId: null,
       allergies: [],
       flaggedMedicines: [],
+      // The language chosen on this phone goes with the new account.
+      language: currentLanguage(),
     };
     await setDoc(doc(db, 'users', credential.user.uid), newProfile);
   };

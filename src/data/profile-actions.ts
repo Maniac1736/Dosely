@@ -1,6 +1,6 @@
 import { arrayUnion, deleteField, doc, updateDoc } from 'firebase/firestore';
 
-import i18n from '@/i18n';
+import i18n, { type LanguageCode } from '@/i18n';
 import { db } from '@/lib/firebase';
 
 import type { GraceMinutes } from './dose-status';
@@ -24,6 +24,11 @@ export async function saveProfile(uid: string, edits: ProfileEdits) {
     // No longer used; removed from older profiles because the rules do not allow it.
     relation: deleteField(),
   });
+}
+
+/** Saves the user's chosen language on their profile, so it follows them to a new phone. */
+export async function saveLanguage(uid: string, language: LanguageCode) {
+  await updateDoc(doc(db, 'users', uid), { language });
 }
 
 /** Saves the user's own grace period (15, 30 or 60 minutes). */

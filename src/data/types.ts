@@ -1,3 +1,5 @@
+import type { LanguageCode } from '@/i18n/languages';
+
 import type { SkipReason } from './skip-reasons';
 
 /** When to take a medicine relative to meals. */
@@ -24,6 +26,11 @@ export type UserProfile = {
    * Settings; 30 if never set.
    */
   graceMinutes: number;
+  /**
+   * The language chosen in the app, so it follows the user to a new phone. Null on
+   * profiles made before languages existed (until the app writes it).
+   */
+  language: LanguageCode | null;
 };
 
 /** Firestore families/{familyId}. */
