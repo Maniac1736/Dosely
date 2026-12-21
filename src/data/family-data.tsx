@@ -15,20 +15,14 @@ import { createContext, use, useEffect, useMemo, useRef, useState, type PropsWit
 import { db } from '@/lib/firebase';
 
 import { useOneTimeCleanup } from './cleanup';
-import {
-  canMarkDose,
-  doseMinutesOffset,
-  hasDueTime,
-  isMisdatedNightLog,
-  offsetForPreviousNight,
-  previousNight,
-} from './dose-timing';
+import { writeDoseLog } from './dose-log';
+import { hasDueTime, isMisdatedNightLog, offsetForPreviousNight, previousNight } from './dose-timing';
 import { dataErrorMessage } from './firebase-errors';
 import { toDoseLogEntry, toMedicine, toNickname, toPrescription } from './firestore-docs';
 import { resolveMedicineForms } from './medicine-form';
 import { MAX_OUTCOME_NOTE } from './outcomes';
 import { courseEndDate, doseLogId, indexLogs, isDueOn, stoppedOn, type LogIndex } from './schedule';
-import { MAX_SKIP_NOTE, type SkipDetails } from './skip-reasons';
+import type { SkipDetails } from './skip-reasons';
 import { useSession } from './session';
 import type {
   Dose,
@@ -342,40 +336,7 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
 
   const setDoseStatus = async (dose: Dose, status: DoseStatus, skip?: SkipDetails | null) => {
     const { uid, familyId } = requireFamily();
-    // The rules enforce this too; checking here gives a clear message.
-    if (dose.medicine.ownerUid !== uid) {
-      throw new Error('Only the person who takes this medicine can mark it.');
-    }
-    const ref = doc(
-      db,
-      'families',
-      familyId,
-      'doseLogs',
-      doseLogId(dose.medicine.id, dose.date, dose.time)
-    );
-    if (status === 'pending') {
-      await deleteDoc(ref);
-      return;
-    }
-    const now = Date.now();
-    if (!canMarkDose(dose, now)) {
-      throw new Error('You can mark this dose once its day starts.');
-    }
-    const reason =
-      status === 'skipped' && skip
-        ? { skipReason: skip.reason, skipNote: skip.note.trim().slice(0, MAX_SKIP_NOTE) }
-        : {};
-    // Replaces any earlier log for this dose, so an old reason never stays behind.
-    await setDoc(ref, {
-      ownerUid: uid,
-      medicineId: dose.medicine.id,
-      date: dose.date,
-      time: dose.time,
-      status,
-      confirmedAt: serverTimestamp(),
-      ...(status === 'taken' && hasDueTime(dose) ? { minutesOffset: doseMinutesOffset(dose, now) } : {}),
-      ...reason,
-    });
+    await writeDoseLog(familyId, uid, dose, status, skip);
   };
 
   const setNickname = async (memberUid: string, nickname: string) => {
