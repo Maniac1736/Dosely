@@ -282,6 +282,7 @@ export default function WaterScreen() {
                 hint={`${MIN_INTERVAL} to ${MAX_INTERVAL} minutes`}
                 value={customText ?? String(settings.intervalMin)}
                 keyboardType="number-pad"
+                returnKeyType="done"
                 maxLength={3}
                 onChangeText={(text) => {
                   const digits = text.replace(/[^0-9]/g, '');

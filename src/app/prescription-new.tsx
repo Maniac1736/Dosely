@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, View, type TextInputInstance } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -93,6 +93,8 @@ export default function NewPrescriptionScreen() {
   const me = useCurrentUser();
   const { createPrescription } = useFamilyData();
   const [stage, setStage] = useState<Stage>({ step: 1 });
+  // Next on "What is it for?" goes to the doctor's name.
+  const doctorRef = useRef<TextInputInstance>(null);
 
   // Step 1
   const [photo, setPhoto] = useState<PrescriptionPhoto | null>(null);
@@ -490,9 +492,12 @@ export default function NewPrescriptionScreen() {
             placeholder="e.g. Fever"
             autoCapitalize="sentences"
             maxLength={80}
+            next={doctorRef}
           />
           <LastTimeCard problem={problem} />
           <TextField
+            ref={doctorRef}
+            returnKeyType="done"
             label="Doctor's name"
             hint="Optional"
             value={doctor}

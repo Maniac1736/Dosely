@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { StyleSheet, View, type TextInputInstance } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -35,6 +35,10 @@ export default function SignUpScreen() {
     }
   };
 
+  // The keyboard's Next goes Name → Email → Password; Go on Password creates the account.
+  const emailRef = useRef<TextInputInstance>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
+
   return (
     <Screen large title="Create an account" subtitle="It only takes a minute.">
       <Card style={styles.form}>
@@ -46,9 +50,10 @@ export default function SignUpScreen() {
           autoCapitalize="words"
           autoComplete="name"
           textContentType="name"
-          returnKeyType="next"
+          next={emailRef}
         />
         <TextField
+          ref={emailRef}
           label="Email"
           value={email}
           onChangeText={setEmail}
@@ -58,9 +63,10 @@ export default function SignUpScreen() {
           autoCorrect={false}
           autoComplete="email"
           textContentType="emailAddress"
-          returnKeyType="next"
+          next={passwordRef}
         />
         <TextField
+          ref={passwordRef}
           label="Password"
           hint="At least 6 characters"
           secret

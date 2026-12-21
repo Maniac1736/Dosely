@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { useRef, useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, Switch, View, type TextInputInstance } from 'react-native';
 
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { formatTime, formatWeekdayDay, toLocalIsoDate, withFoodLabel } from '@/data/format';
@@ -110,6 +110,9 @@ export function MedicineBasicsFields({
   showProblem = false,
 }: StepFieldsProps & { showProblem?: boolean }) {
   const set = (fields: Partial<MedicineDraft>) => onChange(editDraft(draft, fields));
+  // Next on the name goes to the amount (when the dose doesn't change over the days).
+  const amountRef = useRef<TextInputInstance>(null);
+  const notesRef = useRef<TextInputInstance>(null);
 
   return (
     <>
@@ -121,6 +124,7 @@ export function MedicineBasicsFields({
           placeholder="e.g. Paracetamol"
           autoCapitalize="words"
           maxLength={80}
+          {...(usesSteps(draft) ? { returnKeyType: 'done' as const } : { next: amountRef })}
         />
       </PleaseCheck>
       {usesSteps(draft) ? (
@@ -130,6 +134,8 @@ export function MedicineBasicsFields({
       ) : (
         <View style={styles.amount}>
           <TextField
+            ref={amountRef}
+            returnKeyType="done"
             label="Strength or amount"
             hint={
               draft.unit === 'other'
@@ -167,9 +173,11 @@ export function MedicineBasicsFields({
           placeholder="e.g. Fever"
           autoCapitalize="sentences"
           maxLength={80}
+          next={notesRef}
         />
       ) : null}
       <TextField
+        ref={notesRef}
         label="Notes"
         hint="Optional"
         value={draft.notes}
@@ -644,6 +652,7 @@ export function HowLongFields({ draft, onChange }: StepFieldsProps) {
                     value={draft.countText}
                     onChangeText={(countText) => set({ countText })}
                     keyboardType="number-pad"
+                    returnKeyType="done"
                     maxLength={4}
                   />
                 </View>
@@ -740,6 +749,8 @@ function StepRow({
   const theme = useTheme();
   const fill = theme[useControlFill('backgroundElement')];
   const [confirming, setConfirming] = useState(false);
+  // Next on the step's dose goes to its days.
+  const daysRef = useRef<TextInputInstance>(null);
   const n = index + 1;
   const amount = step.amount.trim();
   const days = step.daysText.trim();
@@ -794,10 +805,13 @@ function StepRow({
             placeholder="e.g. 2 tablets"
             accessibilityLabel={`Dose for step ${n}`}
             maxLength={40}
+            next={daysRef}
           />
         </View>
         <View style={styles.stepDays}>
           <TextField
+            ref={daysRef}
+            returnKeyType="done"
             label="Days"
             value={step.daysText}
             onChangeText={(daysText) => onChange({ daysText })}

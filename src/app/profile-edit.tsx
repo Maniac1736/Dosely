@@ -1,6 +1,6 @@
 import { router, usePreventRemove } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { StyleSheet, View, type TextInputInstance } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -197,6 +197,9 @@ export default function ProfileEditScreen() {
   const summary =
     prepared && typeof prepared !== 'string' ? profileChanges(initial, prepared) : [];
 
+  // Next on "Medicine name" goes to "What happened?"; Done there adds the medicine.
+  const flagReasonRef = useRef<TextInputInstance>(null);
+
   return (
     <Screen
       title="Edit profile"
@@ -223,6 +226,7 @@ export default function ProfileEditScreen() {
         onChangeText={setName}
         autoCapitalize="words"
         autoComplete="name"
+        returnKeyType="done"
         maxLength={60}
       />
 
@@ -289,8 +293,10 @@ export default function ProfileEditScreen() {
           placeholder="e.g. Amoxicillin"
           autoCapitalize="words"
           maxLength={60}
+          next={flagReasonRef}
         />
         <TextField
+          ref={flagReasonRef}
           label="What happened?"
           hint="Optional, short"
           value={flagReason}

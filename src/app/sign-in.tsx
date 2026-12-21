@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { StyleSheet, View, type TextInputInstance } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -33,6 +33,9 @@ export default function SignInScreen() {
     }
   };
 
+  // The keyboard's Next goes from Email to Password; Go on Password logs in.
+  const passwordRef = useRef<TextInputInstance>(null);
+
   return (
     <Screen large title="Log in" subtitle="Welcome to Dosely, your family's medicine tracker.">
       <Card style={styles.form}>
@@ -46,9 +49,10 @@ export default function SignInScreen() {
           autoCorrect={false}
           autoComplete="email"
           textContentType="emailAddress"
-          returnKeyType="next"
+          next={passwordRef}
         />
         <TextField
+          ref={passwordRef}
           label="Password"
           secret
           value={password}
