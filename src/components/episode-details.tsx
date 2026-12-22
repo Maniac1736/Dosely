@@ -3,7 +3,7 @@ import { useState, type ComponentProps, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { episodeState, groupIntoEpisodes, type Episode } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
@@ -13,13 +13,14 @@ import { formatDay, formatEpisodeDates, formatMonthYear } from '@/data/format';
 import { outcomeDue, outcomeSummary } from '@/data/outcomes';
 import { photoDataUri, type PhotoSource } from '@/data/prescription-photo';
 import { courseDoses, isoDateOf } from '@/data/schedule';
-import type { Prescription } from '@/data/types';
+import type { Dose, Prescription } from '@/data/types';
 import { usePrescriptionPhoto } from '@/data/use-prescription-photo';
 import { useNow } from '@/hooks/use-now';
 import { usePhotoPicker } from '@/hooks/use-photo-picker';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
+import { Card } from './card';
 import { ConfirmDialog } from './confirm-dialog';
 import { EpisodeStateBadge } from './episode-state-badge';
 import { FormError } from './form-error';
@@ -27,17 +28,20 @@ import { Icon } from './icon';
 import { MedicineCourseCard } from './medicine-course-card';
 import { useMedicineActions } from './medicine-actions';
 import { OutcomeBadge, OutcomeForm } from './outcome';
-import { PhotoChoiceButtons, PreparingPhoto } from './photo-choice-buttons';
+import { PreparingPhoto } from './photo-choice-buttons';
 import { PrescriptionPhotos } from './prescription-photos';
 import { Screen } from './screen';
 import { ThemedText } from './themed-text';
+import { timelineStatus } from './timeline-item';
 import { useToast } from './toast';
+import { SkyCard } from './today-hero';
 
 type Back = NonNullable<ComponentProps<typeof Screen>['back']>;
 
 /**
- * One episode: how it went, the prescription photo, doctor and date, and each medicine's
- * course. Used by the History tab and, on top of Add prescription, by "Last time you had this".
+ * One episode: a card with its state, dates, doctor and every dose so far as one bar
+ * (marigold while it is going on, soft blue once it is over); how it went; the
+ * prescription photo; and each medicine's course. Used by the History tab and, on top of Add prescription, by "Last time you had this".
  */
 export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: Back }) {
   const { t } = useTranslation();
@@ -65,30 +69,48 @@ export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: B
   }
 
   const { prescription } = episode;
+  const state = episodeState(episode, today);
+  // Every dose at set times so far, across the medicines ("only when needed" ones are never due).
+  const doses = episode.medicines
+    .filter((m) => m.schedule.type !== 'asNeeded')
+    .flatMap((m) => courseDoses(m, logs, today));
 
   return (
     <Screen
       title={episode.title}
       back={back}
-      subtitle={t('episode.course', { dates: formatEpisodeDates(t, episode.startDate, episode.endDate) })}
-      header={
-        <View style={styles.headerFacts}>
+      hero={
+        <SkyCard
+          part={state === 'ongoing' || state === 'upcoming' ? 'Morning' : 'Afternoon'}
+          art={false}
+          style={styles.hero}>
+          <EpisodeStateBadge state={state} />
+          <View style={styles.heroTitle}>
+            <ThemedText type="title" accessibilityRole="header">
+              {episode.title}
+            </ThemedText>
+            <ThemedText type="defaultBold" style={{ color: theme.skyMuted }}>
+              {t('episode.course', { dates: formatEpisodeDates(t, episode.startDate, episode.endDate) })}
+            </ThemedText>
+          </View>
           {prescription ? (
-            <View style={styles.row}>
-              <Icon name="today" size={20} color={theme.textSecondary} />
-              <ThemedText themeColor="text">
-                {t('episode.prescribed', { date: formatDay(t, prescription.date) })}
-              </ThemedText>
+            <View style={styles.headerFacts}>
+              <View style={styles.row}>
+                <Icon name="today" size={20} color={theme.skyMuted} />
+                <ThemedText style={styles.flex}>
+                  {t('episode.prescribed', { date: formatDay(t, prescription.date) })}
+                </ThemedText>
+              </View>
+              {prescription.doctor ? (
+                <View style={styles.row}>
+                  <Icon name="doctor" size={20} color={theme.skyMuted} />
+                  <ThemedText style={styles.flex}>{prescription.doctor}</ThemedText>
+                </View>
+              ) : null}
             </View>
           ) : null}
-          {prescription?.doctor ? (
-            <View style={styles.row}>
-              <Icon name="doctor" size={20} color={theme.textSecondary} />
-              <ThemedText themeColor="text">{prescription.doctor}</ThemedText>
-            </View>
-          ) : null}
-          <EpisodeStateBadge state={episodeState(episode, today)} />
-        </View>
+          <CourseBar doses={doses} now={now} graceMinutes={me.graceMinutes} />
+        </SkyCard>
       }>
 
       {prescription ? (
@@ -142,10 +164,54 @@ export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: B
         <DeleteCourse episode={episode} onDeleted={() => leave(back)} />
       ) : null}
 
-      <ThemedText type="small" themeColor="textSecondary" style={styles.safety}>
-        {t('episode.safety')}
-      </ThemedText>
+      {/* It speaks of a past prescription: only once the course is over. */}
+      {state === 'finished' || state === 'stopped' ? (
+        <ThemedText type="small" themeColor="textSecondary" style={styles.safety}>
+          {t('episode.safety')}
+        </ThemedText>
+      ) : null}
     </Screen>
+  );
+}
+
+/**
+ * Every dose of the course so far as one bar: green taken, grey skipped, red missed, empty
+ * still to take; with "4 of 6 doses taken, 1 missed" under it. Nothing before one is due.
+ */
+function CourseBar({ doses, now, graceMinutes }: { doses: Dose[]; now: number; graceMinutes: number }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const counted = doses.filter((d) => d.status === 'taken' || new Date(d.scheduledAt).getTime() <= now);
+  if (counted.length === 0) return null;
+  const statuses = counted.map((d) => timelineStatus(d, now, graceMinutes));
+  const count = (status: string) => statuses.filter((s) => s === status).length;
+  const taken = count('taken');
+  const skipped = count('skipped');
+  const missed = count('missed');
+  const rest = counted.length - taken - skipped - missed;
+  const words = t('courseCard.takenOfDue', { taken, count: counted.length });
+  const label = missed > 0 ? t('dayProgress.withMissed', { words, count: missed }) : words;
+  const parts = [
+    { n: taken, color: theme.successText },
+    { n: skipped, color: theme.textFaint },
+    { n: missed, color: theme.danger },
+    { n: rest, color: 'transparent' },
+  ].filter((p) => p.n > 0);
+
+  return (
+    <View
+      style={styles.bar}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityValue={{ min: 0, max: counted.length, now: taken }}>
+      <View style={[styles.track, { backgroundColor: theme.skyTrack }]}>
+        {parts.map((p, i) => (
+          <View key={i} style={{ flex: p.n, backgroundColor: p.color }} />
+        ))}
+      </View>
+      <ThemedText type="defaultBold">{label}</ThemedText>
+    </View>
   );
 }
 
@@ -257,12 +323,21 @@ function OutcomeSection({
   }
   return (
     <Section title={t('outcome.title')}>
-      <OutcomeBadge outcome={prescription.outcome} />
-      <ThemedText type="defaultBold">{outcomeSummary(t, prescription, episode)}</ThemedText>
-      {prescription.outcomeNote ? <ThemedText>“{prescription.outcomeNote}”</ThemedText> : null}
-      {isOwner ? (
-        <Button label={t('outcome.change')} variant="secondary" onPress={() => setChanging(true)} />
-      ) : null}
+      <Card style={styles.outcome}>
+        <OutcomeBadge outcome={prescription.outcome} />
+        <ThemedText type="item">{outcomeSummary(t, prescription, episode)}</ThemedText>
+        {prescription.outcomeNote ? <ThemedText>“{prescription.outcomeNote}”</ThemedText> : null}
+        {isOwner ? (
+          <Button
+            label={t('outcome.change')}
+            icon="edit"
+            variant="secondary"
+            size="medium"
+            fit
+            onPress={() => setChanging(true)}
+          />
+        ) : null}
+      </Card>
     </Section>
   );
 }
@@ -319,15 +394,38 @@ function PrescriptionPhotoSection({
     return <ThemedText themeColor="dangerText">{photo.message}</ThemedText>;
   }
 
-  // No photo yet.
+  // No photo yet: a dashed box to add one, small enough not to take over the page.
   if (!isOwner) return <ThemedText themeColor="textSecondary">{t('photos.noPhoto')}</ThemedText>;
+  const busy = picker.preparing || saving;
   return (
-    <>
-      <ThemedText themeColor="textSecondary">{t('photos.noPhotoYetAdd')}</ThemedText>
-      {picker.preparing || saving ? <PreparingPhoto /> : null}
-      <PhotoChoiceButtons disabled={picker.preparing || saving} onChoose={add} />
+    <View style={[styles.addPhoto, { borderColor: theme.borderStrong }]}>
+      <View style={styles.row}>
+        <Icon name="photo" size={24} color={theme.textSecondary} />
+        <ThemedText themeColor="textSecondary" style={styles.flex}>
+          {t('photos.noPhotoYetAdd')}
+        </ThemedText>
+      </View>
+      {busy ? <PreparingPhoto /> : null}
+      <View style={styles.photoButtons}>
+        <Button
+          label={t('photos.take')}
+          icon="camera"
+          variant="secondary"
+          size="medium"
+          disabled={busy}
+          onPress={() => add('camera')}
+        />
+        <Button
+          label={t('photos.choose')}
+          icon="photo"
+          variant="secondary"
+          size="medium"
+          disabled={busy}
+          onPress={() => add('library')}
+        />
+      </View>
       <FormError message={picker.error ?? error} />
-    </>
+    </View>
   );
 }
 
@@ -344,9 +442,40 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
+  hero: {
+    gap: Spacing.three,
+  },
+  heroTitle: {
+    gap: Spacing.half,
+  },
   headerFacts: {
     gap: Spacing.one,
-    marginTop: Spacing.two,
+  },
+  flex: {
+    flex: 1,
+  },
+  bar: {
+    gap: Spacing.two,
+  },
+  track: {
+    flexDirection: 'row',
+    height: 12,
+    borderRadius: Radius.pill,
+    overflow: 'hidden',
+  },
+  outcome: {
+    gap: Spacing.twoHalf,
+    alignItems: 'flex-start',
+  },
+  addPhoto: {
+    gap: Spacing.twoHalf,
+    padding: Spacing.three,
+    borderRadius: Radius.card,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+  },
+  photoButtons: {
+    gap: Spacing.two,
   },
   row: {
     flexDirection: 'row',
