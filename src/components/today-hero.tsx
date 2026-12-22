@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -54,34 +54,9 @@ export function TodayHero({
   action?: React.ReactNode;
 }) {
   const theme = useTheme();
-  const [top, bottom] = SKY[part];
-  const id = `sky-${part}`;
-  // The sky is drawn at the card's measured size (percentages don't fill reliably).
-  const [box, setBox] = useState({ width: 0, height: 0 });
 
   return (
-    <View
-      style={[styles.card, { backgroundColor: theme[bottom] }]}
-      onLayout={(e) => {
-        const { width, height } = e.nativeEvent.layout;
-        if (width !== box.width || height !== box.height) setBox({ width, height });
-      }}>
-      <Svg style={StyleSheet.absoluteFill} width={box.width} height={box.height}>
-        <Defs>
-          <LinearGradient id={id} x1="0" y1="0" x2="0.35" y2="1">
-            <Stop offset="0" stopColor={theme[top]} />
-            <Stop offset="1" stopColor={theme[bottom]} />
-          </LinearGradient>
-        </Defs>
-        <Rect x={0} y={0} width={box.width} height={box.height} fill={`url(#${id})`} />
-      </Svg>
-      <TimeOfDayArt
-        part={part}
-        size={ART}
-        style={[styles.art, part === 'Night' && styles.moon]}
-        onSky
-      />
-
+    <SkyCard part={part}>
       <View style={styles.top}>
         <View style={styles.greeting}>
           {kicker ? <ThemedText style={{ color: theme.skyMuted }}>{kicker}</ThemedText> : null}
@@ -96,6 +71,57 @@ export function TodayHero({
       </View>
 
       {statuses && statuses.length > 0 ? <DayRing statuses={statuses} /> : null}
+    </SkyCard>
+  );
+}
+
+/**
+ * A big rounded card painted with the sky for a part of the day, top to bottom, with the
+ * sun or moon rising out of its lower right corner (`art`). Text on it uses `text` and
+ * `skyMuted`. Today's header, and your card on Profile (always the morning sky).
+ */
+export function SkyCard({
+  part,
+  art = true,
+  style,
+  children,
+}: {
+  part: PartOfDay;
+  art?: boolean;
+  style?: StyleProp<ViewStyle>;
+  children: React.ReactNode;
+}) {
+  const theme = useTheme();
+  const [top, bottom] = SKY[part];
+  const id = `sky-${part}`;
+  // The sky is drawn at the card's measured size (percentages don't fill reliably).
+  const [box, setBox] = useState({ width: 0, height: 0 });
+
+  return (
+    <View
+      style={[styles.card, { backgroundColor: theme[bottom] }, style]}
+      onLayout={(e) => {
+        const { width, height } = e.nativeEvent.layout;
+        if (width !== box.width || height !== box.height) setBox({ width, height });
+      }}>
+      <Svg style={StyleSheet.absoluteFill} width={box.width} height={box.height}>
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="0.35" y2="1">
+            <Stop offset="0" stopColor={theme[top]} />
+            <Stop offset="1" stopColor={theme[bottom]} />
+          </LinearGradient>
+        </Defs>
+        <Rect x={0} y={0} width={box.width} height={box.height} fill={`url(#${id})`} />
+      </Svg>
+      {art ? (
+        <TimeOfDayArt
+          part={part}
+          size={ART}
+          style={[styles.art, part === 'Night' && styles.moon]}
+          onSky
+        />
+      ) : null}
+      {children}
     </View>
   );
 }

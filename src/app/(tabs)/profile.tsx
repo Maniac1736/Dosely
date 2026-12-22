@@ -2,13 +2,14 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Card } from '@/components/card';
+import { Button } from '@/components/button';
 import { HealthInfo } from '@/components/health-info';
-import { Icon } from '@/components/icon';
 import { MemberAvatar } from '@/components/member-avatar';
 import { MyMedicines } from '@/components/my-medicines';
-import { HeaderIconButton, Screen } from '@/components/screen';
+import { Screen } from '@/components/screen';
+import { SettingsGroup, SettingsRow } from '@/components/settings-parts';
 import { ThemedText } from '@/components/themed-text';
+import { SkyCard } from '@/components/today-hero';
 import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { useFamilyData } from '@/data/family-data';
@@ -16,6 +17,11 @@ import { isoDateOf } from '@/data/schedule';
 import { useSession } from '@/data/session';
 import { useNow } from '@/hooks/use-now';
 import { useTheme } from '@/hooks/use-theme';
+
+/**
+ * You: a marigold card with your initial, your name and your family, and Edit profile;
+ * then your health notes, your medicines, and the way to Settings.
+ */
 
 export default function ProfileScreen() {
   const { t } = useTranslation();
@@ -29,62 +35,67 @@ export default function ProfileScreen() {
   return (
     <Screen
       title={t('tabs.profile')}
-      titleNode={
-        <View style={styles.identity} accessible accessibilityRole="header">
-          <MemberAvatar
-            uid={member.uid}
-            initial={member.name.charAt(0).toUpperCase() || '?'}
-            isMe
-            size={72}
-          />
-          <View style={styles.flex}>
-            <ThemedText type="title">{member.name || t('family.noNameYet')}</ThemedText>
-            {family ? <ThemedText themeColor="textSecondary">{family.name}</ThemedText> : null}
+      hero={
+        <SkyCard part="Morning" style={styles.card}>
+          <View style={styles.identity} accessible accessibilityRole="header">
+            <MemberAvatar
+              uid={member.uid}
+              initial={member.name.charAt(0).toUpperCase() || '?'}
+              isMe
+              size={84}
+            />
+            <View style={styles.name}>
+              <ThemedText type="display">{member.name || t('family.noNameYet')}</ThemedText>
+              {family ? (
+                <ThemedText type="defaultBold" style={{ color: theme.skyMuted }}>
+                  {family.name}
+                </ThemedText>
+              ) : null}
+            </View>
           </View>
-        </View>
-      }
-      headerRight={
-        <HeaderIconButton
-          icon="edit"
-          accessibilityLabel={t('profile.edit')}
-          accessibilityHint={t('nickname.editMyProfileHint')}
-          onPress={() => router.push('/profile-edit')}
-        />
+          <Button
+            label={t('profile.edit')}
+            icon="edit"
+            variant="secondary"
+            size="medium"
+            fit
+            accessibilityHint={t('nickname.editMyProfileHint')}
+            onPress={() => router.push('/profile-edit')}
+          />
+        </SkyCard>
       }>
       <HealthInfo allergies={member.allergies} flaggedMedicines={member.flaggedMedicines} />
 
       <MyMedicines medicines={mine} today={today} />
 
-      <Card
-        onPress={() => router.push('/settings')}
-        accessibilityLabel={t('settings.title')}
-        accessibilityHint={t('profile.settingsHint')}
-        style={styles.settings}>
-        <Icon name="settings" size={24} color={theme.text} />
-        <ThemedText type="item" style={styles.flex}>
-          {t('settings.title')}
-        </ThemedText>
-        <Icon name="chevron" size={20} color={theme.textSecondary} />
-      </Card>
+      <View style={styles.settings}>
+        <SettingsGroup>
+          <SettingsRow
+            icon="settings"
+            hue={2}
+            title={t('settings.title')}
+            accessibilityHint={t('profile.settingsHint')}
+            onPress={() => router.push('/settings')}
+          />
+        </SettingsGroup>
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  identity: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  card: {
     gap: Spacing.three,
   },
-  flex: {
-    flex: 1,
+  identity: {
+    gap: Spacing.three,
+    // Keep the name off the sun in the corner.
+    paddingRight: Spacing.five,
+  },
+  name: {
     gap: Spacing.half,
   },
   settings: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.twoHalf,
-    marginTop: Spacing.three,
-    minHeight: 64,
+    marginTop: Spacing.two,
   },
 });
