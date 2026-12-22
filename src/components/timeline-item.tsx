@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { MinTapTarget, PersonColors, Radius, Spacing } from '@/constants/theme';
 import { doseDisplayStatus } from '@/data/dose-status';
+import { medicineSeed } from '@/data/medicine-seed';
 import { canMarkDose, needsEarlyConfirmation, takenTiming } from '@/data/dose-timing';
 import { withFoodLabel } from '@/data/format';
 import type { TFunction } from '@/i18n';
@@ -13,7 +14,7 @@ import { useSession } from '@/data/session';
 import { skippedLabel, type SkipDetails } from '@/data/skip-reasons';
 import type { Dose, DoseStatus, Medicine } from '@/data/types';
 import { useControlFill } from '@/hooks/use-surface';
-import { useFontScale, useTheme } from '@/hooks/use-theme';
+import { useFontScale, useResolvedScheme, useTheme } from '@/hooks/use-theme';
 
 import { AddSkipReason } from './add-skip-reason';
 import { Button } from './button';
@@ -85,10 +86,21 @@ type TimelineItemProps = {
 };
 
 /**
- * One dose in the day's list: a medicine icon in a soft circle, the medicine with its time and
- * how to take it, and a status mark (✓ taken, ! missed, – anything else). Taken doses are
- * struck through. Tap a pending dose for I took it / Skip. Undo sits under the mark,
- * and the menu stays at the right edge. A long press also opens the menu.
+ * "8:00 AM" → ["8:00", "AM"], for the big time on a dose card. A clock with nothing after
+ * the digits ("20:30"), or with the period first, stays whole.
+ */
+function splitClock(label: string): [string, string | null] {
+  const match = /^([\d:.]+)\s*(\S.*)$/u.exec(label);
+  return match ? [match[1], match[2]] : [label, null];
+}
+
+/**
+ * One dose in the day's list, as a card of its own like a compartment of a pill box: the
+ * time, big, in a block in the medicine's colour (a pill in a circle for an any-time
+ * dose), the medicine with how to take it, and a status mark (✓ taken, ! missed, –
+ * anything else). Taken doses are struck through. Tap a pending dose for I took it /
+ * Skip, which open inside the card. Undo sits under the mark, and the menu stays at the
+ * right edge. A long press also opens the menu.
  */
 export function TimelineItem({
   dose,
@@ -103,8 +115,9 @@ export function TimelineItem({
   const theme = useTheme();
   const scale = useFontScale();
   const { members } = useSession();
-  // On a soft tile (e.g. Today's Anytime strip) the open row turns white instead.
-  const openFill = useControlFill('backgroundElement');
+  const palette = PersonColors[useResolvedScheme()];
+  // On a soft tile (e.g. Today's Anytime strip) the card is the raised colour instead.
+  const cardFill = useControlFill('backgroundElement');
   // Until tapped, a highlighted dose starts open.
   const [openChoice, setOpen] = useState<boolean | null>(null);
   const open = openChoice ?? highlighted;
@@ -128,7 +141,11 @@ export function TimelineItem({
         : status === 'due'
           ? t('status.due')
           : timing?.label;
-  const detail = whenAndHow(t, time, medicine);
+  // The time has its own block, so the line under the name only says how to take it.
+  const timed = !medicine.anyTime;
+  const detail = timed ? medicineDetail(t, medicine) : whenAndHow(t, time, medicine);
+  const [clock, dayPeriod] = splitClock(time);
+  const tone = palette[medicineSeed(medicine.id) % palette.length];
   const next = nextHint(t, medicine, dose.date);
   const warnings = medicineWarnings(medicine, members);
   const pending = dose.status === 'pending';
@@ -144,7 +161,23 @@ export function TimelineItem({
 
   const row = (
     <>
-      <MedicineIcon id={medicine.id} />
+      {timed ? (
+        <View
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+          style={[styles.time, { backgroundColor: tone.circle }]}>
+          <ThemedText type="cardName" numberOfLines={1} adjustsFontSizeToFit style={styles.center}>
+            {clock}
+          </ThemedText>
+          {dayPeriod ? (
+            <ThemedText type="smallBold" numberOfLines={1} style={styles.center}>
+              {dayPeriod}
+            </ThemedText>
+          ) : null}
+        </View>
+      ) : (
+        <MedicineIcon id={medicine.id} />
+      )}
       <View style={styles.info}>
         <ThemedText
           type="item"
@@ -181,7 +214,12 @@ export function TimelineItem({
   }).trim();
 
   return (
-    <View style={styles.wrap}>
+    <View
+      style={[
+        styles.wrap,
+        { backgroundColor: theme[cardFill] },
+        lit && { backgroundColor: theme.tintSoft, borderColor: theme.primary },
+      ]}>
       <View style={styles.row}>
         {canEdit ? (
           <Pressable
@@ -191,11 +229,7 @@ export function TimelineItem({
             accessibilityState={pending ? { expanded: open } : undefined}
             onPress={() => (pending ? setOpen(!open) : actions.open(medicine))}
             onLongPress={() => actions.open(medicine)}
-            style={({ pressed }) => [
-              styles.content,
-              (pressed || open) && { backgroundColor: theme[openFill] },
-              lit && { backgroundColor: theme.tintSoft },
-            ]}>
+            style={({ pressed }) => [styles.content, pressed && styles.pressed]}>
             {row}
           </Pressable>
         ) : (
@@ -284,7 +318,27 @@ export function TimelineItem({
 
 const styles = StyleSheet.create({
   wrap: {
-    gap: Spacing.two,
+    gap: Spacing.twoHalf,
+    padding: Spacing.twoHalf,
+    borderRadius: Radius.card,
+    // Always there (clear unless highlighted), so lighting a dose never shifts it.
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  time: {
+    minWidth: 68,
+    minHeight: 64,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.two,
+    borderRadius: Radius.input,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  center: {
+    textAlign: 'center',
+  },
+  pressed: {
+    opacity: 0.7,
   },
   row: {
     flexDirection: 'row',
@@ -300,10 +354,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.twoHalf,
     minHeight: MinTapTarget + 16,
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.two,
-    marginLeft: -Spacing.two,
-    borderRadius: Radius.card,
+    borderRadius: Radius.input,
   },
   info: {
     flex: 1,
@@ -314,11 +365,9 @@ const styles = StyleSheet.create({
   },
   actions: {
     gap: Spacing.two,
-    paddingBottom: Spacing.two,
   },
   addReason: {
     alignSelf: 'flex-start',
-    paddingBottom: Spacing.two,
   },
   buttons: {
     flexDirection: 'row',

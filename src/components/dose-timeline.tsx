@@ -59,7 +59,7 @@ export function DoseTimeline({
   const groupOf = (dose: Dose): Group => (dose.medicine.anyTime ? 'AnyTime' : timeOfDay(dose.scheduledAt));
 
   const items = (list: Dose[]) => (
-    <View>
+    <View style={styles.cards}>
       {list.map((dose) => (
         <TimelineItem
           key={dose.id}
@@ -115,6 +115,9 @@ const styles = StyleSheet.create({
     gap: Spacing.four,
   },
   group: {
-    gap: Spacing.two,
+    gap: Spacing.twoHalf,
+  },
+  cards: {
+    gap: Spacing.twoHalf,
   },
 });
