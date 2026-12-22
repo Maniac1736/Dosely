@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Radius, Spacing } from '@/constants/theme';
+import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { courseProgress } from '@/data/dose-status';
 import { takenTiming } from '@/data/dose-timing';
 import {
@@ -32,6 +32,7 @@ import { Button } from './button';
 import { Card } from './card';
 import { DoseSteps } from './dose-steps';
 import { MedicineWarningBadge } from './health-warning';
+import { Icon } from './icon';
 import { MedicineIcon } from './medicine-icon';
 import { ThemedText } from './themed-text';
 
@@ -45,7 +46,7 @@ type MedicineCourseCardProps = {
   now: number;
   /** "Add a reason" on doses skipped without one. Only for the medicine's owner. */
   canAddSkipReason?: boolean;
-  /** Edit, Stop taking and Delete buttons. Only for the medicine's owner. */
+  /** Edit and Stop taking buttons, and a bin by the name. Only for the medicine's owner. */
   onEdit?: () => void;
   /** Left out when it can't be stopped (not started, finished or stopped already). */
   onStop?: () => void;
@@ -96,6 +97,20 @@ export function MedicineCourseCard({
         <ThemedText type="cardName" style={styles.factValue}>
           {medicine.name} <ThemedText type="default" themeColor="textSecondary">{strengthLabel(t, medicine)}</ThemedText>
         </ThemedText>
+        {onDelete ? (
+          // A round bin by the name, so Edit and Stop taking keep one line below.
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('courseCard.deleteLabel', { medicine: medicine.name })}
+            onPress={onDelete}
+            style={({ pressed }) => [
+              styles.delete,
+              { backgroundColor: theme.dangerSoft },
+              pressed && styles.pressed,
+            ]}>
+            <Icon name="trash" size={22} color={theme.dangerText} />
+          </Pressable>
+        ) : null}
       </View>
       <MedicineWarningBadge matches={medicineWarnings(medicine, members)} />
 
@@ -179,7 +194,7 @@ export function MedicineCourseCard({
         </View>
       ) : null}
 
-      {onEdit || onStop || onDelete ? (
+      {onEdit || onStop ? (
         <View style={styles.actions}>
           {onEdit ? (
             <Button
@@ -201,17 +216,6 @@ export function MedicineCourseCard({
               fit
               accessibilityLabel={t('medicineActions.stopQuestion', { medicine: medicine.name })}
               onPress={onStop}
-            />
-          ) : null}
-          {onDelete ? (
-            <Button
-              label={t('common.delete')}
-              icon="trash"
-              variant="danger"
-              size="medium"
-              fit
-              accessibilityLabel={t('courseCard.deleteLabel', { medicine: medicine.name })}
-              onPress={onDelete}
             />
           ) : null}
         </View>
@@ -331,7 +335,18 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    alignItems: 'center',
     gap: Spacing.two,
+  },
+  delete: {
+    width: MinTapTarget,
+    height: MinTapTarget,
+    borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: {
+    opacity: 0.7,
   },
   skips: {
     gap: Spacing.half,
