@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Switch, View, type TextInputInstance } from 'react-native';
+import { Pressable, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
@@ -44,6 +44,7 @@ import { RepeatPreview } from './repeat-preview';
 import { TextField } from './text-field';
 import { nextQuarterHour, useTimePicker } from './time-picker';
 import { ThemedText } from './themed-text';
+import { ToggleRow } from './toggle-row';
 
 const foodOptions = (t: TFunction): { value: WithFood; label: string }[] =>
   (['before', 'after', 'with', 'any'] as const).map((value) => ({
@@ -515,22 +516,13 @@ function DoseStepsFields({ draft, onChange }: StepFieldsProps) {
 
   return (
     <FieldGroup>
-      <View style={styles.switchRow}>
-        <View style={styles.flex}>
-          <ThemedText type="defaultBold">{t('medicineSteps.doseChanges')}</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {t('medicineSteps.doseChangesHint')}
-          </ThemedText>
-        </View>
-        <Switch
-          value={draft.stepsOn}
-          onValueChange={setStepsOn}
-          accessibilityLabel={t('medicineSteps.doseChanges')}
-          trackColor={{ false: theme.borderStrong, true: theme.primary }}
-          thumbColor={theme.surface}
-          ios_backgroundColor={theme.borderStrong}
-        />
-      </View>
+      <ToggleRow
+        label={t('medicineSteps.doseChanges')}
+        detail={t('medicineSteps.doseChangesHint')}
+        labelType="defaultBold"
+        value={draft.stepsOn}
+        onChange={setStepsOn}
+      />
       {draft.stepsOn ? (
         <>
           {draft.steps.map((step, index) => (
@@ -950,11 +942,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.two,
-  },
-  switchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
   },
   locked: {
     gap: Spacing.one,

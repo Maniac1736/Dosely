@@ -859,6 +859,7 @@
     "thisMedicine": "Ce médicament",
     "addTime": "Ajouter {{time}}",
     "addAnotherTime": "Ajouter une autre heure",
+    "otherTime": "Autre heure",
     "addAnotherTimeHint": "Ouvre une horloge pour choisir une heure",
     "doseChanges": "La dose change-t-elle selon les jours ?",
     "doseChangesHint": "ex. : 2 comprimés pendant 3 jours, puis 1 comprimé pendant 5 jours",

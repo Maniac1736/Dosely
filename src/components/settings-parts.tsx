@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/card';
 import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
+import { ToggleRow } from '@/components/toggle-row';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -116,41 +117,15 @@ export function ValueRow({
   );
 }
 
-/** A setting that is on or off, with a line saying what it does. */
-export function SwitchRow({
-  label,
-  detail,
-  value,
-  disabled = false,
-  onChange,
-}: {
+/** A setting that is on or off, with a line saying what it does (see ToggleRow). */
+export function SwitchRow(props: {
   label: string;
   detail: string;
   value: boolean;
   disabled?: boolean;
   onChange: (on: boolean) => void;
 }) {
-  const theme = useTheme();
-
-  return (
-    <View style={[styles.switchRow, disabled && styles.dimmed]}>
-      <View style={styles.flex}>
-        <ThemedText type="item">{label}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {detail}
-        </ThemedText>
-      </View>
-      <Switch
-        value={value}
-        disabled={disabled}
-        onValueChange={onChange}
-        accessibilityLabel={label}
-        trackColor={{ false: theme.borderStrong, true: theme.primary }}
-        thumbColor={theme.surface}
-        ios_backgroundColor={theme.borderStrong}
-      />
-    </View>
-  );
+  return <ToggleRow {...props} />;
 }
 
 const styles = StyleSheet.create({
@@ -202,11 +177,6 @@ const styles = StyleSheet.create({
   text: {
     flex: 1,
     gap: Spacing.half,
-  },
-  switchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
   },
   dimmed: {
     opacity: 0.5,

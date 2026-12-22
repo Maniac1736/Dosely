@@ -74,6 +74,9 @@ export const Colors = {
     avatarMe: '#22243A',
     onAvatarMe: '#FFC42E',
 
+    /** The knob of a switch: light on both the grey and the marigold track. */
+    switchThumb: '#FFFFFF',
+
     /** Floating tab bar. */
     tabBar: '#FFFFFF',
     tabActive: '#FFC42E',
@@ -154,6 +157,8 @@ export const Colors = {
 
     avatarMe: '#FFC42E',
     onAvatarMe: '#16151B',
+
+    switchThumb: '#F6F1E9',
 
     tabBar: '#2B2833',
     tabActive: '#FFC42E',

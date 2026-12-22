@@ -859,6 +859,7 @@
     "thisMedicine": "এই ওষুধ",
     "addTime": "{{time}} যোগ করুন",
     "addAnotherTime": "আরেকটা সময় যোগ করুন",
+    "otherTime": "অন্য সময়",
     "addAnotherTimeHint": "সময় বাছতে ঘড়ি খোলে",
     "doseChanges": "দিন অনুযায়ী কি ডোজ বদলায়?",
     "doseChangesHint": "যেমন ৩ দিন ২টা বড়ি, তারপর ৫ দিন ১টা বড়ি",

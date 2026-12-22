@@ -859,6 +859,7 @@
     "thisMedicine": "यह दवा",
     "addTime": "{{time}} जोड़ें",
     "addAnotherTime": "एक और समय जोड़ें",
+    "otherTime": "दूसरा समय",
     "addAnotherTimeHint": "समय चुनने के लिए घड़ी खोलता है",
     "doseChanges": "क्या दिनों के साथ खुराक बदलती है?",
     "doseChangesHint": "जैसे 3 दिन 2 गोलियाँ, फिर 5 दिन 1 गोली",

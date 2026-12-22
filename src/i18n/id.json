@@ -859,6 +859,7 @@
     "thisMedicine": "Obat ini",
     "addTime": "Tambah {{time}}",
     "addAnotherTime": "Tambah jam lain",
+    "otherTime": "Waktu lain",
     "addAnotherTimeHint": "Membuka jam untuk memilih waktu",
     "doseChanges": "Apakah dosis berubah per hari?",
     "doseChangesHint": "mis. 2 tablet selama 3 hari, lalu 1 tablet selama 5 hari",

@@ -859,6 +859,7 @@
     "thisMedicine": "Dieses Medikament",
     "addTime": "{{time}} hinzufügen",
     "addAnotherTime": "Weitere Uhrzeit hinzufügen",
+    "otherTime": "Andere Uhrzeit",
     "addAnotherTimeHint": "Öffnet eine Uhr zum Auswählen",
     "doseChanges": "Ändert sich die Dosis je nach Tag?",
     "doseChangesHint": "z. B. 2 Tabletten für 3 Tage, dann 1 Tablette für 5 Tage",

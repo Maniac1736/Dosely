@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, StyleSheet, Switch, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/button';
@@ -14,6 +14,7 @@ import { Stepper } from '@/components/stepper';
 import { TextField } from '@/components/text-field';
 import { useTimePicker } from '@/components/time-picker';
 import { ThemedText } from '@/components/themed-text';
+import { ToggleRow } from '@/components/toggle-row';
 import { useToast } from '@/components/toast';
 import { Spacing } from '@/constants/theme';
 import { dataErrorMessage } from '@/data/firebase-errors';
@@ -193,21 +194,13 @@ export default function WaterScreen() {
           <Button label={t('common.save')} loading={saving} disabled={!water.loaded} onPress={save} />
         </>
       }>
-      <Card style={styles.switchRow}>
-        <Icon name="water" size={26} color={theme.water} />
-        <View style={styles.flex}>
-          <ThemedText type="item">{t('waterScreen.remindMe')}</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            {settings.enabled ? t('waterScreen.stateOn') : t('waterScreen.stateOff')}
-          </ThemedText>
-        </View>
-        <Switch
+      <Card>
+        <ToggleRow
+          leading={<Icon name="water" size={26} color={theme.water} />}
+          label={t('waterScreen.remindMe')}
+          detail={settings.enabled ? t('waterScreen.stateOn') : t('waterScreen.stateOff')}
           value={settings.enabled}
-          onValueChange={toggle}
-          accessibilityLabel={t('waterScreen.remindMe')}
-          trackColor={{ false: theme.borderStrong, true: theme.primary }}
-          thumbColor={theme.surface}
-          ios_backgroundColor={theme.borderStrong}
+          onChange={toggle}
         />
       </Card>
 
@@ -340,11 +333,6 @@ export default function WaterScreen() {
 }
 
 const styles = StyleSheet.create({
-  switchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.twoHalf,
-  },
   flex: {
     flex: 1,
     gap: Spacing.half,

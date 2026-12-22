@@ -10,7 +10,7 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import {
-  ButtonHeight,
+  ControlSizes,
   fontFor,
   FontSizes,
   MinTapTarget,
@@ -26,7 +26,7 @@ import { ThemedText } from './themed-text';
 
 type TextFieldProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
   label: string;
-  /** Short help shown under the label, e.g. "At least 6 characters". */
+  /** Short help shown under the box, e.g. "At least 6 characters". */
   hint?: string;
   /** Hides the text, with a Show / Hide button. For passwords. */
   secret?: boolean;
@@ -39,8 +39,9 @@ type TextFieldProps = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
 };
 
 /**
- * A labelled text box on a soft fill, as tall as a button, with no outline until it has
- * focus: then a ring in ink (marigold in dark mode). White on a tile.
+ * A text box 56 tall with radius 16 on a soft fill: its label above, help text below, and
+ * no outline until it has focus, then a ring in ink (marigold in dark mode). White on a
+ * tile (a lighter surface in dark mode).
  *
  * The return key moves to `next` if there is one; otherwise it does what onSubmitEditing
  * says (e.g. Add, Log in) or just closes the keyboard. With focus, the page scrolls it
@@ -66,11 +67,6 @@ export function TextField({
   return (
     <View style={styles.field}>
       <ThemedText type="defaultBold">{label}</ThemedText>
-      {hint ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          {hint}
-        </ThemedText>
-      ) : null}
       <View
         style={[
           styles.box,
@@ -124,21 +120,25 @@ export function TextField({
           </Pressable>
         ) : null}
       </View>
+      {hint ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {hint}
+        </ThemedText>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   field: {
-    gap: Spacing.one,
+    gap: Spacing.two,
   },
   box: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: ButtonHeight,
+    minHeight: ControlSizes.field,
     borderRadius: Radius.input,
     borderWidth: 2,
-    marginTop: Spacing.one,
   },
   input: {
     flex: 1,
