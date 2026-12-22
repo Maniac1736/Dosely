@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 
@@ -13,6 +13,7 @@ import { useFontScale, useTheme } from '@/hooks/use-theme';
 import { Button } from './button';
 import { FormError } from './form-error';
 import { Icon } from './icon';
+import { useScrollIntoView } from './screen';
 import { ThemedText } from './themed-text';
 
 /** A tumbler: filled with water once drunk, an outline while still to come. */
@@ -37,8 +38,10 @@ function Glass({ full, size }: { full: boolean; size: number }) {
  * Today's water: a glass per glass of the goal (filled once drunk), "5 of 8 glasses", a
  * big "+1 glass" and a small undo for the last one. Once the goal is reached it says so,
  * gently, and reminders stop for the day. Only shown while the water reminder is on.
+ *
+ * With `reveal` (a water reminder was tapped), the page scrolls to it, then `onRevealed`.
  */
-export function WaterCard() {
+export function WaterCard({ reveal = false, onRevealed }: { reveal?: boolean; onRevealed?: () => void }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const scale = useFontScale();
@@ -47,6 +50,23 @@ export function WaterCard() {
   const goal = settings.goalGlasses;
   const reached = glasses >= goal;
   const glassSize = 30 * Math.min(scale, 1.2);
+  const ref = useRef<ViewInstance>(null);
+  const scrollIntoView = useScrollIntoView();
+  // Latest callbacks, so a re-render doesn't restart the wait below.
+  const latest = useRef({ scrollIntoView, onRevealed });
+  useEffect(() => {
+    latest.current = { scrollIntoView, onRevealed };
+  });
+
+  useEffect(() => {
+    if (!reveal) return;
+    // Once the page has laid out (Today may only just have opened).
+    const timer = setTimeout(() => {
+      latest.current.scrollIntoView?.(ref.current);
+      latest.current.onRevealed?.();
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [reveal]);
 
   const run = (action: () => Promise<void>) => {
     setError(null);
@@ -55,6 +75,7 @@ export function WaterCard() {
 
   return (
     <View
+      ref={ref}
       style={[styles.card, { backgroundColor: reached ? theme.successSoft : theme.waterSoft }]}>
       <View style={styles.header}>
         <Icon name="water" size={22} color={reached ? theme.success : theme.water} />

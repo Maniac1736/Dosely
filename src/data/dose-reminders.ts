@@ -340,10 +340,11 @@ export async function sendTestReminder(): Promise<TestResult> {
   }
 }
 
-/** Where a tap on a reminder takes you: Today, with that dose. */
-export type DoseTarget = {
-  doseId: string;
-};
+/**
+ * Where a tap on a reminder itself takes you: Today, with that dose highlighted, or
+ * scrolled to the water card for a water reminder.
+ */
+export type TodayTarget = { kind: 'dose'; doseId: string } | { kind: 'water' };
 
 const HANDLED_KEY = 'dosely.dose.handledActions';
 /** Taps claimed in this run, checked before any wait, so two handlers at once can't both claim one. */
@@ -371,7 +372,7 @@ function toReminderData(data: Record<string, unknown>): DoseReminderData | null 
  * list, what happened (null if it wasn't a dose or test reminder).
  */
 export type DoseResponseResult = {
-  target: DoseTarget | null;
+  target: TodayTarget | null;
   skipped: string | null;
   outcome: string | null;
 };
@@ -411,7 +412,11 @@ export async function handleDoseResponse(
   if (!data) return none('dose data missing from the notification: ignored');
 
   if (opensApp) {
-    return { target: { doseId: data.doseId }, skipped: null, outcome: `opens Today on ${data.doseId}` };
+    return {
+      target: { kind: 'dose', doseId: data.doseId },
+      skipped: null,
+      outcome: `opens Today on ${data.doseId}`,
+    };
   }
 
   // With the app closed, the saved login is still being read.

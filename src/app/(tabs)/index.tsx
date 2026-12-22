@@ -62,7 +62,8 @@ export default function TodayScreen() {
   const partOfDay = useTimeOfDay(now);
   const currentTile = tileFor(partOfDay);
   const me = useCurrentUser();
-  const waterOn = useWater().settings.enabled;
+  const { settings: waterSettings, loaded: waterLoaded } = useWater();
+  const waterOn = waterSettings.enabled;
   const { medicines, prescriptions, logs, loaded, error } = useFamilyData();
   const { changeStatus, error: actionError } = useDoseAction();
   const reminders = useDoseReminders();
@@ -89,18 +90,21 @@ export default function TodayScreen() {
   const nightLines = useMemo(() => todayMedicineLines(t, lastNight, logs), [t, lastNight, logs]);
   // The dose a reminder opened Today for, while it is still to take.
   const { target, clearTarget } = reminders;
-  const targetDose = target
-    ? ([...myDoses, ...lastNight].find((d) => d.id === target.doseId && d.status === 'pending') ?? null)
-    : null;
+  const targetDose =
+    target?.kind === 'dose'
+      ? ([...myDoses, ...lastNight].find((d) => d.id === target.doseId && d.status === 'pending') ?? null)
+      : null;
   const targetTile =
     targetDose && !targetDose.medicine.anyTime && timed.includes(targetDose)
       ? timeOfDay(targetDose.scheduledAt)
       : null;
   const selected = targetTile ?? pickedTile;
-  // Once it is marked (or isn't there), Today is done with it.
+  // Once it is marked (or isn't there), Today is done with it. A water reminder's tap
+  // scrolls to the water card (see WaterCard), unless the water reminder is off now.
   useEffect(() => {
-    if (target && loaded && !targetDose) clearTarget();
-  }, [target, loaded, targetDose, clearTarget]);
+    if (target?.kind === 'dose' && loaded && !targetDose) clearTarget();
+    if (target?.kind === 'water' && waterLoaded && !waterOn) clearTarget();
+  }, [target, loaded, targetDose, waterLoaded, waterOn, clearTarget]);
   const viewingLastNight = beforeMorning && selected === 'Night';
   // Active medicines: still being taken (ongoing and "when needed" ones included) or not
   // started yet. Finished ones are in History; the list itself is on Profile.
@@ -149,7 +153,9 @@ export default function TodayScreen() {
       </View>
     ),
   };
-  const water = waterOn ? <WaterCard /> : null;
+  const water = waterOn ? (
+    <WaterCard reveal={target?.kind === 'water'} onRevealed={clearTarget} />
+  ) : null;
   const date = formatToday(t, new Date(now));
 
   if (error || !loaded) {

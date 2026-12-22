@@ -138,7 +138,7 @@ export function DoseReminderPopup() {
           canMarkDose(dose, now) &&
           (snoozes[dose.id] ?? 0) <= now &&
           // Tapping its notification already opened Today on it.
-          dose.id !== target?.doseId
+          !(target?.kind === 'dose' && target.doseId === dose.id)
         );
       })
       .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));

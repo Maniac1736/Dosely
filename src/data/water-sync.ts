@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type * as Notifications from 'expo-notifications';
+import * as Notifications from 'expo-notifications';
 import { doc, increment, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import * as Lite from 'firebase/firestore/lite';
 
@@ -16,6 +16,8 @@ import {
   shortReason,
   type Reminder,
 } from '@/lib/notifications';
+
+import type { TodayTarget } from './dose-reminders';
 
 import {
   DEFAULT_WATER,
@@ -145,26 +147,43 @@ async function firstTime(identifier: string): Promise<boolean> {
 }
 
 /**
- * Handles a tap on a water reminder's "Drank a glass": adds a glass to the day it counts
- * for and reschedules (the rest of the day goes once the goal is reached). Anything else
- * (another kind, or a tap on the reminder itself) is ignored. Works with the app in the
- * background or closed: it reads and writes through Firestore Lite (see lib/firebase).
- * Says what it did, for the notification debug list (null if it wasn't "Drank a glass").
+ * What a tap on a water reminder did: Today to open on the water card (a tap on the
+ * reminder itself), and, for the notification debug list, what happened (null if it
+ * wasn't a water reminder).
+ */
+export type WaterResponseResult = { target: TodayTarget | null; outcome: string | null };
+
+/**
+ * Handles a tap on a water reminder:
+ * - "Drank a glass": adds one glass to the day it counts for and reschedules (the rest of
+ *   the day goes once the goal is reached), without opening the app. Works with the app
+ *   in the background or closed: it reads and writes through Firestore Lite (see
+ *   lib/firebase), and each notification adds at most one glass.
+ * - the reminder itself: opens Today on the water card. `background` is for the Android
+ *   task, which leaves that to the app it opens.
  */
 export async function handleWaterResponse(
-  response: Notifications.NotificationResponse
-): Promise<string | null> {
-  if (response.actionIdentifier !== DRANK_ACTION) return null;
+  response: Notifications.NotificationResponse,
+  background = false
+): Promise<WaterResponseResult> {
+  const none = (outcome: string | null): WaterResponseResult => ({ target: null, outcome });
   const { request } = response.notification;
   const data = (request.content.data ?? {}) as Record<string, unknown>;
-  if (data.kind !== 'water') return null;
+  if (data.kind !== 'water') return none(null);
+  if (response.actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER) {
+    if (background) return none('water: left to the app (it opens for this one)');
+    return { target: { kind: 'water' }, outcome: 'water: opens Today at the water card' };
+  }
+  if (response.actionIdentifier !== DRANK_ACTION) {
+    return none(`water: unknown action "${response.actionIdentifier}": ignored`);
+  }
   dismissNotification(request.identifier);
-  if (!(await firstTime(request.identifier))) return 'water: already handled';
+  if (!(await firstTime(request.identifier))) return none('water: already handled');
 
   // With the app closed, the saved login is still being read.
   await auth.authStateReady();
   const uid = auth.currentUser?.uid;
-  if (!uid) return 'water: not logged in, no glass added';
+  if (!uid) return none('water: not logged in, no glass added');
 
   const settings = toWaterSettings(
     (await Lite.getDoc(Lite.doc(liteDb, 'users', uid, 'water', 'settings'))).data()
@@ -178,5 +197,5 @@ export async function handleWaterResponse(
   );
   const glasses = (await Lite.getDoc(dayRef)).data()?.glasses;
   await scheduleWaterReminders(settings, { [day]: typeof glasses === 'number' ? glasses : 1 });
-  return `water: glass added to ${day} (now ${String(glasses)})`;
+  return none(`water: glass added to ${day} (now ${String(glasses)})`);
 }

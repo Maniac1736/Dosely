@@ -1,5 +1,7 @@
 import { router } from 'expo-router';
 import {
+  createContext,
+  use,
   useCallback,
   useEffect,
   useMemo,
@@ -42,6 +44,16 @@ import { TimeOfDayArt } from './illustrations';
 import { ThemedText } from './themed-text';
 
 type Href = Parameters<typeof router.replace>[0];
+
+const ScrollIntoViewContext = createContext<((view: ViewInstance | null) => void) | null>(null);
+
+/**
+ * Scrolls the page so a view inside it sits near the top, e.g. Today's water card when its
+ * reminder is tapped. Null outside a Screen.
+ */
+export function useScrollIntoView(): ((view: ViewInstance | null) => void) | null {
+  return use(ScrollIntoViewContext);
+}
 
 type ScreenProps = PropsWithChildren<{
   title: string;
@@ -109,6 +121,15 @@ export function Screen({
   const rootRef = useRef<ViewInstance>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const keyboard = useKeyboardRoom(rootRef, scrollRef);
+  const { scrollBy } = keyboard;
+  const scrollIntoView = useCallback(
+    (view: ViewInstance | null) => {
+      view?.measureInWindow((_x, y) => {
+        if (Number.isFinite(y)) scrollBy(y - ROOM_ABOVE_FIELD);
+      });
+    },
+    [scrollBy]
+  );
 
   const goBack = () => {
     if (!back) return;
@@ -184,7 +205,9 @@ export function Screen({
             </View>
           ) : null}
           <FieldFocusContext value={keyboard.fieldFocus}>
-            <View style={[styles.column, sticky ? styles.afterSticky : null]}>{children}</View>
+            <ScrollIntoViewContext value={scrollIntoView}>
+              <View style={[styles.column, sticky ? styles.afterSticky : null]}>{children}</View>
+            </ScrollIntoViewContext>
           </FieldFocusContext>
         </ScrollView>
         {footer && !keyboard.shown ? (
@@ -286,11 +309,20 @@ function useKeyboardRoom(
     [reveal]
   );
 
+  const scrollBy = useCallback(
+    (by: number) => {
+      if (Math.abs(by) < 1) return;
+      scrollRef.current?.scrollTo({ y: Math.max(0, scrollY.current + by), animated: true });
+    },
+    [scrollRef]
+  );
+
   return {
     measureRoot,
     rootOffset,
     shown,
     fieldFocus,
+    scrollBy,
     onScroll: (event: { nativeEvent: { contentOffset: { y: number } } }) => {
       scrollY.current = event.nativeEvent.contentOffset.y;
     },

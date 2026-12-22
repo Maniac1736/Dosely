@@ -24,11 +24,11 @@ import {
   cancelDoseReminders,
   dueDoseReminders,
   scheduleDoseReminders,
-  type DoseTarget,
+  type TodayTarget,
   type DueReminder,
 } from './dose-reminders';
 import { useFamilyData } from './family-data';
-import { onDoseTarget } from './notification-responses';
+import { onTodayTarget } from './notification-responses';
 import { usePreferences } from './preferences';
 import { isActive, isoDateOf } from './schedule';
 import { useSession } from './session';
@@ -43,8 +43,11 @@ type DoseReminders = {
   exactAlarms: boolean | null;
   /** Checks both again, e.g. after asking. */
   refreshPermission: () => void;
-  /** The dose a tap on a reminder opened Today for, until Today is done with it. */
-  target: DoseTarget | null;
+  /**
+   * What a tap on a reminder itself opened Today for (a dose, or the water card), until
+   * Today is done with it.
+   */
+  target: TodayTarget | null;
   clearTarget: () => void;
 };
 
@@ -132,10 +135,10 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
     // Also when exact alarms are turned on: reminders already set stay inexact until then.
   }, [status, dueKey, prefsLoaded, prefs, permission, exactAlarms, foregrounds]);
 
-  // The dose a tap on a reminder (or its Skip) opens Today on, including the one that
-  // opened the app before this provider mounted.
-  const [target, setTarget] = useState<DoseTarget | null>(null);
-  useEffect(() => onDoseTarget(setTarget), []);
+  // What a tap on a reminder itself opens Today on, including the tap that opened the app
+  // before this provider mounted (read at start-up, see data/notification-responses).
+  const [target, setTarget] = useState<TodayTarget | null>(null);
+  useEffect(() => onTodayTarget(setTarget), []);
 
   // Open Today for it once the app is ready (the tabs only exist once logged in).
   const ready = status === 'ready' && loaded;
