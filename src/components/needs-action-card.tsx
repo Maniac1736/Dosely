@@ -8,7 +8,7 @@ import { medicineWarnings } from '@/data/health-warnings';
 import { useSession } from '@/data/session';
 import type { SkipDetails } from '@/data/skip-reasons';
 import type { Dose, DoseStatus } from '@/data/types';
-import { useResolvedScheme } from '@/hooks/use-theme';
+import { useResolvedScheme, useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
 import { Card } from './card';
@@ -184,7 +184,9 @@ export function NextDoseCard({
   beforeMorning: boolean;
 }) {
   const { t } = useTranslation();
-  const people = PersonColors[useResolvedScheme()];
+  const scheme = useResolvedScheme();
+  const theme = useTheme();
+  const people = PersonColors[scheme];
   const { medicine } = dose;
   const period = timeOfDay(dose.scheduledAt);
   const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
@@ -200,7 +202,11 @@ export function NextDoseCard({
     <View
       accessible
       accessibilityLabel={t('nextDose.label', { title, detail, line: line ?? '' }).trim()}
-      style={[styles.next, { backgroundColor: people[PERIOD_TINT[period]].tile }]}>
+      style={[
+        styles.next,
+        // Lavender in dark mode; in light mode, tinted by the part of the day.
+        { backgroundColor: scheme === 'dark' ? theme.nightSoft : people[PERIOD_TINT[period]].tile },
+      ]}>
       <MedicineIcon id={medicine.id} />
       <View style={styles.grow}>
         <ThemedText type="smallBold" themeColor="textSecondary">

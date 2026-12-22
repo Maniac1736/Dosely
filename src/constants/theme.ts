@@ -5,7 +5,8 @@
  * "Warm and clear": white pages warmed by a marigold sun in the corner, ink text, soft
  * filled tiles instead of outlines, and one floating white card for the dose that needs
  * you. Each family member has their own soft colour. Dark mode is its own palette, not an
- * inversion: deep navy surfaces, the same marigold, and dimmed glows and person colours.
+ * inversion: warm near-black surfaces that lighten as they come forward, warm white text,
+ * the same marigold, a lavender night accent, and person colours as tinted circles.
  * Status colours (green taken, red missed, grey pending or skipped) always come with a
  * symbol (✓ ! –), and text meets WCAG AA (4.5:1 or better) on the surface it sits on.
  */
@@ -60,6 +61,10 @@ export const Colors = {
     moonOutline: '#22243A',
     nightGlow: '#F4F2FF',
     star: '#B4A9F2',
+    /** The night icon and accent (ink in light mode, lavender in dark mode). */
+    night: '#22243A',
+    /** The Next dose card in dark mode (light mode tints it by the part of the day). */
+    nightSoft: '#F1EEFF',
 
     /** Ink buttons, e.g. Invite. */
     ink: '#22243A',
@@ -109,62 +114,70 @@ export const Colors = {
     onPhoto: '#FFFFFF',
   },
   dark: {
-    text: '#F3F4F8',
-    textSecondary: '#A6A8BC',
-    textFaint: '#7C7E94',
-    background: '#14151F',
-    backgroundElement: '#1E2030',
-    backgroundSelected: '#2A2D42',
-    surface: '#1E2030',
-    onTile: '#14151F',
-    border: '#2C2E42',
-    borderStrong: '#44475F',
+    // Warm dark: a warm near-black page, surfaces that get lighter as they come forward
+    // (page, tile, raised), warm white text and the same marigold. Depth comes from the
+    // lighter surfaces, never shadows. faint (#857F78) is for icons and lines only: as text
+    // it misses AA on tiles.
+    text: '#F6F1E9',
+    textSecondary: '#B4ADA3',
+    textFaint: '#857F78',
+    background: '#16151B',
+    backgroundElement: '#211F27',
+    backgroundSelected: '#2B2833',
+    surface: '#2B2833',
+    onTile: '#2B2833',
+    border: '#3A3644',
+    /** 3:1 on every surface, so outlines and switch tracks are seen. */
+    borderStrong: '#757080',
     primary: '#FFC42E',
-    onPrimary: '#22243A',
+    onPrimary: '#16151B',
     tint: '#FFC42E',
-    tintSoft: 'rgba(255, 196, 46, 0.12)',
+    tintSoft: 'rgba(255, 196, 46, 0.14)',
     onTintSoft: '#FFD467',
 
     sun: '#FFC42E',
     glowInner: 'rgba(255, 196, 46, 0.20)',
-    glowOuter: 'rgba(255, 196, 46, 0.12)',
+    glowOuter: 'rgba(255, 196, 46, 0.10)',
     afternoonGlow: 'rgba(255, 196, 46, 0.18)',
     eveningSun: '#FFB36B',
-    eveningGlowInner: 'rgba(255, 179, 107, 0.20)',
-    eveningGlowOuter: 'rgba(255, 179, 107, 0.12)',
-    moon: '#DCD6FF',
-    moonOutline: '#22243A',
-    nightGlow: 'rgba(220, 214, 255, 0.12)',
-    star: '#DCD6FF',
+    eveningGlowInner: 'rgba(255, 196, 46, 0.18)',
+    eveningGlowOuter: 'rgba(255, 196, 46, 0.09)',
+    moon: '#B9AEFF',
+    moonOutline: '#16151B',
+    nightGlow: 'rgba(255, 196, 46, 0.10)',
+    star: '#B9AEFF',
+    night: '#B9AEFF',
+    nightSoft: 'rgba(185, 174, 255, 0.14)',
 
-    ink: '#F3F4F8',
-    onInk: '#22243A',
+    ink: '#F6F1E9',
+    onInk: '#16151B',
 
     avatarMe: '#FFC42E',
-    onAvatarMe: '#22243A',
+    onAvatarMe: '#16151B',
 
-    tabBar: '#1E2030',
+    tabBar: '#2B2833',
     tabActive: '#FFC42E',
-    onTabActive: '#22243A',
-    tabLabelActive: '#F3F4F8',
-    tabInactive: '#A6A8BC',
+    onTabActive: '#16151B',
+    tabLabelActive: '#F6F1E9',
+    tabInactive: '#B4ADA3',
 
-    success: '#3CCB7F',
-    successText: '#3CCB7F',
-    successSoft: 'rgba(60, 203, 127, 0.14)',
-    successSoftStrong: 'rgba(60, 203, 127, 0.22)',
+    success: '#4CC98A',
+    successText: '#4CC98A',
+    successSoft: 'rgba(76, 201, 138, 0.14)',
+    successSoftStrong: 'rgba(76, 201, 138, 0.22)',
     water: '#6FB6F2',
     waterSoft: 'rgba(111, 182, 242, 0.14)',
     waterText: '#8CC6F5',
     warning: '#F0A040',
     warningText: '#F0A040',
-    warningSoft: '#33240F',
+    warningSoft: 'rgba(240, 160, 64, 0.14)',
     danger: '#FF6B6E',
     dangerText: '#FF6B6E',
     dangerSoft: 'rgba(255, 107, 110, 0.14)',
-    neutral: '#A6A8BC',
-    neutralSoft: '#2A2D42',
-    onStatus: '#14151F',
+    /** Pending, as text: only on the page, tiles and raised surfaces (not on tints). */
+    neutral: '#9A948C',
+    neutralSoft: '#2B2833',
+    onStatus: '#16151B',
 
     scrim: 'rgba(0, 0, 0, 0.6)',
     photoBackground: '#000000',
@@ -175,7 +188,7 @@ export const Colors = {
 /**
  * Each family member's own colour, given by the order they joined: peach, mint, lavender,
  * sky, butter, then round again. `circle` is their avatar, `tile` their Family tile, and
- * `onCircle` the initial on the avatar. In dark mode they are dimmed to about 25%.
+ * `onCircle` the initial on the avatar.
  */
 export const PersonColors = {
   light: [
@@ -185,29 +198,32 @@ export const PersonColors = {
     { circle: '#CFE8FF', tile: '#EAF4FF', onCircle: '#22243A' },
     { circle: '#FFE39A', tile: '#FFF8E1', onCircle: '#22243A' },
   ],
+  // Dark: each light colour at about 18% as a tinted circle, with the light colour itself
+  // for the initial or icon.
   dark: [
-    { circle: 'rgba(255, 159, 107, 0.25)', tile: 'rgba(255, 159, 107, 0.10)', onCircle: '#FFD8C2' },
-    { circle: 'rgba(78, 211, 138, 0.25)', tile: 'rgba(78, 211, 138, 0.10)', onCircle: '#CDEFD9' },
-    { circle: 'rgba(156, 140, 255, 0.25)', tile: 'rgba(156, 140, 255, 0.10)', onCircle: '#DCD6FF' },
-    { circle: 'rgba(91, 176, 255, 0.25)', tile: 'rgba(91, 176, 255, 0.10)', onCircle: '#CFE8FF' },
-    { circle: 'rgba(255, 196, 46, 0.25)', tile: 'rgba(255, 196, 46, 0.10)', onCircle: '#FFE39A' },
+    { circle: 'rgba(255, 216, 194, 0.18)', tile: 'rgba(255, 216, 194, 0.08)', onCircle: '#FFD8C2' },
+    { circle: 'rgba(205, 239, 217, 0.18)', tile: 'rgba(205, 239, 217, 0.08)', onCircle: '#CDEFD9' },
+    { circle: 'rgba(220, 214, 255, 0.18)', tile: 'rgba(220, 214, 255, 0.08)', onCircle: '#DCD6FF' },
+    { circle: 'rgba(207, 232, 255, 0.18)', tile: 'rgba(207, 232, 255, 0.08)', onCircle: '#CFE8FF' },
+    { circle: 'rgba(255, 227, 154, 0.18)', tile: 'rgba(255, 227, 154, 0.08)', onCircle: '#FFE39A' },
   ],
 } as const;
 
 export type PersonColor = (typeof PersonColors.light)[number] | (typeof PersonColors.dark)[number];
 
 /**
- * Only things that float cast a shadow: the tab bar and the card for the dose that needs
- * you. Everything else sits flat on a soft fill.
+ * Only things that float cast a shadow, and only in light mode: the tab bar and the card
+ * for the dose that needs you. Everything else sits flat on a soft fill.
  */
 export const Shadows = {
   light: {
     object: '0px 10px 30px rgba(34, 36, 58, 0.12)',
     tabBar: '0px 10px 30px rgba(34, 36, 58, 0.12)',
   },
+  // Dark mode shows depth with lighter surfaces instead.
   dark: {
-    object: '0px 10px 30px rgba(0, 0, 0, 0.45)',
-    tabBar: '0px 10px 30px rgba(0, 0, 0, 0.5)',
+    object: '0px 0px 0px rgba(0, 0, 0, 0)',
+    tabBar: '0px 0px 0px rgba(0, 0, 0, 0)',
   },
 } as const;
 

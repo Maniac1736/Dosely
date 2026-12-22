@@ -112,7 +112,7 @@ export function PeriodTiles({ doses, now, graceMinutes, selected, onSelect }: Pe
             <PeriodIcon
               period={period}
               size={30 * Math.min(scale, 1.15)}
-              color={empty ? theme.textFaint : period === 'Night' ? theme.text : theme.sun}
+              color={empty ? theme.textFaint : period === 'Night' ? theme.night : theme.sun}
             />
             <ThemedText
               type={isSelected ? 'defaultBold' : 'default'}
