@@ -90,6 +90,7 @@ export const Colors = {
     /** Halos round the sun or moon on the sky card, in place of the page's glows. */
     skyGlowOuter: 'rgba(255, 255, 255, 0.35)',
     skyGlowInner: 'rgba(255, 255, 255, 0.6)',
+    skyNightGlow: 'rgba(255, 255, 255, 0.35)',
 
     /** The knob of a switch: light on both the grey and the marigold track. */
     switchThumb: '#FFFFFF',
@@ -189,8 +190,9 @@ export const Colors = {
     skyNightBottom: '#1E1C2A',
     skyTrack: 'rgba(246, 241, 233, 0.14)',
     skyMuted: '#C9C2B8',
-    skyGlowOuter: 'rgba(255, 255, 255, 0.04)',
-    skyGlowInner: 'rgba(255, 255, 255, 0.08)',
+    skyGlowOuter: 'rgba(255, 196, 46, 0.08)',
+    skyGlowInner: 'rgba(255, 196, 46, 0.15)',
+    skyNightGlow: 'rgba(185, 174, 255, 0.07)',
 
     switchThumb: '#F6F1E9',
     switchTrackOff: '#757080',

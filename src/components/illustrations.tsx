@@ -114,7 +114,7 @@ function SkyLook({ part, size, onSky }: { part: PartOfDay; size: number; onSky: 
         afternoonGlow: page.skyGlowInner,
         eveningGlowOuter: page.skyGlowOuter,
         eveningGlowInner: page.skyGlowInner,
-        nightGlow: page.skyGlowOuter,
+        nightGlow: page.skyNightGlow,
       }
     : page;
   const r = size / 2;
