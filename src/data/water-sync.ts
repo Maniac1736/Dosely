@@ -13,6 +13,7 @@ import {
   dismissNotification,
   notificationsSupported,
   replaceScheduled,
+  scheduleOne,
   shortReason,
   type Reminder,
 } from '@/lib/notifications';
@@ -198,4 +199,26 @@ export async function handleWaterResponse(
   const glasses = (await Lite.getDoc(dayRef)).data()?.glasses;
   await scheduleWaterReminders(settings, { [day]: typeof glasses === 'number' ? glasses : 1 });
   return none(`water: glass added to ${day} (now ${String(glasses)})`);
+}
+
+/**
+ * Development builds only (Settings → Testing): a water reminder in 10 seconds, with
+ * "Drank a glass", which adds a real glass.
+ */
+export async function sendTestWaterReminder(settings: WaterSettings): Promise<ReminderSetup> {
+  if (!notificationsSupported) return { status: 'unsupported' };
+  try {
+    if (!(await askForNotifications())) return { status: 'denied' };
+    await scheduleOne('water', {
+      id: `test-${Date.now()}`,
+      at: new Date(Date.now() + 10_000),
+      title: i18n.t('notifications.waterTitle'),
+      body: i18n.t('notifications.waterBody', { count: settings.goalGlasses }),
+      data: { from: settings.from, to: settings.to },
+      categoryIdentifier: WATER_CATEGORY,
+    });
+    return { status: 'scheduled', count: 1 };
+  } catch (e) {
+    return { status: 'failed', message: shortReason(e) };
+  }
 }

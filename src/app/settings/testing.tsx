@@ -10,6 +10,8 @@ import { ThemedText } from '@/components/themed-text';
 import { useDoseReminders } from '@/data/dose-reminder-data';
 import { sendTestReminder } from '@/data/dose-reminders';
 import { PARTS_OF_DAY } from '@/data/time-of-day';
+import { useWater } from '@/data/water-data';
+import { sendTestWaterReminder } from '@/data/water-sync';
 import {
   setTimeOfDayPreview,
   useTimeOfDayPreview,
@@ -22,8 +24,8 @@ const PREVIEW_OPTIONS: { value: TimeOfDayPreview; label: string }[] = [
 ];
 
 /**
- * Development builds only: tools for checking the app while building it. A test reminder,
- * and the app as if it were another part of the day.
+ * Development builds only: tools for checking the app while building it. A test dose
+ * reminder, a test water reminder, and the app as if it were another part of the day.
  */
 export default function TestingScreen() {
   if (!__DEV__) return <Redirect href="/settings" />;
@@ -31,6 +33,7 @@ export default function TestingScreen() {
   return (
     <Screen title="Testing" back={{ label: 'Settings', fallbackHref: '/settings' }}>
       <TestReminderSection />
+      <TestWaterReminderSection />
       <TimeOfDayPreviewSection />
     </Screen>
   );
@@ -64,6 +67,45 @@ function TestReminderSection() {
         icon="bell"
         loading={sending}
         accessibilityHint="Shows a reminder in 10 seconds"
+        onPress={send}
+      />
+      {note ? (
+        <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
+          {note}
+        </ThemedText>
+      ) : null}
+      <FormError message={error} />
+    </SettingsSection>
+  );
+}
+
+/** A water reminder in 10 seconds; its "Drank a glass" adds a real glass. */
+function TestWaterReminderSection() {
+  const { settings } = useWater();
+  const [sending, setSending] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const send = async () => {
+    setNote(null);
+    setError(null);
+    setSending(true);
+    const result = await sendTestWaterReminder(settings);
+    setSending(false);
+    if (result.status === 'scheduled') setNote('A test water reminder will show in 10 seconds.');
+    else if (result.status === 'denied') setError('Notifications are off for Dosely.');
+    else if (result.status === 'failed') setError(`Couldn't send it. ${result.message}`);
+    else setError('Reminders work in the phone app.');
+  };
+
+  return (
+    <SettingsSection icon="water" title="Test water reminder">
+      <Button
+        label="Send a test water reminder"
+        variant="secondary"
+        icon="water"
+        loading={sending}
+        accessibilityHint="Shows a water reminder in 10 seconds"
         onPress={send}
       />
       {note ? (
