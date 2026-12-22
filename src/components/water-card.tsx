@@ -114,7 +114,7 @@ export function WaterCard({ reveal = false, onRevealed }: { reveal?: boolean; on
 
       <Button
         label={t('waterCard.addGlass')}
-        variant={reached ? 'secondary' : 'primary'}
+        variant="secondary"
         accessibilityLabel={t('waterCard.addGlassLabel')}
         onPress={() => run(addGlass)}
       />

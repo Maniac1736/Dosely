@@ -206,13 +206,13 @@ export function TimelineItem({
         <View style={styles.status}>
           <StatusBadge status={badge} variant="mark" size={28 * Math.min(scale, 1.15)} />
           {canEdit && !pending ? (
-            <Pressable
-              accessibilityRole="button"
+            <Button
+              label={t('timelineItem.undo')}
+              variant="text"
+              size="small"
               accessibilityLabel={t(dose.status === 'skipped' ? 'timelineItem.undoSkippedLabel' : 'timelineItem.undoTakenLabel', { medicine: medicine.name })}
               onPress={() => setConfirmingUndo(true)}
-              style={({ pressed }) => [styles.undo, pressed && { opacity: 0.6 }]}>
-              <ThemedText type="smallBold" themeColor="textSecondary">{t('timelineItem.undo')}</ThemedText>
-            </Pressable>
+            />
           ) : null}
         </View>
         {canEdit ? (
@@ -293,12 +293,6 @@ const styles = StyleSheet.create({
   },
   status: {
     alignItems: 'center',
-  },
-  undo: {
-    minWidth: MinTapTarget,
-    minHeight: MinTapTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   content: {
     flex: 1,

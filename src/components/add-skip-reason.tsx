@@ -6,7 +6,7 @@ import { dataErrorMessage } from '@/data/firebase-errors';
 import type { SkipDetails } from '@/data/skip-reasons';
 import type { Dose } from '@/data/types';
 
-import { Chip } from './chip';
+import { Button } from './button';
 import { SkipSheet } from './skip-sheet';
 import { useToast } from './toast';
 
@@ -32,9 +32,11 @@ export function AddSkipReason({ dose }: { dose: Dose }) {
 
   return (
     <>
-      <Chip
+      <Button
         label={t('skip.addReason')}
         icon="add"
+        variant="secondary"
+        size="small"
         accessibilityLabel={t('skip.addReasonLabel', { medicine: dose.medicine.name })}
         onPress={() => setOpen(true)}
       />
