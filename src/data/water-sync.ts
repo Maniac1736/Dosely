@@ -137,9 +137,13 @@ export async function setUpWaterReminders(
 }
 
 const HANDLED_KEY = 'dosely.water.handledActions';
+/** Taps claimed in this run, checked before any wait, so two handlers at once can't both claim one. */
+const claimed = new Set<string>();
 
 /** Remembers handled notifications, so a tap seen twice (listener and task) counts once. */
 async function firstTime(identifier: string): Promise<boolean> {
+  if (claimed.has(identifier)) return false;
+  claimed.add(identifier);
   const saved = JSON.parse((await AsyncStorage.getItem(HANDLED_KEY)) ?? '[]') as string[];
   if (saved.includes(identifier)) return false;
   await AsyncStorage.setItem(HANDLED_KEY, JSON.stringify([...saved, identifier].slice(-40)));
@@ -150,23 +154,27 @@ async function firstTime(identifier: string): Promise<boolean> {
  * Handles a tap on a water reminder's "Drank a glass": adds a glass to the day it counts
  * for and reschedules (the rest of the day goes once the goal is reached). Anything else
  * (another kind, or a tap on the reminder itself) is ignored. Works with the app closed.
+ * Says what it did, for the notification debug list (null if it wasn't "Drank a glass").
  */
-export async function handleWaterResponse(response: Notifications.NotificationResponse): Promise<void> {
-  if (response.actionIdentifier !== DRANK_ACTION) return;
+export async function handleWaterResponse(
+  response: Notifications.NotificationResponse
+): Promise<string | null> {
+  if (response.actionIdentifier !== DRANK_ACTION) return null;
   const { request } = response.notification;
   const data = (request.content.data ?? {}) as Record<string, unknown>;
-  if (data.kind !== 'water') return;
+  if (data.kind !== 'water') return null;
   dismissNotification(request.identifier);
-  if (!(await firstTime(request.identifier))) return;
+  if (!(await firstTime(request.identifier))) return 'water: already handled';
 
   // With the app closed, the saved login is still being read.
   await auth.authStateReady();
   const uid = auth.currentUser?.uid;
-  if (!uid) return;
+  if (!uid) return 'water: not logged in, no glass added';
 
   const settings = toWaterSettings((await getDoc(waterSettingsRef(uid))).data());
   const day = waterDay(settings, new Date());
   await addGlass(uid, day);
   const glasses = (await getDoc(waterDayRef(uid, day))).data()?.glasses;
   await scheduleWaterReminders(settings, { [day]: typeof glasses === 'number' ? glasses : 1 });
+  return `water: glass added to ${day}`;
 }

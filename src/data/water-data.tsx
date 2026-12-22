@@ -1,4 +1,3 @@
-import * as Notifications from 'expo-notifications';
 import { onSnapshot } from 'firebase/firestore';
 import {
   createContext,
@@ -18,7 +17,6 @@ import { dataErrorMessage } from './firebase-errors';
 import { DEFAULT_WATER, waterDay, type WaterSettings } from './water';
 import {
   addGlass,
-  handleWaterResponse,
   removeGlass,
   saveWaterSettings,
   scheduleWaterReminders,
@@ -48,8 +46,8 @@ type Loaded<T> = { key: string; value: T; error: string | null };
 /**
  * The signed-in user's water settings and today's glasses, live, and their reminders kept
  * in step: rescheduled whenever the settings or the count change and when the app comes
- * back, so the rest of the day goes quiet once the goal is reached. Also handles "Drank a
- * glass" tapped while the app is open (see lib/notification-task for when it is closed).
+ * back, so the rest of the day goes quiet once the goal is reached. ("Drank a glass" on a
+ * reminder is handled in data/notification-responses.)
  */
 export function WaterProvider({ children }: PropsWithChildren) {
   const { t } = useTranslation();
@@ -109,17 +107,7 @@ export function WaterProvider({ children }: PropsWithChildren) {
     // `t` changes with the language: the reminders are written again in the new one.
   }, [t, status, loaded, dayLoaded, settingsKey, day, glasses, foregrounds]);
 
-  // "Drank a glass" while the app is running, and one tapped just before it opened.
-  useEffect(() => {
-    if (!notificationsSupported) return;
-    const handle = (response: Notifications.NotificationResponse) =>
-      handleWaterResponse(response).catch((e) => console.warn('Could not add the glass', e));
-    const subscription = Notifications.addNotificationResponseReceivedListener(handle);
-    Notifications.getLastNotificationResponseAsync()
-      .then((response) => (response ? handle(response) : undefined))
-      .catch(() => {});
-    return () => subscription.remove();
-  }, []);
+  // "Drank a glass" is handled in data/notification-responses, from the moment the app starts.
 
   const requireUid = () => {
     if (!uid) throw new Error(i18n.t('errors.needLogin'));

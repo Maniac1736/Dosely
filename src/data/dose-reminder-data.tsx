@@ -1,4 +1,3 @@
-import * as Notifications from 'expo-notifications';
 import { router, usePathname } from 'expo-router';
 import {
   createContext,
@@ -24,12 +23,12 @@ import {
 import {
   cancelDoseReminders,
   dueDoseReminders,
-  handleDoseResponse,
   scheduleDoseReminders,
   type DoseTarget,
   type DueReminder,
 } from './dose-reminders';
 import { useFamilyData } from './family-data';
+import { onDoseTarget } from './notification-responses';
 import { usePreferences } from './preferences';
 import { isActive, isoDateOf } from './schedule';
 import { useSession } from './session';
@@ -66,9 +65,8 @@ function revive(key: string): DueReminder[] {
  * user logs in, and when the app comes back (topping up the next few days). Logging out,
  * or leaving the family, cancels them all.
  *
- * Also handles taps on a reminder while the app runs (and the one that opened it): Taken
- * and Snooze straight away, and the reminder itself or Skip by opening Today with that
- * dose. Offers the "Dosely will remind you" screen once there is a medicine to remind.
+ * Also opens Today on a reminder's dose when the reminder itself or its Skip is tapped
+ * (the taps are handled in data/notification-responses, from the moment the app starts). Offers the "Dosely will remind you" screen once there is a medicine to remind.
  */
 export function DoseRemindersProvider({ children }: PropsWithChildren) {
   const { t } = useTranslation();
@@ -134,21 +132,10 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
     // Also when exact alarms are turned on: reminders already set stay inexact until then.
   }, [status, dueKey, prefsLoaded, prefs, permission, exactAlarms, foregrounds]);
 
-  // Taps on a reminder while the app runs, and the one that opened it.
+  // The dose a tap on a reminder (or its Skip) opens Today on, including the one that
+  // opened the app before this provider mounted.
   const [target, setTarget] = useState<DoseTarget | null>(null);
-  useEffect(() => {
-    if (!notificationsSupported) return;
-    const handle = (response: Notifications.NotificationResponse) =>
-      handleDoseResponse(response)
-        .then((t) => {
-          if (t) setTarget(t);
-        })
-        .catch((e) => console.warn('Could not handle the dose reminder', e));
-    const subscription = Notifications.addNotificationResponseReceivedListener(handle);
-    const last = Notifications.getLastNotificationResponse();
-    if (last) handle(last);
-    return () => subscription.remove();
-  }, []);
+  useEffect(() => onDoseTarget(setTarget), []);
 
   // Open Today for it once the app is ready (the tabs only exist once logged in).
   const ready = status === 'ready' && loaded;

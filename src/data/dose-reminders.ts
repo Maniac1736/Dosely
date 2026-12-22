@@ -347,9 +347,13 @@ export type DoseTarget = {
 };
 
 const HANDLED_KEY = 'dosely.dose.handledActions';
+/** Taps claimed in this run, checked before any wait, so two handlers at once can't both claim one. */
+const claimed = new Set<string>();
 
 /** Remembers handled taps, so one seen twice (listener, task, last response) counts once. */
 async function firstTime(key: string): Promise<boolean> {
+  if (claimed.has(key)) return false;
+  claimed.add(key);
   const saved = JSON.parse((await AsyncStorage.getItem(HANDLED_KEY)) ?? '[]') as string[];
   if (saved.includes(key)) return false;
   await AsyncStorage.setItem(HANDLED_KEY, JSON.stringify([...saved, key].slice(-60)));
@@ -363,60 +367,77 @@ function toReminderData(data: Record<string, unknown>): DoseReminderData | null 
 }
 
 /**
+ * What a tap on a reminder did: the dose for Today to show (or null), and, for the
+ * notification debug list, what happened (null if it wasn't a dose or test reminder).
+ */
+export type DoseResponseResult = { target: DoseTarget | null; outcome: string | null };
+
+/**
  * Handles a tap on a dose reminder:
  * - Taken: logs the dose as taken now (with how early or late), without opening the app
  * - Snooze 15 min: the reminder again in 15 minutes, once
  * - Skip, or the reminder itself: returns the dose, for Today to show (Skip asks why)
- * Anything else (water, or the test reminder) returns null. `background` is for
+ * Anything else (water, or the test reminder) has no target. `background` is for
  * the Android task, which only does Taken and Snooze: the app handles what opens it.
  */
 export async function handleDoseResponse(
   response: Notifications.NotificationResponse,
   background = false
-): Promise<DoseTarget | null> {
+): Promise<DoseResponseResult> {
+  const none = (outcome: string | null): DoseResponseResult => ({ target: null, outcome });
   const { request } = response.notification;
   const raw = (request.content.data ?? {}) as Record<string, unknown>;
   // The test reminder's buttons just take it away (a tap on it opens the app as usual).
   if (raw.kind === 'test') {
     dismissNotification(request.identifier);
-    return null;
+    return none('test reminder: dismissed only (its buttons log nothing)');
   }
-  if (raw.kind !== 'dose') return null;
+  if (raw.kind !== 'dose') return none(null);
   const action = response.actionIdentifier;
   const opensApp = action === SKIP_ACTION || action === Notifications.DEFAULT_ACTION_IDENTIFIER;
-  if (background && opensApp) return null;
-  if (action !== TAKEN_ACTION && action !== SNOOZE_ACTION && !opensApp) return null;
+  if (background && opensApp) return none('left to the app (it opens for this one)');
+  if (action !== TAKEN_ACTION && action !== SNOOZE_ACTION && !opensApp) {
+    return none(`unknown action "${action}": ignored`);
+  }
   dismissNotification(request.identifier);
-  if (!(await firstTime(`${request.identifier}/${action}`))) return null;
+  if (!(await firstTime(`${request.identifier}/${action}`))) return none('already handled');
   const data = toReminderData(raw);
-  if (!data) return null;
+  if (!data) return none('dose data missing from the notification: ignored');
 
-  if (opensApp) return { doseId: data.doseId, skip: action === SKIP_ACTION };
+  if (opensApp) {
+    const skip = action === SKIP_ACTION;
+    return {
+      target: { doseId: data.doseId, skip },
+      outcome: skip ? `opens Today to skip ${data.doseId}` : `opens Today on ${data.doseId}`,
+    };
+  }
 
   // With the app closed, the saved login is still being read.
   await auth.authStateReady();
-  if (auth.currentUser?.uid !== data.uid) return null;
+  if (auth.currentUser?.uid !== data.uid) return none('not logged in as this dose\'s person: nothing logged');
 
   if (action === SNOOZE_ACTION) {
+    const at = Date.now() + SNOOZE_MINUTES * MINUTE;
     await inTurn(async () => {
-      const at = Date.now() + SNOOZE_MINUTES * MINUTE;
       await saveSnooze(data.doseId, at);
       const { title, body } = request.content;
       await scheduleOne('dose', snoozed({ title: title ?? '', body: body ?? '' }, data, at));
       const prefs = await readReminderPrefs();
       if (prefs.followUp) await scheduleOne('dose', followUp(data, at));
     });
-    return null;
+    return none(`snoozed ${data.doseId} until ${new Date(at).toLocaleTimeString()}`);
   }
 
-  await inTurn(() => markTaken(data));
-  return null;
+  return none(await inTurn(() => markTaken(data)));
 }
 
-/** Taken from a reminder: checks the dose is still due and not marked yet, then logs it. */
-async function markTaken(data: DoseReminderData): Promise<void> {
+/**
+ * Taken from a reminder: checks the dose is still due and not marked yet, then logs it.
+ * Says what it did, for the notification debug list.
+ */
+async function markTaken(data: DoseReminderData): Promise<string> {
   const familyId = (await getDoc(doc(db, 'users', data.uid))).data()?.familyId;
-  if (typeof familyId !== 'string' || !familyId) return;
+  if (typeof familyId !== 'string' || !familyId) return 'no family: nothing logged';
   const snap = await getDoc(doc(db, 'families', familyId, 'medicines', data.medicineId));
   const medicine = snap.exists() ? toMedicine(snap as QueryDocumentSnapshot) : null;
   // Deleted, stopped or changed since: nothing to log, and nothing left to remind.
@@ -424,9 +445,16 @@ async function markTaken(data: DoseReminderData): Promise<void> {
     medicine && medicine.ownerUid === data.uid
       ? dosesOn([medicine], new Map(), data.date).find((d) => d.time === data.time)
       : undefined;
+  let outcome = `${data.doseId} is no longer due: nothing logged`;
   if (dose) {
     const log = await getDoc(doc(db, 'families', familyId, 'doseLogs', dose.id));
-    if (!log.exists()) await writeDoseLog(familyId, data.uid, dose, 'taken');
+    if (log.exists()) {
+      outcome = `${dose.id} was already logged`;
+    } else {
+      await writeDoseLog(familyId, data.uid, dose, 'taken');
+      outcome = `logged ${dose.id} as taken`;
+    }
   }
   await clearDose(data.doseId);
+  return outcome;
 }
