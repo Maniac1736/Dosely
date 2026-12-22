@@ -129,7 +129,8 @@ export const Colors = {
     textFaint: '#857F78',
     background: '#16151B',
     backgroundElement: '#211F27',
-    backgroundSelected: '#2B2833',
+    /** Secondary buttons and pressed rows: one step above the raised surface, so they show on sheets too. */
+    backgroundSelected: '#3D3946',
     surface: '#2B2833',
     onTile: '#2B2833',
     border: '#3A3644',
