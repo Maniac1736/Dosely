@@ -399,6 +399,7 @@
     "taken": "Diminum",
     "skip": "Lewati",
     "snooze": "{{minutes}} mnt",
+    "skipped": "{{medicine}} dilewati",
     "waterTitle": "Waktunya minum segelas air",
     "waterBody_one": "Target hari ini: {{count}} gelas.",
     "waterBody_other": "Target hari ini: {{count}} gelas."

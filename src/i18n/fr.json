@@ -399,6 +399,7 @@
     "taken": "Pris",
     "skip": "Sauter",
     "snooze": "{{minutes}} min",
+    "skipped": "Dose sautée : {{medicine}}",
     "waterTitle": "C’est l’heure d’un verre d’eau",
     "waterBody_one": "Objectif du jour : {{count}} verre.",
     "waterBody_other": "Objectif du jour : {{count}} verres."

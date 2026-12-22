@@ -399,6 +399,7 @@
     "taken": "Taken",
     "skip": "Skip",
     "snooze": "Snooze {{minutes}} min",
+    "skipped": "Skipped {{medicine}}",
     "waterTitle": "Time for a glass of water",
     "waterBody_one": "Goal: {{count}} glass today.",
     "waterBody_other": "Goal: {{count}} glasses today."

@@ -16,7 +16,6 @@ import { OutcomeForm } from '@/components/outcome';
 import { PeriodTiles } from '@/components/period-tiles';
 import { RemindersBlockedBanner } from '@/components/reminders-banner';
 import { Screen } from '@/components/screen';
-import { SkipSheet } from '@/components/skip-sheet';
 import { StartCard } from '@/components/start-card';
 import { ThemedText } from '@/components/themed-text';
 import { timelineStatus } from '@/components/timeline-item';
@@ -55,8 +54,7 @@ const seeHistory = () => router.push('/history');
  * tiles and the list.
  *
  * Opened from a dose reminder, the dose's tile is chosen and the dose highlighted with its
- * buttons open; from the reminder's Skip, the skip reasons come up in a sheet. A small
- * banner says so when reminders can't show because notifications are off.
+ * buttons open. A small banner says so when reminders can't show because notifications are off.
  */
 export default function TodayScreen() {
   const { t } = useTranslation();
@@ -313,15 +311,6 @@ export default function TodayScreen() {
         logs={logs}
         now={now}
         graceMinutes={me.graceMinutes}
-      />
-
-      <SkipSheet
-        dose={target?.skip ? targetDose : null}
-        onClose={clearTarget}
-        onSkip={(dose, skip) => {
-          clearTarget();
-          changeStatus(dose, 'skipped', skip);
-        }}
       />
     </Screen>
   );

@@ -340,11 +340,9 @@ export async function sendTestReminder(): Promise<TestResult> {
   }
 }
 
-/** Where a tap on a reminder (or its Skip) takes you: Today, with that dose. */
+/** Where a tap on a reminder takes you: Today, with that dose. */
 export type DoseTarget = {
   doseId: string;
-  /** Skip was tapped: ask why. */
-  skip: boolean;
 };
 
 const HANDLED_KEY = 'dosely.dose.handledActions';
@@ -368,24 +366,31 @@ function toReminderData(data: Record<string, unknown>): DoseReminderData | null 
 }
 
 /**
- * What a tap on a reminder did: the dose for Today to show (or null), and, for the
- * notification debug list, what happened (null if it wasn't a dose or test reminder).
+ * What a tap on a reminder did: the dose for Today to show (or null), the medicine's name
+ * if Skip logged it as skipped (for "Skipped Paracetamol"), and, for the notification debug
+ * list, what happened (null if it wasn't a dose or test reminder).
  */
-export type DoseResponseResult = { target: DoseTarget | null; outcome: string | null };
+export type DoseResponseResult = {
+  target: DoseTarget | null;
+  skipped: string | null;
+  outcome: string | null;
+};
 
 /**
  * Handles a tap on a dose reminder:
  * - Taken: logs the dose as taken now (with how early or late), without opening the app
  * - Snooze 15 min: the reminder again in 15 minutes, once
- * - Skip, or the reminder itself: returns the dose, for Today to show (Skip asks why)
- * Anything else (water, or the test reminder) has no target. `background` is for
- * the Android task, which only does Taken and Snooze: the app handles what opens it.
+ * - Skip: logs the dose as skipped with no reason, without opening the app (a reason can
+ *   be added later from Today or History)
+ * - the reminder itself: returns the dose, for Today to show
+ * Anything else (water, or the test reminder) has no target. `background` is for the
+ * Android task, which leaves a tap on the reminder itself to the app it opens.
  */
 export async function handleDoseResponse(
   response: Notifications.NotificationResponse,
   background = false
 ): Promise<DoseResponseResult> {
-  const none = (outcome: string | null): DoseResponseResult => ({ target: null, outcome });
+  const none = (outcome: string | null): DoseResponseResult => ({ target: null, skipped: null, outcome });
   const { request } = response.notification;
   const raw = (request.content.data ?? {}) as Record<string, unknown>;
   // The test reminder's buttons just take it away (a tap on it opens the app as usual).
@@ -395,9 +400,9 @@ export async function handleDoseResponse(
   }
   if (raw.kind !== 'dose') return none(null);
   const action = response.actionIdentifier;
-  const opensApp = action === SKIP_ACTION || action === Notifications.DEFAULT_ACTION_IDENTIFIER;
+  const opensApp = action === Notifications.DEFAULT_ACTION_IDENTIFIER;
   if (background && opensApp) return none('left to the app (it opens for this one)');
-  if (action !== TAKEN_ACTION && action !== SNOOZE_ACTION && !opensApp) {
+  if (action !== TAKEN_ACTION && action !== SNOOZE_ACTION && action !== SKIP_ACTION && !opensApp) {
     return none(`unknown action "${action}": ignored`);
   }
   dismissNotification(request.identifier);
@@ -406,11 +411,7 @@ export async function handleDoseResponse(
   if (!data) return none('dose data missing from the notification: ignored');
 
   if (opensApp) {
-    const skip = action === SKIP_ACTION;
-    return {
-      target: { doseId: data.doseId, skip },
-      outcome: skip ? `opens Today to skip ${data.doseId}` : `opens Today on ${data.doseId}`,
-    };
+    return { target: { doseId: data.doseId }, skipped: null, outcome: `opens Today on ${data.doseId}` };
   }
 
   // With the app closed, the saved login is still being read.
@@ -429,17 +430,33 @@ export async function handleDoseResponse(
     return none(`snoozed ${data.doseId} until ${new Date(at).toLocaleTimeString()}`);
   }
 
-  return none(await inTurn(() => markTaken(data)));
+  const status = action === SKIP_ACTION ? 'skipped' : 'taken';
+  const { logged, outcome } = await inTurn(() => markDose(data, status));
+  return { target: null, skipped: logged && status === 'skipped' ? data.name : null, outcome };
 }
 
 /**
- * Taken from a reminder: checks the dose is still due and not marked yet, then logs it.
- * Says what it did, for the notification debug list. Reads and writes through Firestore
- * Lite, which also works with the app in the background (see lib/firebase).
+ * Taken or Skip from a reminder: checks the dose is still due and not marked yet, then
+ * logs it (a skip with no reason). Either way its reminders, follow-up included, are
+ * cancelled and taken off the screen. Says what it did, for the notification debug list.
+ * Reads and writes through Firestore Lite, which also works with the app in the
+ * background (see lib/firebase).
  */
-async function markTaken(data: DoseReminderData): Promise<string> {
+async function markDose(
+  data: DoseReminderData,
+  status: 'taken' | 'skipped'
+): Promise<{ logged: boolean; outcome: string }> {
+  const result = await logDose(data, status);
+  await clearDose(data.doseId);
+  return result;
+}
+
+async function logDose(
+  data: DoseReminderData,
+  status: 'taken' | 'skipped'
+): Promise<{ logged: boolean; outcome: string }> {
   const familyId = (await getDoc(doc(liteDb, 'users', data.uid))).data()?.familyId;
-  if (typeof familyId !== 'string' || !familyId) return 'no family: nothing logged';
+  if (typeof familyId !== 'string' || !familyId) return { logged: false, outcome: 'no family: nothing logged' };
   const snap = await getDoc(doc(liteDb, 'families', familyId, 'medicines', data.medicineId));
   // toMedicine only reads id and data(), which a Lite snapshot has too.
   const medicine = snap.exists() ? toMedicine(snap as unknown as QueryDocumentSnapshot) : null;
@@ -448,20 +465,13 @@ async function markTaken(data: DoseReminderData): Promise<string> {
     medicine && medicine.ownerUid === data.uid
       ? dosesOn([medicine], new Map(), data.date).find((d) => d.time === data.time)
       : undefined;
-  let outcome = `${data.doseId} is no longer due: nothing logged`;
-  if (dose) {
-    const log = await getDoc(doc(liteDb, 'families', familyId, 'doseLogs', dose.id));
-    if (log.exists()) {
-      outcome = `${dose.id} was already logged`;
-    } else {
-      const { id, fields } = doseLogFields(data.uid, dose, 'taken');
-      await setDoc(doc(liteDb, 'families', familyId, 'doseLogs', id), {
-        ...fields,
-        confirmedAt: serverTimestamp(),
-      });
-      outcome = `logged ${dose.id} as taken`;
-    }
-  }
-  await clearDose(data.doseId);
-  return outcome;
+  if (!dose) return { logged: false, outcome: `${data.doseId} is no longer due: nothing logged` };
+  const log = await getDoc(doc(liteDb, 'families', familyId, 'doseLogs', dose.id));
+  if (log.exists()) return { logged: false, outcome: `${dose.id} was already logged` };
+  const { id, fields } = doseLogFields(data.uid, dose, status);
+  await setDoc(doc(liteDb, 'families', familyId, 'doseLogs', id), {
+    ...fields,
+    confirmedAt: serverTimestamp(),
+  });
+  return { logged: true, outcome: `logged ${dose.id} as ${status}` };
 }

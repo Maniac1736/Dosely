@@ -399,6 +399,7 @@
     "taken": "ले ली",
     "skip": "छोड़ें",
     "snooze": "{{minutes}} मिनट बाद",
+    "skipped": "{{medicine}} छोड़ी गई",
     "waterTitle": "एक गिलास पानी पीने का समय",
     "waterBody_one": "आज का लक्ष्य: {{count}} गिलास।",
     "waterBody_other": "आज का लक्ष्य: {{count}} गिलास।"

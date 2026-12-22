@@ -399,6 +399,7 @@
     "taken": "Genommen",
     "skip": "Auslassen",
     "snooze": "{{minutes}} Min.",
+    "skipped": "{{medicine}} ausgelassen",
     "waterTitle": "Zeit für ein Glas Wasser",
     "waterBody_one": "Tagesziel: {{count}} Glas.",
     "waterBody_other": "Tagesziel: {{count}} Gläser."

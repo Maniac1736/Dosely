@@ -25,6 +25,7 @@ import {
 import { canMarkDose, hasDueTime } from '@/data/dose-timing';
 import { useFamilyData } from '@/data/family-data';
 import { addDays } from '@/data/format';
+import { onDoseSkipped } from '@/data/notification-responses';
 import { usePreferences } from '@/data/preferences';
 import { isoDateOf, memberDosesOn } from '@/data/schedule';
 import { useSession } from '@/data/session';
@@ -41,6 +42,7 @@ import { FormError } from './form-error';
 import { MedicineIcon } from './medicine-icon';
 import { SkipSheet } from './skip-sheet';
 import { ThemedText } from './themed-text';
+import { useToast } from './toast';
 
 const MINUTE = 60_000;
 /** How far back a dose not marked yet still gets the in-app reminder. */
@@ -65,6 +67,13 @@ export function DoseReminderPopup() {
   const { medicines, logs, loaded } = useFamilyData();
   const { doseReminders: prefs } = usePreferences();
   const { target } = useDoseReminders();
+  const toast = useToast();
+
+  // A reminder's Skip, tapped in the notification while the app is open.
+  useEffect(
+    () => onDoseSkipped((medicine) => toast(t('notifications.skipped', { medicine }))),
+    [toast, t]
+  );
   const uid = status === 'ready' && loaded ? (user?.uid ?? null) : null;
   const active = notificationsSupported && uid !== null && prefs.enabled;
 

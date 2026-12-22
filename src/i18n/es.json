@@ -399,6 +399,7 @@
     "taken": "Tomada",
     "skip": "Saltar",
     "snooze": "{{minutes}} min",
+    "skipped": "Dosis saltada: {{medicine}}",
     "waterTitle": "Hora de beber un vaso de agua",
     "waterBody_one": "Meta de hoy: {{count}} vaso.",
     "waterBody_other": "Meta de hoy: {{count}} vasos."

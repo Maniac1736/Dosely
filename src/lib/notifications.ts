@@ -193,7 +193,8 @@ async function writeNotificationTexts(): Promise<void> {
       },
     ])
   );
-  // Taken and Snooze work without opening the app; Skip opens it to ask why.
+  // Taken, Snooze and Skip all work without opening the app (a skip's reason can be added
+  // later on Today or in History). Skip used to open the app, which crashed Expo Go.
   const taken = {
     identifier: TAKEN_ACTION,
     buttonTitle: t('notifications.taken'),
@@ -202,7 +203,7 @@ async function writeNotificationTexts(): Promise<void> {
   const skip = {
     identifier: SKIP_ACTION,
     buttonTitle: t('notifications.skip'),
-    options: { opensAppToForeground: true },
+    options: { opensAppToForeground: false },
   };
   await tryStep('add the dose reminder buttons', () =>
     Notifications.setNotificationCategoryAsync(DOSE_CATEGORY, [

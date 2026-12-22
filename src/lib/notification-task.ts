@@ -10,11 +10,11 @@ import { notificationsSupported, setUpNotifications } from './notifications';
 
 /**
  * Runs when a notification's button is tapped while the app is in the background or
- * closed: "Drank a glass", and a dose reminder's Taken and Snooze. Expo only does this on
+ * closed: "Drank a glass", and a dose reminder's Taken, Snooze and Skip. Expo only does this on
  * Android. Imported first thing in the root layout, so the task is defined before anything
  * else, as expo-task-manager requires. On iOS, and while the app runs, the response
  * listener added here (see data/notification-responses) handles the same taps; each one
- * is only counted once. Taps that open the app (a reminder itself, or Skip) are left to it.
+ * is only counted once. A tap on the reminder itself opens the app and is left to it.
  *
  * Only local notifications: nothing here (or anywhere in Dosely) asks for a push token.
  *

@@ -31,7 +31,7 @@ let targetListener: ((target: DoseTarget) => void) | null = null;
 let pendingTarget: DoseTarget | null = null;
 
 /**
- * The dose a tap should open Today on (the reminder itself, or Skip). One that comes
+ * The dose a tap on the reminder itself should open Today on. One that comes
  * before the provider listens is kept and handed over when it does.
  */
 export function onDoseTarget(listener: (target: DoseTarget) => void): () => void {
@@ -48,6 +48,19 @@ export function onDoseTarget(listener: (target: DoseTarget) => void): () => void
 function openTarget(target: DoseTarget): void {
   if (targetListener) targetListener(target);
   else pendingTarget = target;
+}
+
+let skippedListener: ((medicine: string) => void) | null = null;
+
+/**
+ * Called with the medicine's name when a reminder's Skip logs a dose as skipped while the
+ * app is open, for the "Skipped Paracetamol" toast.
+ */
+export function onDoseSkipped(listener: (medicine: string) => void): () => void {
+  skippedListener = listener;
+  return () => {
+    if (skippedListener === listener) skippedListener = null;
+  };
 }
 
 function appStateFor(source: ResponseSource): string {
@@ -72,9 +85,10 @@ export async function handleNotificationResponse(
     results.push(`water error: ${shortReason(e)}`);
   }
   try {
-    const { target, outcome } = await handleDoseResponse(response, source === 'task');
+    const { target, skipped, outcome } = await handleDoseResponse(response, source === 'task');
     if (outcome) results.push(outcome);
     if (target) openTarget(target);
+    if (skipped && AppState.currentState === 'active') skippedListener?.(skipped);
   } catch (e) {
     console.warn('Could not handle the dose reminder', e);
     results.push(`dose error: ${shortReason(e)}`);

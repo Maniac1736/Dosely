@@ -399,6 +399,7 @@
     "taken": "খেয়েছি",
     "skip": "এড়িয়ে যান",
     "snooze": "{{minutes}} মিনিট পরে",
+    "skipped": "{{medicine}} এড়ানো হয়েছে",
     "waterTitle": "এক গ্লাস জল খাওয়ার সময়",
     "waterBody_one": "আজকের লক্ষ্য: {{count}} গ্লাস।",
     "waterBody_other": "আজকের লক্ষ্য: {{count}} গ্লাস।"
