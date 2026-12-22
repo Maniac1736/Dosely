@@ -28,7 +28,8 @@ export function RemindersBlockedBanner() {
       <Button
         label={t('remindersBanner.turnOn')}
         variant="secondary"
-        size="compact"
+        size="medium"
+        fit
         accessibilityHint={t('remindersBanner.turnOnHint')}
         onPress={() => Linking.openSettings().catch(() => {})}
       />

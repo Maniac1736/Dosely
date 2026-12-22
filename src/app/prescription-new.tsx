@@ -373,15 +373,11 @@ export default function NewPrescriptionScreen() {
         />
       ) : (
         <>
-          {missing ? (
-            <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
-              {missing}
-            </ThemedText>
-          ) : null}
           <Button
             label={isLast ? t('common.save') : t('intro.next')}
             loading={saving}
             disabled={picker.preparing || !!missing}
+            disabledReason={missing ?? undefined}
             accessibilityLabel={
               isLast
                 ? drafts.length > 1

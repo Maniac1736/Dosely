@@ -213,7 +213,8 @@ export function WhenNeededRow({
             label={t('whenNeeded.tookOne')}
             icon="check"
             variant="secondary"
-            size="compact"
+            size="medium"
+            fit
             accessibilityLabel={t('whenNeeded.tookOneLabel', { medicine: medicine.name })}
             accessibilityHint={t('whenNeeded.tookOneHint')}
             onPress={tookOne}

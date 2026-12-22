@@ -23,6 +23,10 @@ export type ThemedTextType =
   | 'small'
   | 'smallBold'
   | 'button'
+  | 'buttonLarge'
+  | 'buttonMedium'
+  | 'buttonSmall'
+  | 'detail'
   | 'tabLabel';
 
 export type ThemedTextProps = TextProps & {
@@ -45,6 +49,10 @@ const TYPES: Record<ThemedTextType, Spec> = {
   small: { size: FontSizes.small, weight: 700 },
   smallBold: { size: FontSizes.small, weight: 800 },
   button: { size: FontSizes.button, weight: 800 },
+  buttonLarge: { size: FontSizes.buttonLarge, weight: 800 },
+  buttonMedium: { size: FontSizes.buttonMedium, weight: 700 },
+  buttonSmall: { size: FontSizes.buttonSmall, weight: 700 },
+  detail: { size: FontSizes.detail, weight: 600 },
   tabLabel: { size: FontSizes.tabLabel, weight: 700 },
 };
 

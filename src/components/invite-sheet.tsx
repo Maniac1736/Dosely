@@ -18,8 +18,9 @@ export function InviteButton({ code, open, onOpenChange }: InviteButtonProps) {
       <Button
         label={t('invite.invite')}
         icon="add"
-        variant="ink"
-        size="compact"
+        variant="outline"
+        size="medium"
+        fit
         accessibilityLabel={t('invite.inviteLabel')}
         onPress={() => onOpenChange(true)}
       />

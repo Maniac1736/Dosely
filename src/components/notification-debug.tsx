@@ -68,7 +68,8 @@ export function NotificationDebugSection() {
       title="Notification debug"
       action={
         entries.length > 0 ? (
-          <Button label="Clear" variant="text" size="compact" onPress={clearNotificationDebug} />
+          <Button label="Clear" variant="text" size="medium"
+            fit onPress={clearNotificationDebug} />
         ) : null
       }>
       <ThemedText type="small" themeColor="textSecondary">

@@ -324,7 +324,8 @@ function ReminderCard({
             <Button
               label={t('notifications.snooze', { minutes: SNOOZE_MINUTES })}
               variant="secondary"
-              size="compact"
+              size="medium"
+              fit
               disabled={busy}
               onPress={onSnooze}
             />
@@ -333,7 +334,8 @@ function ReminderCard({
             <Button
               label={t('dose.skip')}
               variant="secondary"
-              size="compact"
+              size="medium"
+              fit
               disabled={busy}
               onPress={onSkip}
             />

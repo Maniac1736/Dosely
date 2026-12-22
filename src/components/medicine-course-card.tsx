@@ -186,7 +186,8 @@ export function MedicineCourseCard({
               label={t('common.edit')}
               icon="edit"
               variant="secondary"
-              size="compact"
+              size="medium"
+              fit
               accessibilityLabel={t('courseCard.editLabel', { medicine: medicine.name })}
               onPress={onEdit}
             />
@@ -196,7 +197,8 @@ export function MedicineCourseCard({
               label={t('medicineActions.stop')}
               icon="stop"
               variant="secondary"
-              size="compact"
+              size="medium"
+              fit
               accessibilityLabel={t('medicineActions.stopQuestion', { medicine: medicine.name })}
               onPress={onStop}
             />
@@ -206,7 +208,8 @@ export function MedicineCourseCard({
               label={t('common.delete')}
               icon="trash"
               variant="danger"
-              size="compact"
+              size="medium"
+              fit
               accessibilityLabel={t('courseCard.deleteLabel', { medicine: medicine.name })}
               onPress={onDelete}
             />
@@ -240,7 +243,8 @@ function TakenTimes({ doses, now }: { doses: Dose[]; now: number }) {
         <Button
           label={t('courseCard.showOlder')}
           variant="secondary"
-          size="compact"
+          size="medium"
+          fit
           onPress={() => setLimit((count) => count + HISTORY_PAGE_SIZE)}
         />
       ) : null}

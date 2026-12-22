@@ -171,12 +171,12 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
         warnings ? null : (
           <>
             <FormError message={error} />
-            {missing ? <ThemedText type="small" themeColor="textSecondary">{missing}</ThemedText> : null}
             <Button
               label={step === 3 ? t('common.save') : t('intro.next')}
               accessibilityLabel={step === 3 ? t('medicineForm.saveChanges') : t('intro.next')}
               loading={saving}
               disabled={!!missing}
+              disabledReason={missing ?? undefined}
               onPress={next}
             />
           </>

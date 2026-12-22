@@ -119,7 +119,8 @@ export default function MemberDayScreen() {
             <Button
               label={t('member.editInProfile')}
               variant="secondary"
-              size="compact"
+              size="medium"
+              fit
               icon="profile"
               accessibilityLabel={t('member.editInProfileLabel')}
               onPress={() => router.navigate('/profile')}
@@ -128,7 +129,8 @@ export default function MemberDayScreen() {
             <Button
               label={t('member.viewProfile')}
               variant="secondary"
-              size="compact"
+              size="medium"
+              fit
               icon="profile"
               accessibilityLabel={t('member.viewProfileOf', { name: label.title })}
               accessibilityHint={t('member.viewProfileHint')}

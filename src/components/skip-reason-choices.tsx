@@ -105,7 +105,8 @@ export function SkipReasonChoices({
         <Button
           label={t('common.cancel')}
           variant="secondary"
-          size="compact"
+          size="medium"
+          fit
           accessibilityLabel={addingReason ? undefined : t('skip.keepPending', { medicine: medicineName })}
           onPress={onCancel}
         />

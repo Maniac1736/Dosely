@@ -389,6 +389,12 @@ export const FontSizes = {
   cardName: { fontSize: 19, lineHeight: 25 },
   item: { fontSize: 17, lineHeight: 23 },
   button: { fontSize: 16, lineHeight: 22 },
+  /** The three button sizes (see ButtonSizes): 18/800, 16/700, 15/700. */
+  buttonLarge: { fontSize: ButtonSizes.large.fontSize, lineHeight: ButtonSizes.large.lineHeight },
+  buttonMedium: { fontSize: ButtonSizes.medium.fontSize, lineHeight: ButtonSizes.medium.lineHeight },
+  buttonSmall: { fontSize: ButtonSizes.small.fontSize, lineHeight: ButtonSizes.small.lineHeight },
+  /** One-line descriptions, e.g. under an option card's title: 14/600. */
+  detail: { fontSize: 14, lineHeight: 20 },
   input: { fontSize: 16, lineHeight: 22 },
   body: { fontSize: 16, lineHeight: 23 },
   small: { fontSize: 13, lineHeight: 18 },
