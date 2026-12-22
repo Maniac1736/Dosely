@@ -147,8 +147,20 @@ export function setUpNotifications(): Promise<void> {
  * buttons (Taken, Snooze 15 min, Skip, Drank a glass), in the chosen language. Run at
  * start-up and again whenever the language changes. Android lets a channel's name and
  * description change after it is created, so the same channels are simply updated.
+ *
+ * One run at a time: start-up and the language effect both call it, and on iOS each
+ * setNotificationCategoryAsync reads the whole set of categories and writes it back, so two
+ * runs at once could drop one (and with it a reminder's buttons).
  */
-export async function applyNotificationTexts(): Promise<void> {
+export function applyNotificationTexts(): Promise<void> {
+  const run = textsQueue.then(writeNotificationTexts, writeNotificationTexts);
+  textsQueue = run.catch(() => {});
+  return run;
+}
+
+let textsQueue: Promise<void> = Promise.resolve();
+
+async function writeNotificationTexts(): Promise<void> {
   if (!notificationsSupported) return;
   const t = i18n.t;
   if (Platform.OS === 'android') {
