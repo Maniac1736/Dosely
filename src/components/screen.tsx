@@ -65,8 +65,8 @@ type ScreenProps = PropsWithChildren<{
   large?: boolean;
   subtitle?: string;
   /**
-   * Takes the place of the whole header and the corner art, e.g. Today's sky card. The
-   * title is then only for the hero to show.
+   * Takes the place of the header (all but the back button) and the corner art, e.g.
+   * Today's sky card. The title is then only for the hero to show.
    */
   hero?: ReactNode;
   /** More content inside the header, under the title, e.g. progress or an alert strip. */
@@ -148,6 +148,21 @@ export function Screen({
     else if (back.fallbackHref) router.replace(back.fallbackHref);
   };
 
+  const backButton = back ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('screen.backTo', { label: back.label })}
+      onPress={goBack}
+      style={({ pressed }) => [
+        styles.backButton,
+        { backgroundColor: theme.backgroundElement },
+        pressed && styles.pressed,
+      ]}>
+      <Icon name="back" size={20} color={theme.text} />
+      <ThemedText type="button">{back.label}</ThemedText>
+    </Pressable>
+  ) : null;
+
   return (
     <View
       ref={rootRef}
@@ -183,25 +198,13 @@ export function Screen({
           <View style={[styles.header, hero ? styles.heroHeader : null]}>
             {hero ? (
               <View style={styles.headerColumn}>
+                {backButton}
                 {hero}
                 {header}
               </View>
             ) : (
             <View style={styles.headerColumn}>
-              {back ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('screen.backTo', { label: back.label })}
-                  onPress={goBack}
-                  style={({ pressed }) => [
-                    styles.backButton,
-                    { backgroundColor: theme.backgroundElement },
-                    pressed && styles.pressed,
-                  ]}>
-                  <Icon name="back" size={20} color={theme.text} />
-                  <ThemedText type="button">{back.label}</ThemedText>
-                </Pressable>
-              ) : null}
+              {backButton}
               <View style={[styles.titleRow, clearArt]}>
                 <View style={styles.titleText}>
                   {kicker ? <ThemedText themeColor="textSecondary">{kicker}</ThemedText> : null}
