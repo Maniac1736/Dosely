@@ -117,6 +117,10 @@ export function Screen({
   // Smaller on screens you open from somewhere else, so the title keeps the stage. On the
   // left it sits further into the corner, so the kicker and title cross only its pale glow.
   const sunSize = back ? 180 : sun === 'left' ? 210 : 250;
+  // Without a back button the title sits level with the sun or moon: keep its text clear
+  // of the art so nothing reads over it.
+  const clearArt =
+    !back && !headerRight && !titleNode && sun === 'right' ? { paddingRight: sunSize * 0.5 } : null;
 
   const rootRef = useRef<ViewInstance>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -184,7 +188,7 @@ export function Screen({
                   <ThemedText type="button">{back.label}</ThemedText>
                 </Pressable>
               ) : null}
-              <View style={styles.titleRow}>
+              <View style={[styles.titleRow, clearArt]}>
                 <View style={styles.titleText}>
                   {kicker ? <ThemedText themeColor="textSecondary">{kicker}</ThemedText> : null}
                   {titleNode ?? (
@@ -195,7 +199,11 @@ export function Screen({
                 </View>
                 {headerRight}
               </View>
-              {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}
+              {subtitle ? (
+                <ThemedText themeColor="textSecondary" style={clearArt}>
+                  {subtitle}
+                </ThemedText>
+              ) : null}
               {header}
             </View>
           </View>

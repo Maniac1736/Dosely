@@ -117,8 +117,10 @@ export function PeriodTiles({ doses, now, graceMinutes, selected, onSelect }: Pe
             <ThemedText
               type={isSelected ? 'defaultBold' : 'default'}
               themeColor={empty ? 'textSecondary' : 'text'}
-              numberOfLines={2}
+              // One line, shrunk to fit if needed, so a long name never breaks mid-word.
+              numberOfLines={1}
               adjustsFontSizeToFit
+              minimumFontScale={0.7}
               style={styles.center}>
               {name}
             </ThemedText>
