@@ -114,20 +114,46 @@ export function formatToday(_t: TFunction, date = new Date()): string {
   return format(date, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
-/** "2026-12-17T20:30:00" -> "8:30 pm" or "20:30", as is usual for the language. */
+/** "2026-12-17T20:30:00" -> "8:30 PM" or "20:30", as is usual for the language. */
 export function formatTime(_t: TFunction, isoDateTime: string): string {
   const [hours, minutes] = isoDateTime.slice(11, 16).split(':').map(Number);
   return formatClock(hours, minutes);
 }
 
-/** "20:30" -> "8:30 pm" or "20:30". */
+/** "20:30" -> "8:30 PM" or "20:30". */
 export function formatHourMinute(_t: TFunction, time: string): string {
   const [hours, minutes] = time.split(':').map(Number);
   return formatClock(hours, minutes);
 }
 
+/** Latin am/pm as Intl may write it: "am", "a.m.", "a. m.". */
+const LATIN_DAY_PERIOD = /^([ap])\.?\s?m\.?$/i;
+
+/**
+ * "8:30 PM", "৮:৩০ PM" (digits made Latin), or "20:30" where the language uses 24 hours.
+ * English (India) and Hindi come from Intl as "8:30 pm", often with a narrow no-break space
+ * that the app's font draws too tight; AM and PM read more clearly, and a normal no-break
+ * space keeps them on the same line as the time.
+ */
 function formatClock(hours: number, minutes: number): string {
-  return format(new Date(2000, 0, 1, hours, minutes), { hour: 'numeric', minute: '2-digit' });
+  const date = new Date(2000, 0, 1, hours, minutes);
+  const options: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit' };
+  const f = formatter(options);
+  if (typeof f.formatToParts !== 'function') return format(date, options);
+  const parts = f.formatToParts(date);
+  const text = parts
+    .map((part, i) => {
+      if (part.type === 'dayPeriod') {
+        const latin = LATIN_DAY_PERIOD.exec(part.value.trim());
+        return latin ? `${latin[1].toUpperCase()}M` : part.value;
+      }
+      // The space between the time and AM/PM, whichever space Intl used.
+      const nextToPeriod = parts[i - 1]?.type === 'dayPeriod' || parts[i + 1]?.type === 'dayPeriod';
+      if (part.type === 'literal' && nextToPeriod && /^\s+$/.test(part.value)) return '\u00A0';
+      return part.value;
+    })
+    .join('');
+  return latinDigits(text);
 }
 
 /** The name of a day of the week (0 Sunday to 6 Saturday): "Monday", or "Mon" when short. */
