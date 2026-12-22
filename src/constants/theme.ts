@@ -240,14 +240,15 @@ export const PersonColors = {
     { circle: '#CFE8FF', tile: '#EAF4FF', onCircle: '#22243A' },
     { circle: '#FFE39A', tile: '#FFF8E1', onCircle: '#22243A' },
   ],
-  // Dark: each light colour at about 18% (8% for tiles) on the page as a tinted circle,
-  // with the light colour itself for the initial or icon. Solid, so nothing shows through.
+  // Dark: a stronger version of each colour (coral, green, violet, blue, marigold) at 26%
+  // on the page for the circle and 11% for the tile, with the light colour itself for the
+  // initial or icon (7.7:1 or more). Solid, so nothing shows through.
   dark: [
-    { circle: '#403839', tile: '#292528', onCircle: '#FFD8C2' },
-    { circle: '#373C3D', tile: '#25262A', onCircle: '#CDEFD9' },
-    { circle: '#3A3844', tile: '#26242D', onCircle: '#DCD6FF' },
-    { circle: '#373B44', tile: '#25262D', onCircle: '#CFE8FF' },
-    { circle: '#403A32', tile: '#292525', onCircle: '#FFE39A' },
+    { circle: '#53352B', tile: '#302222', onCircle: '#FFD8C2' },
+    { circle: '#214435', tile: '#1B2926', onCircle: '#CDEFD9' },
+    { circle: '#393456', tile: '#252234', onCircle: '#DCD6FF' },
+    { circle: '#283D56', tile: '#1D2634', onCircle: '#CFE8FF' },
+    { circle: '#534220', tile: '#30281D', onCircle: '#FFE39A' },
   ],
 } as const;
 
