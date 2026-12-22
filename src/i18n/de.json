@@ -1262,6 +1262,7 @@
   },
   "personalise": {
     "title": "Anpassen",
+    "hint": "Sprache, Design und Textgröße",
     "language": "Sprache",
     "languageHint": "Öffnet die Liste der Sprachen",
     "themeLabel": "Design",

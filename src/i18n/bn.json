@@ -1262,6 +1262,7 @@
   },
   "personalise": {
     "title": "নিজের মতো করুন",
+    "hint": "ভাষা, থিম ও লেখার আকার",
     "language": "ভাষা",
     "languageHint": "ভাষার তালিকা খোলে",
     "themeLabel": "থিম",

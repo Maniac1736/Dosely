@@ -1,12 +1,12 @@
-import type { ReactNode } from 'react';
+import { Children, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/card';
 import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { ToggleRow } from '@/components/toggle-row';
-import { Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { PersonColors, Radius, Spacing } from '@/constants/theme';
+import { useResolvedScheme, useTheme } from '@/hooks/use-theme';
 
 /** The icon in a marigold circle that starts each settings card. */
 function IconCircle({ icon }: { icon: IconName }) {
@@ -15,6 +15,87 @@ function IconCircle({ icon }: { icon: IconName }) {
     <View style={[styles.iconCircle, { backgroundColor: theme.tintSoft }]}>
       <Icon name={icon} size={20} color={theme.onTintSoft} />
     </View>
+  );
+}
+
+/**
+ * A rounded square in one of the soft person colours, with the icon in ink (light mode) or
+ * the light colour (dark mode). Each settings row has its own, so the list is easy to scan.
+ */
+export function IconTile({ icon, hue }: { icon: IconName; hue: number }) {
+  const palette = PersonColors[useResolvedScheme()];
+  const { circle, onCircle } = palette[hue % palette.length];
+  return (
+    <View style={[styles.iconTile, { backgroundColor: circle }]}>
+      <Icon name={icon} size={22} color={onCircle} />
+    </View>
+  );
+}
+
+/**
+ * Rows of settings in one card, with a thin line between them, under an optional small
+ * heading: the grouped list of Settings.
+ */
+export function SettingsGroup({ title, children }: { title?: string; children: ReactNode }) {
+  const theme = useTheme();
+  const rows = Children.toArray(children).filter(Boolean);
+  return (
+    <View style={styles.group}>
+      {title ? (
+        <ThemedText type="defaultBold" themeColor="textSecondary" accessibilityRole="header" style={styles.groupTitle}>
+          {title}
+        </ThemedText>
+      ) : null}
+      <Card style={styles.groupCard}>
+        {rows.map((row, i) => (
+          <View key={i}>
+            {i > 0 ? <View style={[styles.divider, { backgroundColor: theme.border }]} /> : null}
+            {row}
+          </View>
+        ))}
+      </Card>
+    </View>
+  );
+}
+
+/**
+ * One row of a settings group that opens something: a coloured icon tile, the name, what
+ * it is set to now under it, and an arrow on the right. The whole row is the button.
+ */
+export function SettingsRow({
+  icon,
+  hue,
+  title,
+  detail,
+  accessibilityHint,
+  onPress,
+}: {
+  icon: IconName;
+  hue: number;
+  title: string;
+  detail?: string;
+  accessibilityHint?: string;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={detail ? `${title}, ${detail}` : title}
+      accessibilityHint={accessibilityHint}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
+      <IconTile icon={icon} hue={hue} />
+      <View style={styles.text}>
+        <ThemedText type="item">{title}</ThemedText>
+        {detail ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            {detail}
+          </ThemedText>
+        ) : null}
+      </View>
+      <Icon name="chevron" size={22} color={theme.textSecondary} />
+    </Pressable>
   );
 }
 
@@ -129,6 +210,38 @@ export function SwitchRow(props: {
 }
 
 const styles = StyleSheet.create({
+  iconTile: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  group: {
+    gap: Spacing.two,
+  },
+  groupTitle: {
+    paddingHorizontal: Spacing.two,
+  },
+  groupCard: {
+    paddingVertical: Spacing.one,
+    paddingHorizontal: Spacing.three,
+    gap: 0,
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth * 2,
+    marginLeft: 40 + Spacing.twoHalf,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.twoHalf,
+    minHeight: 72,
+    paddingVertical: Spacing.twoHalf,
+  },
+  rowPressed: {
+    opacity: 0.6,
+  },
   valueRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1262,6 +1262,7 @@
   },
   "personalise": {
     "title": "अपने हिसाब से",
+    "hint": "भाषा, थीम और अक्षरों का आकार",
     "language": "भाषा",
     "languageHint": "भाषाओं की सूची खोलता है",
     "themeLabel": "थीम",

@@ -1262,6 +1262,7 @@
   },
   "personalise": {
     "title": "Sesuaikan",
+    "hint": "Bahasa, tema, dan ukuran teks",
     "language": "Bahasa",
     "languageHint": "Membuka daftar bahasa",
     "themeLabel": "Tema",

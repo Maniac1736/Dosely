@@ -1262,6 +1262,7 @@
   },
   "personalise": {
     "title": "Personalise",
+    "hint": "Language, theme and text size",
     "language": "Language",
     "languageHint": "Opens the list of languages",
     "themeLabel": "Theme",

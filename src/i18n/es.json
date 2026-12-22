@@ -1262,6 +1262,7 @@
   },
   "personalise": {
     "title": "Personalizar",
+    "hint": "Idioma, tema y tamaño del texto",
     "language": "Idioma",
     "languageHint": "Abre la lista de idiomas",
     "themeLabel": "Tema",

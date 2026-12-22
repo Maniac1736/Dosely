@@ -2,30 +2,28 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { Button } from '@/components/button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormError } from '@/components/form-error';
 import { NotificationDebugSection } from '@/components/notification-debug';
 import { Screen } from '@/components/screen';
-import { SegmentedControl } from '@/components/segmented-control';
-import { SettingsLink, SettingsSection, ValueRow } from '@/components/settings-parts';
+import { SettingsGroup, SettingsRow, SettingsSection } from '@/components/settings-parts';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing, type TextSize } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { useDoseReminders } from '@/data/dose-reminder-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
-import { usePreferences, type ThemeMode } from '@/data/preferences';
+import { usePreferences } from '@/data/preferences';
 import { useSession } from '@/data/session';
-import { TEXT_SIZES, textSizeLabel, THEME_MODES, themeLabel } from '@/data/settings-options';
+import { textSizeLabel, themeLabel } from '@/data/settings-options';
 import { currentLanguage, languageInfo } from '@/i18n';
 import { notificationsSupported } from '@/lib/notifications';
 
 /**
- * Personalise first (language, theme and text size, each showing what it is set to now),
- * then a card for each group of settings that opens its own page, the tutorial, and your
- * account with Log out. Testing tools show in development builds only. Editing the family
+ * One grouped list of rows that each open their own page (Personalise, Reminders, the
+ * tutorial), each showing what it is set to now, then your account with Log out. Testing tools show in development builds only. Editing the family
  * is on the Family tab.
  */
 export default function SettingsScreen() {
@@ -37,7 +35,6 @@ export default function SettingsScreen() {
 
   const openingIntro = useRef(false);
 
-  // Theme and Text size open their choices in a sheet; a choice applies straight away.
   const [confirmingLogOut, setConfirmingLogOut] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logOutError, setLogOutError] = useState<string | null>(null);
@@ -89,68 +86,48 @@ export default function SettingsScreen() {
 
   return (
     <Screen title={t('settings.title')} back={{ label: t('tabs.profile'), fallbackHref: '/profile' }}>
-      <SettingsSection icon="palette" title={t('personalise.title')}>
-        <View style={styles.rows}>
-          <ValueRow
-            label={t('personalise.language')}
-            value={languageInfo(currentLanguage()).name}
-            accessibilityHint={t('personalise.languageHint')}
-            onPress={() => router.push('/settings/language')}
-          />
-          <SegmentedControl<ThemeMode>
-            label={t('personalise.themeLabel')}
-            value={preferences.themeMode}
-            onChange={preferences.setThemeMode}
-            segments={THEME_MODES.map((mode) => ({ value: mode, label: themeLabel(t, mode) }))}
-          />
-          {preferences.themeMode === 'system' ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              {t('personalise.themeSystemDetail')}
-            </ThemedText>
-          ) : null}
-          <SegmentedControl<TextSize>
-            label={t('personalise.textSizeLabel')}
-            value={preferences.textSize}
-            onChange={preferences.setTextSize}
-            segments={TEXT_SIZES.map((size) => ({ value: size, label: textSizeLabel(t, size) }))}
-          />
-          {/* Grows with the choice, to show how text will look everywhere. */}
-          <View style={styles.preview} accessibilityLiveRegion="polite">
-            <ThemedText type="small" themeColor="textSecondary">
-              {t('personalise.previewLabel')}
-            </ThemedText>
-            <ThemedText>{t('personalise.previewLine')}</ThemedText>
-          </View>
-        </View>
-      </SettingsSection>
-
-      <SettingsLink
-        icon="bell"
-        title={t('settings.reminders')}
-        detail={t('settings.remindersDetail', {
-          reminders: remindersDetail,
-          minutes: me.graceMinutes,
-        })}
-        accessibilityHint={t('settings.remindersHint')}
-        onPress={() => router.push('/settings/reminders')}
-      />
-
-      <SettingsLink
-        icon="today"
-        title={t('settings.tutorial')}
-        detail={t('settings.tutorialDetail')}
-        accessibilityHint={t('settings.tutorialHint')}
-        onPress={showIntro}
-      />
-
-      {__DEV__ ? (
-        <SettingsLink
-          icon="settings"
-          title={t('settings.testing')}
-          detail={t('settings.testingDetail')}
-          onPress={() => router.push('/settings/testing')}
+      <SettingsGroup>
+        <SettingsRow
+          icon="palette"
+          hue={2}
+          title={t('personalise.title')}
+          detail={[
+            languageInfo(currentLanguage()).name,
+            themeLabel(t, preferences.themeMode),
+            textSizeLabel(t, preferences.textSize),
+          ].join(', ')}
+          accessibilityHint={t('personalise.hint')}
+          onPress={() => router.push('/settings/personalise')}
         />
-      ) : null}
+        <SettingsRow
+          icon="bell"
+          hue={4}
+          title={t('settings.reminders')}
+          detail={t('settings.remindersDetail', {
+            reminders: remindersDetail,
+            minutes: me.graceMinutes,
+          })}
+          accessibilityHint={t('settings.remindersHint')}
+          onPress={() => router.push('/settings/reminders')}
+        />
+        <SettingsRow
+          icon="today"
+          hue={1}
+          title={t('settings.tutorial')}
+          detail={t('settings.tutorialDetail')}
+          accessibilityHint={t('settings.tutorialHint')}
+          onPress={showIntro}
+        />
+        {__DEV__ ? (
+          <SettingsRow
+            icon="settings"
+            hue={0}
+            title={t('settings.testing')}
+            detail={t('settings.testingDetail')}
+            onPress={() => router.push('/settings/testing')}
+          />
+        ) : null}
+      </SettingsGroup>
       {__DEV__ ? <NotificationDebugSection /> : null}
 
       <SettingsSection icon="profile" title={t('settings.account')}>
@@ -186,12 +163,6 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  rows: {
-    gap: Spacing.three,
-  },
-  preview: {
-    gap: Spacing.half,
-  },
   version: {
     textAlign: 'center',
     paddingVertical: Spacing.two,
