@@ -8,6 +8,7 @@ import { BottomSheet } from '@/components/bottom-sheet';
 import { Button } from '@/components/button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormError } from '@/components/form-error';
+import { NotificationDebugSection } from '@/components/notification-debug';
 import { OptionList } from '@/components/option-list';
 import { Screen } from '@/components/screen';
 import { SettingsLink, SettingsSection, ValueRow } from '@/components/settings-parts';
@@ -140,6 +141,7 @@ export default function SettingsScreen() {
           onPress={() => router.push('/settings/testing')}
         />
       ) : null}
+      {__DEV__ ? <NotificationDebugSection /> : null}
 
       <SettingsSection icon="profile" title={t('settings.account')}>
         <ThemedText themeColor="textSecondary">
