@@ -828,7 +828,7 @@
     "unit": "Unidad (opcional)",
     "food": "Comida (opcional)",
     "problem": "¿Para qué es?",
-    "problemHint": "Opcional. Las medicinas para el mismo problema se agrupan en el Historial",
+    "problemHint": "Las medicinas para el mismo problema se agrupan en el Historial",
     "problemPlaceholder": "p. ej., Fiebre",
     "notes": "Notas",
     "notesPlaceholder": "p. ej., Dejarla si vuelve el sarpullido",
@@ -925,6 +925,7 @@
   "medicineCheck": {
     "untitled": "Medicina {{number}}",
     "name": "Por favor, escriba el nombre de la medicina.",
+    "problem": "Por favor, escriba para qué es, p. ej., fiebre.",
     "amountNumber": "Por favor, escriba la cantidad de {{name}} con números, p. ej., 500 o 2,5. O elija \"Otro\" para escribirla con palabras.",
     "thisMedicine": "esta medicina",
     "howOften": "Por favor, elija con qué frecuencia se toma {{name}}.",

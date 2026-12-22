@@ -60,9 +60,11 @@ import { ReadPrescriptionError, readPrescription } from '@/lib/ai';
  */
 type Stage = { step: 1 } | { step: 2 } | { step: 3 | 4; index: number };
 
-function stepIssue(t: TFunction, stage: Stage, drafts: MedicineDraft[]): string | null {
+function stepIssue(t: TFunction, stage: Stage, problem: string, drafts: MedicineDraft[]): string | null {
   if (stage.step === 1) return null;
   if (stage.step === 2) {
+    // "What is it for?" is required: History groups medicines by it.
+    if (!problem.trim()) return t('medicineCheck.problem');
     for (const [i, draft] of drafts.entries()) {
       const issue = checkBasics(t, draft);
       if (issue) {
@@ -342,7 +344,7 @@ export default function NewPrescriptionScreen() {
       : null;
 
   const missing =
-    stepIssue(t, stage, drafts) ?? (isLast && !allConfirmed ? t('newPrescription.checkEach') : null);
+    stepIssue(t, stage, problem, drafts) ?? (isLast && !allConfirmed ? t('newPrescription.checkEach') : null);
   const footer = warnings ? null : (
     <>
       <FormError message={error} />
@@ -496,7 +498,6 @@ export default function NewPrescriptionScreen() {
           {fromPhoto ? <ReadWarnings warnings={fromPhoto.warnings} /> : null}
           <TextField
             label={t('medicineSteps.problem')}
-            hint={t('common.optional')}
             value={problem}
             onChangeText={setProblem}
             placeholder={t('medicineSteps.problemPlaceholder')}

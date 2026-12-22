@@ -828,7 +828,7 @@
     "unit": "Einheit (optional)",
     "food": "Essen (optional)",
     "problem": "Wofür ist es?",
-    "problemHint": "Optional. Medikamente für dasselbe Problem stehen im Verlauf zusammen",
+    "problemHint": "Medikamente für dasselbe Problem stehen im Verlauf zusammen",
     "problemPlaceholder": "z. B. Fieber",
     "notes": "Notizen",
     "notesPlaceholder": "z. B. Absetzen, wenn der Ausschlag wiederkommt",
@@ -925,6 +925,7 @@
   "medicineCheck": {
     "untitled": "Medikament {{number}}",
     "name": "Bitte geben Sie den Namen des Medikaments ein.",
+    "problem": "Bitte geben Sie an, wofür es ist, z. B. Fieber.",
     "amountNumber": "Bitte geben Sie die Menge für {{name}} als Zahl ein, z. B. 500 oder 2,5. Oder wählen Sie \"Andere\", um sie in Worten zu schreiben.",
     "thisMedicine": "dieses Medikament",
     "howOften": "Bitte wählen Sie, wie oft {{name}} genommen wird.",

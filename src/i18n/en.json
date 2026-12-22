@@ -828,7 +828,7 @@
     "unit": "Unit (optional)",
     "food": "Food (optional)",
     "problem": "What is it for?",
-    "problemHint": "Optional. Medicines for the same problem are grouped together in History",
+    "problemHint": "Medicines for the same problem are grouped together in History",
     "problemPlaceholder": "e.g. Fever",
     "notes": "Notes",
     "notesPlaceholder": "e.g. Stop if the rash comes back",
@@ -925,6 +925,7 @@
   "medicineCheck": {
     "untitled": "Medicine {{number}}",
     "name": "Please enter the medicine name.",
+    "problem": "Please say what it is for, like fever.",
     "amountNumber": "Please enter how much {{name}} as a number, like 500 or 2.5. Or choose Other to type it in words.",
     "thisMedicine": "this medicine",
     "howOften": "Please choose how often to take {{name}}.",

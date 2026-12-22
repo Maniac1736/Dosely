@@ -828,7 +828,7 @@
     "unit": "Unidade (opcional)",
     "food": "Refeição (opcional)",
     "problem": "Para que serve?",
-    "problemHint": "Opcional. Remédios para o mesmo problema ficam juntos no Histórico",
+    "problemHint": "Remédios para o mesmo problema ficam juntos no Histórico",
     "problemPlaceholder": "ex.: Febre",
     "notes": "Anotações",
     "notesPlaceholder": "ex.: Parar se as manchas voltarem",
@@ -925,6 +925,7 @@
   "medicineCheck": {
     "untitled": "Remédio {{number}}",
     "name": "Por favor, digite o nome do remédio.",
+    "problem": "Por favor, diga para que serve, ex.: febre.",
     "amountNumber": "Por favor, digite a quantidade de {{name}} em números, ex.: 500 ou 2,5. Ou escolha \"Outro\" para escrever em palavras.",
     "thisMedicine": "este remédio",
     "howOften": "Por favor, escolha com que frequência tomar {{name}}.",

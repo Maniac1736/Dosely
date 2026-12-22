@@ -828,7 +828,7 @@
     "unit": "Satuan (opsional)",
     "food": "Makan (opsional)",
     "problem": "Untuk apa obat ini?",
-    "problemHint": "Opsional. Obat untuk masalah yang sama dikumpulkan di Riwayat",
+    "problemHint": "Obat untuk masalah yang sama dikumpulkan di Riwayat",
     "problemPlaceholder": "mis. Demam",
     "notes": "Catatan",
     "notesPlaceholder": "mis. Hentikan jika ruam muncul lagi",
@@ -925,6 +925,7 @@
   "medicineCheck": {
     "untitled": "Obat {{number}}",
     "name": "Silakan ketik nama obat.",
+    "problem": "Silakan ketik untuk apa obat ini, mis. demam.",
     "amountNumber": "Silakan ketik jumlah {{name}} dengan angka, mis. 500 atau 2,5. Atau pilih \"Lainnya\" untuk menulisnya dengan kata-kata.",
     "thisMedicine": "obat ini",
     "howOften": "Silakan pilih seberapa sering minum {{name}}.",

@@ -153,8 +153,10 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
     else save();
   };
 
+  // Without a prescription, "What is it for?" is asked here, and it is required.
+  const needsProblem = !medicine.prescriptionId && !draft.problem.trim();
   const missing = step === 1
-      ? checkBasics(t, draft)
+      ? (checkBasics(t, draft) ?? (needsProblem ? t('medicineCheck.problem') : null))
       : step === 2
         ? checkHowOften(t, draft)
         : checkHowLong(t, draft);

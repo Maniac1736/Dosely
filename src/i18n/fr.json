@@ -828,7 +828,7 @@
     "unit": "Unité (facultatif)",
     "food": "Repas (facultatif)",
     "problem": "C’est pour quoi ?",
-    "problemHint": "Facultatif. Les médicaments pour le même problème sont regroupés dans l’Historique",
+    "problemHint": "Les médicaments pour le même problème sont regroupés dans l’Historique",
     "problemPlaceholder": "ex. : Fièvre",
     "notes": "Notes",
     "notesPlaceholder": "ex. : Arrêter si les boutons reviennent",
@@ -925,6 +925,7 @@
   "medicineCheck": {
     "untitled": "Médicament {{number}}",
     "name": "Veuillez saisir le nom du médicament.",
+    "problem": "Veuillez indiquer à quoi il sert, par ex. fièvre.",
     "amountNumber": "Veuillez saisir la quantité de {{name}} en chiffres, ex. : 500 ou 2,5. Ou choisissez « Autre » pour l’écrire en mots.",
     "thisMedicine": "ce médicament",
     "howOften": "Veuillez choisir la fréquence de prise de {{name}}.",
