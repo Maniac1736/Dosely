@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { MinTapTarget, Radius, Spacing, type ThemeColor } from '@/constants/theme';
+import { ControlSizes, Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { useControlFill } from '@/hooks/use-surface';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -33,8 +33,8 @@ type ChipProps = {
 };
 
 /**
- * A small rounded label: a tag ("● Ongoing", "! Allergy") or, with onPress, a pill-shaped
- * choice of several (Before food / After food), marigold when selected. Neutral tags and
+ * A small rounded label: a tag ("● Ongoing", "! Allergy") or, with onPress, a medium
+ * (48 tall) choice chip, marigold when selected. Neutral tags and
  * unselected choices turn white on a tile.
  */
 export function Chip({
@@ -67,7 +67,7 @@ export function Chip({
         ) : icon ? (
           <Icon name={icon} size={18} color={theme.text} />
         ) : null}
-        <ThemedText type="defaultBold" themeColor={selected ? 'onPrimary' : 'text'}>
+        <ThemedText type="buttonMedium" themeColor={selected ? 'onPrimary' : 'text'}>
           {label}
         </ThemedText>
       </Pressable>
@@ -104,9 +104,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.one,
-    minHeight: MinTapTarget,
+    minHeight: ControlSizes.chip,
     paddingHorizontal: Spacing.gutter,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.chip,
   },
   pressed: {
     opacity: 0.75,

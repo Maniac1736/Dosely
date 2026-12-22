@@ -39,11 +39,12 @@ import { FormError } from './form-error';
 import { Icon, type IconName } from './icon';
 import { MedicineIcon } from './medicine-icon';
 import { CheckedAgainstPrescription, PleaseCheck } from './please-check';
-import { RemovableChip } from './removable-chip';
+import { OptionCard, OptionCardGroup } from './option-card';
 import { RepeatPreview } from './repeat-preview';
 import { TextField } from './text-field';
 import { nextQuarterHour, useTimePicker } from './time-picker';
 import { ThemedText } from './themed-text';
+import { TimeChips } from './time-chips';
 import { ToggleRow } from './toggle-row';
 
 const foodOptions = (t: TFunction): { value: WithFood; label: string }[] =>
@@ -207,9 +208,9 @@ export function HowOftenFields({ draft, onChange }: StepFieldsProps) {
   return (
     <>
       <PleaseCheck active={draft.check.includes('howOften')}>
-        <View style={styles.field} accessibilityRole="radiogroup" accessibilityLabel={t('medicineSteps.howOften')}>
+        <OptionCardGroup label={t('medicineSteps.howOften')}>
           {HOW_OPTIONS.map((option) => (
-            <BigChoice
+            <OptionCard
               key={option.value}
               icon={option.icon}
               title={t(`medicineSteps.how.${option.value}.title`)}
@@ -218,7 +219,7 @@ export function HowOftenFields({ draft, onChange }: StepFieldsProps) {
               onPress={() => onChange(withHowOften(draft, option.value))}
             />
           ))}
-        </View>
+        </OptionCardGroup>
 
         {draft.how === 'custom' ? (
           <FieldGroup>
@@ -275,60 +276,6 @@ export function HowOftenFields({ draft, onChange }: StepFieldsProps) {
         </>
       )}
     </>
-  );
-}
-
-/** A big tappable choice with an icon, a title and a line under it. */
-function BigChoice({
-  icon,
-  title,
-  detail,
-  selected,
-  onPress,
-}: {
-  icon: IconName;
-  title: string;
-  detail: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  const theme = useTheme();
-  const fill = theme[useControlFill('backgroundElement')];
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityLabel={`${title}. ${detail}`}
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.bigChoice,
-        {
-          backgroundColor: selected ? theme.tintSoft : fill,
-          borderColor: selected ? theme.primary : 'transparent',
-        },
-        pressed && styles.dim,
-      ]}>
-      <View
-        style={[styles.bigIcon, { backgroundColor: selected ? theme.primary : theme.surface }]}>
-        <Icon name={icon} size={22} color={selected ? theme.onPrimary : theme.text} />
-      </View>
-      <View style={styles.flex}>
-        <ThemedText type="item" themeColor={selected ? 'onTintSoft' : 'text'}>
-          {title}
-        </ThemedText>
-        <ThemedText type="small" themeColor={selected ? 'onTintSoft' : 'textSecondary'}>
-          {detail}
-        </ThemedText>
-      </View>
-      <View
-        style={[
-          styles.radio,
-          { borderColor: selected ? theme.primary : theme.borderStrong },
-          selected && { backgroundColor: theme.primary },
-        ]}>
-        {selected ? <Icon name="check" size={16} color={theme.onPrimary} /> : null}
-      </View>
-    </Pressable>
   );
 }
 
@@ -445,41 +392,25 @@ function TimesFields({ draft, onChange }: StepFieldsProps) {
         <>
           {draft.times.length === 0 ? (
             <ThemedText themeColor="textSecondary">{t('medicineSteps.noTimes')}</ThemedText>
-          ) : (
-            draft.times.map((time) => (
-              <RemovableChip
-                key={time}
-                label={timeLabel(t, time)}
-                confirmQuestion={t('medicineSteps.removeTime', { time: timeLabel(t, time) })}
-                confirmDetail={t('medicineSteps.removeTimeDetail', {
-                  medicine: draft.name.trim() || t('medicineSteps.thisMedicine'),
-                  time: timeLabel(t, time),
-                })}
-                onRemove={() => set({ times: draft.times.filter((other) => other !== time) })}
-              />
-            ))
-          )}
-          <View style={styles.quickTimes}>
-            {COMMON_TIMES.filter((common) => !draft.times.includes(common)).map((time) => (
-              <Chip
-                key={time}
-                label={timeLabel(t, time)}
-                icon="add"
-                accessibilityLabel={t('medicineSteps.addTime', { time: timeLabel(t, time) })}
-                onPress={() => addTime(time)}
-              />
-            ))}
-          </View>
-          <Button
-            label={t('medicineSteps.addAnotherTime')}
-            icon="add"
-            variant="secondary"
-            disabled={draft.times.length >= MAX_TIMES}
-            accessibilityHint={t('medicineSteps.addAnotherTimeHint')}
-            onPress={() => {
+          ) : null}
+          <TimeChips
+            times={draft.times}
+            suggestions={COMMON_TIMES.filter((common) => !draft.times.includes(common))}
+            label={(time) => timeLabel(t, time)}
+            onAdd={addTime}
+            onRemove={(time) => set({ times: draft.times.filter((other) => other !== time) })}
+            otherDisabled={draft.times.length >= MAX_TIMES}
+            onOther={() => {
               setTimeError(null);
               picker.open(nextQuarterHour());
             }}
+            removal={(time) => ({
+              question: t('medicineSteps.removeTime', { time: timeLabel(t, time) }),
+              detail: t('medicineSteps.removeTimeDetail', {
+                medicine: draft.name.trim() || t('medicineSteps.thisMedicine'),
+                time: timeLabel(t, time),
+              }),
+            })}
           />
           {picker.sheet}
           <FormError message={timeError} />
@@ -892,31 +823,6 @@ const styles = StyleSheet.create({
   amount: {
     gap: Spacing.twoHalf,
   },
-  bigChoice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-    minHeight: 76,
-    paddingVertical: Spacing.three,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Radius.card,
-    borderWidth: 2,
-  },
-  bigIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  radio: {
-    width: 26,
-    height: 26,
-    borderRadius: Radius.pill,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -934,11 +840,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   week: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-  },
-  quickTimes: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.two,

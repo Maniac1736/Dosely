@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Spacing } from '@/constants/theme';
 
 import { Chip } from './chip';
+import { SegmentedControl } from './segmented-control';
 import { ThemedText } from './themed-text';
 
 type ChoiceButtonsProps<T extends string> = {
@@ -13,13 +14,19 @@ type ChoiceButtonsProps<T extends string> = {
   onChange: (value: T) => void;
 };
 
-/** A row of choice chips where exactly one is chosen, e.g. Before food / After food. */
+/**
+ * Choosing exactly one, e.g. Before food / After food: a segmented control for two or
+ * three options, or a wrapping row of choice chips for more.
+ */
 export function ChoiceButtons<T extends string>({
   label,
   options,
   value,
   onChange,
 }: ChoiceButtonsProps<T>) {
+  if (options.length <= 3) {
+    return <SegmentedControl label={label} segments={options} value={value} onChange={onChange} />;
+  }
   return (
     <View style={styles.field} accessibilityRole="radiogroup" accessibilityLabel={label}>
       <ThemedText type="defaultBold">{label}</ThemedText>
