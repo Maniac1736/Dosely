@@ -64,6 +64,11 @@ type ScreenProps = PropsWithChildren<{
   /** The title at 36 instead of 28, e.g. your name on Today. */
   large?: boolean;
   subtitle?: string;
+  /**
+   * Takes the place of the whole header and the corner art, e.g. Today's sky card. The
+   * title is then only for the hero to show.
+   */
+  hero?: ReactNode;
   /** More content inside the header, under the title, e.g. progress or an alert strip. */
   header?: ReactNode;
   /** Content under the header that stays at the top while scrolling, e.g. a search box. */
@@ -101,6 +106,7 @@ export function Screen({
   kicker,
   large = false,
   subtitle,
+  hero,
   header,
   sticky,
   sun = 'right',
@@ -147,16 +153,18 @@ export function Screen({
       ref={rootRef}
       onLayout={keyboard.measureRoot}
       style={[styles.root, { backgroundColor: theme.background }]}>
-      <TimeOfDayArt
-        part={partOfDay}
-        size={sunSize}
-        style={[
-          styles.sun,
-          sun === 'right'
-            ? { top: insets.top - sunSize * 0.42, right: -sunSize * 0.3 }
-            : { top: insets.top - sunSize * 0.66, left: -sunSize * 0.66 },
-        ]}
-      />
+      {hero ? null : (
+        <TimeOfDayArt
+          part={partOfDay}
+          size={sunSize}
+          style={[
+            styles.sun,
+            sun === 'right'
+              ? { top: insets.top - sunSize * 0.42, right: -sunSize * 0.3 }
+              : { top: insets.top - sunSize * 0.66, left: -sunSize * 0.66 },
+          ]}
+        />
+      )}
       <KeyboardAvoidingView
         behavior={Platform.OS === 'web' ? undefined : 'padding'}
         keyboardVerticalOffset={keyboard.rootOffset}
@@ -172,7 +180,13 @@ export function Screen({
             paddingBottom: footer ? Spacing.four : (tabInset || insets.bottom) + Spacing.five,
           }}
           keyboardShouldPersistTaps="handled">
-          <View style={styles.header}>
+          <View style={[styles.header, hero ? styles.heroHeader : null]}>
+            {hero ? (
+              <View style={styles.headerColumn}>
+                {hero}
+                {header}
+              </View>
+            ) : (
             <View style={styles.headerColumn}>
               {back ? (
                 <Pressable
@@ -206,6 +220,7 @@ export function Screen({
               ) : null}
               {header}
             </View>
+            )}
           </View>
           {sticky ? (
             <View style={[styles.sticky, { backgroundColor: theme.background }]}>
@@ -390,6 +405,9 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.three,
     paddingBottom: Spacing.four,
     paddingHorizontal: Spacing.gutter,
+  },
+  heroHeader: {
+    paddingTop: Spacing.two,
   },
   headerColumn: {
     width: '100%',

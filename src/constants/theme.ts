@@ -74,6 +74,23 @@ export const Colors = {
     avatarMe: '#22243A',
     onAvatarMe: '#FFC42E',
 
+    /** Today's sky card, top to bottom, for each part of the day. */
+    skyMorningTop: '#FFE8A8',
+    skyMorningBottom: '#FFF7E0',
+    skyAfternoonTop: '#D6EBFF',
+    skyAfternoonBottom: '#F2F8FF',
+    skyEveningTop: '#FFD2BC',
+    skyEveningBottom: '#FFEFE6',
+    skyNightTop: '#D9D2FF',
+    skyNightBottom: '#F2EFFF',
+    /** The empty part of the progress ring on the sky card. */
+    skyTrack: 'rgba(34, 36, 58, 0.12)',
+    /** Quiet text on the sky card: darker than textSecondary so it passes on every sky. */
+    skyMuted: '#4D4F63',
+    /** Halos round the sun or moon on the sky card, in place of the page's glows. */
+    skyGlowOuter: 'rgba(255, 255, 255, 0.35)',
+    skyGlowInner: 'rgba(255, 255, 255, 0.6)',
+
     /** The knob of a switch: light on both the grey and the marigold track. */
     switchThumb: '#FFFFFF',
     /** A switch's track when off: 3:1 against the page and tiles, so it is always seen. */
@@ -161,6 +178,19 @@ export const Colors = {
 
     avatarMe: '#FFC42E',
     onAvatarMe: '#16151B',
+
+    skyMorningTop: '#3D3118',
+    skyMorningBottom: '#221F25',
+    skyAfternoonTop: '#1E3043',
+    skyAfternoonBottom: '#1E2129',
+    skyEveningTop: '#40271F',
+    skyEveningBottom: '#231F25',
+    skyNightTop: '#2E2852',
+    skyNightBottom: '#1E1C2A',
+    skyTrack: 'rgba(246, 241, 233, 0.14)',
+    skyMuted: '#C9C2B8',
+    skyGlowOuter: 'rgba(255, 255, 255, 0.04)',
+    skyGlowInner: 'rgba(255, 255, 255, 0.08)',
 
     switchThumb: '#F6F1E9',
     switchTrackOff: '#757080',

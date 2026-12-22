@@ -47,10 +47,13 @@ export function TimeOfDayArt({
   part,
   size,
   style,
+  onSky = false,
 }: {
   part: PartOfDay;
   size: number;
   style?: StyleProp<ViewStyle>;
+  /** Drawn on a coloured sky (Today's card): soft white halos instead of the page's glows. */
+  onSky?: boolean;
 }) {
   const reduceMotion = useReduceMotion();
   const [shown, setShown] = useState(part);
@@ -90,19 +93,30 @@ export function TimeOfDayArt({
       style={[{ width: size, height: size }, style]}>
       {leaving ? (
         <Animated.View key={`leaving-${leaving}`} style={[StyleSheet.absoluteFill, { opacity: fadeOut }]}>
-          <SkyLook part={leaving} size={size} />
+          <SkyLook part={leaving} size={size} onSky={onSky} />
         </Animated.View>
       ) : null}
       <Animated.View key="shown" style={[StyleSheet.absoluteFill, { opacity: leaving ? fadeIn : 1 }]}>
-        <SkyLook part={shown} size={size} />
+        <SkyLook part={shown} size={size} onSky={onSky} />
       </Animated.View>
     </View>
   );
 }
 
 /** One part of the day's drawing, in a `size` square centred where the morning sun is. */
-function SkyLook({ part, size }: { part: PartOfDay; size: number }) {
-  const theme = useTheme();
+function SkyLook({ part, size, onSky }: { part: PartOfDay; size: number; onSky: boolean }) {
+  const page = useTheme();
+  const theme = onSky
+    ? {
+        ...page,
+        glowOuter: page.skyGlowOuter,
+        glowInner: page.skyGlowInner,
+        afternoonGlow: page.skyGlowInner,
+        eveningGlowOuter: page.skyGlowOuter,
+        eveningGlowInner: page.skyGlowInner,
+        nightGlow: page.skyGlowOuter,
+      }
+    : page;
   const r = size / 2;
 
   if (part === 'Morning') {

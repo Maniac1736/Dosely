@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 
 import { AddMenuButton } from '@/components/add-menu';
 import { AnytimeStrip } from '@/components/anytime-strip';
-import { DayProgress } from '@/components/day-progress';
 import { DoseTimeline } from '@/components/dose-timeline';
 import { FadeOnChange } from '@/components/fade-on-change';
 import { FlagSuggestions } from '@/components/flag-suggestions';
@@ -17,6 +16,7 @@ import { PeriodTiles } from '@/components/period-tiles';
 import { RemindersBlockedBanner } from '@/components/reminders-banner';
 import { Screen } from '@/components/screen';
 import { StartCard } from '@/components/start-card';
+import { TodayHero } from '@/components/today-hero';
 import { ThemedText } from '@/components/themed-text';
 import { timelineStatus } from '@/components/timeline-item';
 import { WaterCard } from '@/components/water-card';
@@ -141,26 +141,29 @@ export default function TodayScreen() {
   );
 
   const firstName = me.name.trim().split(/\s+/)[0];
-  // "Good morning," over your name, as big as it gets; just the greeting if there is no name.
-  // The "+" (Add prescription or Water reminder) sits level with the greeting.
-  const headerProps = {
-    title: firstName || greetingFor(t, partOfDay),
-    kicker: firstName ? t('today.greetingKicker', { greeting: greetingFor(t, partOfDay) }) : undefined,
-    large: true,
-    headerRight: (
-      <View style={styles.add}>
-        <AddMenuButton />
-      </View>
-    ),
-  };
   const water = waterOn ? (
     <WaterCard reveal={target?.kind === 'water'} onRevealed={clearTarget} />
   ) : null;
   const date = formatToday(t, new Date(now));
+  // The sky card: "Good morning," over your name, as big as it gets (just the greeting if
+  // there is no name), the date, and the day's ring once there are doses. The "+" (Add
+  // prescription or Water reminder) sits level with the greeting.
+  const title = firstName || greetingFor(t, partOfDay);
+  const skyCard = (statuses?: ReturnType<typeof timelineStatus>[]) => (
+    <TodayHero
+      part={partOfDay}
+      kicker={firstName ? t('today.greetingKicker', { greeting: greetingFor(t, partOfDay) }) : undefined}
+      title={title}
+      date={date}
+      statuses={statuses}
+      action={<AddMenuButton />}
+    />
+  );
+  const headerProps = { title, hero: skyCard() };
 
   if (error || !loaded) {
     return (
-      <Screen {...headerProps} subtitle={date}>
+      <Screen {...headerProps}>
         <ThemedText themeColor={error ? 'dangerText' : 'textSecondary'}>
           {error ?? t('today.loading')}
         </ThemedText>
@@ -172,7 +175,7 @@ export default function TodayScreen() {
   // straight to Add prescription. A new medicine brings everything back on the next render.
   if (current.length === 0 && myDoses.length === 0 && lastNight.length === 0) {
     return (
-      <Screen {...headerProps} subtitle={date}>
+      <Screen {...headerProps}>
         {outcomeCards}
         <StartCard
           kind={mine.length === 0 ? 'new' : 'finished'}
@@ -234,16 +237,7 @@ export default function TodayScreen() {
   ) : null;
 
   return (
-    <Screen
-      {...headerProps}
-      header={
-        <View style={styles.progress}>
-          {sorted.length > 0 ? <DayProgress statuses={statuses} /> : null}
-          <ThemedText type="small" themeColor="textSecondary">
-            {date}
-          </ThemedText>
-        </View>
-      }>
+    <Screen title={title} hero={skyCard(statuses)}>
       {blocked ? <RemindersBlockedBanner /> : null}
 
       {timed.length > 0 ? (
@@ -323,12 +317,6 @@ export default function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  add: {
-    alignSelf: 'flex-start',
-  },
-  progress: {
-    gap: Spacing.one,
-  },
   section: {
     marginTop: Spacing.two,
   },
