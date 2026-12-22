@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   pill: {
     width: 52,
     height: 30,
-    borderRadius: 15,
+    borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },

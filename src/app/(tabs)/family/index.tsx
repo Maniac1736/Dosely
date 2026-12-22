@@ -153,8 +153,8 @@ const styles = StyleSheet.create({
     gap: Spacing.twoHalf,
     marginTop: Spacing.one,
     paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.twoHalf + 2,
-    borderRadius: Radius.large,
+    paddingVertical: Spacing.twoHalf,
+    borderRadius: Radius.card,
   },
   flex: {
     flex: 1,

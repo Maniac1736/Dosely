@@ -75,8 +75,8 @@ export function LastTimeCard({ problem }: { problem: string }) {
 const styles = StyleSheet.create({
   card: {
     gap: Spacing.two,
-    padding: Spacing.three + 2,
-    borderRadius: Radius.large,
+    padding: Spacing.three,
+    borderRadius: Radius.card,
   },
   titleRow: {
     flexDirection: 'row',

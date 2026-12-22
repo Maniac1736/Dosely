@@ -354,8 +354,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   card: {
-    borderRadius: Radius.box,
-    padding: Spacing.three + 2,
+    borderRadius: Radius.card,
+    padding: Spacing.three,
     gap: Spacing.twoHalf,
   },
   peek: {
@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
     right: Spacing.three,
     bottom: -Spacing.two,
     height: 40,
-    borderRadius: Radius.box,
+    borderRadius: Radius.card,
     opacity: 0.7,
   },
   head: {

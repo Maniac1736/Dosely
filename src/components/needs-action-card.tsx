@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.three,
     marginTop: Spacing.three,
-    padding: Spacing.three + 2,
-    borderRadius: Radius.large,
+    padding: Spacing.three,
+    borderRadius: Radius.card,
   },
 });

@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: Spacing.twoHalf,
     padding: Spacing.three,
-    borderRadius: Radius.large,
+    borderRadius: Radius.card,
   },
   text: {
     flex: 1,

@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     marginHorizontal: -Spacing.two,
     paddingHorizontal: Spacing.two,
-    borderRadius: Radius.medium,
+    borderRadius: Radius.input,
   },
   active: {
     paddingVertical: Spacing.two,
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   tick: {
     width: 30,
     height: 30,
-    borderRadius: Radius.small - 4,
+    borderRadius: Radius.chip - 4,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',

@@ -177,13 +177,13 @@ const styles = StyleSheet.create({
   pill: {
     alignSelf: 'flex-start',
     paddingHorizontal: Spacing.twoHalf,
-    paddingVertical: Spacing.one + 1,
-    borderRadius: Radius.small,
+    paddingVertical: Spacing.one,
+    borderRadius: Radius.chip,
   },
   inline: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.one + 2,
+    gap: Spacing.two,
     flexShrink: 1,
   },
   shrink: {

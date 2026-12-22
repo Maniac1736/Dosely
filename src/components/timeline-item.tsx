@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.two,
     marginLeft: -Spacing.two,
-    borderRadius: Radius.large,
+    borderRadius: Radius.card,
   },
   info: {
     flex: 1,

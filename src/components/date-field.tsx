@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     minHeight: ButtonHeight,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
-    borderRadius: Radius.medium,
+    borderRadius: Radius.input,
   },
   date: { flex: 1 },
 });

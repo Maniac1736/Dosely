@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.one,
     paddingLeft: Spacing.twoHalf,
-    paddingRight: Spacing.three + 2,
+    paddingRight: Spacing.three,
     borderRadius: Radius.pill,
     marginBottom: Spacing.one,
   },

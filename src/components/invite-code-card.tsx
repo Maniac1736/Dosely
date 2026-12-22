@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   codeBox: {
     alignItems: 'center',
     paddingVertical: Spacing.three,
-    borderRadius: Radius.medium,
+    borderRadius: Radius.input,
     marginTop: Spacing.one,
   },
   code: {

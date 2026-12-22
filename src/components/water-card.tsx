@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   card: {
     gap: Spacing.twoHalf,
     padding: Spacing.gutter,
-    borderRadius: Radius.large,
+    borderRadius: Radius.card,
     marginTop: Spacing.two,
   },
   header: {

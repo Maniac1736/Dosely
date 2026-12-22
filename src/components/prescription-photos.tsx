@@ -251,13 +251,13 @@ const styles = StyleSheet.create({
   large: {
     width: '100%',
     height: 360,
-    borderRadius: Radius.large,
+    borderRadius: Radius.card,
     overflow: 'hidden',
   },
   thumb: {
     width: 132,
     height: 176,
-    borderRadius: Radius.large,
+    borderRadius: Radius.card,
     overflow: 'hidden',
   },
   thumbImage: {

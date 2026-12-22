@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.two,
     paddingLeft: Spacing.three,
-    borderRadius: Radius.large,
+    borderRadius: Radius.card,
     minHeight: MinTapTarget + 4,
   },
   text: {

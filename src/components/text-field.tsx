@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: ButtonHeight,
-    borderRadius: Radius.medium,
+    borderRadius: Radius.input,
     borderWidth: 2,
     marginTop: Spacing.one,
   },

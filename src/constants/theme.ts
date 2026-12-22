@@ -295,45 +295,83 @@ export const Fonts = Platform.select({
   web: { mono: 'var(--font-mono)' },
 });
 
-/** A 4/8 scale. */
+/**
+ * The 8-point spacing scale: 8, 12, 16, 24 and 32 between things, 20 for the side padding
+ * of every screen. Sections are 24 apart; content inside a card is 12 to 16 apart.
+ * `half` and `one` are only for the gap between the lines of one block of text (a name
+ * and the line under it), never between controls or cards.
+ */
 export const Spacing = {
   half: 2,
   one: 4,
   two: 8,
-  /** 12: gaps between cards and tiles. */
+  /** 12: between cards and tiles, and inside a card. */
   twoHalf: 12,
+  /** 16: inside a card, and its padding. */
   three: 16,
   /** 20: the side padding of every screen. */
   gutter: 20,
+  /** 24: between sections. */
   four: 24,
   five: 32,
-  six: 64,
 } as const;
 
 export const MaxContentWidth = 640;
 
-/** Minimum size for anything tappable. */
+/** Minimum size for anything tappable. Smaller controls make it up with hitSlop. */
 export const MinTapTarget = 48;
 
-/** Height of a full button. */
-export const ButtonHeight = 56;
+/**
+ * The three button sizes, and nothing in between:
+ * - large: the one main action on a screen (Next, Save, I took it). Only one per screen.
+ * - medium: secondary buttons, choice chips and segmented controls.
+ * - small: inline actions (Undo, Add a reason, See history), 38 tall but tappable over 48
+ *   with hitSlop.
+ * Heights are minimums: with larger text a button grows instead of cutting its label.
+ */
+export const ButtonSizes = {
+  large: { height: 56, fontSize: 18, lineHeight: 24, weight: 800, icon: 22, paddingHorizontal: 24 },
+  medium: { height: 48, fontSize: 16, lineHeight: 22, weight: 700, icon: 20, paddingHorizontal: 20 },
+  small: { height: 38, fontSize: 15, lineHeight: 20, weight: 700, icon: 18, paddingHorizontal: 16 },
+} as const;
+
+export type ButtonSize = keyof typeof ButtonSizes;
+
+/** Extra tap area around a small button, so it is at least MinTapTarget tall. */
+export const SmallHitSlop = { top: 5, bottom: 5, left: 4, right: 4 } as const;
+
+/** Height of a large button. */
+export const ButtonHeight = ButtonSizes.large.height;
+
+/** The other controls, so every one of a kind is the same size. */
+export const ControlSizes = {
+  /** Text fields. */
+  field: 56,
+  /** Segmented controls and choice chips (medium). */
+  segmented: 48,
+  chip: 48,
+  /** The smallest an option card can be; all cards in a group match the tallest. */
+  optionCard: 72,
+  /** The soft circle for an option card's icon. */
+  optionIcon: 44,
+} as const;
 
 /** The floating tab bar: its height, and its gap from the screen edges and bottom. */
 export const TabBarHeight = 70;
 export const TabBarMargin = 16;
 
+/**
+ * Corner radii, and nothing else: cards 24, fields 16, chips 24, option cards 20. Buttons
+ * and circles are fully round (pill), so a button's radius is half its height: 28, 24, 19.
+ */
 export const Radius = {
-  /** Chips and small tags. */
-  small: 12,
-  /** Fields. */
-  medium: 18,
-  /** Cards and tiles. */
-  large: 24,
-  /** The floating card for the dose that needs you. */
-  box: 26,
-  /** The tab bar. */
+  card: 24,
+  input: 16,
+  chip: 24,
+  option: 20,
+  /** The floating tab bar. */
   tabBar: 35,
-  /** Buttons are full pills. */
+  /** Buttons, avatars and other circles. */
   pill: 999,
 } as const;
 

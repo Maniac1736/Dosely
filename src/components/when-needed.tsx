@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: Spacing.one + 2,
+    gap: Spacing.two,
   },
   timeChip: {
     flexDirection: 'row',
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
     gap: Spacing.half,
     minHeight: 32,
     paddingLeft: Spacing.twoHalf,
-    paddingRight: Spacing.one + 2,
+    paddingRight: Spacing.two,
     borderRadius: Radius.pill,
   },
   // With hitSlop the × is a 44 pt target.

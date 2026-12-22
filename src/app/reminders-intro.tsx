@@ -8,7 +8,7 @@ import { Card } from '@/components/card';
 import { Icon, type IconName } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useDoseReminders } from '@/data/dose-reminder-data';
 import { useTheme } from '@/hooks/use-theme';
 import { askForExactAlarms, askForNotifications, exactAlarmsAllowed } from '@/lib/notifications';
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   circle: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },

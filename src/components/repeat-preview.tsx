@@ -91,6 +91,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: Spacing.one,
-    borderRadius: Radius.small,
+    borderRadius: Radius.chip,
   },
 });

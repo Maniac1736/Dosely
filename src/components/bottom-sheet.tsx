@@ -92,8 +92,8 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     padding: Spacing.four,
     paddingTop: Spacing.twoHalf,
-    borderTopLeftRadius: Radius.box,
-    borderTopRightRadius: Radius.box,
+    borderTopLeftRadius: Radius.card,
+    borderTopRightRadius: Radius.card,
   },
   content: {
     gap: Spacing.three,

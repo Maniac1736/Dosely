@@ -892,7 +892,7 @@ const styles = StyleSheet.create({
   group: {
     gap: Spacing.two,
     padding: Spacing.three,
-    borderRadius: Radius.large,
+    borderRadius: Radius.card,
   },
   field: {
     gap: Spacing.two,
@@ -907,7 +907,7 @@ const styles = StyleSheet.create({
     minHeight: 76,
     paddingVertical: Spacing.three,
     paddingHorizontal: Spacing.three,
-    borderRadius: Radius.large,
+    borderRadius: Radius.card,
     borderWidth: 2,
   },
   bigIcon: {
@@ -1024,6 +1024,6 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: Spacing.two,
     padding: Spacing.twoHalf,
-    borderRadius: Radius.medium,
+    borderRadius: Radius.input,
   },
 });

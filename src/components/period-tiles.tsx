@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
     paddingVertical: Spacing.three,
     paddingHorizontal: Spacing.one,
-    borderRadius: Radius.large,
+    borderRadius: Radius.card,
     // Every tile has the border, so choosing one never shifts the layout.
     borderWidth: 3,
   },

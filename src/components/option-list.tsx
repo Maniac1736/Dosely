@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     minHeight: 64,
     paddingVertical: Spacing.twoHalf,
     paddingHorizontal: Spacing.three,
-    borderRadius: Radius.large,
+    borderRadius: Radius.card,
     borderWidth: 2,
   },
   text: {
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   radio: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: Radius.pill,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',

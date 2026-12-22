@@ -95,8 +95,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.one,
     paddingHorizontal: Spacing.twoHalf,
-    paddingVertical: Spacing.one + 1,
-    borderRadius: Radius.small,
+    paddingVertical: Spacing.one,
+    borderRadius: Radius.chip,
   },
   choice: {
     flexGrow: 1,

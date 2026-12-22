@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   },
   chip: {
     paddingHorizontal: Spacing.twoHalf,
-    paddingVertical: Spacing.one + 1,
-    borderRadius: Radius.small,
+    paddingVertical: Spacing.one,
+    borderRadius: Radius.chip,
   },
 });

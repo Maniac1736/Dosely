@@ -95,8 +95,8 @@ function SuggestionCard({ medicine, count }: { medicine: Medicine; count: number
 const styles = StyleSheet.create({
   card: {
     gap: Spacing.two,
-    padding: Spacing.three + 2,
-    borderRadius: Radius.large,
+    padding: Spacing.three,
+    borderRadius: Radius.card,
   },
   titleRow: {
     flexDirection: 'row',

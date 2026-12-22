@@ -47,7 +47,7 @@ export function Card({
   const look = [
     styles.card,
     { backgroundColor: theme[TONES[tone]] },
-    raised && { borderRadius: Radius.box, boxShadow: shadows.object },
+    raised && { borderRadius: Radius.card, boxShadow: shadows.object },
     style,
   ];
   const inside = <SurfaceContext value={raised ? 'page' : 'tile'}>{children}</SurfaceContext>;
@@ -67,9 +67,9 @@ export function Card({
 
 const styles = StyleSheet.create({
   card: {
-    padding: Spacing.three + 2,
-    gap: Spacing.two,
-    borderRadius: Radius.large,
+    padding: Spacing.three,
+    gap: Spacing.twoHalf,
+    borderRadius: Radius.card,
   },
   pressed: {
     opacity: 0.8,
