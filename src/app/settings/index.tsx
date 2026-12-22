@@ -4,13 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { BottomSheet } from '@/components/bottom-sheet';
 import { Button } from '@/components/button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormError } from '@/components/form-error';
 import { NotificationDebugSection } from '@/components/notification-debug';
-import { OptionList } from '@/components/option-list';
 import { Screen } from '@/components/screen';
+import { SegmentedControl } from '@/components/segmented-control';
 import { SettingsLink, SettingsSection, ValueRow } from '@/components/settings-parts';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing, type TextSize } from '@/constants/theme';
@@ -39,7 +38,6 @@ export default function SettingsScreen() {
   const openingIntro = useRef(false);
 
   // Theme and Text size open their choices in a sheet; a choice applies straight away.
-  const [choosing, setChoosing] = useState<'theme' | 'textSize' | null>(null);
   const [confirmingLogOut, setConfirmingLogOut] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logOutError, setLogOutError] = useState<string | null>(null);
@@ -99,18 +97,30 @@ export default function SettingsScreen() {
             accessibilityHint={t('personalise.languageHint')}
             onPress={() => router.push('/settings/language')}
           />
-          <ValueRow
+          <SegmentedControl<ThemeMode>
             label={t('personalise.themeLabel')}
-            value={themeLabel(t, preferences.themeMode)}
-            accessibilityHint={t('personalise.themeHint')}
-            onPress={() => setChoosing('theme')}
+            value={preferences.themeMode}
+            onChange={preferences.setThemeMode}
+            segments={THEME_MODES.map((mode) => ({ value: mode, label: themeLabel(t, mode) }))}
           />
-          <ValueRow
+          {preferences.themeMode === 'system' ? (
+            <ThemedText type="small" themeColor="textSecondary">
+              {t('personalise.themeSystemDetail')}
+            </ThemedText>
+          ) : null}
+          <SegmentedControl<TextSize>
             label={t('personalise.textSizeLabel')}
-            value={textSizeLabel(t, preferences.textSize)}
-            accessibilityHint={t('personalise.textSizeHint')}
-            onPress={() => setChoosing('textSize')}
+            value={preferences.textSize}
+            onChange={preferences.setTextSize}
+            segments={TEXT_SIZES.map((size) => ({ value: size, label: textSizeLabel(t, size) }))}
           />
+          {/* Grows with the choice, to show how text will look everywhere. */}
+          <View style={styles.preview} accessibilityLiveRegion="polite">
+            <ThemedText type="small" themeColor="textSecondary">
+              {t('personalise.previewLabel')}
+            </ThemedText>
+            <ThemedText>{t('personalise.previewLine')}</ThemedText>
+          </View>
         </View>
       </SettingsSection>
 
@@ -171,52 +181,16 @@ export default function SettingsScreen() {
         {version ? t('settings.version', { version }) : 'Dosely'}
       </ThemedText>
 
-      <BottomSheet visible={choosing === 'theme'} onClose={() => setChoosing(null)}>
-        <ThemedText type="section" accessibilityRole="header">
-          {t('personalise.themeLabel')}
-        </ThemedText>
-        <OptionList<ThemeMode>
-          label={t('personalise.themeLabel')}
-          value={preferences.themeMode}
-          onChange={preferences.setThemeMode}
-          options={THEME_MODES.map((mode) => ({
-            value: mode,
-            label: themeLabel(t, mode),
-            detail: mode === 'system' ? t('personalise.themeSystemDetail') : undefined,
-          }))}
-        />
-        <Button label={t('common.done')} onPress={() => setChoosing(null)} />
-      </BottomSheet>
-
-      <BottomSheet visible={choosing === 'textSize'} onClose={() => setChoosing(null)}>
-        <ThemedText type="section" accessibilityRole="header">
-          {t('personalise.textSizeLabel')}
-        </ThemedText>
-        <OptionList<TextSize>
-          label={t('personalise.textSizeLabel')}
-          value={preferences.textSize}
-          onChange={preferences.setTextSize}
-          options={TEXT_SIZES.map((size) => ({ value: size, label: textSizeLabel(t, size) }))}
-        />
-        {/* Grows with the choice, to show how text will look everywhere. */}
-        <View style={styles.preview} accessibilityLiveRegion="polite">
-          <ThemedText type="small" themeColor="textSecondary">
-            {t('personalise.previewLabel')}
-          </ThemedText>
-          <ThemedText>{t('personalise.previewLine')}</ThemedText>
-        </View>
-        <Button label={t('common.done')} onPress={() => setChoosing(null)} />
-      </BottomSheet>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   rows: {
-    gap: Spacing.one,
+    gap: Spacing.three,
   },
   preview: {
-    gap: Spacing.one,
+    gap: Spacing.half,
   },
   version: {
     textAlign: 'center',
