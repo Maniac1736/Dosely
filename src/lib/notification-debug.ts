@@ -63,6 +63,29 @@ function inTurn(write: () => Promise<void>): void {
     .then(() => listeners.forEach((l) => l()));
 }
 
+/**
+ * Logs a response the moment it arrives, before any handling: the entry above is only
+ * written once handling ends, which can wait on the network (Taken reads Firestore).
+ */
+export function logNotificationReceived(
+  response: Notifications.NotificationResponse,
+  appState: string,
+  source: string
+): void {
+  if (!__DEV__) return;
+  const { request } = response.notification;
+  console.log(
+    '[Notification debug] received',
+    JSON.stringify({
+      actionIdentifier: response.actionIdentifier,
+      notificationId: request.identifier,
+      data: request.content.data ?? null,
+      appState,
+      source,
+    })
+  );
+}
+
 export function logNotificationResponse(
   response: Notifications.NotificationResponse,
   appState: string,

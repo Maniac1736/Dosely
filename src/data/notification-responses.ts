@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { AppState } from 'react-native';
 
-import { logNotificationResponse, runtimeDescription } from '@/lib/notification-debug';
+import { logNotificationReceived, logNotificationResponse, runtimeDescription } from '@/lib/notification-debug';
 import { notificationsSupported, shortReason } from '@/lib/notifications';
 
 import { handleDoseResponse, type DoseTarget } from './dose-reminders';
@@ -62,6 +62,7 @@ export async function handleNotificationResponse(
   source: ResponseSource
 ): Promise<void> {
   const appState = appStateFor(source);
+  logNotificationReceived(response, appState, source);
   const results: string[] = [];
   try {
     const water = await handleWaterResponse(response);
