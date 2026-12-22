@@ -15,6 +15,7 @@ import type { Dose, DoseStatus, Medicine } from '@/data/types';
 import { useControlFill } from '@/hooks/use-surface';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
+import { AddSkipReason } from './add-skip-reason';
 import { Button } from './button';
 import { ConfirmDialog } from './confirm-dialog';
 import { MedicineWarningBadge } from './health-warning';
@@ -219,6 +220,12 @@ export function TimelineItem({
         ) : null}
       </View>
 
+      {canEdit && dose.status === 'skipped' && !dose.skipReason ? (
+        <View style={styles.addReason}>
+          <AddSkipReason dose={dose} />
+        </View>
+      ) : null}
+
       {canEdit && pending && open ? (
         <View style={styles.actions} accessibilityLiveRegion="polite">
           {choosingReason ? (
@@ -312,6 +319,10 @@ const styles = StyleSheet.create({
   },
   actions: {
     gap: Spacing.two,
+    paddingBottom: Spacing.two,
+  },
+  addReason: {
+    alignSelf: 'flex-start',
     paddingBottom: Spacing.two,
   },
   buttons: {

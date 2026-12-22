@@ -734,7 +734,12 @@
     "reasonLabel": "{{medicine}} auslassen: {{reason}}",
     "withoutReason": "Ohne Grund auslassen",
     "keepPending": "Abbrechen, {{medicine}} offen lassen",
-    "sheetTitle": "{{title}} um {{time}} auslassen?"
+    "sheetTitle": "{{title}} um {{time}} auslassen?",
+    "addReason": "Grund angeben",
+    "addReasonLabel": "Grund angeben, warum Sie {{medicine}} ausgelassen haben",
+    "addReasonTitle": "Warum haben Sie {{title}} um {{time}} ausgelassen?",
+    "whySkipped": "Warum haben Sie es ausgelassen?",
+    "reasonForLabel": "Grund für das Auslassen von {{medicine}}: {{reason}}"
   },
   "startCard": {
     "new": {

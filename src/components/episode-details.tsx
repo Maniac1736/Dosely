@@ -118,6 +118,7 @@ export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: B
               medicine={medicine}
               doses={courseDoses(medicine, logs, today)}
               now={now}
+              canAddSkipReason={medicine.ownerUid === me.uid}
               onEdit={
                 medicine.ownerUid === me.uid
                   ? () => router.push({ pathname: '/medicine-form', params: { id: medicine.id } })

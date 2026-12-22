@@ -14,10 +14,20 @@ type SkipReasonChoicesProps = {
   medicineName: string;
   onSkip: (skip: SkipDetails | null) => void;
   onCancel: () => void;
+  /**
+   * The dose is already skipped (e.g. from a reminder's Skip) and this only adds why: no
+   * "Skip without reason", and Other saves instead of skipping.
+   */
+  addingReason?: boolean;
 };
 
 /** Forgot / Felt better / Side effect / Ran out / Other. One tap saves; Other can say more. */
-export function SkipReasonChoices({ medicineName, onSkip, onCancel }: SkipReasonChoicesProps) {
+export function SkipReasonChoices({
+  medicineName,
+  onSkip,
+  onCancel,
+  addingReason = false,
+}: SkipReasonChoicesProps) {
   const { t } = useTranslation();
   const [typingOther, setTypingOther] = useState(false);
   const [note, setNote] = useState('');
@@ -44,7 +54,10 @@ export function SkipReasonChoices({ medicineName, onSkip, onCancel }: SkipReason
         />
         <View style={styles.row}>
           <View style={styles.flex}>
-            <Button label={t('skip.skipDose')} onPress={() => onSkip({ reason: 'other', note })} />
+            <Button
+              label={addingReason ? t('common.save') : t('skip.skipDose')}
+              onPress={() => onSkip({ reason: 'other', note })}
+            />
           </View>
           <View style={styles.flex}>
             <Button
@@ -62,31 +75,38 @@ export function SkipReasonChoices({ medicineName, onSkip, onCancel }: SkipReason
     <View
       style={styles.block}
       accessibilityRole="radiogroup"
-      accessibilityLabel={t('skip.whyLabel', { medicine: medicineName })}>
+      accessibilityLabel={
+        addingReason ? t('skip.addReasonLabel', { medicine: medicineName }) : t('skip.whyLabel', { medicine: medicineName })
+      }>
       <ThemedText type="defaultBold">
-        {t('skip.why')}
+        {addingReason ? t('skip.whySkipped') : t('skip.why')}
       </ThemedText>
       <View style={styles.reasons}>
         {SKIP_REASONS.map((r) => (
           <Chip
             key={r}
             label={skipReasonLabel(t, r)}
-            accessibilityLabel={t('skip.reasonLabel', { medicine: medicineName, reason: skipReasonLabel(t, r) })}
+            accessibilityLabel={t(addingReason ? 'skip.reasonForLabel' : 'skip.reasonLabel', {
+              medicine: medicineName,
+              reason: skipReasonLabel(t, r),
+            })}
             onPress={() => choose(r)}
           />
         ))}
       </View>
-      <View style={styles.row}>
-        <Button
-          label={t('skip.withoutReason')}
-          variant="text"
-          onPress={() => onSkip(null)}
-        />
+      <View style={[styles.row, addingReason && styles.end]}>
+        {addingReason ? null : (
+          <Button
+            label={t('skip.withoutReason')}
+            variant="text"
+            onPress={() => onSkip(null)}
+          />
+        )}
         <Button
           label={t('common.cancel')}
           variant="secondary"
           size="compact"
-          accessibilityLabel={t('skip.keepPending', { medicine: medicineName })}
+          accessibilityLabel={addingReason ? undefined : t('skip.keepPending', { medicine: medicineName })}
           onPress={onCancel}
         />
       </View>
@@ -109,6 +129,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Spacing.two,
+  },
+  end: {
+    justifyContent: 'flex-end',
   },
   flex: {
     flex: 1,

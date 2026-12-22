@@ -734,7 +734,12 @@
     "reasonLabel": "Saltar {{medicine}}: {{reason}}",
     "withoutReason": "Saltar sin motivo",
     "keepPending": "Cancelar, dejar {{medicine}} pendiente",
-    "sheetTitle": "¿Saltar {{title}} de las {{time}}?"
+    "sheetTitle": "¿Saltar {{title}} de las {{time}}?",
+    "addReason": "Añadir motivo",
+    "addReasonLabel": "Añadir el motivo por el que saltó {{medicine}}",
+    "addReasonTitle": "¿Por qué saltó {{title}} de las {{time}}?",
+    "whySkipped": "¿Por qué la saltó?",
+    "reasonForLabel": "Motivo por el que saltó {{medicine}}: {{reason}}"
   },
   "startCard": {
     "new": {

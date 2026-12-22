@@ -734,7 +734,12 @@
     "reasonLabel": "Pular {{medicine}}: {{reason}}",
     "withoutReason": "Pular sem motivo",
     "keepPending": "Cancelar, deixar {{medicine}} pendente",
-    "sheetTitle": "Pular {{title}} das {{time}}?"
+    "sheetTitle": "Pular {{title}} das {{time}}?",
+    "addReason": "Adicionar motivo",
+    "addReasonLabel": "Adicionar o motivo de ter pulado {{medicine}}",
+    "addReasonTitle": "Por que você pulou {{title}} das {{time}}?",
+    "whySkipped": "Por que você pulou?",
+    "reasonForLabel": "Motivo de ter pulado {{medicine}}: {{reason}}"
   },
   "startCard": {
     "new": {

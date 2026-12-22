@@ -734,7 +734,12 @@
     "reasonLabel": "{{medicine}} छोड़ें: {{reason}}",
     "withoutReason": "बिना वजह छोड़ें",
     "keepPending": "रद्द करें, {{medicine}} बाकी रखें",
-    "sheetTitle": "{{time}} बजे की {{title}} छोड़ें?"
+    "sheetTitle": "{{time}} बजे की {{title}} छोड़ें?",
+    "addReason": "वजह जोड़ें",
+    "addReasonLabel": "{{medicine}} छोड़ने की वजह जोड़ें",
+    "addReasonTitle": "आपने {{time}} बजे की {{title}} क्यों छोड़ी?",
+    "whySkipped": "आपने इसे क्यों छोड़ा?",
+    "reasonForLabel": "{{medicine}} छोड़ने की वजह: {{reason}}"
   },
   "startCard": {
     "new": {

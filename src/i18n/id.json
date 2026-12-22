@@ -734,7 +734,12 @@
     "reasonLabel": "Lewati {{medicine}}: {{reason}}",
     "withoutReason": "Lewati tanpa alasan",
     "keepPending": "Batal, biarkan {{medicine}} belum diminum",
-    "sheetTitle": "Lewati {{title}} pukul {{time}}?"
+    "sheetTitle": "Lewati {{title}} pukul {{time}}?",
+    "addReason": "Tambahkan alasan",
+    "addReasonLabel": "Tambahkan alasan melewatkan {{medicine}}",
+    "addReasonTitle": "Kenapa Anda melewatkan {{title}} pukul {{time}}?",
+    "whySkipped": "Kenapa Anda melewatkannya?",
+    "reasonForLabel": "Alasan melewatkan {{medicine}}: {{reason}}"
   },
   "startCard": {
     "new": {

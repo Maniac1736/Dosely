@@ -27,6 +27,7 @@ import { skippedLabel } from '@/data/skip-reasons';
 import type { Dose, Medicine } from '@/data/types';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
+import { AddSkipReason } from './add-skip-reason';
 import { Button } from './button';
 import { Card } from './card';
 import { DoseSteps } from './dose-steps';
@@ -42,6 +43,8 @@ type MedicineCourseCardProps = {
    */
   doses: Dose[];
   now: number;
+  /** "Add a reason" on doses skipped without one. Only for the medicine's owner. */
+  canAddSkipReason?: boolean;
   /** Edit, Stop taking and Delete buttons. Only for the medicine's owner. */
   onEdit?: () => void;
   /** Left out when it can't be stopped (not started, finished or stopped already). */
@@ -58,6 +61,7 @@ export function MedicineCourseCard({
   medicine,
   doses,
   now,
+  canAddSkipReason = false,
   onEdit,
   onStop,
   onDelete,
@@ -152,17 +156,20 @@ export function MedicineCourseCard({
             {t('courseCard.skippedDoses', { count: skipped.length })}
           </ThemedText>
           {shownSkips.map((d) => (
-            <ThemedText key={d.id} type="small">
-              <ThemedText type="small" themeColor="textSecondary">
-                {medicine.anyTime
-                  ? t('courseCard.dayPrefix', { date: formatDay(t, d.date) })
-                  : t('courseCard.dayTimePrefix', {
-                      date: formatDay(t, d.date),
-                      time: formatTime(t, d.scheduledAt),
-                    })}
+            <View key={d.id} style={styles.skip}>
+              <ThemedText type="small">
+                <ThemedText type="small" themeColor="textSecondary">
+                  {medicine.anyTime
+                    ? t('courseCard.dayPrefix', { date: formatDay(t, d.date) })
+                    : t('courseCard.dayTimePrefix', {
+                        date: formatDay(t, d.date),
+                        time: formatTime(t, d.scheduledAt),
+                      })}
+                </ThemedText>
+                {skippedLabel(t, d.skipReason, d.skipNote)}
               </ThemedText>
-              {skippedLabel(t, d.skipReason, d.skipNote)}
-            </ThemedText>
+              {canAddSkipReason && !d.skipReason ? <AddSkipReason dose={d} /> : null}
+            </View>
           ))}
           {skipped.length > shownSkips.length ? (
             <ThemedText type="small" themeColor="textSecondary">
@@ -324,6 +331,10 @@ const styles = StyleSheet.create({
   },
   skips: {
     gap: Spacing.half,
+  },
+  skip: {
+    alignItems: 'flex-start',
+    gap: Spacing.one,
   },
   track: {
     height: 10,

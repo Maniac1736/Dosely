@@ -734,7 +734,12 @@
     "reasonLabel": "Sauter {{medicine}} : {{reason}}",
     "withoutReason": "Sauter sans raison",
     "keepPending": "Annuler, garder {{medicine}} en attente",
-    "sheetTitle": "Sauter {{title}} de {{time}} ?"
+    "sheetTitle": "Sauter {{title}} de {{time}} ?",
+    "addReason": "Ajouter une raison",
+    "addReasonLabel": "Ajouter la raison pour laquelle vous avez sauté {{medicine}}",
+    "addReasonTitle": "Pourquoi avez-vous sauté {{title}} de {{time}} ?",
+    "whySkipped": "Pourquoi l'avez-vous sautée ?",
+    "reasonForLabel": "Raison pour laquelle vous avez sauté {{medicine}} : {{reason}}"
   },
   "startCard": {
     "new": {

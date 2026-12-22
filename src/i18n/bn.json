@@ -734,7 +734,12 @@
     "reasonLabel": "{{medicine}} এড়িয়ে যান: {{reason}}",
     "withoutReason": "কারণ ছাড়াই এড়িয়ে যান",
     "keepPending": "বাতিল, {{medicine}} বাকি রাখুন",
-    "sheetTitle": "{{time}}-এর {{title}} এড়িয়ে যাবেন?"
+    "sheetTitle": "{{time}}-এর {{title}} এড়িয়ে যাবেন?",
+    "addReason": "কারণ যোগ করুন",
+    "addReasonLabel": "{{medicine}} এড়ানোর কারণ যোগ করুন",
+    "addReasonTitle": "{{time}}-এর {{title}} কেন এড়িয়ে গেলেন?",
+    "whySkipped": "কেন এড়িয়ে গেলেন?",
+    "reasonForLabel": "{{medicine}} এড়ানোর কারণ: {{reason}}"
   },
   "startCard": {
     "new": {

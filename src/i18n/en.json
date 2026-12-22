@@ -734,7 +734,12 @@
     "reasonLabel": "Skip {{medicine}}: {{reason}}",
     "withoutReason": "Skip without reason",
     "keepPending": "Cancel, keep {{medicine}} pending",
-    "sheetTitle": "Skip {{title}} at {{time}}?"
+    "sheetTitle": "Skip {{title}} at {{time}}?",
+    "addReason": "Add a reason",
+    "addReasonLabel": "Add a reason for skipping {{medicine}}",
+    "addReasonTitle": "Why did you skip {{title}} at {{time}}?",
+    "whySkipped": "Why did you skip it?",
+    "reasonForLabel": "Reason for skipping {{medicine}}: {{reason}}"
   },
   "startCard": {
     "new": {
