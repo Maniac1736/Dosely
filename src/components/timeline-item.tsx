@@ -240,6 +240,7 @@ export function TimelineItem({
                 <Button
                   label={t('dose.iTookIt')}
                   icon="check"
+                  size="medium"
                   accessibilityLabel={t('dose.markTaken', { medicine: medicine.name })}
                   onPress={() => {
                     if (needsEarlyConfirmation(dose, Date.now())) setConfirmingEarly(true);

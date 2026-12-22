@@ -81,7 +81,7 @@ function SuggestionCard({ medicine, count }: { medicine: Medicine; count: number
         {t('flagSuggestion.body')}
       </ThemedText>
       <FormError message={error} />
-      <Button label={t('flagSuggestion.add')} loading={saving} onPress={add} />
+      <Button label={t('flagSuggestion.add')} size="medium" loading={saving} onPress={add} />
       <Button
         label={t('common.notNow')}
         variant="secondary"

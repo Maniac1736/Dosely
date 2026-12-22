@@ -102,6 +102,7 @@ export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: Need
               <Button
                 label={t('dose.skip')}
                 variant="secondary"
+                size="large"
                 accessibilityLabel={t('dose.skipMedicine', { medicine: medicine.name })}
                 accessibilityHint={t('dose.skipHint')}
                 onPress={() => setChoosingReason(true)}

@@ -99,6 +99,7 @@ export function ConfirmContent({
           <Button
             label={cancelLabel ?? t('common.cancel')}
             variant="secondary"
+            size="large"
             disabled={loading}
             onPress={onCancel}
           />
@@ -107,6 +108,7 @@ export function ConfirmContent({
           <Button
             label={confirmLabel}
             variant={tone === 'danger' ? 'danger' : 'primary'}
+            size="large"
             loading={loading}
             disabled={disabled}
             onPress={onConfirm}
