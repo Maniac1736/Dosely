@@ -120,7 +120,8 @@ export const Colors = {
     // Warm dark: a warm near-black page, surfaces that get lighter as they come forward
     // (page, tile, raised), warm white text and the same marigold. Depth comes from the
     // lighter surfaces, never shadows. faint (#857F78) is for icons and lines only: as text
-    // it misses AA on tiles.
+    // it misses AA on tiles. Tints are solid (14% of the colour on the page), so the sun or
+    // moon never shows through a card scrolling over it.
     text: '#F6F1E9',
     textSecondary: '#B4ADA3',
     textFaint: '#857F78',
@@ -135,7 +136,7 @@ export const Colors = {
     primary: '#FFC42E',
     onPrimary: '#16151B',
     tint: '#FFC42E',
-    tintSoft: 'rgba(255, 196, 46, 0.14)',
+    tintSoft: '#372E1E',
     onTintSoft: '#FFD467',
 
     sun: '#FFC42E',
@@ -150,7 +151,7 @@ export const Colors = {
     nightGlow: 'rgba(255, 196, 46, 0.10)',
     star: '#B9AEFF',
     night: '#B9AEFF',
-    nightSoft: 'rgba(185, 174, 255, 0.14)',
+    nightSoft: '#2D2A3B',
 
     ink: '#F6F1E9',
     onInk: '#16151B',
@@ -168,17 +169,17 @@ export const Colors = {
 
     success: '#4CC98A',
     successText: '#4CC98A',
-    successSoft: 'rgba(76, 201, 138, 0.14)',
-    successSoftStrong: 'rgba(76, 201, 138, 0.22)',
+    successSoft: '#1E2E2B',
+    successSoftStrong: '#223D33',
     water: '#6FB6F2',
-    waterSoft: 'rgba(111, 182, 242, 0.14)',
+    waterSoft: '#222C39',
     waterText: '#8CC6F5',
     warning: '#F0A040',
     warningText: '#F0A040',
-    warningSoft: 'rgba(240, 160, 64, 0.14)',
+    warningSoft: '#352820',
     danger: '#FF6B6E',
     dangerText: '#FF6B6E',
-    dangerSoft: 'rgba(255, 107, 110, 0.14)',
+    dangerSoft: '#372127',
     /** Pending, as text: only on the page, tiles and raised surfaces (not on tints). */
     neutral: '#9A948C',
     neutralSoft: '#2B2833',
@@ -203,14 +204,14 @@ export const PersonColors = {
     { circle: '#CFE8FF', tile: '#EAF4FF', onCircle: '#22243A' },
     { circle: '#FFE39A', tile: '#FFF8E1', onCircle: '#22243A' },
   ],
-  // Dark: each light colour at about 18% as a tinted circle, with the light colour itself
-  // for the initial or icon.
+  // Dark: each light colour at about 18% (8% for tiles) on the page as a tinted circle,
+  // with the light colour itself for the initial or icon. Solid, so nothing shows through.
   dark: [
-    { circle: 'rgba(255, 216, 194, 0.18)', tile: 'rgba(255, 216, 194, 0.08)', onCircle: '#FFD8C2' },
-    { circle: 'rgba(205, 239, 217, 0.18)', tile: 'rgba(205, 239, 217, 0.08)', onCircle: '#CDEFD9' },
-    { circle: 'rgba(220, 214, 255, 0.18)', tile: 'rgba(220, 214, 255, 0.08)', onCircle: '#DCD6FF' },
-    { circle: 'rgba(207, 232, 255, 0.18)', tile: 'rgba(207, 232, 255, 0.08)', onCircle: '#CFE8FF' },
-    { circle: 'rgba(255, 227, 154, 0.18)', tile: 'rgba(255, 227, 154, 0.08)', onCircle: '#FFE39A' },
+    { circle: '#403839', tile: '#292528', onCircle: '#FFD8C2' },
+    { circle: '#373C3D', tile: '#25262A', onCircle: '#CDEFD9' },
+    { circle: '#3A3844', tile: '#26242D', onCircle: '#DCD6FF' },
+    { circle: '#373B44', tile: '#25262D', onCircle: '#CFE8FF' },
+    { circle: '#403A32', tile: '#292525', onCircle: '#FFE39A' },
   ],
 } as const;
 
