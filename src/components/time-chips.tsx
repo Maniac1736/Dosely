@@ -50,7 +50,8 @@ export function TimeChips({
   const [removing, setRemoving] = useState<string | null>(null);
 
   const columns = width > 0 ? Math.max(1, Math.floor((width + Spacing.two) / (MIN_CHIP_WIDTH * scale + Spacing.two))) : 3;
-  const chipWidth = width > 0 ? (width - Spacing.two * (columns - 1)) / columns : undefined;
+  // Rounded down, so rounding never pushes the last chip of a row onto the next one.
+  const chipWidth = width > 0 ? Math.floor((width - Spacing.two * (columns - 1)) / columns) : undefined;
   const sized = chipWidth ? { width: chipWidth } : styles.unmeasured;
   const ask = removing ? removal(removing) : null;
 
@@ -134,6 +135,7 @@ export function TimeChips({
 
 const styles = StyleSheet.create({
   row: {
+    alignSelf: 'stretch',
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.two,
