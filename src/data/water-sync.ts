@@ -1,17 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type * as Notifications from 'expo-notifications';
-import {
-  doc,
-  getDoc,
-  increment,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-} from 'firebase/firestore';
+import { doc, increment, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import * as Lite from 'firebase/firestore/lite';
 
 import i18n from '@/i18n';
 import { auth } from '@/lib/firebase-auth';
-import { db } from '@/lib/firebase';
+import { db, liteDb } from '@/lib/firebase';
 import {
   DRANK_ACTION,
   WATER_CATEGORY,
@@ -153,7 +147,8 @@ async function firstTime(identifier: string): Promise<boolean> {
 /**
  * Handles a tap on a water reminder's "Drank a glass": adds a glass to the day it counts
  * for and reschedules (the rest of the day goes once the goal is reached). Anything else
- * (another kind, or a tap on the reminder itself) is ignored. Works with the app closed.
+ * (another kind, or a tap on the reminder itself) is ignored. Works with the app in the
+ * background or closed: it reads and writes through Firestore Lite (see lib/firebase).
  * Says what it did, for the notification debug list (null if it wasn't "Drank a glass").
  */
 export async function handleWaterResponse(
@@ -171,10 +166,17 @@ export async function handleWaterResponse(
   const uid = auth.currentUser?.uid;
   if (!uid) return 'water: not logged in, no glass added';
 
-  const settings = toWaterSettings((await getDoc(waterSettingsRef(uid))).data());
+  const settings = toWaterSettings(
+    (await Lite.getDoc(Lite.doc(liteDb, 'users', uid, 'water', 'settings'))).data()
+  );
   const day = waterDay(settings, new Date());
-  await addGlass(uid, day);
-  const glasses = (await getDoc(waterDayRef(uid, day))).data()?.glasses;
+  const dayRef = Lite.doc(liteDb, 'users', uid, 'water', day);
+  await Lite.setDoc(
+    dayRef,
+    { glasses: Lite.increment(1), updatedAt: Lite.serverTimestamp() },
+    { merge: true }
+  );
+  const glasses = (await Lite.getDoc(dayRef)).data()?.glasses;
   await scheduleWaterReminders(settings, { [day]: typeof glasses === 'number' ? glasses : 1 });
-  return `water: glass added to ${day}`;
+  return `water: glass added to ${day} (now ${String(glasses)})`;
 }
