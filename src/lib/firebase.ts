@@ -1,5 +1,6 @@
 import { getApp, getApps, initializeApp, type FirebaseOptions } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
+import { getFirestore as getLiteFirestore } from 'firebase/firestore/lite';
 
 // Values come from .env (see .env.example). Expo only inlines EXPO_PUBLIC_ variables
 // when they are read as `process.env.NAME` directly, so each one is listed by name.
@@ -26,3 +27,11 @@ export const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfi
 
 /** Firestore database. Analytics is intentionally not set up. */
 export const db = getFirestore(app);
+
+/**
+ * The same database through Firestore Lite: one request per read or write over plain
+ * fetch. For a reminder's Taken button only: with the app in the background, Android
+ * pauses JS timers, and the full SDK's connection waits on them, so its reads hang until
+ * the app is opened again. Lite needs no timers.
+ */
+export const liteDb = getLiteFirestore(app);

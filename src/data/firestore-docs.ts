@@ -1,4 +1,4 @@
-import { Timestamp, type DocumentSnapshot, type QueryDocumentSnapshot } from 'firebase/firestore';
+import type { DocumentSnapshot, QueryDocumentSnapshot, Timestamp } from 'firebase/firestore';
 
 import { isLanguageCode } from '@/i18n/languages';
 
@@ -70,7 +70,11 @@ const WITH_FOOD: WithFood[] = ['before', 'after', 'with', 'any'];
 const OUTCOMES: Outcome[] = ['recovered', 'partly', 'noChange', 'reaction'];
 
 function millis(value: unknown): number | null {
-  return value instanceof Timestamp ? value.toMillis() : null;
+  // Not instanceof: a reminder's Taken reads through Firestore Lite (see lib/firebase),
+  // whose Timestamp is a different class with the same toMillis.
+  return value != null && typeof (value as Timestamp).toMillis === 'function'
+    ? (value as Timestamp).toMillis()
+    : null;
 }
 
 // Server times not yet confirmed (just written on this phone) are read as an estimate.

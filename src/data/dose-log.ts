@@ -22,15 +22,36 @@ export async function writeDoseLog(
   skip?: SkipDetails | null,
   now = Date.now()
 ): Promise<void> {
+  if (status === 'pending') {
+    checkOwner(dose, uid);
+    await deleteDoc(doc(db, 'families', familyId, 'doseLogs', doseLogId(dose.medicine.id, dose.date, dose.time)));
+    return;
+  }
+  const { id, fields } = doseLogFields(uid, dose, status, skip, now);
+  // Replaces any earlier log for this dose, so an old reason never stays behind.
+  await setDoc(doc(db, 'families', familyId, 'doseLogs', id), { ...fields, confirmedAt: serverTimestamp() });
+}
+
+function checkOwner(dose: Dose, uid: string): void {
   // The rules enforce this too; checking here gives a clear message.
   if (dose.medicine.ownerUid !== uid) {
     throw new Error(i18n.t('errors.onlyTakerMark'));
   }
-  const ref = doc(db, 'families', familyId, 'doseLogs', doseLogId(dose.medicine.id, dose.date, dose.time));
-  if (status === 'pending') {
-    await deleteDoc(ref);
-    return;
-  }
+}
+
+/**
+ * A taken or skipped dose's log: its id and fields, once the same rules allow it. Without
+ * `confirmedAt`, which the writer adds with its own SDK's serverTimestamp (a reminder's
+ * Taken writes through Firestore Lite; see lib/firebase).
+ */
+export function doseLogFields(
+  uid: string,
+  dose: Dose,
+  status: Exclude<DoseStatus, 'pending'>,
+  skip?: SkipDetails | null,
+  now = Date.now()
+): { id: string; fields: Record<string, unknown> } {
+  checkOwner(dose, uid);
   if (!canMarkDose(dose, now)) {
     throw new Error(i18n.t('errors.markOnceDayStarts'));
   }
@@ -38,15 +59,16 @@ export async function writeDoseLog(
     status === 'skipped' && skip
       ? { skipReason: skip.reason, skipNote: skip.note.trim().slice(0, MAX_SKIP_NOTE) }
       : {};
-  // Replaces any earlier log for this dose, so an old reason never stays behind.
-  await setDoc(ref, {
-    ownerUid: uid,
-    medicineId: dose.medicine.id,
-    date: dose.date,
-    time: dose.time,
-    status,
-    confirmedAt: serverTimestamp(),
-    ...(status === 'taken' && hasDueTime(dose) ? { minutesOffset: doseMinutesOffset(dose, now) } : {}),
-    ...reason,
-  });
+  return {
+    id: doseLogId(dose.medicine.id, dose.date, dose.time),
+    fields: {
+      ownerUid: uid,
+      medicineId: dose.medicine.id,
+      date: dose.date,
+      time: dose.time,
+      status,
+      ...(status === 'taken' && hasDueTime(dose) ? { minutesOffset: doseMinutesOffset(dose, now) } : {}),
+      ...reason,
+    },
+  };
 }

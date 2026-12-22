@@ -1,9 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
-import { doc, getDoc, type QueryDocumentSnapshot } from 'firebase/firestore';
+import type { QueryDocumentSnapshot } from 'firebase/firestore';
+import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore/lite';
 
 import { auth } from '@/lib/firebase-auth';
-import { db } from '@/lib/firebase';
+import { liteDb } from '@/lib/firebase';
 import {
   DOSE_CATEGORY,
   DOSE_LATE_CATEGORY,
@@ -21,7 +22,7 @@ import {
   type Reminder,
 } from '@/lib/notifications';
 
-import { writeDoseLog } from './dose-log';
+import { doseLogFields } from './dose-log';
 import { hasDueTime } from './dose-timing';
 import i18n, { type TFunction } from '@/i18n';
 
@@ -433,13 +434,15 @@ export async function handleDoseResponse(
 
 /**
  * Taken from a reminder: checks the dose is still due and not marked yet, then logs it.
- * Says what it did, for the notification debug list.
+ * Says what it did, for the notification debug list. Reads and writes through Firestore
+ * Lite, which also works with the app in the background (see lib/firebase).
  */
 async function markTaken(data: DoseReminderData): Promise<string> {
-  const familyId = (await getDoc(doc(db, 'users', data.uid))).data()?.familyId;
+  const familyId = (await getDoc(doc(liteDb, 'users', data.uid))).data()?.familyId;
   if (typeof familyId !== 'string' || !familyId) return 'no family: nothing logged';
-  const snap = await getDoc(doc(db, 'families', familyId, 'medicines', data.medicineId));
-  const medicine = snap.exists() ? toMedicine(snap as QueryDocumentSnapshot) : null;
+  const snap = await getDoc(doc(liteDb, 'families', familyId, 'medicines', data.medicineId));
+  // toMedicine only reads id and data(), which a Lite snapshot has too.
+  const medicine = snap.exists() ? toMedicine(snap as unknown as QueryDocumentSnapshot) : null;
   // Deleted, stopped or changed since: nothing to log, and nothing left to remind.
   const dose =
     medicine && medicine.ownerUid === data.uid
@@ -447,11 +450,15 @@ async function markTaken(data: DoseReminderData): Promise<string> {
       : undefined;
   let outcome = `${data.doseId} is no longer due: nothing logged`;
   if (dose) {
-    const log = await getDoc(doc(db, 'families', familyId, 'doseLogs', dose.id));
+    const log = await getDoc(doc(liteDb, 'families', familyId, 'doseLogs', dose.id));
     if (log.exists()) {
       outcome = `${dose.id} was already logged`;
     } else {
-      await writeDoseLog(familyId, data.uid, dose, 'taken');
+      const { id, fields } = doseLogFields(data.uid, dose, 'taken');
+      await setDoc(doc(liteDb, 'families', familyId, 'doseLogs', id), {
+        ...fields,
+        confirmedAt: serverTimestamp(),
+      });
       outcome = `logged ${dose.id} as taken`;
     }
   }
