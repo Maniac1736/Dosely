@@ -462,7 +462,8 @@ function TimesFields({ draft, onChange }: StepFieldsProps) {
             {COMMON_TIMES.filter((common) => !draft.times.includes(common)).map((time) => (
               <Chip
                 key={time}
-                label={`+ ${timeLabel(t, time)}`}
+                label={timeLabel(t, time)}
+                icon="add"
                 accessibilityLabel={t('medicineSteps.addTime', { time: timeLabel(t, time) })}
                 onPress={() => addTime(time)}
               />

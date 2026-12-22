@@ -62,7 +62,11 @@ export function Chip({
           { backgroundColor: selected ? theme.primary : theme[soft] },
           pressed && styles.pressed,
         ]}>
-        {selected ? <Icon name="check" size={18} color={theme.onPrimary} /> : null}
+        {selected ? (
+          <Icon name="check" size={18} color={theme.onPrimary} />
+        ) : icon ? (
+          <Icon name={icon} size={18} color={theme.text} />
+        ) : null}
         <ThemedText type="defaultBold" themeColor={selected ? 'onPrimary' : 'text'}>
           {label}
         </ThemedText>
