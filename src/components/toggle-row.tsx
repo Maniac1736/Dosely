@@ -57,9 +57,9 @@ export function ToggleRow({
         onValueChange={onChange}
         accessible={false}
         importantForAccessibility="no"
-        trackColor={{ false: theme.borderStrong, true: theme.primary }}
+        trackColor={{ false: theme.switchTrackOff, true: theme.primary }}
         thumbColor={theme.switchThumb}
-        ios_backgroundColor={theme.borderStrong}
+        ios_backgroundColor={theme.switchTrackOff}
         style={styles.switch}
       />
     </Pressable>

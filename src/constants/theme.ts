@@ -76,6 +76,8 @@ export const Colors = {
 
     /** The knob of a switch: light on both the grey and the marigold track. */
     switchThumb: '#FFFFFF',
+    /** A switch's track when off: 3:1 against the page and tiles, so it is always seen. */
+    switchTrackOff: '#8A8CA0',
 
     /** Floating tab bar. */
     tabBar: '#FFFFFF',
@@ -160,6 +162,7 @@ export const Colors = {
     onAvatarMe: '#16151B',
 
     switchThumb: '#F6F1E9',
+    switchTrackOff: '#757080',
 
     tabBar: '#2B2833',
     tabActive: '#FFC42E',
