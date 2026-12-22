@@ -57,7 +57,7 @@ type PeriodTilesProps = {
   doses: Dose[];
   now: number;
   graceMinutes: number;
-  /** The tile whose doses are listed below, drawn with a thick ink border. */
+  /** The tile whose doses are listed below, filled marigold. */
   selected: TimeOfDay;
   onSelect: (period: TimeOfDay) => void;
 };
@@ -66,7 +66,8 @@ type PeriodTilesProps = {
  * Today as three tiles, Morning / Afternoon / Night, like the compartments of a medicine
  * box. Each is coloured by its own doses: green ✓ "All taken", red ! "1 missed", grey
  * "2 doses" while nothing is settled, and faded "None" (not tappable) when it is empty.
- * Tapping a tile shows that part of the day's doses; the chosen one has an ink border.
+ * Tapping a tile shows that part of the day's doses; the chosen one is filled marigold
+ * with ink text (its ✓ or ! mark still says how it is going).
  */
 export function PeriodTiles({ doses, now, graceMinutes, selected, onSelect }: PeriodTilesProps) {
   const { t } = useTranslation();
@@ -97,11 +98,8 @@ export function PeriodTiles({ doses, now, graceMinutes, selected, onSelect }: Pe
             onPress={() => onSelect(period)}
             style={({ pressed }) => [
               styles.tile,
-              {
-                backgroundColor: theme[FILL[state.kind]],
-                borderColor: isSelected ? theme.ink : 'transparent',
-              },
-              empty && styles.empty,
+              { backgroundColor: isSelected ? theme.primary : theme[FILL[state.kind]] },
+              empty && !isSelected && styles.empty,
               pressed && styles.pressed,
             ]}>
             {state.kind === 'missed' || state.kind === 'taken' ? (
@@ -112,11 +110,19 @@ export function PeriodTiles({ doses, now, graceMinutes, selected, onSelect }: Pe
             <PeriodIcon
               period={period}
               size={30 * Math.min(scale, 1.15)}
-              color={empty ? theme.textFaint : period === 'Night' ? theme.night : theme.sun}
+              color={
+                isSelected
+                  ? theme.onPrimary
+                  : empty
+                    ? theme.textFaint
+                    : period === 'Night'
+                      ? theme.night
+                      : theme.sun
+              }
             />
             <ThemedText
               type={isSelected ? 'defaultBold' : 'default'}
-              themeColor={empty ? 'textSecondary' : 'text'}
+              themeColor={isSelected ? 'onPrimary' : empty ? 'textSecondary' : 'text'}
               // One line, shrunk to fit if needed, so a long name never breaks mid-word.
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -127,12 +133,12 @@ export function PeriodTiles({ doses, now, graceMinutes, selected, onSelect }: Pe
             <ThemedText
               type={isSelected ? 'smallBold' : 'small'}
               themeColor={
-                state.kind === 'missed'
-                  ? 'dangerText'
-                  : state.kind === 'taken'
-                    ? 'successText'
-                    : isSelected
-                      ? 'text'
+                isSelected
+                  ? 'onPrimary'
+                  : state.kind === 'missed'
+                    ? 'dangerText'
+                    : state.kind === 'taken'
+                      ? 'successText'
                       : 'textSecondary'
               }
               numberOfLines={2}
@@ -162,8 +168,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three,
     paddingHorizontal: Spacing.one,
     borderRadius: Radius.card,
-    // Every tile has the border, so choosing one never shifts the layout.
-    borderWidth: 3,
   },
   empty: {
     opacity: 0.55,
