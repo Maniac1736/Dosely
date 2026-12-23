@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Radius, Spacing } from '@/constants/theme';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
-import { formatDay, formatTime, formatWeekdayDay, withFoodPhrase } from '@/data/format';
+import { doseTitle, formatDay, formatTime, formatWeekdayDay, withFoodPhrase } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
 import { joinWords } from '@/data/join-words';
 import { isoDateOf, loggedDoses, strengthLabel, takenNowDose, type LogIndex } from '@/data/schedule';
@@ -162,7 +162,7 @@ export function WhenNeededRow({
   const lastBefore = loggedDoses(medicine, logs)
     .filter((d) => d.status === 'taken' && d.date < today)
     .pop();
-  const title = [medicine.name, strengthLabel(t, medicine)].filter(Boolean).join(' ');
+  const title = doseTitle(medicine.name, strengthLabel(t, medicine));
   const how =
     medicine.withFood === 'any'
       ? t('whenNeeded.title')

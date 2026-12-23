@@ -7,7 +7,7 @@ import { useCurrentUser } from '@/data/current-user';
 import type { Episode } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
-import { formatMonthYear } from '@/data/format';
+import { doseTitle, formatMonthYear } from '@/data/format';
 import { namesMatch } from '@/data/health-warnings';
 import { MAX_OUTCOME_NOTE, OUTCOME_UI, OUTCOMES, outcomeLabel } from '@/data/outcomes';
 import { MAX_HEALTH_ITEMS } from '@/data/profile-actions';
@@ -80,7 +80,7 @@ export function OutcomeForm({ episode, card = false, onDone, onCancel }: Outcome
   const medicineOptions = [
     ...episode.medicines.map((m) => ({
       value: m.id,
-      label: [m.name, strengthLabel(t, m)].filter(Boolean).join(' '),
+      label: doseTitle(m.name, strengthLabel(t, m)),
     })),
     { value: NOT_SURE, label: t('outcome.notSure') },
   ];

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Spacing } from '@/constants/theme';
 import { unscheduledLine } from '@/data/medicine-messages';
+import { doseTitle } from '@/data/format';
 import { nextDueLabel, scheduleLabel, strengthLabel } from '@/data/schedule';
 import type { Medicine } from '@/data/types';
 
@@ -28,7 +29,7 @@ export function NotDueToday({ medicines, today }: { medicines: Medicine[]; today
       </ThemedText>
       <View style={styles.list}>
         {rows.map(({ medicine, next }) => {
-          const title = [medicine.name, strengthLabel(t, medicine)].filter(Boolean).join(' ');
+          const title = doseTitle(medicine.name, strengthLabel(t, medicine));
           const line = unscheduledLine(t, medicine, today);
           const when = t('notToday.when', { often: scheduleLabel(t, medicine.schedule), next });
           return (
