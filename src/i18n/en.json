@@ -404,7 +404,18 @@
     "waterBody_one": "Goal: {{count}} glass today.",
     "waterBody_other": "Goal: {{count}} glasses today."
   },
+  "prescriptionEdit": {
+    "title": "Edit prescription",
+    "subtitle": "What it was for, the doctor and the date.",
+    "medicinesNote": "To change a medicine, tap Edit on it in this course.",
+    "notYours": "Only the person this prescription belongs to can change it.",
+    "pickDate": "Choose the date of the prescription.",
+    "discardDetail": "Your changes to this prescription will not be saved.",
+    "saved": "{{name}} updated"
+  },
   "episode": {
+    "editDetails": "Edit details",
+    "editDetailsHint": "Change what it was for, the doctor or the date",
     "notFound": "This episode could not be found.",
     "course": "Course: {{dates}}",
     "prescribed": "Prescribed {{date}}",

@@ -404,7 +404,18 @@
     "waterBody_one": "Meta de hoy: {{count}} vaso.",
     "waterBody_other": "Meta de hoy: {{count}} vasos."
   },
+  "prescriptionEdit": {
+    "title": "Editar receta",
+    "subtitle": "Para qué era, el médico y la fecha.",
+    "medicinesNote": "Para cambiar un medicamento, toca Editar en él dentro de este tratamiento.",
+    "notYours": "Solo la persona a la que pertenece esta receta puede cambiarla.",
+    "pickDate": "Elige la fecha de la receta.",
+    "discardDetail": "Los cambios en esta receta no se guardarán.",
+    "saved": "{{name}} actualizado"
+  },
   "episode": {
+    "editDetails": "Editar datos",
+    "editDetailsHint": "Cambia para qué era, el médico o la fecha",
     "notFound": "No se encontró este registro.",
     "course": "Tratamiento: {{dates}}",
     "prescribed": "Recetado el {{date}}",

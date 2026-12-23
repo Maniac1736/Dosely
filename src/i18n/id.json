@@ -404,7 +404,18 @@
     "waterBody_one": "Target hari ini: {{count}} gelas.",
     "waterBody_other": "Target hari ini: {{count}} gelas."
   },
+  "prescriptionEdit": {
+    "title": "Ubah resep",
+    "subtitle": "Untuk apa, dokter, dan tanggalnya.",
+    "medicinesNote": "Untuk mengubah obat, ketuk Ubah pada obat itu di pengobatan ini.",
+    "notYours": "Hanya pemilik resep ini yang dapat mengubahnya.",
+    "pickDate": "Pilih tanggal resep.",
+    "discardDetail": "Perubahan pada resep ini tidak akan disimpan.",
+    "saved": "{{name}} diperbarui"
+  },
   "episode": {
+    "editDetails": "Ubah detail",
+    "editDetailsHint": "Ubah untuk apa, dokter, atau tanggalnya",
     "notFound": "Catatan ini tidak ditemukan.",
     "course": "Pengobatan: {{dates}}",
     "prescribed": "Diresepkan {{date}}",

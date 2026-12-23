@@ -404,7 +404,18 @@
     "waterBody_one": "Objectif du jour : {{count}} verre.",
     "waterBody_other": "Objectif du jour : {{count}} verres."
   },
+  "prescriptionEdit": {
+    "title": "Modifier l'ordonnance",
+    "subtitle": "À quoi elle servait, le médecin et la date.",
+    "medicinesNote": "Pour changer un médicament, touchez Modifier sur celui-ci dans ce traitement.",
+    "notYours": "Seule la personne à qui appartient cette ordonnance peut la modifier.",
+    "pickDate": "Choisissez la date de l'ordonnance.",
+    "discardDetail": "Vos modifications de cette ordonnance ne seront pas enregistrées.",
+    "saved": "{{name}} mis à jour"
+  },
   "episode": {
+    "editDetails": "Modifier les détails",
+    "editDetailsHint": "Changer à quoi elle servait, le médecin ou la date",
     "notFound": "Ce dossier est introuvable.",
     "course": "Traitement : {{dates}}",
     "prescribed": "Prescrit le {{date}}",

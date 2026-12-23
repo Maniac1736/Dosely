@@ -113,6 +113,20 @@ export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: B
         </SkyCard>
       }>
 
+      {prescription && prescription.ownerUid === me.uid ? (
+        <Button
+          label={t('episode.editDetails')}
+          icon="edit"
+          variant="secondary"
+          size="medium"
+          fit
+          accessibilityHint={t('episode.editDetailsHint')}
+          onPress={() =>
+            router.push({ pathname: '/prescription-edit', params: { id: prescription.id } })
+          }
+        />
+      ) : null}
+
       {prescription ? (
         <OutcomeSection
           episode={{ ...episode, prescription }}

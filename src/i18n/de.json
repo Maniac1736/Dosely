@@ -404,7 +404,18 @@
     "waterBody_one": "Tagesziel: {{count}} Glas.",
     "waterBody_other": "Tagesziel: {{count}} Gläser."
   },
+  "prescriptionEdit": {
+    "title": "Rezept bearbeiten",
+    "subtitle": "Wofür es war, der Arzt und das Datum.",
+    "medicinesNote": "Um ein Medikament zu ändern, tippe in diesem Verlauf darauf auf Bearbeiten.",
+    "notYours": "Nur die Person, der dieses Rezept gehört, kann es ändern.",
+    "pickDate": "Wähle das Datum des Rezepts.",
+    "discardDetail": "Deine Änderungen an diesem Rezept werden nicht gespeichert.",
+    "saved": "{{name}} aktualisiert"
+  },
   "episode": {
+    "editDetails": "Angaben ändern",
+    "editDetailsHint": "Wofür es war, den Arzt oder das Datum ändern",
     "notFound": "Dieser Eintrag wurde nicht gefunden.",
     "course": "Behandlung: {{dates}}",
     "prescribed": "Verschrieben am {{date}}",

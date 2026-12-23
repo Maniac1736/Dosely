@@ -64,6 +64,14 @@ type FamilyData = {
     medicines: NewMedicine[],
     photo: PrescriptionPhoto | null
   ) => Promise<string>;
+  /**
+   * Changes what one of the current user's prescriptions was for, its doctor and its date.
+   * Its medicines get the new "what for" too (they show it), in the same write.
+   */
+  savePrescriptionDetails: (
+    prescriptionId: string,
+    details: Pick<Prescription, 'problem' | 'doctor' | 'date'>
+  ) => Promise<void>;
   /** Adds a photo to one of the current user's prescriptions that has none yet. */
   addPrescriptionPhoto: (prescriptionId: string, photo: PrescriptionPhoto) => Promise<void>;
   /**
@@ -301,6 +309,26 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
     return prescriptionRef.id;
   };
 
+  const savePrescriptionDetails = async (
+    prescriptionId: string,
+    details: Pick<Prescription, 'problem' | 'doctor' | 'date'>
+  ) => {
+    const { uid, familyId } = requireFamily();
+    const problem = details.problem.trim();
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'families', familyId, 'prescriptions', prescriptionId), {
+      problem,
+      doctor: details.doctor.trim(),
+      date: details.date,
+    });
+    for (const medicine of medicines) {
+      if (medicine.prescriptionId !== prescriptionId || medicine.ownerUid !== uid) continue;
+      if (medicine.problem === problem) continue;
+      batch.update(doc(db, 'families', familyId, 'medicines', medicine.id), { problem });
+    }
+    await batch.commit();
+  };
+
   const addPrescriptionPhoto = async (prescriptionId: string, photo: PrescriptionPhoto) => {
     const { uid, familyId } = requireFamily();
     const photoRef = doc(collection(db, 'families', familyId, 'prescriptionPhotos'));
@@ -366,6 +394,7 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
     nicknames: nicknamesNow?.value ?? {},
     saveMedicine,
     createPrescription,
+    savePrescriptionDetails,
     addPrescriptionPhoto,
     saveOutcome,
     setDoseStatus,

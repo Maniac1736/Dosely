@@ -404,7 +404,18 @@
     "waterBody_one": "आज का लक्ष्य: {{count}} गिलास।",
     "waterBody_other": "आज का लक्ष्य: {{count}} गिलास।"
   },
+  "prescriptionEdit": {
+    "title": "पर्चा बदलें",
+    "subtitle": "किसके लिए था, डॉक्टर और तारीख।",
+    "medicinesNote": "किसी दवा को बदलने के लिए, इस कोर्स में उस पर बदलें दबाएँ।",
+    "notYours": "यह पर्चा जिसका है, सिर्फ़ वही इसे बदल सकता है।",
+    "pickDate": "पर्चे की तारीख चुनें।",
+    "discardDetail": "इस पर्चे में किए बदलाव सेव नहीं होंगे।",
+    "saved": "{{name}} बदल गया"
+  },
   "episode": {
+    "editDetails": "जानकारी बदलें",
+    "editDetailsHint": "किसके लिए था, डॉक्टर या तारीख बदलें",
     "notFound": "यह रिकॉर्ड नहीं मिला।",
     "course": "कोर्स: {{dates}}",
     "prescribed": "{{date}} को लिखी गई",

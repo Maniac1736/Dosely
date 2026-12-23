@@ -149,6 +149,7 @@ function RootNavigator() {
       <Stack.Protected guard={inFamily && !needLanguage}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="prescription-new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="prescription-edit" options={{ presentation: 'modal' }} />
         <Stack.Screen name="medicine-form" options={{ presentation: 'modal' }} />
         <Stack.Screen name="profile-edit" options={{ presentation: 'modal' }} />
         <Stack.Screen name="episode/[episodeId]" options={{ presentation: 'modal' }} />
