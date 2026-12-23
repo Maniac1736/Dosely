@@ -10,14 +10,17 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ButtonHeight, fontFor, FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
-import { groupIntoEpisodes } from '@/data/episodes';
+import { episodeState, groupIntoEpisodes, type Episode } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
 import { isoDateOf } from '@/data/schedule';
 import { useNow } from '@/hooks/use-now';
 import { useLanguageScript } from '@/hooks/use-language-script';
 import { useFontScale, useTheme } from '@/hooks/use-theme';
 
-/** Past treatments: the current user's medicines, grouped by what they were for, newest first. */
+/**
+ * The current user's treatments, grouped by what they were for: the ones still being taken
+ * first, then the finished ones, each newest first.
+ */
 export default function HistoryScreen() {
   const { t } = useTranslation();
   const script = useLanguageScript();
@@ -42,6 +45,15 @@ export default function HistoryScreen() {
       (episode.prescription?.doctor.toLowerCase().includes(q) ?? false) ||
       episode.medicines.some((m) => m.name.toLowerCase().includes(q))
   );
+
+  const isCurrent = (episode: Episode) => {
+    const state = episodeState(episode, today);
+    return state === 'ongoing' || state === 'upcoming';
+  };
+  const sections = [
+    { key: 'current', title: t('history.current'), episodes: results.filter(isCurrent) },
+    { key: 'finished', title: t('history.finished'), episodes: results.filter((e) => !isCurrent(e)) },
+  ];
 
   if (episodes.length === 0) {
     return (
@@ -106,19 +118,34 @@ export default function HistoryScreen() {
         </ThemedText>
       ) : null}
 
-      {results.map((episode) => (
-        <EpisodeCard
-          key={episode.id}
-          episode={episode}
-          today={today}
-          onPress={() => router.push(`/history/${episode.id}`)}
-        />
-      ))}
+      {sections.map((section) =>
+        section.episodes.length === 0 ? null : (
+          <View key={section.key} style={styles.section}>
+            {/* Headings only once there is both kind; one kind needs no label. */}
+            {sections.every((s) => s.episodes.length > 0) ? (
+              <ThemedText type="section" accessibilityRole="header">
+                {section.title}
+              </ThemedText>
+            ) : null}
+            {section.episodes.map((episode) => (
+              <EpisodeCard
+                key={episode.id}
+                episode={episode}
+                today={today}
+                onPress={() => router.push(`/history/${episode.id}`)}
+              />
+            ))}
+          </View>
+        )
+      )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  section: {
+    gap: Spacing.twoHalf,
+  },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',

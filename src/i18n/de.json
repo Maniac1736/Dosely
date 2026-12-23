@@ -1057,7 +1057,9 @@
     "placeholder": "z. B. Mama"
   },
   "history": {
-    "title": "Frühere Behandlungen",
+    "title": "Ihre Behandlungen",
+    "current": "Gerade dabei",
+    "finished": "Abgeschlossen",
     "emptyTitle": "Noch keine früheren Behandlungen",
     "emptyBody": "Jedes Rezept, das Sie unter Heute hinzufügen, wird hier nach Krankheit gesammelt, damit Sie sehen, was beim letzten Mal geholfen hat.",
     "searchPlaceholder": "Krankheit, Medikament oder Arzt suchen",

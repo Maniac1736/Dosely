@@ -1057,7 +1057,9 @@
     "placeholder": "p. ej., Mamá"
   },
   "history": {
-    "title": "Tratamientos pasados",
+    "title": "Sus tratamientos",
+    "current": "En curso",
+    "finished": "Terminados",
     "emptyTitle": "Aún no hay tratamientos pasados",
     "emptyBody": "Cada receta que añada en Hoy se guarda aquí, por enfermedad, para que pueda ver qué le funcionó la última vez.",
     "searchPlaceholder": "Buscar enfermedad, medicina o médico",

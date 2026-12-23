@@ -1057,7 +1057,9 @@
     "placeholder": "ex. : Maman"
   },
   "history": {
-    "title": "Traitements passés",
+    "title": "Vos traitements",
+    "current": "En cours",
+    "finished": "Terminés",
     "emptyTitle": "Pas encore de traitements passés",
     "emptyBody": "Chaque ordonnance ajoutée sur Aujourd’hui est gardée ici, par maladie, pour voir ce qui a marché la dernière fois.",
     "searchPlaceholder": "Chercher une maladie, un médicament ou un médecin",

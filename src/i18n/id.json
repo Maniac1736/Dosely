@@ -1057,7 +1057,9 @@
     "placeholder": "mis. Ibu"
   },
   "history": {
-    "title": "Pengobatan sebelumnya",
+    "title": "Pengobatan Anda",
+    "current": "Sedang berjalan",
+    "finished": "Selesai",
     "emptyTitle": "Belum ada pengobatan sebelumnya",
     "emptyBody": "Setiap resep yang Anda tambahkan di Hari ini disimpan di sini, per penyakit, agar Anda bisa melihat apa yang berhasil terakhir kali.",
     "searchPlaceholder": "Cari penyakit, obat, atau dokter",

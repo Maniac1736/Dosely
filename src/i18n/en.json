@@ -1057,7 +1057,9 @@
     "placeholder": "e.g. Mom"
   },
   "history": {
-    "title": "Past treatments",
+    "title": "Your treatments",
+    "current": "Taking now",
+    "finished": "Finished",
     "emptyTitle": "No past treatments yet",
     "emptyBody": "Each prescription you add on Today is kept here, grouped by what it was for, so you can see what worked last time.",
     "searchPlaceholder": "Search problem, medicine or doctor",

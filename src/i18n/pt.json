@@ -1057,7 +1057,9 @@
     "placeholder": "ex.: Mãe"
   },
   "history": {
-    "title": "Tratamentos anteriores",
+    "title": "Seus tratamentos",
+    "current": "Em andamento",
+    "finished": "Concluídos",
     "emptyTitle": "Nenhum tratamento anterior ainda",
     "emptyBody": "Toda receita que você adiciona em Hoje fica guardada aqui, por doença, para ver o que funcionou da última vez.",
     "searchPlaceholder": "Buscar doença, remédio ou médico",
