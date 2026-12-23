@@ -1275,11 +1275,10 @@
       "dark": "Dunkel"
     },
     "themeSystemDetail": "Folgt der hellen oder dunklen Einstellung Ihres Handys",
-    "textSize": {
-      "normal": "Normal",
-      "large": "Groß",
-      "extraLarge": "Sehr groß"
-    },
+    "textSizePercent": "{{percent}} %",
+    "textSizeNormal": "Normale Größe",
+    "textSizeReset": "Zurück zu normal",
+    "textSizeDetail": "Text {{percent}} %",
     "previewLabel": "Vorschau",
     "previewLine": "So sieht der Text in Dosely aus."
   },

@@ -1275,11 +1275,10 @@
       "dark": "Escuro"
     },
     "themeSystemDetail": "Segue o ajuste claro ou escuro do seu celular",
-    "textSize": {
-      "normal": "Normal",
-      "large": "Grande",
-      "extraLarge": "Muito grande"
-    },
+    "textSizePercent": "{{percent}}%",
+    "textSizeNormal": "Tamanho normal",
+    "textSizeReset": "Voltar ao normal",
+    "textSizeDetail": "Texto {{percent}}%",
     "previewLabel": "Prévia",
     "previewLine": "É assim que o texto vai aparecer no Dosely."
   },

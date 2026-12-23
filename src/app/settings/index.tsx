@@ -17,7 +17,7 @@ import { useDoseReminders } from '@/data/dose-reminder-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
 import { usePreferences } from '@/data/preferences';
 import { useSession } from '@/data/session';
-import { textSizeLabel, themeLabel } from '@/data/settings-options';
+import { themeLabel } from '@/data/settings-options';
 import { currentLanguage, languageInfo } from '@/i18n';
 import { notificationsSupported } from '@/lib/notifications';
 
@@ -94,7 +94,7 @@ export default function SettingsScreen() {
           detail={[
             languageInfo(currentLanguage()).name,
             themeLabel(t, preferences.themeMode),
-            textSizeLabel(t, preferences.textSize),
+            t('personalise.textSizeDetail', { percent: Math.round(preferences.textScale * 100) }),
           ].join(', ')}
           accessibilityHint={t('personalise.hint')}
           onPress={() => router.push('/settings/personalise')}

@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
 import { Appearance, Platform } from 'react-native';
 
-import type { TextSize } from '@/constants/theme';
+import { clampTextScale, TextScale } from '@/constants/theme';
 import {
   applyLanguage,
   deviceLanguage,
@@ -17,7 +17,8 @@ type Preferences = {
   /** False until the saved choices have been read from the device. */
   loaded: boolean;
   themeMode: ThemeMode;
-  textSize: TextSize;
+  /** Multiplies every text size: 1 is normal (see TextScale). */
+  textScale: number;
   /**
    * The language chosen on "Choose your language" or in Settings, or null before one was
    * chosen on this device (the app then shows the phone's language, if Dosely has it).
@@ -30,7 +31,7 @@ type Preferences = {
   /** Dose reminders on this device (see data/dose-reminders). On unless turned off. */
   doseReminders: ReminderPrefs;
   setThemeMode: (mode: ThemeMode) => void;
-  setTextSize: (size: TextSize) => void;
+  setTextScale: (scale: number) => void;
   /** Switches every text straight away and saves the choice on this device. */
   setLanguage: (language: LanguageCode) => void;
   setIntroSeen: (seen: boolean) => void;
@@ -50,7 +51,9 @@ export const DEFAULT_REMINDER_PREFS: ReminderPrefs = { enabled: true, followUp: 
 /** Saved on this device only (AsyncStorage), not in the account. */
 const KEYS = {
   themeMode: 'dosely.themeMode',
-  textSize: 'dosely.textSize',
+  textScale: 'dosely.textScale',
+  /** The older Normal / Large / Extra large choice, read once if there is no scale yet. */
+  legacyTextSize: 'dosely.textSize',
   language: LANGUAGE_KEY,
   introSeen: 'dosely.introSeen',
   dismissedFlagSuggestions: 'dosely.dismissedFlagSuggestions',
@@ -89,7 +92,13 @@ function parseStringList(text: string | null | undefined): string[] {
 }
 
 const THEME_MODES: ThemeMode[] = ['system', 'light', 'dark'];
-const TEXT_SIZES: TextSize[] = ['normal', 'large', 'extraLarge'];
+/** The scale of the older Normal / Large / Extra large choice. */
+const LEGACY_TEXT_SCALES: Record<string, number> = { normal: 1, large: 1.15, extraLarge: 1.3 };
+
+function parseTextScale(saved: string | null | undefined, legacy: string | null | undefined): number {
+  const scale = saved ? Number(saved) : (LEGACY_TEXT_SCALES[legacy ?? ''] ?? TextScale.normal);
+  return clampTextScale(scale);
+}
 
 const PreferencesContext = createContext<Preferences | null>(null);
 
@@ -111,7 +120,7 @@ function applyNativeColorScheme(mode: ThemeMode) {
 export function PreferencesProvider({ children }: PropsWithChildren) {
   const [loaded, setLoaded] = useState(false);
   const [themeMode, setThemeModeState] = useState<ThemeMode>('system');
-  const [textSize, setTextSizeState] = useState<TextSize>('normal');
+  const [textScale, setTextScaleState] = useState<number>(TextScale.normal);
   const [language, setLanguageState] = useState<LanguageCode | null>(null);
   const [introSeen, setIntroSeenState] = useState(false);
   const [dismissedFlagSuggestions, setDismissed] = useState<string[]>([]);
@@ -121,7 +130,8 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
     let cancelled = false;
     AsyncStorage.multiGet([
       KEYS.themeMode,
-      KEYS.textSize,
+      KEYS.textScale,
+      KEYS.legacyTextSize,
       KEYS.language,
       KEYS.introSeen,
       KEYS.dismissedFlagSuggestions,
@@ -133,7 +143,7 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
         const mode = THEME_MODES.find((m) => m === values[KEYS.themeMode]) ?? 'system';
         setThemeModeState(mode);
         applyNativeColorScheme(mode);
-        setTextSizeState(TEXT_SIZES.find((t) => t === values[KEYS.textSize]) ?? 'normal');
+        setTextScaleState(parseTextScale(values[KEYS.textScale], values[KEYS.legacyTextSize]));
         const savedLanguage = values[KEYS.language];
         const chosen = isLanguageCode(savedLanguage) ? savedLanguage : null;
         setLanguageState(chosen);
@@ -161,9 +171,10 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
     save(KEYS.themeMode, mode);
   };
 
-  const setTextSize = (size: TextSize) => {
-    setTextSizeState(size);
-    save(KEYS.textSize, size);
+  const setTextScale = (scale: number) => {
+    const next = clampTextScale(scale);
+    setTextScaleState(next);
+    save(KEYS.textScale, String(next));
   };
 
   const setLanguage = (next: LanguageCode) => {
@@ -197,13 +208,13 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
       value={{
         loaded,
         themeMode,
-        textSize,
+        textScale,
         language,
         introSeen,
         dismissedFlagSuggestions,
         doseReminders,
         setThemeMode,
-        setTextSize,
+        setTextScale,
         setLanguage,
         setIntroSeen,
         dismissFlagSuggestion,

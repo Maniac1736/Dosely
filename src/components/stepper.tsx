@@ -8,6 +8,8 @@ import { ThemedText } from './themed-text';
 
 type StepperProps = {
   label: string;
+  /** False when a heading above already says what it is; screen readers still get the label. */
+  showLabel?: boolean;
   /** What is shown between − and +, e.g. "8:00 AM" or "8". */
   valueText: string;
   /** A line under it, e.g. "2 litres". */
@@ -27,6 +29,7 @@ type StepperProps = {
  */
 export function Stepper({
   label,
+  showLabel = true,
   valueText,
   describe,
   canDecrease = true,
@@ -40,7 +43,7 @@ export function Stepper({
 
   return (
     <View style={styles.field}>
-      <ThemedText type="defaultBold">{label}</ThemedText>
+      {showLabel ? <ThemedText type="defaultBold">{label}</ThemedText> : null}
       <View
         style={styles.stepper}
         accessible

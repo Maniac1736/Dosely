@@ -5,24 +5,26 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
-import { SegmentedControl } from '@/components/segmented-control';
 import { SettingsGroup, SettingsRow } from '@/components/settings-parts';
+import { Stepper } from '@/components/stepper';
 import { ThemedText } from '@/components/themed-text';
-import { Colors, Radius, Spacing, type TextSize } from '@/constants/theme';
+import { clampTextScale, Colors, MinTapTarget, Radius, Spacing, TextScale } from '@/constants/theme';
 import { usePreferences, type ThemeMode } from '@/data/preferences';
-import { TEXT_SIZES, textSizeLabel, THEME_MODES, themeLabel } from '@/data/settings-options';
+import { textScalePercent, THEME_MODES, themeLabel } from '@/data/settings-options';
 import { useTheme } from '@/hooks/use-theme';
 import { currentLanguage, languageInfo } from '@/i18n';
 
 /**
  * Personalise: the language (its own list), the theme as three small pictures of the app
- * in light and dark, and the text size with a preview that grows as you choose. Every
- * choice applies straight away.
+ * in light and dark, and the text size with − and + (10% a tap) and a preview that grows
+ * as you change it. Every choice applies straight away.
  */
 export default function PersonaliseScreen() {
   const { t } = useTranslation();
   const preferences = usePreferences();
   const theme = useTheme();
+  const scale = preferences.textScale;
+  const isNormal = scale === TextScale.normal;
 
   return (
     <Screen title={t('personalise.title')} back={{ label: t('settings.title'), fallbackHref: '/settings' }}>
@@ -66,13 +68,30 @@ export default function PersonaliseScreen() {
         <ThemedText type="section" accessibilityRole="header">
           {t('personalise.textSizeLabel')}
         </ThemedText>
-        <SegmentedControl<TextSize>
-          label={t('personalise.textSizeLabel')}
-          showLabel={false}
-          value={preferences.textSize}
-          onChange={preferences.setTextSize}
-          segments={TEXT_SIZES.map((size) => ({ value: size, label: textSizeLabel(t, size) }))}
-        />
+        <Card style={styles.sizeCard}>
+          <Stepper
+            label={t('personalise.textSizeLabel')}
+            showLabel={false}
+            valueText={textScalePercent(t, scale)}
+            canDecrease={scale > TextScale.min}
+            canIncrease={scale < TextScale.max}
+            onStep={(by) => preferences.setTextScale(clampTextScale(scale + by * TextScale.step))}
+          />
+          {isNormal ? (
+            <ThemedText themeColor="textSecondary" style={styles.sizeNote}>
+              {t('personalise.textSizeNormal')}
+            </ThemedText>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => preferences.setTextScale(TextScale.normal)}
+              style={({ pressed }) => [styles.reset, pressed && styles.pressed]}>
+              <ThemedText type="defaultBold" themeColor="tint">
+                {t('personalise.textSizeReset')}
+              </ThemedText>
+            </Pressable>
+          )}
+        </Card>
         {/* Grows with the choice, to show how text will look everywhere. */}
         <Card style={styles.preview}>
           <View style={styles.previewRow} accessibilityLiveRegion="polite">
@@ -236,6 +255,20 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  sizeCard: {
+    alignItems: 'center',
+    gap: Spacing.one,
+  },
+  sizeNote: {
+    minHeight: MinTapTarget,
+    textAlignVertical: 'center',
+    paddingTop: Spacing.two,
+  },
+  reset: {
+    minHeight: MinTapTarget,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.three,
   },
   preview: {
     marginTop: Spacing.one,

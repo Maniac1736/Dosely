@@ -1275,11 +1275,10 @@
       "dark": "Gelap"
     },
     "themeSystemDetail": "Mengikuti pengaturan terang atau gelap HP Anda",
-    "textSize": {
-      "normal": "Normal",
-      "large": "Besar",
-      "extraLarge": "Sangat besar"
-    },
+    "textSizePercent": "{{percent}}%",
+    "textSizeNormal": "Ukuran normal",
+    "textSizeReset": "Kembali ke normal",
+    "textSizeDetail": "Teks {{percent}}%",
     "previewLabel": "Pratinjau",
     "previewLine": "Beginilah tampilan teks di Dosely."
   },

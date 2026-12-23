@@ -1,4 +1,4 @@
-import { Colors, Shadows, TextScale } from '@/constants/theme';
+import { Colors, Shadows } from '@/constants/theme';
 import { usePreferences } from '@/data/preferences';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
@@ -20,7 +20,7 @@ export function useShadows() {
   return Shadows[useResolvedScheme()];
 }
 
-/** How much to enlarge text: 1, 1.15 or 1.3, from the Text size setting. */
+/** How much to enlarge text, from the Text size setting: 0.8 to 1.6, 1 being normal. */
 export function useFontScale(): number {
-  return TextScale[usePreferences().textSize];
+  return usePreferences().textScale;
 }

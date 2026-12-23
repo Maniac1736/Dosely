@@ -1275,11 +1275,10 @@
       "dark": "Oscuro"
     },
     "themeSystemDetail": "Sigue el ajuste claro u oscuro de su teléfono",
-    "textSize": {
-      "normal": "Normal",
-      "large": "Grande",
-      "extraLarge": "Muy grande"
-    },
+    "textSizePercent": "{{percent}} %",
+    "textSizeNormal": "Tamaño normal",
+    "textSizeReset": "Volver al normal",
+    "textSizeDetail": "Texto {{percent}} %",
     "previewLabel": "Vista previa",
     "previewLine": "Así se verá el texto en Dosely."
   },

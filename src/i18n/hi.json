@@ -1275,11 +1275,10 @@
       "dark": "गहरा"
     },
     "themeSystemDetail": "आपके फ़ोन की हल्की या गहरी सेटिंग के हिसाब से",
-    "textSize": {
-      "normal": "सामान्य",
-      "large": "बड़ा",
-      "extraLarge": "बहुत बड़ा"
-    },
+    "textSizePercent": "{{percent}}%",
+    "textSizeNormal": "सामान्य आकार",
+    "textSizeReset": "सामान्य पर लौटें",
+    "textSizeDetail": "अक्षर {{percent}}%",
     "previewLabel": "नमूना",
     "previewLine": "Dosely में अक्षर ऐसे दिखेंगे।"
   },

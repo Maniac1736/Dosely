@@ -446,11 +446,20 @@ export const FontSizes = {
   code: { fontSize: 30, lineHeight: 36 },
 } as const;
 
-export type TextSize = 'normal' | 'large' | 'extraLarge';
-
-/** Multiplies every text size. "Extra large" is for people who find small text hard. */
-export const TextScale: Record<TextSize, number> = {
+/**
+ * Multiplies every text size, set with − and + in Personalise: 80% to 160% in steps of
+ * 10%. The top sizes are for people who find small text hard.
+ */
+export const TextScale = {
+  min: 0.8,
+  max: 1.6,
+  step: 0.1,
   normal: 1,
-  large: 1.15,
-  extraLarge: 1.3,
-};
+} as const;
+
+/** A saved or stepped scale, kept inside the range and rounded to whole percents. */
+export function clampTextScale(scale: number): number {
+  if (!Number.isFinite(scale)) return TextScale.normal;
+  const clamped = Math.min(TextScale.max, Math.max(TextScale.min, scale));
+  return Math.round(clamped * 100) / 100;
+}

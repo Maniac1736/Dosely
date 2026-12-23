@@ -1275,11 +1275,10 @@
       "dark": "গাঢ়"
     },
     "themeSystemDetail": "আপনার ফোনের হালকা বা গাঢ় সেটিং মেনে চলে",
-    "textSize": {
-      "normal": "সাধারণ",
-      "large": "বড়",
-      "extraLarge": "খুব বড়"
-    },
+    "textSizePercent": "{{percent}}%",
+    "textSizeNormal": "সাধারণ মাপ",
+    "textSizeReset": "সাধারণে ফিরুন",
+    "textSizeDetail": "লেখা {{percent}}%",
     "previewLabel": "নমুনা",
     "previewLine": "Dosely-তে লেখা এমন দেখাবে।"
   },
