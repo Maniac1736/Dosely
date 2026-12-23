@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { formatTime } from '@/data/format';
+import { doseTitle, formatTime } from '@/data/format';
 import type { SkipDetails } from '@/data/skip-reasons';
 import type { Dose } from '@/data/types';
 
@@ -25,7 +25,7 @@ export function SkipSheet({
 }) {
   const { t } = useTranslation();
   if (!dose) return null;
-  const title = [dose.medicine.name, dose.amount].filter(Boolean).join(' ');
+  const title = doseTitle(dose.medicine.name, dose.amount);
 
   return (
     <BottomSheet

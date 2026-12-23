@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { PersonColors, Radius, Spacing } from '@/constants/theme';
-import { formatTime, periodPhrase, periodTitle, timeOfDay, type TimeOfDay } from '@/data/format';
+import { doseTitle, formatTime, periodPhrase, periodTitle, timeOfDay, type TimeOfDay } from '@/data/format';
 import { medicineWarnings } from '@/data/health-warnings';
 import { useSession } from '@/data/session';
 import type { SkipDetails } from '@/data/skip-reasons';
@@ -45,7 +45,7 @@ export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: Need
   const actions = useMedicineActions();
   const [choosingReason, setChoosingReason] = useState(false);
   const { medicine } = dose;
-  const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
+  const title = doseTitle(medicine.name, dose.amount);
   const time = formatTime(t, dose.scheduledAt);
   // An any-time dose has no clock time to show, only its day.
   const when = medicine.anyTime
@@ -190,7 +190,7 @@ export function NextDoseCard({
   const people = PersonColors[scheme];
   const { medicine } = dose;
   const period = timeOfDay(dose.scheduledAt);
-  const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
+  const title = doseTitle(medicine.name, dose.amount);
   const when = medicine.anyTime
     ? t('timeline.anyTimeToday')
     : t('nextDose.when', {

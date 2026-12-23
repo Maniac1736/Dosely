@@ -6,7 +6,7 @@ import { MinTapTarget, PersonColors, Radius, Spacing } from '@/constants/theme';
 import { doseDisplayStatus } from '@/data/dose-status';
 import { medicineSeed } from '@/data/medicine-seed';
 import { canMarkDose, needsEarlyConfirmation, takenTiming } from '@/data/dose-timing';
-import { withFoodLabel } from '@/data/format';
+import { doseTitle, withFoodLabel } from '@/data/format';
 import type { TFunction } from '@/i18n';
 import { medicineWarnings } from '@/data/health-warnings';
 import { doseTimeLabel, isEveryDay, nextDueLabel, scheduleLabel } from '@/data/schedule';
@@ -131,7 +131,7 @@ export function TimelineItem({
   const timing = status === 'taken' ? takenTiming(t, dose.minutesOffset) : null;
   const badge: BadgeStatus = status === 'upcoming' ? 'pending' : status;
   const caring = badge === 'taken' || status === 'upcoming' ? line : undefined;
-  const title = [medicine.name, dose.amount].filter(Boolean).join(' ');
+  const title = doseTitle(medicine.name, dose.amount);
   const time = doseTimeLabel(t, dose);
   const statusWord =
     status === 'skipped'

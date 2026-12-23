@@ -198,6 +198,14 @@ export function withFoodPhrase(t: TFunction, withFood: WithFood): string {
   return t(`withFood.phrase.${withFood}`);
 }
 
+/**
+ * A dose's title, "Paracetamol 650 mg", with the amount kept on one line so the unit
+ * never wraps away from its number.
+ */
+export function doseTitle(name: string, amount: string): string {
+  return [name, amount.replace(/ /g, '\u00A0')].filter(Boolean).join(' ');
+}
+
 /** "2026-03-03" plus 4 days -> "2026-03-07". */
 export function addDays(isoDate: string, days: number): string {
   const [year, month, day] = isoDate.split('-').map(Number);
