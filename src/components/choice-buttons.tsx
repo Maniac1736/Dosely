@@ -35,7 +35,9 @@ export function ChoiceButtons<T extends string>({
   // About 8 points a letter at 16 points, plus the chip's padding.
   const longest = Math.max(...options.map((o) => o.label.length));
   const minWidth = (longest * 8 + 40) * scale;
-  const columns = Math.max(1, Math.min(options.length, Math.floor((width + GAP) / (minWidth + GAP))));
+  const fit = Math.max(1, Math.min(options.length, Math.floor((width + GAP) / (minWidth + GAP))));
+  // Rows as even as they can be: four options in 2 + 2, not 3 + 1.
+  const columns = Math.ceil(options.length / Math.ceil(options.length / fit));
   // Rounded down, so rounding never pushes the last chip of a row onto the next one.
   const chipWidth = width > 0 ? Math.floor((width - GAP * (columns - 1)) / columns) : undefined;
   return (
