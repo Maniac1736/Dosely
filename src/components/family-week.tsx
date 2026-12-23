@@ -86,11 +86,14 @@ export function FamilyWeek({
           const weekday = new Date(`${date}T12:00:00`).getDay();
           return (
             <View key={date} style={styles.day}>
-              <ThemedText
-                type={isToday ? 'smallBold' : 'small'}
-                themeColor={isToday ? 'text' : 'textSecondary'}>
-                {isToday ? t('familyWeek.today') : weekdayName(t, weekday, 'narrow')}
-              </ThemedText>
+              {/* Today is its letter on a filled circle: a word would wrap at large text. */}
+              <View style={[styles.letter, isToday && { backgroundColor: theme.primary }]}>
+                <ThemedText
+                  type={isToday ? 'smallBold' : 'small'}
+                  themeColor={isToday ? 'onPrimary' : 'textSecondary'}>
+                  {weekdayName(t, weekday, 'narrow')}
+                </ThemedText>
+              </View>
             </View>
           );
         })}
@@ -179,6 +182,14 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: Radius.pill,
+  },
+  letter: {
+    minWidth: 28,
+    minHeight: 28,
+    paddingHorizontal: Spacing.one,
+    borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   none: {
     borderRadius: Radius.pill,

@@ -929,7 +929,6 @@
   "familyWeek": {
     "title": "Minggu ini",
     "subtitle": "7 hari terakhir, satu tanda per hari",
-    "today": "Hari ini",
     "taken_one": "{{taken}} dari {{count}} dosis diminum",
     "taken_other": "{{taken}} dari {{count}} dosis diminum",
     "nothingDue": "Tidak ada jadwal",

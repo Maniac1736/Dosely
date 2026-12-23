@@ -929,7 +929,6 @@
   "familyWeek": {
     "title": "Cette semaine",
     "subtitle": "Les 7 derniers jours, une marque par jour",
-    "today": "Auj.",
     "taken_one": "{{taken}} prise sur {{count}}",
     "taken_other": "{{taken}} prises sur {{count}}",
     "nothingDue": "Rien de prévu",

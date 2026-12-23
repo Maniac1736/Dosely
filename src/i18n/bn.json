@@ -929,7 +929,6 @@
   "familyWeek": {
     "title": "এই সপ্তাহ",
     "subtitle": "গত ৭ দিন, প্রতিদিনের একটি চিহ্ন",
-    "today": "আজ",
     "taken_one": "{{count}}টির মধ্যে {{taken}}টি ডোজ খাওয়া হয়েছে",
     "taken_other": "{{count}}টির মধ্যে {{taken}}টি ডোজ খাওয়া হয়েছে",
     "nothingDue": "কিছু বাকি ছিল না",

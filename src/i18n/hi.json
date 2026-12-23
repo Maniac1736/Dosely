@@ -929,7 +929,6 @@
   "familyWeek": {
     "title": "इस हफ़्ते",
     "subtitle": "पिछले 7 दिन, हर दिन का एक निशान",
-    "today": "आज",
     "taken_one": "{{count}} में से {{taken}} खुराक ली",
     "taken_other": "{{count}} में से {{taken}} खुराकें लीं",
     "nothingDue": "कुछ बाकी नहीं था",

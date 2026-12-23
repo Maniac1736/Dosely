@@ -929,7 +929,6 @@
   "familyWeek": {
     "title": "Esta semana",
     "subtitle": "Os últimos 7 dias, uma marca por dia",
-    "today": "Hoje",
     "taken_one": "{{taken}} de {{count}} dose tomada",
     "taken_other": "{{taken}} de {{count}} doses tomadas",
     "nothingDue": "Nada previsto",

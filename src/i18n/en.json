@@ -929,7 +929,6 @@
   "familyWeek": {
     "title": "This week",
     "subtitle": "The last 7 days, a mark for each day",
-    "today": "Today",
     "taken_one": "{{taken}} of {{count}} dose taken",
     "taken_other": "{{taken}} of {{count}} doses taken",
     "nothingDue": "Nothing due",

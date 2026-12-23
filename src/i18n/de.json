@@ -929,7 +929,6 @@
   "familyWeek": {
     "title": "Diese Woche",
     "subtitle": "Die letzten 7 Tage, ein Zeichen pro Tag",
-    "today": "Heute",
     "taken_one": "{{taken}} von {{count}} Einnahme genommen",
     "taken_other": "{{taken}} von {{count}} Einnahmen genommen",
     "nothingDue": "Nichts fällig",
