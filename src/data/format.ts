@@ -188,9 +188,9 @@ export function timeOfDay(isoDateTime: string): TimeOfDay {
   return 'Night';
 }
 
-/** "Before food", "After food", "With food" or "Any time". */
+/** "Before food", "After food", "With food" or "With or without food". */
 export function withFoodLabel(t: TFunction, withFood: WithFood): string {
-  return t(`withFood.${withFood}`);
+  return withFood === 'any' ? t('withFood.eitherWay') : t(`withFood.${withFood}`);
 }
 
 /** The same, in the middle of a sentence: "1 tablet, after food". */

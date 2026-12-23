@@ -32,6 +32,7 @@
     "after": "After food",
     "with": "With food",
     "any": "Any time",
+    "eitherWay": "With or without food",
     "phrase": {
       "before": "before food",
       "after": "after food",

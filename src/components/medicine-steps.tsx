@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View, type TextInputInstance } from 'react-nativ
 import { useTranslation } from 'react-i18next';
 
 import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
-import { formatHourMinute, formatWeekdayDay, toLocalIsoDate, weekdayName, withFoodLabel } from '@/data/format';
+import { formatHourMinute, formatWeekdayDay, toLocalIsoDate, weekdayName } from '@/data/format';
 import {
   MAX_INTERVAL,
   MAX_STEPS,
@@ -50,7 +50,8 @@ import { ToggleRow } from './toggle-row';
 const foodOptions = (t: TFunction): { value: WithFood; label: string }[] =>
   (['before', 'after', 'with', 'any'] as const).map((value) => ({
     value,
-    label: withFoodLabel(t, value),
+    // The picker keeps the short "Any time"; elsewhere it reads "With or without food".
+    label: t(`withFood.${value}`),
   }));
 
 const unitOptions = (t: TFunction): { value: AmountUnit; label: string }[] => [
