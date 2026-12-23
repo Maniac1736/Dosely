@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { FamilyWeek } from '@/components/family-week';
 import { InviteCodeCard } from '@/components/invite-code-card';
 import { InviteButton } from '@/components/invite-sheet';
 import { MemberTile, memberTileLine } from '@/components/member-tile';
@@ -135,6 +136,18 @@ export default function FamilyScreen() {
           );
         })}
       </View>
+
+      <FamilyWeek
+        members={ordered.map((member) => ({
+          uid: member.uid,
+          title: member.uid === me.uid ? t('family.you') : memberLabel(t, member, nicknames).title,
+          graceMinutes: member.graceMinutes,
+        }))}
+        medicines={medicines}
+        logs={logs}
+        today={today}
+        now={now}
+      />
 
       {family?.inviteCode && alone ? <InviteCodeCard code={family.inviteCode} /> : null}
     </Screen>

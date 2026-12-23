@@ -926,6 +926,18 @@
     "nameWithReal": "{{name}} ({{realName}})",
     "youSuffix": ", आप"
   },
+  "familyWeek": {
+    "title": "इस हफ़्ते",
+    "subtitle": "पिछले 7 दिन, हर दिन का एक निशान",
+    "today": "आज",
+    "taken_one": "{{count}} में से {{taken}} खुराक ली",
+    "taken_other": "{{count}} में से {{taken}} खुराकें लीं",
+    "nothingDue": "कुछ बाकी नहीं था",
+    "missedDays_one": "{{count}} दिन खुराक छूटी",
+    "missedDays_other": "{{count}} दिन खुराकें छूटीं",
+    "noMissed": "कुछ नहीं छूटा",
+    "rowLabel": "{{who}}, इस हफ़्ते: {{summary}}, {{missed}}।"
+  },
   "profileChanges": {
     "name": "नाम: {{name}}",
     "addedAllergy": "एलर्जी जोड़ी: {{name}}",

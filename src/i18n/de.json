@@ -926,6 +926,18 @@
     "nameWithReal": "{{name}} ({{realName}})",
     "youSuffix": ", Sie"
   },
+  "familyWeek": {
+    "title": "Diese Woche",
+    "subtitle": "Die letzten 7 Tage, ein Zeichen pro Tag",
+    "today": "Heute",
+    "taken_one": "{{taken}} von {{count}} Einnahme genommen",
+    "taken_other": "{{taken}} von {{count}} Einnahmen genommen",
+    "nothingDue": "Nichts fällig",
+    "missedDays_one": "an {{count}} Tag etwas verpasst",
+    "missedDays_other": "an {{count}} Tagen etwas verpasst",
+    "noMissed": "nichts verpasst",
+    "rowLabel": "{{who}}, diese Woche: {{summary}}, {{missed}}."
+  },
   "profileChanges": {
     "name": "Name: {{name}}",
     "addedAllergy": "Allergie hinzugefügt: {{name}}",

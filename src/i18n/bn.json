@@ -926,6 +926,18 @@
     "nameWithReal": "{{name}} ({{realName}})",
     "youSuffix": ", আপনি"
   },
+  "familyWeek": {
+    "title": "এই সপ্তাহ",
+    "subtitle": "গত ৭ দিন, প্রতিদিনের একটি চিহ্ন",
+    "today": "আজ",
+    "taken_one": "{{count}}টির মধ্যে {{taken}}টি ডোজ খাওয়া হয়েছে",
+    "taken_other": "{{count}}টির মধ্যে {{taken}}টি ডোজ খাওয়া হয়েছে",
+    "nothingDue": "কিছু বাকি ছিল না",
+    "missedDays_one": "{{count}} দিন ডোজ বাদ পড়েছে",
+    "missedDays_other": "{{count}} দিন ডোজ বাদ পড়েছে",
+    "noMissed": "কিছু বাদ পড়েনি",
+    "rowLabel": "{{who}}, এই সপ্তাহ: {{summary}}, {{missed}}।"
+  },
   "profileChanges": {
     "name": "নাম: {{name}}",
     "addedAllergy": "অ্যালার্জি যোগ হয়েছে: {{name}}",

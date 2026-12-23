@@ -926,6 +926,18 @@
     "nameWithReal": "{{name}} ({{realName}})",
     "youSuffix": ", you"
   },
+  "familyWeek": {
+    "title": "This week",
+    "subtitle": "The last 7 days, a mark for each day",
+    "today": "Today",
+    "taken_one": "{{taken}} of {{count}} dose taken",
+    "taken_other": "{{taken}} of {{count}} doses taken",
+    "nothingDue": "Nothing due",
+    "missedDays_one": "a missed dose on {{count}} day",
+    "missedDays_other": "missed doses on {{count}} days",
+    "noMissed": "nothing missed",
+    "rowLabel": "{{who}}, this week: {{summary}}, {{missed}}."
+  },
   "profileChanges": {
     "name": "Name: {{name}}",
     "addedAllergy": "Added allergy: {{name}}",
