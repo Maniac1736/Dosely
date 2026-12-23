@@ -56,18 +56,34 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const user = authState.user;
   const uid = user?.uid ?? null;
 
-  const [profileSnap, setProfileSnap] = useState<Loaded<UserProfile | null> | null>(null);
+  const [profileSnap, setProfileSnap] = useState<
+    (Loaded<UserProfile | null> & { familyId: string | null }) | null
+  >(null);
   useEffect(() => {
     if (!uid) return;
     return onSnapshot(
       doc(db, 'users', uid),
-      (snap) => setProfileSnap({ key: uid, value: toUserProfile(snap), error: null }),
-      (err) => setProfileSnap({ key: uid, value: null, error: dataErrorMessage(err) })
+      { includeMetadataChanges: true },
+      (snap) =>
+        setProfileSnap((prev) => {
+          const value = toUserProfile(snap);
+          // A new family counts only once the server has saved it on the profile. The
+          // rules check the saved profile, so listening any sooner (just after creating or
+          // joining a family) is refused, and a refused listener never tries again.
+          const familyId =
+            snap.metadata.hasPendingWrites && prev?.key === uid
+              ? prev.familyId
+              : snap.metadata.hasPendingWrites
+                ? null
+                : (value?.familyId ?? null);
+          return { key: uid, value, error: null, familyId };
+        }),
+      (err) => setProfileSnap({ key: uid, value: null, error: dataErrorMessage(err), familyId: null })
     );
   }, [uid]);
   const profileLoaded = uid !== null && profileSnap?.key === uid;
   const profile = profileLoaded ? profileSnap.value : null;
-  const familyId = profile?.familyId ?? null;
+  const familyId = profileLoaded ? profileSnap.familyId : null;
 
   const [familySnap, setFamilySnap] = useState<Loaded<Family | null> | null>(null);
   const [membersSnap, setMembersSnap] = useState<Loaded<UserProfile[]> | null>(null);
@@ -103,7 +119,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
   else if (!user) status = 'signedOut';
   else if (!profileLoaded) status = 'loading';
   else if (profileSnap.error) [status, error] = ['error', profileSnap.error];
-  else if (!familyId) status = 'needsFamily';
+  // Saved here but not yet on the server: wait a moment rather than show "Join a family".
+  else if (!familyId) status = profile?.familyId ? 'loading' : 'needsFamily';
   else if (!familyLoaded) status = 'loading';
   else if (familySnap.error) [status, error] = ['error', familySnap.error];
   // A family that no longer exists: let the user create or join another one.
