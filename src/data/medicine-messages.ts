@@ -115,9 +115,10 @@ export function todayMedicineLines(t: TFunction, doses: Dose[], logs: LogIndex):
         continue;
       }
     }
-    if (!medicine.anyTime && getTimeOfDay(new Date(dose.scheduledAt)) === 'Night') {
-      const options = dose === last ? messages.night : messages.evening;
-      lines.set(dose.id, t(dailyPick(options, id, date)));
+    // One goodnight, on the day's last dose; the other evening doses say how the course
+    // is going like the rest, instead of each wishing a good night.
+    if (!medicine.anyTime && dose === last && getTimeOfDay(new Date(dose.scheduledAt)) === 'Night') {
+      lines.set(dose.id, t(dailyPick(messages.night, id, date)));
       continue;
     }
     const line = courses.get(id) ?? courseLine(t, medicine, date, logs);
