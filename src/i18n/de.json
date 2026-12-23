@@ -1015,6 +1015,8 @@
     }
   },
   "member": {
+    "treatments": "Behandlungen",
+    "noTreatments": "Noch keine Rezepte oder Verläufe.",
     "notFound": "Dieses Familienmitglied wurde nicht gefunden.",
     "editInProfile": "Im Tab Profil ändern",
     "editInProfileLabel": "Ihr Profil im Tab Profil ändern",

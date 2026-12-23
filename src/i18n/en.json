@@ -1015,6 +1015,8 @@
     }
   },
   "member": {
+    "treatments": "Treatments",
+    "noTreatments": "No prescriptions or courses yet.",
     "notFound": "This family member could not be found.",
     "editInProfile": "Edit in Profile tab",
     "editInProfileLabel": "Edit your profile in the Profile tab",

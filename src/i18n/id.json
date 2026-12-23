@@ -1015,6 +1015,8 @@
     }
   },
   "member": {
+    "treatments": "Pengobatan",
+    "noTreatments": "Belum ada resep atau pengobatan.",
     "notFound": "Anggota keluarga ini tidak ditemukan.",
     "editInProfile": "Ubah di tab Profil",
     "editInProfileLabel": "Ubah profil Anda di tab Profil",

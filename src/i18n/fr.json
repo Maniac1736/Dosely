@@ -1015,6 +1015,8 @@
     }
   },
   "member": {
+    "treatments": "Traitements",
+    "noTreatments": "Aucune ordonnance ni traitement pour l’instant.",
     "notFound": "Ce membre de la famille est introuvable.",
     "editInProfile": "Modifier dans l’onglet Profil",
     "editInProfileLabel": "Modifier votre profil dans l’onglet Profil",

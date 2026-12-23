@@ -1015,6 +1015,8 @@
     }
   },
   "member": {
+    "treatments": "Tratamentos",
+    "noTreatments": "Ainda não há receitas nem tratamentos.",
     "notFound": "Este membro da família não foi encontrado.",
     "editInProfile": "Editar na aba Perfil",
     "editInProfileLabel": "Editar seu perfil na aba Perfil",

@@ -6,6 +6,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { DayProgress } from '@/components/day-progress';
 import { DoseTimeline } from '@/components/dose-timeline';
+import { EpisodeCard } from '@/components/episode-card';
 import { MemberAvatar } from '@/components/member-avatar';
 import { Screen } from '@/components/screen';
 import { StatusMark } from '@/components/status-mark';
@@ -15,6 +16,7 @@ import { WhenNeededRow } from '@/components/when-needed';
 import { Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { dabbaAnswer } from '@/data/dabba';
+import { groupIntoEpisodes } from '@/data/episodes';
 import { summarizeMemberDay } from '@/data/dose-status';
 import { useFamilyData } from '@/data/family-data';
 import { formatToday } from '@/data/format';
@@ -26,7 +28,8 @@ import { useTheme } from '@/hooks/use-theme';
 
 /**
  * One member's day: their ringed avatar, name, dose bar and status in the header, then
- * today's doses and their "only when needed" medicines with the times taken today.
+ * today's doses and their "only when needed" medicines with the times taken today, then
+ * their treatments (every prescription and course, newest first; tap one to open it).
  * View-only unless it is the
  * current user's own list. For others, allergies, flagged medicines and the nickname are on
  * their profile ("View profile"); your own profile is in the Profile tab.
@@ -36,7 +39,7 @@ export default function MemberDayScreen() {
   const theme = useTheme();
   const now = useNow();
   const me = useCurrentUser();
-  const { medicines, logs, nicknames } = useFamilyData();
+  const { medicines, logs, prescriptions, nicknames } = useFamilyData();
   const { members } = useSession();
   // memberId is the member's Firebase user id.
   const { memberId } = useLocalSearchParams<{ memberId: string }>();
@@ -62,6 +65,11 @@ export default function MemberDayScreen() {
       isActive(m, today)
   );
   const label = memberLabel(t, member, nicknames);
+  const episodes = groupIntoEpisodes(
+    t,
+    medicines.filter((m) => m.ownerUid === member.uid),
+    prescriptions.filter((p) => p.ownerUid === member.uid)
+  );
   const summary = summarizeMemberDay(memberDoses, now, member.graceMinutes);
   const isMe = member.uid === me.uid;
   const answer = dabbaAnswer(t, memberDoses, now, member.graceMinutes, isMe ? null : label.title);
@@ -170,6 +178,28 @@ export default function MemberDayScreen() {
           </Card>
         </View>
       ) : null}
+      <View style={styles.section}>
+        <ThemedText type="section" accessibilityRole="header">
+          {t('member.treatments')}
+        </ThemedText>
+        {episodes.length === 0 ? (
+          <ThemedText themeColor="textSecondary">{t('member.noTreatments')}</ThemedText>
+        ) : (
+          episodes.map((episode) => (
+            <EpisodeCard
+              key={episode.id}
+              episode={episode}
+              today={today}
+              onPress={() =>
+                router.push({
+                  pathname: '/family/[memberId]/episode/[episodeId]',
+                  params: { memberId: member.uid, episodeId: episode.id },
+                })
+              }
+            />
+          ))
+        )}
+      </View>
     </Screen>
   );
 }

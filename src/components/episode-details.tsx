@@ -41,9 +41,20 @@ type Back = NonNullable<ComponentProps<typeof Screen>['back']>;
 /**
  * One episode: a card with its state, dates, doctor and every dose so far as one bar
  * (marigold while it is going on, soft blue once it is over); how it went; the
- * prescription photo; and each medicine's course. Used by the History tab and, on top of Add prescription, by "Last time you had this".
+ * prescription photo; and each medicine's course. Used by the History tab, by a family
+ * member's page (ownerUid: whose episode it is; only its owner can change anything) and,
+ * on top of Add prescription, by "Last time you had this".
  */
-export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: Back }) {
+export function EpisodeDetails({
+  episodeId,
+  back,
+  ownerUid,
+}: {
+  episodeId: string;
+  back: Back;
+  /** Whose episode it is. The current user's if not given. */
+  ownerUid?: string;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
   const now = useNow();
@@ -52,10 +63,12 @@ export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: B
   const actions = useMedicineActions();
 
   const today = isoDateOf(now);
+  const owner = ownerUid ?? me.uid;
+  const isMine = owner === me.uid;
   const episode = groupIntoEpisodes(
     t,
-    medicines.filter((m) => m.ownerUid === me.uid),
-    prescriptions.filter((p) => p.ownerUid === me.uid)
+    medicines.filter((m) => m.ownerUid === owner),
+    prescriptions.filter((p) => p.ownerUid === owner)
   ).find((e) => e.id === episodeId);
 
   if (!episode) {
@@ -174,7 +187,7 @@ export function EpisodeDetails({ episodeId, back }: { episodeId: string; back: B
       </Section>
       {actions.sheet}
 
-      {episode.medicines.every((m) => m.ownerUid === me.uid) ? (
+      {isMine && episode.medicines.every((m) => m.ownerUid === me.uid) ? (
         <DeleteCourse episode={episode} onDeleted={() => leave(back)} />
       ) : null}
 
