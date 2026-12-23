@@ -18,7 +18,6 @@ const messages = {
   oneDay: ['care.oneDay.1', 'care.oneDay.2', 'care.oneDay.3'],
   ongoing: ['care.ongoing.1', 'care.ongoing.2', 'care.ongoing.3'],
   night: ['care.night.1', 'care.night.2', 'care.night.3'],
-  evening: ['care.evening.1', 'care.evening.2', 'care.evening.3'],
   taper: ['care.taper.1', 'care.taper.2', 'care.taper.3'],
   asNeeded: ['care.asNeeded.1', 'care.asNeeded.2', 'care.asNeeded.3'],
   offDay: ['care.offDay.1', 'care.offDay.2', 'care.offDay.3'],

@@ -285,11 +285,6 @@
       "2": "Last one for today. Wishing you a restful night.",
       "3": "The last one on today’s schedule. Sweet dreams."
     },
-    "evening": {
-      "1": "Wishing you a peaceful night.",
-      "2": "Here’s to a quiet evening.",
-      "3": "A little moment for yourself tonight."
-    },
     "taper": {
       "1": "Dose changes tomorrow: {{amount}}.",
       "2": "Tomorrow’s scheduled dose changes to {{amount}}.",

@@ -285,11 +285,6 @@
       "2": "La última de hoy. Que pase buena noche.",
       "3": "La última de la lista de hoy. Buenas noches."
     },
-    "evening": {
-      "1": "Que tenga una noche tranquila.",
-      "2": "Que disfrute de una tarde tranquila.",
-      "3": "Tómese un rato para usted esta noche."
-    },
     "taper": {
       "1": "Mañana cambia la dosis: {{amount}}.",
       "2": "La dosis de mañana pasa a {{amount}}.",

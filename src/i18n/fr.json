@@ -285,11 +285,6 @@
       "2": "Le dernier de la journée. Passez une bonne nuit.",
       "3": "Le dernier de la liste du jour. Bonne nuit."
     },
-    "evening": {
-      "1": "Passez une soirée tranquille.",
-      "2": "Profitez d’une soirée calme.",
-      "3": "Prenez un moment pour vous ce soir."
-    },
     "taper": {
       "1": "La dose change demain : {{amount}}.",
       "2": "Demain, la dose passe à {{amount}}.",

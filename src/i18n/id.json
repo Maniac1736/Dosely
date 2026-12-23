@@ -285,11 +285,6 @@
       "2": "Yang terakhir hari ini. Semoga malam Anda nyenyak.",
       "3": "Yang terakhir di daftar hari ini. Selamat malam."
     },
-    "evening": {
-      "1": "Semoga malam Anda tenang.",
-      "2": "Nikmati malam yang santai.",
-      "3": "Luangkan waktu untuk diri sendiri malam ini."
-    },
     "taper": {
       "1": "Dosis berubah besok: {{amount}}.",
       "2": "Besok dosisnya menjadi {{amount}}.",
