@@ -295,11 +295,11 @@ function ReminderCard({
       ]}>
       {more > 0 ? (
         // The edge of the next one, peeking out underneath.
-        <View
-          style={[styles.peek, { backgroundColor: theme.surface, boxShadow: shadows.object }]}
-        />
+        <View style={[styles.peek, { backgroundColor: theme.backgroundSelected }]} />
       ) : null}
       <View style={[styles.card, { backgroundColor: theme.surface, boxShadow: shadows.object }]}>
+        {/* The icon beside the words, both centred on each other; "+1 more" under them, so
+            the title keeps the full width. */}
         <View style={styles.head}>
           <MedicineIcon id={dose.medicine.id} />
           <View style={styles.text}>
@@ -309,23 +309,23 @@ function ReminderCard({
             <ThemedText type="small" themeColor="textSecondary">
               {line}
             </ThemedText>
+            {more > 0 ? (
+              <View style={[styles.more, { backgroundColor: theme.tintSoft }]}>
+                <ThemedText type="smallBold" themeColor="onTintSoft">
+                  {t('popup.more', { count: more })}
+                </ThemedText>
+              </View>
+            ) : null}
           </View>
-          {more > 0 ? (
-            <View style={[styles.more, { backgroundColor: theme.tintSoft }]}>
-              <ThemedText type="smallBold" themeColor="onTintSoft">
-                {t('popup.more', { count: more })}
-              </ThemedText>
-            </View>
-          ) : null}
         </View>
         <Button label={t('dose.iTookIt')} icon="check" loading={busy} onPress={onTake} />
+        {/* Snooze and Skip share the row in two equal halves, lined up with I took it. */}
         <View style={styles.row}>
           <View style={styles.flex}>
             <Button
               label={t('notifications.snooze', { minutes: SNOOZE_MINUTES })}
               variant="secondary"
               size="medium"
-              fit
               disabled={busy}
               onPress={onSnooze}
             />
@@ -335,7 +335,6 @@ function ReminderCard({
               label={t('dose.skip')}
               variant="secondary"
               size="medium"
-              fit
               disabled={busy}
               onPress={onSkip}
             />
@@ -362,12 +361,12 @@ const styles = StyleSheet.create({
   },
   peek: {
     position: 'absolute',
-    left: Spacing.three,
-    right: Spacing.three,
+    left: Spacing.four,
+    right: Spacing.four,
     bottom: -Spacing.two,
     height: 40,
-    borderRadius: Radius.card,
-    opacity: 0.7,
+    borderBottomLeftRadius: Radius.card,
+    borderBottomRightRadius: Radius.card,
   },
   head: {
     flexDirection: 'row',
@@ -380,6 +379,7 @@ const styles = StyleSheet.create({
   },
   more: {
     alignSelf: 'flex-start',
+    marginTop: Spacing.half,
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.half,
     borderRadius: Radius.pill,
