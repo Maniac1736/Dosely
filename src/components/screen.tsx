@@ -151,7 +151,10 @@ export function Screen({
   const backButton = back ? (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t('screen.backTo', { label: back.label })}
+      // A plain "Back" stays "Back", not "Back to Back".
+      accessibilityLabel={
+        back.label === t('common.back') ? back.label : t('screen.backTo', { label: back.label })
+      }
       onPress={goBack}
       style={({ pressed }) => [
         styles.backButton,
