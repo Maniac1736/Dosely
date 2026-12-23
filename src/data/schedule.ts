@@ -274,6 +274,25 @@ function droppedByStop(medicine: Medicine, date: string, logs: LogIndex, time: s
   return !log || log.ownerUid !== medicine.ownerUid;
 }
 
+/**
+ * A dose that was already due when the medicine was added, on the day it was added (e.g. the
+ * 8:00 AM dose of a prescription added at 5 PM). The app could not have reminded anyone
+ * about it, so it is left out instead of counting as missed. One that was marked anyway
+ * stays. Earlier days of a course started in the past still show, so they can be logged.
+ */
+function beforeAdded(medicine: Medicine, date: string, logs: LogIndex, time: string): boolean {
+  const added = medicine.createdAt;
+  if (added === null || date !== toLocalIsoDate(new Date(added))) return false;
+  if (new Date(`${date}T${time}:00`).getTime() >= added) return false;
+  const log = logs.get(doseLogId(medicine.id, date, time));
+  return !log || log.ownerUid !== medicine.ownerUid;
+}
+
+/** A dose the medicine does not have after all: see droppedByStop and beforeAdded. */
+function dropped(medicine: Medicine, date: string, logs: LogIndex, time: string): boolean {
+  return droppedByStop(medicine, date, logs, time) || beforeAdded(medicine, date, logs, time);
+}
+
 /** Logs looked up by dose id. */
 export type LogIndex = Map<string, DoseLogEntry>;
 
@@ -324,7 +343,7 @@ export function dosesOn(medicines: Medicine[], logs: LogIndex, date: string): Do
     .filter((m) => isDueOn(m, date))
     .flatMap((m) =>
       m.times
-        .filter((time) => !droppedByStop(m, date, logs, time))
+        .filter((time) => !dropped(m, date, logs, time))
         .map((time) => toDose(m, date, time, logs))
     )
     .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
@@ -385,7 +404,7 @@ export function courseDoses(medicine: Medicine, logs: LogIndex, untilDate: strin
   for (let date = medicine.startDate; date <= last; date = addDays(date, 1)) {
     if (isDueOn(medicine, date)) {
       for (const time of medicine.times) {
-        if (!droppedByStop(medicine, date, logs, time)) doses.push(toDose(medicine, date, time, logs));
+        if (!dropped(medicine, date, logs, time)) doses.push(toDose(medicine, date, time, logs));
       }
     }
   }
