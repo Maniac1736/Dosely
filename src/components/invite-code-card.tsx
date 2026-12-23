@@ -94,6 +94,7 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
           <Button
             label={copied ? t('invite.copied') : t('invite.copy')}
             icon={copied ? 'check' : 'copy'}
+            size="medium"
             accessibilityLabel={copied ? t('invite.codeCopied') : t('invite.copyCode')}
             onPress={copy}
           />
@@ -103,6 +104,7 @@ export function InviteCodeCard({ code, bordered = true }: InviteCodeCardProps) {
             label={t('invite.share')}
             icon="share"
             variant="secondary"
+            size="medium"
             accessibilityLabel={t('invite.shareCode')}
             accessibilityHint={t('invite.shareHint')}
             onPress={share}
