@@ -1,38 +1,54 @@
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import Animated, { FadeOut } from 'react-native-reanimated';
 
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useFamilyData } from '@/data/family-data';
 import { useSession } from '@/data/session';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
 import { Card } from './card';
-import { SunGlow } from './illustrations';
 import { FormError } from './form-error';
+import { SyringeLoader } from './syringe-loader';
 import { ThemedText } from './themed-text';
 
 /**
- * Covers the screen while the saved login, profile or family is loading, so the wrong
- * screen never flashes. If loading fails, shows the reason and a Log out button.
+ * Covers the screen while the saved login, profile or family is loading, and then until
+ * the family's medicines have loaded, so the wrong screen (or a half-empty Today) never
+ * flashes. Meanwhile a syringe fills with medicine; it fades away once everything is in.
+ * If loading fails, shows the reason and a Log out button.
  */
 export function SessionOverlay() {
   const { t } = useTranslation();
   const theme = useTheme();
   const { status, error, signOut } = useSession();
+  const familyData = useFamilyData();
   const [signingOut, setSigningOut] = useState(false);
 
-  if (status !== 'loading' && status !== 'error') return null;
+  // Once in a family, Today waits for the medicines; an error there shows on Today itself.
+  const medicinesLoading = status === 'ready' && !familyData.loaded && !familyData.error;
+  const loading = status === 'loading' || medicinesLoading;
+  if (!loading && status !== 'error') return null;
 
   return (
-    <View style={[StyleSheet.absoluteFill, styles.overlay, { backgroundColor: theme.background }]}>
-      {status === 'loading' ? (
-        <View style={styles.loading} accessible accessibilityLabel={t('common.loading')}>
-          <View style={styles.sun}>
-            <SunGlow size={180} style={StyleSheet.absoluteFill} />
-            <ActivityIndicator size="large" color={theme.onPrimary} />
+    <Animated.View
+      exiting={FadeOut.duration(250)}
+      style={[StyleSheet.absoluteFill, styles.overlay, { backgroundColor: theme.background }]}>
+      {loading ? (
+        <View
+          style={styles.loading}
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel={t('common.loading')}>
+          <SyringeLoader />
+          <View style={styles.words}>
+            <ThemedText type="title">Dosely</ThemedText>
+            <ThemedText themeColor="textSecondary">
+              {medicinesLoading ? t('today.loading') : t('common.loading')}
+            </ThemedText>
           </View>
-          <ThemedText type="title">Dosely</ThemedText>
         </View>
       ) : (
         <Card style={styles.content}>
@@ -49,17 +65,11 @@ export function SessionOverlay() {
           />
         </Card>
       )}
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  sun: {
-    width: 180,
-    height: 180,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   overlay: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -67,7 +77,11 @@ const styles = StyleSheet.create({
   },
   loading: {
     alignItems: 'center',
-    gap: Spacing.three,
+    gap: Spacing.four,
+  },
+  words: {
+    alignItems: 'center',
+    gap: Spacing.one,
   },
   content: {
     width: '100%',
