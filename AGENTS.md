@@ -50,3 +50,13 @@ Docs: https://docs.expo.dev/eas/index.md
 - **No secrets:** never commit `.env` files, API keys, keystores (`*.jks`, `*.keystore`), `*.p8`/`*.p12`/`*.pem`, or Firebase/Google service-account JSON. Run `git status` before staging and check what is about to be committed.
 - **Never rewrite history:** no `git push --force`, no `git rebase` or `git commit --amend` on pushed commits, no `git reset --hard` on shared branches. Fix mistakes with a new commit.
 - **Report at the end of each task:** list the commits made (hash and message) and say whether they were pushed.
+
+## Testing on the device
+
+An Android phone is connected via adb with Dosely running in Expo Go (`npx expo start`). Use the `agent-device` CLI to check changes on it.
+
+- **Use it after changes to:** screens and layouts, navigation, forms, notifications and reminders, permissions, camera and photo flows, and anything visual in dark mode or at Extra large text.
+- **Don't use it for:** copy or text-only changes, data or model refactors covered by the type check, Firestore rules, README and docs, or git work.
+- **Check first:** run `agent-device devices`. If the phone isn't connected or Expo Go isn't running, don't stop: finish with `npx tsc --noEmit` and list what the user should test by hand.
+- **Stay focused:** test only the screens and states the change affects, with one screenshot before and one after. Don't tour the whole app unless asked.
+- **Leave the phone alone:** never change phone settings, uninstall apps or reset permissions unless the task says so, and don't touch the phone's other apps or personal data.
