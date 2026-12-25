@@ -756,7 +756,7 @@ function IconButton({
       disabled={disabled}
       onPress={onPress}
       hitSlop={4}
-      style={({ pressed }) => [styles.iconButton, (pressed || disabled) && styles.dim]}>
+      style={({ pressed }) => [styles.iconButton, pressed && styles.dim]}>
       <Icon
         name={icon}
         size={22}

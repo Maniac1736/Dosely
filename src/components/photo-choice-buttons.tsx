@@ -3,12 +3,17 @@ import { useTranslation } from 'react-i18next';
 
 import { Radius, Spacing } from '@/constants/theme';
 import type { PhotoSource } from '@/data/prescription-photo';
+import { useControlFill } from '@/hooks/use-surface';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Icon } from './icon';
 import { ThemedText } from './themed-text';
 
-/** "Take photo" and "Choose from gallery". */
+/**
+ * "Take photo" and "Choose from gallery": soft marigold tiles with the icon in a marigold
+ * circle. While a photo is being prepared they turn the neutral fill with muted text, not
+ * a faded marigold (the line above them says what is happening).
+ */
 export function PhotoChoiceButtons({
   disabled,
   onChoose,
@@ -18,6 +23,7 @@ export function PhotoChoiceButtons({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const neutral = theme[useControlFill('backgroundElement')];
   const choices = [
     { source: 'camera', label: t('photos.take'), icon: 'camera' },
     { source: 'library', label: t('photos.choose'), icon: 'photo' },
@@ -30,17 +36,29 @@ export function PhotoChoiceButtons({
           key={choice.source}
           accessibilityRole="button"
           accessibilityLabel={choice.label}
+          accessibilityState={{ disabled }}
           disabled={disabled}
           onPress={() => onChoose(choice.source)}
           style={({ pressed }) => [
             styles.choice,
-            { backgroundColor: theme.tintSoft },
-            (pressed || disabled) && styles.pressed,
+            { backgroundColor: disabled ? neutral : theme.tintSoft },
+            pressed && styles.pressed,
           ]}>
-          <View style={[styles.iconCircle, { backgroundColor: theme.primary }]}>
-            <Icon name={choice.icon} size={28} color={theme.onPrimary} />
+          <View
+            style={[
+              styles.iconCircle,
+              { backgroundColor: disabled ? theme.backgroundSelected : theme.primary },
+            ]}>
+            <Icon
+              name={choice.icon}
+              size={28}
+              color={disabled ? theme.textSecondary : theme.onPrimary}
+            />
           </View>
-          <ThemedText type="item" themeColor="text" style={styles.center}>
+          <ThemedText
+            type="item"
+            themeColor={disabled ? 'textSecondary' : 'text'}
+            style={styles.center}>
             {choice.label}
           </ThemedText>
         </Pressable>
