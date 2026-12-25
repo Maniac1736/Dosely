@@ -1,25 +1,35 @@
 {
   "expo": {
     "name": "Dosely",
-    "slug": "Dosely",
+    "slug": "dosely",
+    "owner": "maniac0357",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "dosely",
     "userInterfaceStyle": "automatic",
-    "ios": {
-      "icon": "./assets/expo.icon"
-    },
     "android": {
+      "package": "com.dosely.app",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#FFC42E",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
-        "android.permission.SCHEDULE_EXACT_ALARM"
+        "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
     "web": {
@@ -31,6 +41,7 @@
       [
         "expo-notifications",
         {
+          "icon": "./assets/images/notification-icon.png",
           "color": "#FFC42E",
           "enableRemoteNotifications": false
         }
@@ -39,19 +50,20 @@
         "expo-image-picker",
         {
           "photosPermission": "Dosely opens your photos so you can add a picture of a prescription.",
-          "cameraPermission": "Dosely uses the camera so you can take a picture of a prescription."
+          "cameraPermission": "Dosely uses the camera so you can take a picture of a prescription.",
+          "microphonePermission": false
         }
       ],
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFFFFF",
+          "backgroundColor": "#FFC42E",
           "image": "./assets/images/splash-icon.png",
+          "imageWidth": 120,
           "dark": {
-            "image": "./assets/images/splash-icon.png",
-            "backgroundColor": "#14151F"
-          },
-          "imageWidth": 76
+            "image": "./assets/images/splash-icon-dark.png",
+            "backgroundColor": "#16151B"
+          }
         }
       ],
       "@react-native-community/datetimepicker",
@@ -65,6 +77,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "228bb577-96a0-4c55-a324-0b34f649b8cb"
+      }
     }
   }
 }
