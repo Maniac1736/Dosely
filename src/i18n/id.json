@@ -182,7 +182,9 @@
     "stepsTotalUntil_one": "{{count}} hari, sampai {{until}}",
     "stepsTotalUntil_other": "{{count}} hari, sampai {{until}}",
     "withSteps": "{{when}}: {{steps}} ({{total}}).",
-    "forUntil": "{{when}}, {{duration}} (sampai {{until}})."
+    "forUntil": "{{when}}, {{duration}} (sampai {{until}}).",
+    "reminderAt": "pengingat pukul {{time}}",
+    "remindersAt": "pengingat pukul {{time}} dan {{again}}"
   },
   "units": {
     "minutesShort_one": "{{count}} mnt",

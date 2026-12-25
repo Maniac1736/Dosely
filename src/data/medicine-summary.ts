@@ -16,6 +16,15 @@ function timesPhrase(t: TFunction, input: MedicineInput): string {
   });
 }
 
+/** "reminder at 7:00 PM" or "reminders at 7:00 PM and 8:00 PM" for an any-time medicine. */
+function reminderPhrase(t: TFunction, input: MedicineInput): string {
+  if (!input.anyTime || !input.remindAt) return '';
+  const time = formatHourMinute(t, input.remindAt);
+  return input.remindAgainAt
+    ? t('summary.remindersAt', { time, again: formatHourMinute(t, input.remindAgainAt) })
+    : t('summary.reminderAt', { time });
+}
+
 type Meal = 'breakfast' | 'lunch' | 'dinner';
 
 /** The meal a time of day goes with, or null between meals. */
@@ -78,6 +87,7 @@ export function medicineSummary(t: TFunction, input: MedicineInput): string {
   const when = [
     t('summary.oftenAt', { often, times: timesPhrase(t, input) }),
     foodPhrase(t, input.withFood, input),
+    reminderPhrase(t, input),
   ]
     .filter(Boolean)
     .join(comma);

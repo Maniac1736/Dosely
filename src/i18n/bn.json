@@ -182,7 +182,9 @@
     "stepsTotalUntil_one": "{{count}} দিন, {{until}} পর্যন্ত",
     "stepsTotalUntil_other": "{{count}} দিন, {{until}} পর্যন্ত",
     "withSteps": "{{when}}: {{steps}} ({{total}})।",
-    "forUntil": "{{when}}, {{duration}} ({{until}} পর্যন্ত)।"
+    "forUntil": "{{when}}, {{duration}} ({{until}} পর্যন্ত)।",
+    "reminderAt": "{{time}}-এ মনে করানো হবে",
+    "remindersAt": "{{time}} ও {{again}}-এ মনে করানো হবে"
   },
   "units": {
     "minutesShort_one": "{{count}} মিনিট",

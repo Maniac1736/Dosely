@@ -182,7 +182,9 @@
     "stepsTotalUntil_one": "{{count}} दिन, {{until}} तक",
     "stepsTotalUntil_other": "{{count}} दिन, {{until}} तक",
     "withSteps": "{{when}}: {{steps}} ({{total}})।",
-    "forUntil": "{{when}}, {{duration}} ({{until}} तक)।"
+    "forUntil": "{{when}}, {{duration}} ({{until}} तक)।",
+    "reminderAt": "{{time}} पर याद दिलाएँ",
+    "remindersAt": "{{time}} और {{again}} पर याद दिलाएँ"
   },
   "units": {
     "minutesShort_one": "{{count}} मिनट",

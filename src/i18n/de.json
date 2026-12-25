@@ -182,7 +182,9 @@
     "stepsTotalUntil_one": "{{count}} Tag, bis {{until}}",
     "stepsTotalUntil_other": "{{count}} Tage, bis {{until}}",
     "withSteps": "{{when}}: {{steps}} ({{total}}).",
-    "forUntil": "{{when}}, {{duration}} (bis {{until}})."
+    "forUntil": "{{when}}, {{duration}} (bis {{until}}).",
+    "reminderAt": "Erinnerung um {{time}}",
+    "remindersAt": "Erinnerungen um {{time}} und {{again}}"
   },
   "units": {
     "minutesShort_one": "{{count}} Min.",
