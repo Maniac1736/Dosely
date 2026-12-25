@@ -693,6 +693,7 @@
     "missed_other": "{{count}} missed",
     "doses_one": "{{count}} dose",
     "doses_other": "{{count}} doses",
+    "allDone": "All done",
     "label": "{{period}}: {{state}}",
     "hint": {
       "Morning": "Shows the morning medicines",

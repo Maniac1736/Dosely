@@ -693,6 +693,7 @@
     "missed_other": "{{count}}টি বাদ পড়েছে",
     "doses_one": "{{count}}টি ডোজ",
     "doses_other": "{{count}}টি ডোজ",
+    "allDone": "সব হয়ে গেছে",
     "label": "{{period}}: {{state}}",
     "hint": {
       "Morning": "সকালের ওষুধ দেখায়",

@@ -693,6 +693,7 @@
     "missed_other": "{{count}} terlewat",
     "doses_one": "{{count}} dosis",
     "doses_other": "{{count}} dosis",
+    "allDone": "Semua selesai",
     "label": "{{period}}: {{state}}",
     "hint": {
       "Morning": "Menampilkan obat pagi",

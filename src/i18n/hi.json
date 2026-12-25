@@ -693,6 +693,7 @@
     "missed_other": "{{count}} छूटीं",
     "doses_one": "{{count}} खुराक",
     "doses_other": "{{count}} खुराक",
+    "allDone": "सब हो गया",
     "label": "{{period}}: {{state}}",
     "hint": {
       "Morning": "सुबह की दवाएँ दिखाता है",

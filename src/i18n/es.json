@@ -693,6 +693,7 @@
     "missed_other": "{{count}} olvidadas",
     "doses_one": "{{count}} dosis",
     "doses_other": "{{count}} dosis",
+    "allDone": "Todo hecho",
     "label": "{{period}}: {{state}}",
     "hint": {
       "Morning": "Muestra las medicinas de la mañana",
