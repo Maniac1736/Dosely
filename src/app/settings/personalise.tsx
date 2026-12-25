@@ -12,6 +12,7 @@ import { ThemedText } from '@/components/themed-text';
 import { clampTextScale, Colors, MinTapTarget, Radius, Spacing, TextScale } from '@/constants/theme';
 import { usePreferences, type ThemeMode } from '@/data/preferences';
 import { textScalePercent, THEME_MODES, themeLabel } from '@/data/settings-options';
+import { useControlFill } from '@/hooks/use-surface';
 import { useTheme } from '@/hooks/use-theme';
 import { currentLanguage, languageInfo } from '@/i18n';
 
@@ -112,7 +113,8 @@ export default function PersonaliseScreen() {
 
 /**
  * A theme as a small picture of the app: a page, a card and a marigold button, in the
- * theme's own colours (System shows light and dark side by side).
+ * theme's own colours (System shows light and dark side by side). Chosen like an option
+ * card: a 2 px marigold border on a soft marigold tint; the others sit on a soft fill.
  */
 function ThemeChoice({
   mode,
@@ -126,6 +128,7 @@ function ThemeChoice({
   onPress: () => void;
 }) {
   const theme = useTheme();
+  const fill = theme[useControlFill('backgroundElement')];
   return (
     <Pressable
       accessibilityRole="radio"
@@ -136,7 +139,10 @@ function ThemeChoice({
       <View
         style={[
           styles.frame,
-          { borderColor: selected ? theme.primary : theme.border },
+          {
+            backgroundColor: selected ? theme.tintSoft : fill,
+            borderColor: selected ? theme.primary : 'transparent',
+          },
         ]}>
         <View style={styles.picture}>
           {mode === 'system' ? (
@@ -182,6 +188,9 @@ function MiniApp({ scheme }: { scheme: 'light' | 'dark' }) {
   );
 }
 
+const FRAME_BORDER = 2;
+const FRAME_PADDING = Spacing.two;
+
 const styles = StyleSheet.create({
   section: {
     gap: Spacing.twoHalf,
@@ -196,14 +205,15 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   frame: {
-    borderWidth: 2.5,
+    borderWidth: FRAME_BORDER,
     borderRadius: Radius.option,
-    padding: 4,
+    padding: FRAME_PADDING,
   },
   picture: {
     flexDirection: 'row',
     height: 120,
-    borderRadius: Radius.option - 6,
+    // Follows the frame's curve inside its border and padding.
+    borderRadius: Radius.option - FRAME_BORDER - FRAME_PADDING,
     overflow: 'hidden',
   },
   mini: {
