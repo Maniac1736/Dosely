@@ -73,6 +73,46 @@ export const STATUS_UI: Record<
   },
 };
 
+/**
+ * Still to take (due or pending): a mark is an empty ring, like a box not ticked yet, so it
+ * never looks like the filled grey – of a skipped dose.
+ */
+const OPEN: Partial<Record<BadgeStatus, true>> = { due: true, pending: true };
+
+/** A filled circle with the status symbol, or an empty ring for a dose still to take. */
+function Mark({ status, size, fontRatio }: { status: BadgeStatus; size: number; fontRatio: number }) {
+  const theme = useTheme();
+  const ui = STATUS_UI[status];
+  if (OPEN[status]) {
+    return (
+      <View
+        style={{
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          borderWidth: Math.max(2, Math.round(size * 0.1)),
+          borderColor: theme[ui.color],
+        }}
+      />
+    );
+  }
+  return (
+    <View
+      style={[
+        styles.mark,
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: theme[ui.color] },
+      ]}>
+      <Text
+        style={[
+          styles.symbol,
+          { color: theme[ui.onColor], fontSize: size * fontRatio, lineHeight: size * (fontRatio + 0.2) },
+        ]}>
+        {ui.symbol}
+      </Text>
+    </View>
+  );
+}
+
 /** "Taken", "Missed", "Due now", "Skipped" or "Pending". */
 export function statusLabel(t: TFunction, status: BadgeStatus): string {
   return t(`status.${status}`);
@@ -111,20 +151,8 @@ export function StatusBadge({
 
   if (variant === 'mark') {
     return (
-      <View
-        accessible
-        accessibilityLabel={accessibilityLabel ?? words}
-        style={[
-          styles.mark,
-          { width: size, height: size, borderRadius: size / 2, backgroundColor: theme[ui.color] },
-        ]}>
-        <Text
-          style={[
-            styles.symbol,
-            { color: theme[ui.onColor], fontSize: size * 0.6, lineHeight: size * 0.8 },
-          ]}>
-          {ui.symbol}
-        </Text>
+      <View accessible accessibilityLabel={accessibilityLabel ?? words}>
+        <Mark status={status} size={size} fontRatio={0.6} />
       </View>
     );
   }
@@ -145,19 +173,7 @@ export function StatusBadge({
   const mark = 16 * scale;
   return (
     <View accessible accessibilityLabel={accessibilityLabel ?? words} style={styles.inline}>
-      <View
-        style={[
-          styles.mark,
-          { width: mark, height: mark, borderRadius: mark / 2, backgroundColor: theme[ui.color] },
-        ]}>
-        <Text
-          style={[
-            styles.symbol,
-            { color: theme[ui.onColor], fontSize: mark * 0.66, lineHeight: mark * 0.85 },
-          ]}>
-          {ui.symbol}
-        </Text>
-      </View>
+      <Mark status={status} size={mark} fontRatio={0.66} />
       <ThemedText type="smallBold" themeColor={ui.textColor} style={styles.shrink}>
         {words}
       </ThemedText>
