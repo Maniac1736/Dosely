@@ -193,7 +193,8 @@ export function OutcomeForm({ episode, card = false, onDone, onCancel }: Outcome
       />
 
       <FormError message={error} />
-      <Button label={t('common.save')} loading={saving} onPress={save} />
+      {/* On Today the dose card holds the screen's one large button, so this one is medium. */}
+      <Button label={t('common.save')} size={card ? 'medium' : 'large'} loading={saving} onPress={save} />
       {onCancel ? (
         <Button label={t('common.cancel')} variant="secondary" disabled={saving} onPress={onCancel} />
       ) : null}

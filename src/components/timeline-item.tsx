@@ -265,6 +265,7 @@ export function TimelineItem({
           {choosingReason ? (
             <SkipReasonChoices
               medicineName={medicine.name}
+              size="medium"
               onCancel={() => setChoosingReason(false)}
               onSkip={(skip) => change('skipped', skip)}
             />

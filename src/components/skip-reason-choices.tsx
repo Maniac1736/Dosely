@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Spacing } from '@/constants/theme';
+import { Spacing, type ButtonSize } from '@/constants/theme';
 import { MAX_SKIP_NOTE, SKIP_REASONS, skipReasonLabel, type SkipDetails, type SkipReason } from '@/data/skip-reasons';
 
 import { Button } from './button';
@@ -19,6 +19,12 @@ type SkipReasonChoicesProps = {
    * "Skip without reason", and Other saves instead of skipping.
    */
   addingReason?: boolean;
+  /**
+   * Size of the Skip dose and Back buttons: large where Skip was large (the card that needs
+   * you, the reminder sheet), medium inside a dose in the list, so a screen keeps one large
+   * primary button.
+   */
+  size?: Extract<ButtonSize, 'large' | 'medium'>;
 };
 
 /** Forgot / Felt better / Side effect / Ran out / Other. One tap saves; Other can say more. */
@@ -27,6 +33,7 @@ export function SkipReasonChoices({
   onSkip,
   onCancel,
   addingReason = false,
+  size = 'large',
 }: SkipReasonChoicesProps) {
   const { t } = useTranslation();
   const [typingOther, setTypingOther] = useState(false);
@@ -56,6 +63,7 @@ export function SkipReasonChoices({
           <View style={styles.flex}>
             <Button
               label={addingReason ? t('common.save') : t('skip.skipDose')}
+              size={size}
               onPress={() => onSkip({ reason: 'other', note })}
             />
           </View>
@@ -63,6 +71,7 @@ export function SkipReasonChoices({
             <Button
               label={t('skip.back')}
               variant="secondary"
+              size={size}
               onPress={() => setTypingOther(false)}
             />
           </View>
