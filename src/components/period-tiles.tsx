@@ -65,7 +65,8 @@ type PeriodTilesProps = {
 /**
  * Today as three tiles, Morning / Afternoon / Night, like the compartments of a medicine
  * box. Each is coloured by its own doses: green ✓ "All taken", red ! "1 missed", grey
- * "2 doses" while nothing is settled, and faded "None" (not tappable) when it is empty.
+ * "2 doses" while nothing is settled, and "None" in muted text with a grey icon (not
+ * tappable) when it is empty: like a disabled button, not faded, so it can still be read.
  * Tapping a tile shows that part of the day's doses; the chosen one is filled marigold
  * with ink text (its ✓ or ! mark still says how it is going).
  */
@@ -99,7 +100,6 @@ export function PeriodTiles({ doses, now, graceMinutes, selected, onSelect }: Pe
             style={({ pressed }) => [
               styles.tile,
               { backgroundColor: isSelected ? theme.primary : theme[FILL[state.kind]] },
-              empty && !isSelected && styles.empty,
               pressed && styles.pressed,
             ]}>
             {state.kind === 'missed' || state.kind === 'taken' ? (
@@ -168,9 +168,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three,
     paddingHorizontal: Spacing.one,
     borderRadius: Radius.card,
-  },
-  empty: {
-    opacity: 0.55,
   },
   pressed: {
     opacity: 0.7,
