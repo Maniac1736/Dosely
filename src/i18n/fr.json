@@ -807,7 +807,11 @@
     "lastTaken": "Dernière prise le {{date}} à {{time}}",
     "tookOne": "J’en ai pris un",
     "tookOneLabel": "Je viens de prendre {{medicine}}",
-    "tookOneHint": "Enregistre l’heure. Touchez à chaque prise."
+    "tookOneHint": "Enregistre l’heure. Touchez à chaque prise.",
+    "recentQuestion": "Noter une autre prise de {{medicine}} ?",
+    "recentDetail_one": "Vous en avez noté une à {{time}}, il y a {{count}} minute.",
+    "recentDetail_other": "Vous en avez noté une à {{time}}, il y a {{count}} minutes.",
+    "recentConfirm": "Oui, noter"
   },
   "medicineSteps": {
     "unitDrops": "gouttes",

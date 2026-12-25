@@ -807,7 +807,11 @@
     "lastTaken": "पिछली बार {{date}} को {{time}} बजे ली",
     "tookOne": "अभी एक ली",
     "tookOneLabel": "मैंने अभी {{medicine}} ली",
-    "tookOneHint": "यह समय सेव करता है। हर बार लेने पर फिर से दबाएँ।"
+    "tookOneHint": "यह समय सेव करता है। हर बार लेने पर फिर से दबाएँ।",
+    "recentQuestion": "एक और {{medicine}} दर्ज करें?",
+    "recentDetail_one": "आपने {{time}} पर एक दर्ज की थी, {{count}} मिनट पहले।",
+    "recentDetail_other": "आपने {{time}} पर एक दर्ज की थी, {{count}} मिनट पहले।",
+    "recentConfirm": "हाँ, दर्ज करें"
   },
   "medicineSteps": {
     "unitDrops": "बूँदें",

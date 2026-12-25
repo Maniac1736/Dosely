@@ -26,6 +26,9 @@ import { ThemedText } from './themed-text';
 
 const timeOf = (t: TFunction, dose: Dose) => formatTime(t, dose.scheduledAt);
 
+/** "Took one now" this soon after the last one asks first, in case of a double tap. */
+const RECENT_MINUTES = 30;
+
 /** The times an "only when needed" medicine was taken on one day, oldest first. */
 export function takenOn(medicine: Medicine, logs: LogIndex, date: string): Dose[] {
   return loggedDoses(medicine, logs, date).filter((d) => d.status === 'taken');
@@ -43,7 +46,7 @@ type WhenNeededTimesProps = {
 };
 
 /**
- * "Taken today at [9:10 AM ×] [2:45 PM ×] [8:30 PM ×] · 3 today": every time "Took one now"
+ * "Taken today at [9:10 AM ×] [2:45 PM ×] [8:30 PM ×] 3 today": every time "Took one now"
  * was tapped that day, newest last, and how many. × asks "Remove the 2:45 PM dose?" first.
  * View-only for anyone but the owner. Never shown as missed: these doses are never due.
  */
@@ -107,7 +110,7 @@ export function WhenNeededTimes({ medicine, logs, date, now, canEdit }: WhenNeed
           </View>
         ))}
         <ThemedText type="smallBold" themeColor="textSecondary">
-          · {count}
+          {count}
         </ThemedText>
       </View>
       {removing ? (
@@ -155,6 +158,8 @@ export function WhenNeededRow({
   const { members } = useSession();
   const { setDoseStatus } = useFamilyData();
   const [error, setError] = useState<string | null>(null);
+  // The last dose, when "Took one now" comes less than RECENT_MINUTES after it.
+  const [recent, setRecent] = useState<{ time: string; minutes: number } | null>(null);
   const actions = useMedicineActions();
 
   const today = isoDateOf(now);
@@ -168,9 +173,17 @@ export function WhenNeededRow({
       ? t('whenNeeded.title')
       : t('whenNeeded.titleWithFood', { food: withFoodPhrase(t, medicine.withFood) });
 
-  const tookOne = () => {
+  const tookOne = (checked: boolean) => {
     setError(null);
-    setDoseStatus(takenNowDose(medicine, logs, Date.now()), 'taken').catch((e) =>
+    setRecent(null);
+    const at = Date.now();
+    const last = takenToday.at(-1);
+    const minutes = last ? Math.floor((at - new Date(last.scheduledAt).getTime()) / 60_000) : null;
+    if (!checked && last && minutes !== null && minutes < RECENT_MINUTES) {
+      setRecent({ time: timeOf(t, last), minutes: Math.max(0, minutes) });
+      return;
+    }
+    setDoseStatus(takenNowDose(medicine, logs, at), 'taken').catch((e) =>
       setError(dataErrorMessage(e))
     );
   };
@@ -217,9 +230,18 @@ export function WhenNeededRow({
             fit
             accessibilityLabel={t('whenNeeded.tookOneLabel', { medicine: medicine.name })}
             accessibilityHint={t('whenNeeded.tookOneHint')}
-            onPress={tookOne}
+            onPress={() => tookOne(false)}
           />
         </View>
+      ) : null}
+      {recent ? (
+        <ConfirmDialog
+          question={t('whenNeeded.recentQuestion', { medicine: medicine.name })}
+          detail={t('whenNeeded.recentDetail', { time: recent.time, count: recent.minutes })}
+          confirmLabel={t('whenNeeded.recentConfirm')}
+          onConfirm={() => tookOne(true)}
+          onCancel={() => setRecent(null)}
+        />
       ) : null}
       <FormError message={error} />
       {actions.sheet}

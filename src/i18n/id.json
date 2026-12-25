@@ -807,7 +807,11 @@
     "lastTaken": "Terakhir diminum {{date}} pukul {{time}}",
     "tookOne": "Baru minum satu",
     "tookOneLabel": "Saya baru minum {{medicine}}",
-    "tookOneHint": "Menyimpan jamnya. Ketuk setiap kali Anda minum."
+    "tookOneHint": "Menyimpan jamnya. Ketuk setiap kali Anda minum.",
+    "recentQuestion": "Catat {{medicine}} lagi?",
+    "recentDetail_one": "Anda mencatat satu pukul {{time}}, {{count}} menit yang lalu.",
+    "recentDetail_other": "Anda mencatat satu pukul {{time}}, {{count}} menit yang lalu.",
+    "recentConfirm": "Ya, catat"
   },
   "medicineSteps": {
     "unitDrops": "tetes",

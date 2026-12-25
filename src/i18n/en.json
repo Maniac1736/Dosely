@@ -807,7 +807,11 @@
     "lastTaken": "Last taken {{date}} at {{time}}",
     "tookOne": "Took one now",
     "tookOneLabel": "I took {{medicine}} now",
-    "tookOneHint": "Saves this time. Tap again each time you take one."
+    "tookOneHint": "Saves this time. Tap again each time you take one.",
+    "recentQuestion": "Mark another {{medicine}}?",
+    "recentDetail_one": "You marked one at {{time}}, {{count}} minute ago.",
+    "recentDetail_other": "You marked one at {{time}}, {{count}} minutes ago.",
+    "recentConfirm": "Yes, mark it"
   },
   "medicineSteps": {
     "unitDrops": "drops",

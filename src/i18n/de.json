@@ -807,7 +807,11 @@
     "lastTaken": "Zuletzt genommen am {{date}} um {{time}}",
     "tookOne": "Eben eins genommen",
     "tookOneLabel": "Ich habe eben {{medicine}} genommen",
-    "tookOneHint": "Speichert die Uhrzeit. Bei jeder Einnahme erneut tippen."
+    "tookOneHint": "Speichert die Uhrzeit. Bei jeder Einnahme erneut tippen.",
+    "recentQuestion": "Noch eine {{medicine}} eintragen?",
+    "recentDetail_one": "Sie haben um {{time}} eine eingetragen, vor {{count}} Minute.",
+    "recentDetail_other": "Sie haben um {{time}} eine eingetragen, vor {{count}} Minuten.",
+    "recentConfirm": "Ja, eintragen"
   },
   "medicineSteps": {
     "unitDrops": "Tropfen",

@@ -807,7 +807,11 @@
     "lastTaken": "শেষ খাওয়া হয়েছে {{date}}, {{time}}-এ",
     "tookOne": "এখন একটা খেলাম",
     "tookOneLabel": "আমি এইমাত্র {{medicine}} খেলাম",
-    "tookOneHint": "সময়টা সেভ করে। প্রতিবার খাওয়ার পর চাপুন।"
+    "tookOneHint": "সময়টা সেভ করে। প্রতিবার খাওয়ার পর চাপুন।",
+    "recentQuestion": "আরেকটি {{medicine}} লিখবেন?",
+    "recentDetail_one": "আপনি {{time}}-এ একটি লিখেছিলেন, {{count}} মিনিট আগে।",
+    "recentDetail_other": "আপনি {{time}}-এ একটি লিখেছিলেন, {{count}} মিনিট আগে।",
+    "recentConfirm": "হ্যাঁ, লিখুন"
   },
   "medicineSteps": {
     "unitDrops": "ফোঁটা",
