@@ -98,7 +98,7 @@ export function WhenNeededTimes({ medicine, logs, date, now, canEdit }: WhenNeed
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t('whenNeeded.removeLabel', { time: timeOf(t, dose) })}
-                hitSlop={10}
+                hitSlop={12}
                 onPress={() => setRemoving(dose)}
                 style={({ pressed }) => [styles.removeTime, pressed && styles.pressed]}>
                 <Icon name="close" size={16} color={theme.textSecondary} />
@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
     paddingRight: Spacing.two,
     borderRadius: Radius.pill,
   },
-  // With hitSlop the × is a 44 pt target.
+  // With hitSlop the × is a 48 pt target.
   removeTime: {
     minWidth: 24,
     minHeight: 24,
