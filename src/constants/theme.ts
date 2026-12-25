@@ -19,8 +19,8 @@ export const Colors = {
   light: {
     /** Ink: text, and the Invite button. */
     text: '#22243A',
-    /** Muted text. */
-    textSecondary: '#6A6C80',
+    /** Muted text: 4.5:1 or better on the page, tiles and every soft tint. */
+    textSecondary: '#66687C',
     /** Faint grey for icons and lines only, never for text (3.3:1 on white). */
     textFaint: '#8A8CA0',
     /** The page. */
@@ -35,8 +35,11 @@ export const Colors = {
     onTile: '#FFFFFF',
     /** Dividers. */
     border: '#E7E8EE',
-    /** Outlines that must be seen, e.g. dashed photo tiles and focused fields. */
-    borderStrong: '#C9CBD6',
+    /**
+     * Outlines that must be seen: outline buttons and time chips, tick boxes, dashed photo
+     * tiles, empty water glasses. 3:1 against the page and tiles, like a switch track.
+     */
+    borderStrong: '#8A8CA0',
     /** Marigold: primary buttons, the active tab pill, selected tiles. */
     primary: '#FFC42E',
     /** Text and icons on `primary`. */
@@ -103,12 +106,12 @@ export const Colors = {
     /** Icon on the active tab's marigold pill. */
     onTabActive: '#22243A',
     tabLabelActive: '#22243A',
-    tabInactive: '#6A6C80',
+    tabInactive: '#66687C',
 
     /** Taken: rings, dots and progress. */
     success: '#1F9D55',
-    /** Taken, as text, and filled ✓ marks (white ✓ passes AA on it). */
-    successText: '#15803D',
+    /** Taken, as text, and filled ✓ marks (white ✓ passes AA on it, and it passes on every tile). */
+    successText: '#147A3A',
     successSoft: '#EAF7EF',
     successSoftStrong: '#DDF3E5',
     /** Water: the glasses on Today's water card. */
