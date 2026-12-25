@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
@@ -82,14 +83,14 @@ export default function PersonaliseScreen() {
               {t('personalise.textSizeNormal')}
             </ThemedText>
           ) : (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => preferences.setTextScale(TextScale.normal)}
-              style={({ pressed }) => [styles.reset, pressed && styles.pressed]}>
-              <ThemedText type="defaultBold" themeColor="tint">
-                {t('personalise.textSizeReset')}
-              </ThemedText>
-            </Pressable>
+            <View style={styles.reset}>
+              <Button
+                label={t('personalise.textSizeReset')}
+                variant="text"
+                size="small"
+                onPress={() => preferences.setTextScale(TextScale.normal)}
+              />
+            </View>
           )}
         </Card>
         {/* Grows with the choice, to show how text will look everywhere. */}
@@ -268,7 +269,7 @@ const styles = StyleSheet.create({
   reset: {
     minHeight: MinTapTarget,
     justifyContent: 'center',
-    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.two,
   },
   preview: {
     marginTop: Spacing.one,

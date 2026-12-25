@@ -60,16 +60,13 @@ export default function IntroScreen() {
     <SafeAreaView style={[styles.root, { backgroundColor: theme.background }]}>
       <View style={styles.topBar}>
         {!last ? (
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            label={t('intro.skip')}
+            variant="text"
+            size="small"
             accessibilityLabel={t('intro.skipLabel')}
             onPress={finish}
-            hitSlop={8}
-            style={({ pressed }) => [styles.skip, pressed && styles.pressed]}>
-            <ThemedText type="button" themeColor="tint">
-              {t('intro.skip')}
-            </ThemedText>
-          </Pressable>
+          />
         ) : null}
       </View>
 
@@ -163,16 +160,10 @@ const styles = StyleSheet.create({
   topBar: {
     minHeight: MinTapTarget,
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'flex-end',
-    paddingHorizontal: Spacing.three,
-  },
-  skip: {
-    minHeight: MinTapTarget,
-    paddingHorizontal: Spacing.three,
-    justifyContent: 'center',
-  },
-  pressed: {
-    opacity: 0.6,
+    // With the text button's own 8 inside, "Skip" ends on the screen's 20 edge.
+    paddingHorizontal: Spacing.twoHalf,
   },
   pages: {
     flex: 1,
