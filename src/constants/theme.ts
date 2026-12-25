@@ -221,7 +221,8 @@ export const Colors = {
     dangerSoft: '#372127',
     /** Pending, as text: only on the page, tiles and raised surfaces (not on tints). */
     neutral: '#9A948C',
-    neutralSoft: '#2B2833',
+    /** Grey status pills: one step above the raised surface, so they show on the floating card too. */
+    neutralSoft: '#3D3946',
     onStatus: '#16151B',
 
     scrim: 'rgba(0, 0, 0, 0.6)',

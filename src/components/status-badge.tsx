@@ -51,7 +51,8 @@ export const STATUS_UI: Record<
     onColor: 'onStatus',
     accent: 'neutral',
     soft: 'neutralSoft',
-    textColor: 'neutral',
+    // As text, the secondary grey: the neutral grey misses AA on the dark pill.
+    textColor: 'textSecondary',
     symbol: '–',
   },
   skipped: {
