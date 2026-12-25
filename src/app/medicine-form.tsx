@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button';
 import { FormError } from '@/components/form-error';
 import { HealthWarningPanel, type MedicineWarning } from '@/components/health-warning';
+import { NoticePanel, type MedicineNotices } from '@/components/notice-panel';
 import { useMedicineActions } from '@/components/medicine-actions';
 import {
   HowLongFields,
@@ -21,6 +22,7 @@ import { useCurrentUser } from '@/data/current-user';
 import { canStop } from '@/data/delete';
 import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
+import { toLocalIsoDate } from '@/data/format';
 import { findHealthMatches } from '@/data/health-warnings';
 import {
   checkBasics,
@@ -30,6 +32,7 @@ import {
   draftTitle,
   validateMedicineDraft,
 } from '@/data/medicine-draft';
+import { draftNotices } from '@/data/medicine-notices';
 import { isoDateOf } from '@/data/schedule';
 import type { Medicine } from '@/data/types';
 import { useNow } from '@/hooks/use-now';
@@ -78,12 +81,14 @@ type EditStep = 1 | 2 | 3;
 function EditMedicineForm({ medicine }: { medicine: Medicine }) {
   const { t } = useTranslation();
   const me = useCurrentUser();
-  const { saveMedicine } = useFamilyData();
+  const { saveMedicine, medicines } = useFamilyData();
   const [step, setStep] = useState<EditStep>(1);
   const [draft, setDraft] = useState(() => draftFromMedicine(medicine));
   const [error, setError] = useState<string | null>(null);
   // Set when the name matches an allergy or flagged medicine; going on needs a second tap.
   const [warnings, setWarnings] = useState<MedicineWarning[] | null>(null);
+  // Set when a change is unusual, like two times 2 minutes apart; saving needs a second tap.
+  const [notices, setNotices] = useState<MedicineNotices[] | null>(null);
   const [saving, setSaving] = useState(false);
   // Stop taking and Delete ask in a sheet, then close the form.
   const actions = useMedicineActions({ onDone: () => close(), showEdit: false });
@@ -92,11 +97,13 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
   const changeDraft = (next: typeof draft) => {
     setDraft(next);
     setWarnings(null);
+    setNotices(null);
   };
 
   const goTo = (next: EditStep) => {
     setError(null);
     setWarnings(null);
+    setNotices(null);
     setStep(next);
   };
 
@@ -111,6 +118,7 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
       if (step === 1 || saving) return false;
       setError(null);
       setWarnings(null);
+      setNotices(null);
       setStep((s) => (s === 3 ? 2 : 1));
       return true;
     });
@@ -127,12 +135,26 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
     goTo(2);
   };
 
-  const save = async () => {
+  const save = async (checked: boolean) => {
     const result = validateMedicineDraft(t, draft);
     if (typeof result === 'string') {
       setError(result);
       return;
     }
+    if (!checked) {
+      // Only what this edit makes unusual: an old start date or a 3 AM dose already saved
+      // is not asked about again on every save.
+      const today = toLocalIsoDate(new Date());
+      const mine = medicines.filter((m) => m.ownerUid === me.uid);
+      const before = new Set(draftNotices(t, draftFromMedicine(medicine), mine, today));
+      const lines = draftNotices(t, draft, mine, today).filter((line) => !before.has(line));
+      if (lines.length > 0) {
+        setError(null);
+        setNotices([{ medicineName: draft.name.trim(), lines }]);
+        return;
+      }
+    }
+    setNotices(null);
     setError(null);
     setSaving(true);
     try {
@@ -150,7 +172,7 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
       return;
     }
     if (step === 2) goTo(3);
-    else save();
+    else save(false);
   };
 
   // Without a prescription, "What is it for?" is asked here, and it is required.
@@ -168,7 +190,7 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
       header={<StepDots step={step} count={3} />}
       back={{ label: t('common.back'), onPress: back }}
       footer={
-        warnings ? null : (
+        warnings || notices ? null : (
           <>
             <FormError message={error} />
             <Button
@@ -231,6 +253,14 @@ function EditMedicineForm({ medicine }: { medicine: Medicine }) {
             <>
               <HowLongFields draft={draft} onChange={changeDraft} />
               <MedicineCheck draft={draft} />
+              {notices ? (
+                <NoticePanel
+                  notices={notices}
+                  saving={saving}
+                  onGoBack={() => setNotices(null)}
+                  onSaveAnyway={() => save(true)}
+                />
+              ) : null}
             </>
           )}
         </>

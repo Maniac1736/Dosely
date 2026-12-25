@@ -995,6 +995,20 @@
     "amountZero": "A quantidade de {{name}} não pode ser 0. Escreva a quantidade ou deixe em branco.",
     "stepAmountZero": "A etapa {{step}} de {{name}} não pode ser 0. Escreva uma quantidade como 1 comprimido ou remova a etapa."
   },
+  "medicineNotice": {
+    "title": "Confira",
+    "saveIfRight": "Se estiver certo, você pode salvar mesmo assim.",
+    "largeAmount": "{{amount}} de {{name}} é uma quantidade muito grande.",
+    "closeTimes_one": "{{first}} e {{second}} estão a apenas {{count}} minuto de distância.",
+    "closeTimes_other": "{{first}} e {{second}} estão a apenas {{count}} minutos de distância.",
+    "nightTime": "{{time}} é no meio da noite. O lembrete vai tocar nessa hora.",
+    "longCourse_one": "{{name}} dura {{count}} dia, até {{end}}.",
+    "longCourse_other": "{{name}} dura {{count}} dias, até {{end}}.",
+    "pastStart": "Começa em {{date}}, há mais de um mês.",
+    "futureStart": "Começa em {{date}}, daqui a mais de 2 meses. Não vai aparecer em Hoje até lá.",
+    "alreadyListed": "{{name}} já está na sua lista.",
+    "alreadyAt": "{{name}} já está na sua lista às {{time}}."
+  },
   "prescription": {
     "noMedicinesRead": "Não foi possível ler nenhum remédio da foto. Por favor, digite-os.",
     "amountPerDose": "Quantidade por dose: {{amount}}",

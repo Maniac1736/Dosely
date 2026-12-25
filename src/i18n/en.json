@@ -995,6 +995,20 @@
     "amountZero": "The amount of {{name}} can't be 0. Enter the amount to take, or leave it empty.",
     "stepAmountZero": "Step {{step}} of {{name}} can't be 0. Enter an amount like 1 tablet, or remove the step."
   },
+  "medicineNotice": {
+    "title": "Please check",
+    "saveIfRight": "If this is right, you can save it anyway.",
+    "largeAmount": "{{amount}} of {{name}} is a very large amount.",
+    "closeTimes_one": "{{first}} and {{second}} are only {{count}} minute apart.",
+    "closeTimes_other": "{{first}} and {{second}} are only {{count}} minutes apart.",
+    "nightTime": "{{time}} is in the middle of the night. The reminder will ring then.",
+    "longCourse_one": "{{name}} runs for {{count}} day, until {{end}}.",
+    "longCourse_other": "{{name}} runs for {{count}} days, until {{end}}.",
+    "pastStart": "It starts on {{date}}, more than a month ago.",
+    "futureStart": "It starts on {{date}}, more than 2 months from now. It won't show on Today until then.",
+    "alreadyListed": "{{name}} is already on your list.",
+    "alreadyAt": "{{name}} is already on your list at {{time}}."
+  },
   "prescription": {
     "noMedicinesRead": "No medicines could be read from the photo. Please type them in.",
     "amountPerDose": "Amount per dose: {{amount}}",

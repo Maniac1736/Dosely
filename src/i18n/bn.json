@@ -995,6 +995,20 @@
     "amountZero": "{{name}}-এর পরিমাণ 0 হতে পারে না। কতটা নিতে হবে লিখুন, বা খালি রাখুন।",
     "stepAmountZero": "{{name}}-এর ধাপ {{step}} 0 হতে পারে না। 1টি ট্যাবলেটের মতো পরিমাণ লিখুন, বা ধাপটি সরান।"
   },
+  "medicineNotice": {
+    "title": "একবার দেখে নিন",
+    "saveIfRight": "এটি ঠিক হলে, তবুও সেভ করতে পারেন।",
+    "largeAmount": "{{name}}-এর {{amount}} খুব বেশি পরিমাণ।",
+    "closeTimes_one": "{{first}} আর {{second}}-এর মধ্যে মাত্র {{count}} মিনিটের ফারাক।",
+    "closeTimes_other": "{{first}} আর {{second}}-এর মধ্যে মাত্র {{count}} মিনিটের ফারাক।",
+    "nightTime": "{{time}} মাঝরাত। রিমাইন্ডার তখনই বাজবে।",
+    "longCourse_one": "{{name}} চলবে {{count}} দিন, {{end}} পর্যন্ত।",
+    "longCourse_other": "{{name}} চলবে {{count}} দিন, {{end}} পর্যন্ত।",
+    "pastStart": "এটি শুরু {{date}}, এক মাসেরও বেশি আগে।",
+    "futureStart": "এটি শুরু {{date}}, 2 মাসেরও বেশি পরে। ততদিন আজকের তালিকায় দেখাবে না।",
+    "alreadyListed": "{{name}} আগে থেকেই আপনার তালিকায় আছে।",
+    "alreadyAt": "{{name}} আগে থেকেই আপনার তালিকায় {{time}}-এ আছে।"
+  },
   "prescription": {
     "noMedicinesRead": "ছবি থেকে কোনো ওষুধ পড়া গেল না। দয়া করে লিখে দিন।",
     "amountPerDose": "প্রতি ডোজের পরিমাণ: {{amount}}",

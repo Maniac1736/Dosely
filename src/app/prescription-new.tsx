@@ -9,6 +9,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DateField } from '@/components/date-field';
 import { FormError } from '@/components/form-error';
 import { HealthWarningPanel, type MedicineWarning } from '@/components/health-warning';
+import { NoticePanel, type MedicineNotices } from '@/components/notice-panel';
 import { Icon } from '@/components/icon';
 import { LastTimeCard } from '@/components/last-time-card';
 import {
@@ -37,6 +38,7 @@ import { useFamilyData } from '@/data/family-data';
 import { dataErrorMessage } from '@/data/firebase-errors';
 import { addDays, daysBetween, toLocalIsoDate } from '@/data/format';
 import { findHealthMatches } from '@/data/health-warnings';
+import { draftNotices } from '@/data/medicine-notices';
 import {
   checkBasics,
   checkHowLong,
@@ -96,7 +98,7 @@ function close() {
 export default function NewPrescriptionScreen() {
   const { t } = useTranslation();
   const me = useCurrentUser();
-  const { createPrescription } = useFamilyData();
+  const { createPrescription, medicines: familyMedicines } = useFamilyData();
   const [stage, setStage] = useState<Stage>({ step: 1 });
   // Next on "What is it for?" goes to the doctor's name.
   const doctorRef = useRef<TextInputInstance>(null);
@@ -123,9 +125,12 @@ export default function NewPrescriptionScreen() {
   const [drafts, setDraftsState] = useState<MedicineDraft[]>(() => [newMedicineDraft()]);
   // Set when a medicine matches an allergy or flagged medicine; going on needs a second tap.
   const [warnings, setWarnings] = useState<MedicineWarning[] | null>(null);
+  // Set when something typed is unusual, like two times 2 minutes apart; saving needs a second tap.
+  const [notices, setNotices] = useState<MedicineNotices[] | null>(null);
   const setDrafts = (next: MedicineDraft[]) => {
     setDraftsState(next);
     setWarnings(null);
+    setNotices(null);
   };
   const changeDraft = (next: MedicineDraft) => {
     setDrafts(drafts.map((d) => (d.id === next.id ? next : d)));
@@ -140,6 +145,7 @@ export default function NewPrescriptionScreen() {
   const goTo = (next: Stage) => {
     setError(null);
     setWarnings(null);
+    setNotices(null);
     setStage(next);
   };
 
@@ -164,6 +170,7 @@ export default function NewPrescriptionScreen() {
       if (!to) return false;
       setError(null);
       setWarnings(null);
+      setNotices(null);
       setStage(to);
       return true;
     });
@@ -262,11 +269,26 @@ export default function NewPrescriptionScreen() {
     goTo({ step: 3, index: 0 });
   };
 
-  const save = async () => {
+  const save = async (checked: boolean) => {
     if (!allConfirmed) {
       setError(t('newPrescription.tickEach'));
       return;
     }
+    if (!checked) {
+      const today = toLocalIsoDate(new Date());
+      const mine = familyMedicines.filter((m) => m.ownerUid === me.uid);
+      const found = drafts
+        .map((d, i) => ({
+          medicineName: draftTitle(t, d, i + 1),
+          lines: draftNotices(t, d, [...mine, ...drafts.slice(0, i)], today),
+        }))
+        .filter((n) => n.lines.length > 0);
+      if (found.length > 0) {
+        setNotices(found);
+        return;
+      }
+    }
+    setNotices(null);
     const medicines: NewMedicine[] = [];
     for (const [i, draft] of drafts.entries()) {
       const result = validateMedicineDraft(t, draft);
@@ -314,7 +336,7 @@ export default function NewPrescriptionScreen() {
       return;
     }
     if (stage.index < drafts.length - 1) goTo({ step: 3, index: stage.index + 1 });
-    else save();
+    else save(false);
   };
 
   const isLast = stage.step === 4 && stage.index === drafts.length - 1;
@@ -345,7 +367,7 @@ export default function NewPrescriptionScreen() {
 
   const missing =
     stepIssue(t, stage, problem, drafts) ?? (isLast && !allConfirmed ? t('newPrescription.checkEach') : null);
-  const footer = warnings ? null : (
+  const footer = warnings || notices ? null : (
     <>
       <FormError message={error} />
       {stage.step === 1 && reading ? (
@@ -580,6 +602,14 @@ export default function NewPrescriptionScreen() {
                     />
                   ))}
                 </View>
+              ) : null}
+              {notices ? (
+                <NoticePanel
+                  notices={notices}
+                  saving={saving}
+                  onGoBack={() => setNotices(null)}
+                  onSaveAnyway={() => save(true)}
+                />
               ) : null}
             </>
           )}

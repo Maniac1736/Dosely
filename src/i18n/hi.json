@@ -995,6 +995,20 @@
     "amountZero": "{{name}} की मात्रा 0 नहीं हो सकती। लेने वाली मात्रा लिखें, या खाली छोड़ दें।",
     "stepAmountZero": "{{name}} का चरण {{step}} 0 नहीं हो सकता। 1 गोली जैसी मात्रा लिखें, या चरण हटा दें।"
   },
+  "medicineNotice": {
+    "title": "कृपया जाँच लें",
+    "saveIfRight": "अगर यह सही है, तो आप फिर भी सेव कर सकते हैं।",
+    "largeAmount": "{{name}} की {{amount}} बहुत ज़्यादा मात्रा है।",
+    "closeTimes_one": "{{first}} और {{second}} में केवल {{count}} मिनट का अंतर है।",
+    "closeTimes_other": "{{first}} और {{second}} में केवल {{count}} मिनट का अंतर है।",
+    "nightTime": "{{time}} आधी रात का समय है। रिमाइंडर तभी बजेगा।",
+    "longCourse_one": "{{name}} {{count}} दिन चलेगी, {{end}} तक।",
+    "longCourse_other": "{{name}} {{count}} दिन चलेगी, {{end}} तक।",
+    "pastStart": "यह {{date}} से शुरू होती है, एक महीने से भी पहले।",
+    "futureStart": "यह {{date}} से शुरू होती है, 2 महीने से भी बाद। तब तक यह आज में नहीं दिखेगी।",
+    "alreadyListed": "{{name}} पहले से आपकी सूची में है।",
+    "alreadyAt": "{{name}} पहले से आपकी सूची में {{time}} पर है।"
+  },
   "prescription": {
     "noMedicinesRead": "फ़ोटो से कोई दवा नहीं पढ़ी जा सकी। कृपया उन्हें लिखकर भरें।",
     "amountPerDose": "हर खुराक की मात्रा: {{amount}}",

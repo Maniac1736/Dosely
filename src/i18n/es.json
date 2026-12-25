@@ -995,6 +995,20 @@
     "amountZero": "La cantidad de {{name}} no puede ser 0. Escriba la cantidad o déjela vacía.",
     "stepAmountZero": "El paso {{step}} de {{name}} no puede ser 0. Escriba una cantidad como 1 pastilla o quite el paso."
   },
+  "medicineNotice": {
+    "title": "Revise esto",
+    "saveIfRight": "Si es correcto, puede guardarlo igualmente.",
+    "largeAmount": "{{amount}} de {{name}} es una cantidad muy grande.",
+    "closeTimes_one": "{{first}} y {{second}} están a solo {{count}} minuto.",
+    "closeTimes_other": "{{first}} y {{second}} están a solo {{count}} minutos.",
+    "nightTime": "{{time}} es en plena noche. El recordatorio sonará a esa hora.",
+    "longCourse_one": "{{name}} dura {{count}} día, hasta el {{end}}.",
+    "longCourse_other": "{{name}} dura {{count}} días, hasta el {{end}}.",
+    "pastStart": "Empieza el {{date}}, hace más de un mes.",
+    "futureStart": "Empieza el {{date}}, dentro de más de 2 meses. No aparecerá en Hoy hasta entonces.",
+    "alreadyListed": "{{name}} ya está en su lista.",
+    "alreadyAt": "{{name}} ya está en su lista a las {{time}}."
+  },
   "prescription": {
     "noMedicinesRead": "No se pudo leer ninguna medicina de la foto. Por favor, escríbalas.",
     "amountPerDose": "Cantidad por dosis: {{amount}}",

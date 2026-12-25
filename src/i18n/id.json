@@ -995,6 +995,20 @@
     "amountZero": "Jumlah {{name}} tidak boleh 0. Isi jumlah yang diminum, atau biarkan kosong.",
     "stepAmountZero": "Tahap {{step}} untuk {{name}} tidak boleh 0. Isi jumlah seperti 1 tablet, atau hapus tahapnya."
   },
+  "medicineNotice": {
+    "title": "Mohon periksa",
+    "saveIfRight": "Jika sudah benar, Anda tetap bisa menyimpannya.",
+    "largeAmount": "{{amount}} {{name}} adalah jumlah yang sangat besar.",
+    "closeTimes_one": "{{first}} dan {{second}} hanya berjarak {{count}} menit.",
+    "closeTimes_other": "{{first}} dan {{second}} hanya berjarak {{count}} menit.",
+    "nightTime": "{{time}} adalah tengah malam. Pengingat akan berbunyi saat itu.",
+    "longCourse_one": "{{name}} berlangsung {{count}} hari, sampai {{end}}.",
+    "longCourse_other": "{{name}} berlangsung {{count}} hari, sampai {{end}}.",
+    "pastStart": "Mulai pada {{date}}, lebih dari sebulan yang lalu.",
+    "futureStart": "Mulai pada {{date}}, lebih dari 2 bulan lagi. Tidak akan muncul di Hari ini sampai saat itu.",
+    "alreadyListed": "{{name}} sudah ada di daftar Anda.",
+    "alreadyAt": "{{name}} sudah ada di daftar Anda pukul {{time}}."
+  },
   "prescription": {
     "noMedicinesRead": "Tidak ada obat yang terbaca dari foto. Silakan ketik sendiri.",
     "amountPerDose": "Jumlah per dosis: {{amount}}",
