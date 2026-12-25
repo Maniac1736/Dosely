@@ -1,4 +1,3 @@
-import { isRunningInExpoGo } from 'expo';
 import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
@@ -6,7 +5,7 @@ import { Platform } from 'react-native';
 import { handleNotificationResponse, listenForNotificationResponses } from '@/data/notification-responses';
 import { loadSavedLanguage } from '@/i18n';
 
-import { notificationsSupported, setUpNotifications } from './notifications';
+import { inExpoGo, notificationsSupported, setUpNotifications } from './notifications';
 
 /**
  * Runs when a notification's button is tapped while the app is in the background or
@@ -55,9 +54,9 @@ function toResponse(payload: Notifications.NotificationResponse): Notifications.
 }
 
 // Expo Go on Android has no background tasks (and its notification task module is tied to
-// push notifications, which Expo Go no longer has), so the task is only set up in a
-// development or store build.
-if (Platform.OS === 'android' && !isRunningInExpoGo()) {
+// push notifications, which Expo Go no longer has), so the task is only set up outside
+// Expo Go: in a development, preview or store build.
+if (Platform.OS === 'android' && !inExpoGo) {
   TaskManager.defineTask<Notifications.NotificationTaskPayload>(NOTIFICATION_TASK, async ({ data }) => {
     if (data && 'actionIdentifier' in data) {
       // With the app closed, nothing has read the saved language yet (a snoozed reminder

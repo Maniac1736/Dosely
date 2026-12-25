@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
-import { isRunningInExpoGo } from 'expo';
 import type * as Notifications from 'expo-notifications';
+
+import { inExpoGo } from './notifications';
 
 /**
  * Development builds only: a log of every notification response (a tap on a reminder or
@@ -30,7 +31,7 @@ const MAX_ENTRIES = 30;
 /** Where the app runs: Expo Go can't run Dosely's background task on Android. */
 export function runtimeDescription(): string {
   return [
-    `Expo Go: ${isRunningInExpoGo() ? 'yes' : 'no'}`,
+    `Expo Go: ${inExpoGo ? 'yes' : 'no'}`,
     `executionEnvironment: ${Constants.executionEnvironment}`,
     `appOwnership: ${Constants.appOwnership ?? 'null'}`,
   ].join(' · ');

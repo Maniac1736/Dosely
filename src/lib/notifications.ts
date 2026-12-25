@@ -1,3 +1,4 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 // Named, not Notifications.X: eslint-plugin-import can't follow how these enums are built.
 import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
@@ -28,6 +29,12 @@ export type ReminderKind = 'dose' | 'water' | 'test';
 
 /** Expo's web build has no local notifications. */
 export const notificationsSupported = Platform.OS === 'ios' || Platform.OS === 'android';
+
+/**
+ * True in Expo Go ("storeClient"). A development, preview or store build is not, and runs
+ * the background notification task (see lib/notification-task).
+ */
+export const inExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 /** Below iOS's 64, with room to spare. */
 export const MAX_SCHEDULED = 60;
