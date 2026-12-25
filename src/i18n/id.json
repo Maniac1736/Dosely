@@ -971,7 +971,8 @@
     "untilTooFar": "Tanggal \"Sampai\" {{name}} lebih dari 10 tahun lagi.",
     "countWeeks": "Ketik 1 sampai {{max}} minggu, atau pilih \"Terus\".",
     "countDays": "Ketik 1 sampai {{max}} hari, atau pilih \"Terus\".",
-    "checkAgain": "Silakan periksa obatnya lagi."
+    "checkAgain": "Silakan periksa obatnya lagi.",
+    "remindAgainLater": "Pengingat malam harus lebih lambat dari {{time}}."
   },
   "prescription": {
     "noMedicinesRead": "Tidak ada obat yang terbaca dari foto. Silakan ketik sendiri.",

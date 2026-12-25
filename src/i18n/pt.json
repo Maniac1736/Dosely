@@ -971,7 +971,8 @@
     "untilTooFar": "A data \"Até\" de {{name}} está a mais de 10 anos.",
     "countWeeks": "Digite de 1 a {{max}} semanas, ou escolha \"Sem fim\".",
     "countDays": "Digite de 1 a {{max}} dias, ou escolha \"Sem fim\".",
-    "checkAgain": "Por favor, confira o remédio de novo."
+    "checkAgain": "Por favor, confira o remédio de novo.",
+    "remindAgainLater": "O lembrete da noite tem de ser depois das {{time}}."
   },
   "prescription": {
     "noMedicinesRead": "Não foi possível ler nenhum remédio da foto. Por favor, digite-os.",

@@ -105,10 +105,11 @@ const FamilyDataContext = createContext<FamilyData | null>(null);
  * A medicine's fields as saved. `schedule` holds how often, with a copy of the start date
  * and course length, as { type, interval, weekdays, startDate, durationDays }. doseSteps
  * and anyTime are left out when not used (deleted on an update, in case they were set
- * before), and so are everyDays and weekdays from an early test version.
+ * before), and so are everyDays and weekdays from an early test version. So are the
+ * reminder times, which only an any-time medicine has.
  */
 function medicineFields(
-  { schedule, doseSteps, anyTime, ...rest }: MedicineInput,
+  { schedule, doseSteps, anyTime, remindAt, remindAgainAt, ...rest }: MedicineInput,
   update: boolean
 ) {
   const fields: Record<string, unknown> = {
@@ -125,6 +126,8 @@ function medicineFields(
   const optional: Record<string, unknown> = {
     doseSteps: doseSteps.length > 0 ? doseSteps.map(({ days, amount }) => ({ days, amount })) : null,
     anyTime: anyTime ? true : null,
+    remindAt: anyTime && remindAt ? remindAt : null,
+    remindAgainAt: anyTime && remindAt && remindAgainAt ? remindAgainAt : null,
     everyDays: null,
     weekdays: null,
   };

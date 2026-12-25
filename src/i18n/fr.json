@@ -971,7 +971,8 @@
     "untilTooFar": "La date « Jusqu’au » de {{name}} est à plus de 10 ans.",
     "countWeeks": "Saisissez de 1 à {{max}} semaines, ou choisissez « Sans fin ».",
     "countDays": "Saisissez de 1 à {{max}} jours, ou choisissez « Sans fin ».",
-    "checkAgain": "Veuillez vérifier le médicament à nouveau."
+    "checkAgain": "Veuillez vérifier le médicament à nouveau.",
+    "remindAgainLater": "Le rappel du soir doit être après {{time}}."
   },
   "prescription": {
     "noMedicinesRead": "Aucun médicament n’a pu être lu sur la photo. Veuillez les saisir.",

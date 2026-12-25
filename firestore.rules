@@ -179,11 +179,13 @@ service cloud.firestore {
     // then placeholders at the end of the day, 23:57 to 23:59.
     // "Only when needed" medicines have no times at all, and cannot be "any time of day".
     // stoppedAt is set by "Stop taking", which also ends the course that day (durationDays).
+    // remindAt ("HH:MM") is only for an any-time medicine: a reminder on each day it is due.
+    // remindAgainAt is a later evening reminder, only with remindAt.
     function validMedicine(familyId, d) {
       let fields = ['ownerUid', 'name', 'strength', 'times', 'withFood', 'startDate',
                     'durationDays', 'problem', 'notes', 'createdAt'];
       let optional = ['prescriptionId', 'everyDays', 'weekdays', 'anyTime', 'schedule', 'doseSteps',
-                      'form', 'formGuessed', 'stoppedAt'];
+                      'form', 'formGuessed', 'stoppedAt', 'remindAt', 'remindAgainAt'];
       let prescriptionId = d.get('prescriptionId', '');
       let asNeeded = scheduleType(d) == 'asNeeded';
       return d.keys().hasAll(fields) && d.keys().hasOnly(fields.concat(optional))
@@ -197,6 +199,9 @@ service cloud.firestore {
             || ('schedule' in d && d.durationDays is int && validDoseSteps(d.doseSteps)))
         && (!('anyTime' in d)
             || (!asNeeded && d.anyTime == true && d.times.hasOnly(['23:57', '23:58', '23:59'])))
+        && (!('remindAt' in d) || (d.get('anyTime', false) == true && validTime(d.remindAt)))
+        && (!('remindAgainAt' in d)
+            || ('remindAt' in d && validTime(d.remindAgainAt) && d.remindAgainAt > d.remindAt))
         && ((asNeeded && d.times == []) || (!asNeeded && validTimes(d.times)))
         && prescriptionId is string
         && (prescriptionId == ''

@@ -147,6 +147,11 @@ export function toMedicine(snap: QueryDocumentSnapshot): Medicine | null {
   const stepDays = doseSteps.reduce((sum, step) => sum + step.days, 0);
   const durationDays =
     typeof days === 'number' && Number.isInteger(days) && days > 0 ? days : null;
+  const anyTime = data.anyTime === true && schedule.type !== 'asNeeded';
+  // Reminder times only mean something for a medicine taken any time of day.
+  const time = (value: unknown) => (anyTime && TIME_PATTERN.test(str(value)) ? str(value) : null);
+  const remindAt = time(data.remindAt);
+  const remindAgain = time(data.remindAgainAt) ?? '';
   return {
     id: snap.id,
     ownerUid: str(data.ownerUid),
@@ -156,7 +161,9 @@ export function toMedicine(snap: QueryDocumentSnapshot): Medicine | null {
     form: MEDICINE_FORMS.find((f) => f === data.form) ?? null,
     formGuessed: typeof data.formGuessed === 'boolean' ? data.formGuessed : data.form == null ? true : undefined,
     times: schedule.type === 'asNeeded' ? [] : times,
-    anyTime: data.anyTime === true && schedule.type !== 'asNeeded',
+    anyTime,
+    remindAt,
+    remindAgainAt: remindAt && remindAgain > remindAt ? remindAgain : null,
     withFood: WITH_FOOD.find((w) => w === data.withFood) ?? 'any',
     startDate,
     // With steps, the course is exactly as long as they are.

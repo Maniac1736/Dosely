@@ -123,6 +123,16 @@ export type Medicine = {
    * missed once the day is over. Stored only when true.
    */
   anyTime: boolean;
+  /**
+   * For a medicine taken any time of day: "HH:MM" to be reminded on each day it is due, or
+   * null for no reminder. Always null otherwise (set times have their own reminders).
+   */
+  remindAt: string | null;
+  /**
+   * "HH:MM" for a second reminder in the evening if the dose is still not marked, later
+   * than remindAt; null for none. Only with remindAt.
+   */
+  remindAgainAt: string | null;
   withFood: WithFood;
   /** ISO date the course starts, e.g. "2026-12-18". */
   startDate: string;

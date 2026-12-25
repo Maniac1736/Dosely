@@ -971,7 +971,8 @@
     "untilTooFar": "Das \"Bis\"-Datum von {{name}} liegt mehr als 10 Jahre in der Zukunft.",
     "countWeeks": "Geben Sie 1 bis {{max}} Wochen ein, oder wählen Sie \"Ohne Ende\".",
     "countDays": "Geben Sie 1 bis {{max}} Tage ein, oder wählen Sie \"Ohne Ende\".",
-    "checkAgain": "Bitte prüfen Sie das Medikament noch einmal."
+    "checkAgain": "Bitte prüfen Sie das Medikament noch einmal.",
+    "remindAgainLater": "Die Abend-Erinnerung muss nach {{time}} sein."
   },
   "prescription": {
     "noMedicinesRead": "Auf dem Foto konnten keine Medikamente gelesen werden. Bitte tippen Sie sie ein.",

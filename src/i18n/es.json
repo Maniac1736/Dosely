@@ -971,7 +971,8 @@
     "untilTooFar": "La fecha \"Hasta\" de {{name}} está a más de 10 años.",
     "countWeeks": "Escriba de 1 a {{max}} semanas, o elija \"Sin fin\".",
     "countDays": "Escriba de 1 a {{max}} días, o elija \"Sin fin\".",
-    "checkAgain": "Por favor, revise la medicina otra vez."
+    "checkAgain": "Por favor, revise la medicina otra vez.",
+    "remindAgainLater": "El recordatorio de la tarde debe ser después de las {{time}}."
   },
   "prescription": {
     "noMedicinesRead": "No se pudo leer ninguna medicina de la foto. Por favor, escríbalas.",
