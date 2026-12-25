@@ -2,7 +2,7 @@ import type { TFunction } from '@/i18n';
 
 import { formatHourMinute, formatWeekdayDay } from './format';
 import { joinWords } from './join-words';
-import { courseEndDate, scheduleLabel } from './schedule';
+import { lastDueDate, scheduleLabel } from './schedule';
 import type { MedicineInput, Schedule, WithFood } from './types';
 
 /** "at 9:00 AM and 9:00 PM", "any time of day" or "twice a day, any time". */
@@ -64,7 +64,8 @@ export function medicineSummary(t: TFunction, input: MedicineInput): string {
     input.schedule.type === 'everyNDays'
       ? t('schedule.everyNDays', { count: input.schedule.interval })
       : scheduleLabel(t, input.schedule);
-  const end = courseEndDate(input);
+  // The last day a dose is due, e.g. the last Sunday, not the last day of the 4 weeks.
+  const end = lastDueDate(input);
   const until = end ? formatWeekdayDay(t, end) : null;
   const comma = t('list.separator');
 

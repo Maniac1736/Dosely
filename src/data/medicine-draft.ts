@@ -5,7 +5,7 @@ import type { TFunction } from '@/i18n';
 
 import { addDays, daysBetween, formatHourMinute, toLocalIsoDate } from './format';
 import { guessMedicineForm } from './medicine-form';
-import { anyTimeSlots, courseEndDate, isValidIsoDate } from './schedule';
+import { anyTimeSlots, courseEndDate, isValidIsoDate, lastDueDate } from './schedule';
 import type { DoseStep, Medicine, MedicineForm, MedicineInput, Schedule, WithFood } from './types';
 
 /** How the amount is measured: mg for tablets, ml for syrups, drops, or typed in full. */
@@ -382,11 +382,16 @@ export function checkHowLong(t: TFunction, draft: MedicineDraft): string | null 
   return typeof duration === 'string' ? duration : null;
 }
 
-/** The last calendar day of the course as typed so far, or null if ongoing or not valid. */
+/** The last day a dose is due as typed so far, or null if ongoing or not valid. */
 export function draftEndDate(t: TFunction, draft: MedicineDraft): string | null {
   const duration = draftDuration(t, draft);
   if (typeof duration !== 'number') return null;
-  return addDays(draft.startDate.trim(), duration - 1);
+  const startDate = draft.startDate.trim();
+  const schedule = draftSchedule(draft);
+  // The last day a dose is due, e.g. the last Sunday of the 4 weeks.
+  return schedule
+    ? lastDueDate({ startDate, durationDays: duration, schedule })
+    : addDays(startDate, duration - 1);
 }
 
 /** The medicine to save, or a message saying what to fix. */
