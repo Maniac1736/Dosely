@@ -694,6 +694,8 @@
     "doses_one": "{{count}} खुराक",
     "doses_other": "{{count}} खुराक",
     "allDone": "सब हो गया",
+    "left_one": "{{count}} लेनी है",
+    "left_other": "{{count}} लेनी हैं",
     "label": "{{period}}: {{state}}",
     "hint": {
       "Morning": "सुबह की दवाएँ दिखाता है",

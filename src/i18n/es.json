@@ -694,6 +694,8 @@
     "doses_one": "{{count}} dosis",
     "doses_other": "{{count}} dosis",
     "allDone": "Todo hecho",
+    "left_one": "Falta {{count}}",
+    "left_other": "Faltan {{count}}",
     "label": "{{period}}: {{state}}",
     "hint": {
       "Morning": "Muestra las medicinas de la mañana",

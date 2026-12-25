@@ -18,12 +18,13 @@ type TileState =
   | { kind: 'missed'; missed: number }
   | { kind: 'taken' }
   | { kind: 'done' }
-  | { kind: 'count'; count: number };
+  | { kind: 'count'; count: number }
+  | { kind: 'left'; left: number };
 
 /**
  * A part of the day's doses as one state: missed if any is past its time and grace
  * period, taken if every one is taken, done if every one is taken or skipped, none if
- * there are none, else how many there are.
+ * there are none, how many are left once some are settled, else how many there are.
  */
 export function tileState(doses: Dose[], now: number, graceMinutes: number): TileState {
   if (doses.length === 0) return { kind: 'none' };
@@ -32,6 +33,9 @@ export function tileState(doses: Dose[], now: number, graceMinutes: number): Til
   if (missed > 0) return { kind: 'missed', missed };
   if (statuses.every((s) => s === 'taken')) return { kind: 'taken' };
   if (statuses.every((s) => s === 'taken' || s === 'skipped')) return { kind: 'done' };
+  // Once some are taken or skipped, say how many are still to take.
+  const left = statuses.filter((s) => s !== 'taken' && s !== 'skipped').length;
+  if (left < doses.length) return { kind: 'left', left };
   return { kind: 'count', count: doses.length };
 }
 
@@ -41,6 +45,7 @@ const FILL: Record<TileState['kind'], ThemeColor> = {
   taken: 'successSoft',
   done: 'backgroundElement',
   count: 'backgroundElement',
+  left: 'backgroundElement',
 };
 
 function stateLabel(t: TFunction, state: TileState): string {
@@ -55,6 +60,8 @@ function stateLabel(t: TFunction, state: TileState): string {
       return t('periodTiles.allDone');
     case 'count':
       return t('periodTiles.doses', { count: state.count });
+    case 'left':
+      return t('periodTiles.left', { count: state.left });
   }
 }
 
@@ -71,7 +78,8 @@ type PeriodTilesProps = {
 /**
  * Today as three tiles, Morning / Afternoon / Night, like the compartments of a medicine
  * box. Each is coloured by its own doses: green ✓ "All taken", red ! "1 missed", grey –
- * "All done" when the rest were skipped, grey "2 doses" while some are still to take, and "None" in muted text with a grey icon (not
+ * "All done" when the rest were skipped, grey "2 doses" while none is settled and
+ * "1 to take" once some are, and "None" in muted text with a grey icon (not
  * tappable) when it is empty: like a disabled button, not faded, so it can still be read.
  * Tapping a tile shows that part of the day's doses; the chosen one is filled marigold
  * with ink text (its ✓ or ! mark still says how it is going).

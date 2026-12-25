@@ -694,6 +694,8 @@
     "doses_one": "{{count}} prise",
     "doses_other": "{{count}} prises",
     "allDone": "Tout est fait",
+    "left_one": "{{count}} à prendre",
+    "left_other": "{{count}} à prendre",
     "label": "{{period}} : {{state}}",
     "hint": {
       "Morning": "Affiche les médicaments du matin",

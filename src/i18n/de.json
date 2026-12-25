@@ -694,6 +694,8 @@
     "doses_one": "{{count}} Einnahme",
     "doses_other": "{{count}} Einnahmen",
     "allDone": "Alles erledigt",
+    "left_one": "Noch {{count}}",
+    "left_other": "Noch {{count}}",
     "label": "{{period}}: {{state}}",
     "hint": {
       "Morning": "Zeigt die Medikamente am Morgen",

@@ -694,6 +694,8 @@
     "doses_one": "{{count}} dosis",
     "doses_other": "{{count}} dosis",
     "allDone": "Semua selesai",
+    "left_one": "{{count}} lagi",
+    "left_other": "{{count}} lagi",
     "label": "{{period}}: {{state}}",
     "hint": {
       "Morning": "Menampilkan obat pagi",

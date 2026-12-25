@@ -694,6 +694,8 @@
     "doses_one": "{{count}}টি ডোজ",
     "doses_other": "{{count}}টি ডোজ",
     "allDone": "সব হয়ে গেছে",
+    "left_one": "{{count}}টি বাকি",
+    "left_other": "{{count}}টি বাকি",
     "label": "{{period}}: {{state}}",
     "hint": {
       "Morning": "সকালের ওষুধ দেখায়",
