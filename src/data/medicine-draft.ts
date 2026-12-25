@@ -104,6 +104,9 @@ export const MAX_INTERVAL = 30;
  */
 export const MAX_STEPS = 6;
 const MAX_STEP_DAYS = 365;
+/** "How long" to start with: 5 days for every day, 4 weeks for a custom schedule. */
+const DEFAULT_DAYS = '5';
+const DEFAULT_WEEKS = '4';
 
 let nextKey = 1;
 
@@ -138,7 +141,7 @@ export function newMedicineDraft(fields: Partial<MedicineDraft> = {}): MedicineD
     stepsOn: false,
     steps: [newStepDraft(), newStepDraft()],
     length: 'count',
-    countText: '5',
+    countText: DEFAULT_DAYS,
     countUnit: 'days',
     untilDate: '',
     check: [],
@@ -236,9 +239,20 @@ export function withHowOften(draft: MedicineDraft, how: HowOften): MedicineDraft
     length = draft.check.includes('durationDays') || !draft.countText ? null : 'ongoing';
   }
   if (how !== 'asNeeded' && length !== 'ongoing') length = 'count';
+  let { countText } = draft;
+  // The untouched default of 5 days means a single dose for "every Monday", so a custom
+  // schedule starts at 4 weeks instead (and back to 5 days for every day).
+  const untouched = !draft.check.includes('durationDays');
+  if (how === 'custom' && untouched && countUnit === 'days' && countText === DEFAULT_DAYS) {
+    countUnit = 'weeks';
+    countText = DEFAULT_WEEKS;
+  }
+  if (how === 'daily' && untouched && countUnit === 'weeks' && countText === DEFAULT_WEEKS) {
+    countText = DEFAULT_DAYS;
+  }
   if (how === 'daily') countUnit = 'days';
   // Switching frequency does not confirm an uncertain course length.
-  return { ...editDraft(draft, { how }), length, countUnit };
+  return { ...editDraft(draft, { how }), length, countUnit, countText };
 }
 
 /** Steps only apply to medicines with set doses, not "only when needed". */
