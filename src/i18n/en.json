@@ -231,7 +231,9 @@
     "followUpTitle": "Did you take {{medicine}}?",
     "followUpBody": "It was due at {{time}}.",
     "testTitle": "Time for your medicine",
-    "testBody": "This is a test. Dose reminders will look like this."
+    "testBody": "This is a test. Dose reminders will look like this.",
+    "anyTimeTitle": "Remember your {{medicine}} today",
+    "anyTimeAgainTitle": "Haven't had your {{medicine}} yet today?"
   },
   "care": {
     "days_one": "{{count}} day",

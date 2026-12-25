@@ -231,7 +231,9 @@
     "followUpTitle": "Sudah minum {{medicine}}?",
     "followUpBody": "Seharusnya pukul {{time}}.",
     "testTitle": "Waktunya minum obat Anda",
-    "testBody": "Ini hanya uji coba. Beginilah tampilan pengingat obat."
+    "testBody": "Ini hanya uji coba. Beginilah tampilan pengingat obat.",
+    "anyTimeTitle": "Jangan lupa {{medicine}} Anda hari ini",
+    "anyTimeAgainTitle": "Belum minum {{medicine}} hari ini?"
   },
   "care": {
     "days_one": "{{count}} hari",

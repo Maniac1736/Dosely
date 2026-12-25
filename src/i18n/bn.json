@@ -231,7 +231,9 @@
     "followUpTitle": "{{medicine}} খেয়েছেন কি?",
     "followUpBody": "এটা {{time}}-এ খাওয়ার কথা ছিল।",
     "testTitle": "আপনার ওষুধের সময়",
-    "testBody": "এটা একটা পরীক্ষা। ওষুধের কথা মনে করানো এমন দেখাবে।"
+    "testBody": "এটা একটা পরীক্ষা। ওষুধের কথা মনে করানো এমন দেখাবে।",
+    "anyTimeTitle": "আজ আপনার {{medicine}} নিতে ভুলবেন না",
+    "anyTimeAgainTitle": "আজ এখনও {{medicine}} নেননি?"
   },
   "care": {
     "days_one": "{{count}} দিন",

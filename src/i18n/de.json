@@ -231,7 +231,9 @@
     "followUpTitle": "Haben Sie {{medicine}} genommen?",
     "followUpBody": "Es war um {{time}} fällig.",
     "testTitle": "Zeit für Ihr Medikament",
-    "testBody": "Das ist ein Test. So sieht eine Erinnerung an ein Medikament aus."
+    "testBody": "Das ist ein Test. So sieht eine Erinnerung an ein Medikament aus.",
+    "anyTimeTitle": "Denken Sie heute an Ihr {{medicine}}",
+    "anyTimeAgainTitle": "Ihr {{medicine}} heute noch nicht genommen?"
   },
   "care": {
     "days_one": "{{count}} Tag",

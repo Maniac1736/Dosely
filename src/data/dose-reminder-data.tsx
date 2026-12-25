@@ -151,13 +151,17 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
     }
   }, [target, ready, pathname]);
 
-  // Once there is a medicine to remind about, explain reminders before the phone asks,
-  // once per device. Only on Today, so it never lands on top of Add prescription.
+  // Once there is a medicine to remind about (set times, or any time of day with a
+  // reminder time), explain reminders before the phone asks, once per device. Only on
+  // Today, so it never lands on top of Add prescription.
   const hasTimedMedicine = useMemo(
     () =>
       medicines.some(
         (m) =>
-          m.ownerUid === uid && !m.anyTime && m.schedule.type !== 'asNeeded' && isActive(m, today)
+          m.ownerUid === uid &&
+          m.schedule.type !== 'asNeeded' &&
+          (!m.anyTime || m.remindAt !== null) &&
+          isActive(m, today)
       ),
     [medicines, uid, today]
   );

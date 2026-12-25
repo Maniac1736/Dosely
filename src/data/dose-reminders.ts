@@ -37,9 +37,9 @@ import type { Dose, Medicine } from './types';
  * while the app is in the background (and closed, in a development or store build on
  * Android; see lib/notification-task).
  *
- * Only the current user's own medicines with a set time get reminders: not "only when
- * needed" ones, and not ones taken any time of day. Which doses are due, and how much,
- * comes from the same isDueOn / doseOn logic as Today (through memberDosesOn).
+ * Only the current user's own medicines get reminders, and never "only when needed" ones.
+ * Which doses are due, and how much, comes from the same isDueOn / doseOn logic as Today
+ * (through memberDosesOn).
  *
  * For each dose still to take, from yesterday (a late-night follow-up can fall after
  * midnight) to WINDOW_DAYS ahead:
@@ -49,6 +49,15 @@ import type { Dose, Medicine } from './types';
  * - after Snooze, the reminder again SNOOZE_MINUTES later (once), and the follow-up moves
  *   to at least SNOOZE_MINUTES after that.
  * A dose marked taken or skipped, from anywhere, drops all three (see the provider).
+ *
+ * A medicine taken any time of day gets reminders only if its form says so (remindAt):
+ * - one on each day it is due at that time: "Remember your Vitamin D3 today", with the same
+ *   Taken / Snooze / Skip as any dose
+ * - if remindAgainAt is set, one more then, in place of the follow-up: "Haven't had your
+ *   Vitamin D3 yet today?"
+ * They are for the day's first dose still to take, so marking it drops the rest of that
+ * day's reminders the same way. Without remindAt there are none; the dose still shows on
+ * Today, and only counts as missed once the day is over.
  */
 
 /** Days ahead to schedule, today included. Topped up when the app opens or comes back. */
@@ -71,6 +80,10 @@ export type DoseReminderData = {
   dueAt: string;
   /** "9:00 PM". */
   dueLabel: string;
+  /** "1" for a medicine taken any time of day, which has an evening reminder, not a follow-up. */
+  anyTime?: string;
+  /** Any time of day: when the evening reminder comes, in ms as a string, or "" for none. */
+  againAt?: string;
 };
 
 /** The reminder for a dose when it is due. Its id is the dose's (see baseId). */
@@ -103,7 +116,9 @@ export function doseReminderBody(t: TFunction, dose: Dose): string {
       ? amount
       : t('reminders.amountFood', { amount, food: withFoodPhrase(t, medicine.withFood) })
     : medicine.withFood === 'any'
-      ? t('reminders.dueAt', { time: formatTime(t, dose.scheduledAt) })
+      ? medicine.anyTime
+        ? t('timeline.anyTimeToday')
+        : t('reminders.dueAt', { time: formatTime(t, dose.scheduledAt) })
       : withFoodLabel(t, medicine.withFood);
   return changes ? t('reminders.changesToday', { text: main }) : main;
 }
@@ -124,8 +139,9 @@ export function doseReminderLine(t: TFunction, dose: Dose): string {
 }
 
 /**
- * The reminders for every dose of mine still to take with a set time, from yesterday to
- * WINDOW_DAYS ahead, earliest first. Past ones are dropped when scheduling.
+ * The reminders for every dose of mine still to take with a set time, and for each day's
+ * first dose still to take of a medicine taken any time of day that has a reminder time,
+ * from yesterday to WINDOW_DAYS ahead. Past ones are dropped when scheduling.
  */
 export function dueDoseReminders(
   t: TFunction,
@@ -137,12 +153,51 @@ export function dueDoseReminders(
   const reminders: DueReminder[] = [];
   for (let i = -1; i < WINDOW_DAYS; i++) {
     const date = addDays(today, i);
+    const anyTime = new Map<string, Dose>();
     for (const dose of memberDosesOn(medicines, logs, uid, date)) {
-      if (dose.status !== 'pending' || !hasDueTime(dose)) continue;
-      reminders.push(dueReminder(t, dose, uid));
+      if (dose.status !== 'pending') continue;
+      if (hasDueTime(dose)) {
+        reminders.push(dueReminder(t, dose, uid));
+      } else if (dose.medicine.anyTime && dose.medicine.remindAt) {
+        const first = anyTime.get(dose.medicine.id);
+        if (!first || dose.time < first.time) anyTime.set(dose.medicine.id, dose);
+      }
     }
+    for (const dose of anyTime.values()) reminders.push(anyTimeReminder(t, dose, uid));
   }
   return reminders;
+}
+
+/**
+ * The day's reminder for a medicine taken any time of day, at its remindAt, carrying when
+ * its evening reminder comes (if any). Its dose is the day's first still to take.
+ */
+function anyTimeReminder(t: TFunction, dose: Dose, uid: string): DueReminder {
+  const { medicine } = dose;
+  const remindAt = `${dose.date}T${medicine.remindAt}:00`;
+  const at = new Date(remindAt);
+  const again = medicine.remindAgainAt
+    ? new Date(`${dose.date}T${medicine.remindAgainAt}:00`)
+    : null;
+  return {
+    id: baseId(dose.id),
+    at,
+    title: t('reminders.anyTimeTitle', { medicine: medicine.name }),
+    body: doseReminderBody(t, dose),
+    categoryIdentifier: DOSE_CATEGORY,
+    data: {
+      doseId: dose.id,
+      medicineId: medicine.id,
+      date: dose.date,
+      time: dose.time,
+      uid,
+      name: medicine.name,
+      dueAt: String(at.getTime()),
+      dueLabel: formatTime(t, remindAt),
+      anyTime: '1',
+      againAt: again ? String(again.getTime()) : '',
+    },
+  };
 }
 
 function dueReminder(t: TFunction, dose: Dose, uid: string): DueReminder {
@@ -195,11 +250,35 @@ function snoozed(reminder: Pick<Reminder, 'title' | 'body'>, data: DoseReminderD
   };
 }
 
-/** A dose's reminder with its snoozed copy and follow-up, as the settings say. */
+/**
+ * Any time of day: the evening reminder, if the medicine has one. It takes the follow-up's
+ * place (and id), so marking the dose cancels it the same way.
+ */
+function evening(reminder: Pick<Reminder, 'body'>, data: DoseReminderData): Reminder | null {
+  if (!data.againAt) return null;
+  return {
+    id: lateId(data.doseId),
+    at: new Date(Number(data.againAt)),
+    title: i18n.t('reminders.anyTimeAgainTitle', { medicine: data.name }),
+    body: reminder.body,
+    categoryIdentifier: DOSE_LATE_CATEGORY,
+    data: { ...data, type: 'evening' },
+  };
+}
+
+/**
+ * A dose's reminder with its snoozed copy and follow-up, as the settings say. Any time of
+ * day has its own evening reminder instead of the follow-up.
+ */
 function withExtras(reminder: DueReminder, followUpOn: boolean, snoozedTo?: number): Reminder[] {
   const list: Reminder[] = [{ ...reminder, data: { ...reminder.data, type: 'due' } }];
   if (snoozedTo) list.push(snoozed(reminder, reminder.data, snoozedTo));
-  if (followUpOn) list.push(followUp(reminder.data, snoozedTo));
+  if (reminder.data.anyTime) {
+    const later = evening(reminder, reminder.data);
+    if (later) list.push(later);
+  } else if (followUpOn) {
+    list.push(followUp(reminder.data, snoozedTo));
+  }
   return list;
 }
 
@@ -295,14 +374,17 @@ function clearDose(doseId: string): Promise<void> {
  * Unlike the notification's button, it can be snoozed again. Returns when it comes back.
  */
 export function snoozeDose(dose: Dose, uid: string): Promise<number> {
-  const reminder = dueReminder(i18n.t, dose, uid);
+  const anyTime = !hasDueTime(dose) && dose.medicine.anyTime && dose.medicine.remindAt !== null;
+  const reminder = anyTime ? anyTimeReminder(i18n.t, dose, uid) : dueReminder(i18n.t, dose, uid);
   return inTurn(async () => {
     const at = Date.now() + SNOOZE_MINUTES * MINUTE;
     await saveSnooze(dose.id, at);
     // The reminder or follow-up already in the notification list has been seen here.
     dismissReminders('dose', allIds(dose.id));
-    await cancelScheduled('dose', [lateId(dose.id)]);
     await scheduleOne('dose', snoozed(reminder, reminder.data, at));
+    // Any time of day keeps its evening reminder where it is.
+    if (anyTime) return at;
+    await cancelScheduled('dose', [lateId(dose.id)]);
     const prefs = await readReminderPrefs();
     if (prefs.followUp) await scheduleOne('dose', followUp(reminder.data, at));
     return at;
@@ -363,7 +445,8 @@ async function firstTime(key: string): Promise<boolean> {
 function toReminderData(data: Record<string, unknown>): DoseReminderData | null {
   const fields = ['doseId', 'medicineId', 'date', 'time', 'uid', 'name', 'dueAt', 'dueLabel'] as const;
   if (!fields.every((f) => typeof data[f] === 'string')) return null;
-  return Object.fromEntries(fields.map((f) => [f, data[f]])) as DoseReminderData;
+  const optional = (['anyTime', 'againAt'] as const).filter((f) => typeof data[f] === 'string');
+  return Object.fromEntries([...fields, ...optional].map((f) => [f, data[f]])) as DoseReminderData;
 }
 
 /**
@@ -429,8 +512,9 @@ export async function handleDoseResponse(
       await saveSnooze(data.doseId, at);
       const { title, body } = request.content;
       await scheduleOne('dose', snoozed({ title: title ?? '', body: body ?? '' }, data, at));
+      // Any time of day keeps its evening reminder; it has no follow-up.
       const prefs = await readReminderPrefs();
-      if (prefs.followUp) await scheduleOne('dose', followUp(data, at));
+      if (prefs.followUp && !data.anyTime) await scheduleOne('dose', followUp(data, at));
     });
     return none(`snoozed ${data.doseId} until ${new Date(at).toLocaleTimeString()}`);
   }

@@ -231,7 +231,9 @@
     "followUpTitle": "Você tomou {{medicine}}?",
     "followUpBody": "Era para as {{time}}.",
     "testTitle": "Hora do seu remédio",
-    "testBody": "Isto é um teste. É assim que um lembrete de remédio aparece."
+    "testBody": "Isto é um teste. É assim que um lembrete de remédio aparece.",
+    "anyTimeTitle": "Lembre-se do seu {{medicine}} hoje",
+    "anyTimeAgainTitle": "Ainda não tomou o seu {{medicine}} hoje?"
   },
   "care": {
     "days_one": "{{count}} dia",
@@ -909,11 +911,11 @@
     "reminderDaily": "Lembrar todos os dias às…",
     "reminderOffHint": "Sem lembretes. Continua a aparecer em Hoje, em «Qualquer hora hoje».",
     "reminderTime": "Hora do lembrete",
-    "reminderChip": "Lembrete às {{time}}. Toque para o alterar.",
+    "reminderChip": "Lembrete às {{time}}. Toque para alterar.",
     "remindAgain": "Lembrar outra vez à noite se me esquecer",
     "remindAgainDetail": "Só se até lá não estiver marcado como tomado ou saltado",
     "remindAgainTime": "Hora do lembrete da noite",
-    "remindAgainChip": "Lembrete da noite às {{time}}. Toque para o alterar."
+    "remindAgainChip": "Lembrete da noite às {{time}}. Toque para alterar."
   },
   "family": {
     "noNameYet": "Ainda sem nome",

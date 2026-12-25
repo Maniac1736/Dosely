@@ -231,7 +231,9 @@
     "followUpTitle": "Avez-vous pris {{medicine}} ?",
     "followUpBody": "C’était prévu à {{time}}.",
     "testTitle": "C’est l’heure de votre médicament",
-    "testBody": "Ceci est un test. Voici à quoi ressemble un rappel de médicament."
+    "testBody": "Ceci est un test. Voici à quoi ressemble un rappel de médicament.",
+    "anyTimeTitle": "N’oubliez pas votre {{medicine}} aujourd’hui",
+    "anyTimeAgainTitle": "Vous n’avez pas encore pris votre {{medicine}} aujourd’hui ?"
   },
   "care": {
     "days_one": "{{count}} jour",
@@ -910,8 +912,8 @@
     "reminderOffHint": "Aucun rappel. Il reste affiché dans Aujourd’hui, sous « À tout moment aujourd’hui ».",
     "reminderTime": "Heure du rappel",
     "reminderChip": "Rappel à {{time}}. Touchez pour le changer.",
-    "remindAgain": "Me le rappeler le soir si j'oublie",
-    "remindAgainDetail": "Seulement s'il n'est pas encore marqué pris ou sauté",
+    "remindAgain": "Me le rappeler le soir si j’oublie",
+    "remindAgainDetail": "Seulement s’il n’est pas encore marqué pris ou sauté",
     "remindAgainTime": "Heure du rappel du soir",
     "remindAgainChip": "Rappel du soir à {{time}}. Touchez pour le changer."
   },

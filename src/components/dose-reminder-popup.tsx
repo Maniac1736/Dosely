@@ -98,10 +98,11 @@ export function DoseReminderPopup() {
     // Read again on each minute, which also covers coming back to the app.
   }, [active, minute]);
 
-  // While it can show them, dose reminders don't also come as a banner.
+  // While it can show them, dose reminders don't also come as a banner. It only shows doses
+  // with a set time, so a reminder for a medicine taken any time of day still comes as one.
   useEffect(() => {
     if (!active) return;
-    showInAppWhileOpen((data) => data.kind === 'dose' && data.uid === uid);
+    showInAppWhileOpen((data) => data.kind === 'dose' && data.uid === uid && data.anyTime !== '1');
     const subscription = Notifications.addNotificationReceivedListener((notification) => {
       const data = (notification.request.content.data ?? {}) as Record<string, unknown>;
       if (data.kind !== 'dose') return;
