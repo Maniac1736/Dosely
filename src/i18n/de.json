@@ -903,7 +903,17 @@
     "dose": "Dosis",
     "dosePlaceholder": "z. B. 2 Tabletten",
     "doseForStep": "Dosis für Stufe {{n}}",
-    "daysForStep": "Tage für Stufe {{n}}"
+    "daysForStep": "Tage für Stufe {{n}}",
+    "reminder": "Erinnerung",
+    "reminderOff": "Nicht erinnern",
+    "reminderDaily": "Täglich erinnern um…",
+    "reminderOffHint": "Keine Erinnerungen. Es steht trotzdem unter Heute bei „Heute jederzeit“.",
+    "reminderTime": "Uhrzeit der Erinnerung",
+    "reminderChip": "Erinnerung um {{time}}. Zum Ändern tippen.",
+    "remindAgain": "Abends noch einmal erinnern, falls ich es vergesse",
+    "remindAgainDetail": "Nur wenn es bis dahin nicht als genommen oder ausgelassen markiert ist",
+    "remindAgainTime": "Uhrzeit der Abend-Erinnerung",
+    "remindAgainChip": "Abend-Erinnerung um {{time}}. Zum Ändern tippen."
   },
   "family": {
     "noNameYet": "Noch kein Name",

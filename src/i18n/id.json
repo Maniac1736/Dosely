@@ -903,7 +903,17 @@
     "dose": "Dosis",
     "dosePlaceholder": "mis. 2 tablet",
     "doseForStep": "Dosis tahap {{n}}",
-    "daysForStep": "Hari tahap {{n}}"
+    "daysForStep": "Hari tahap {{n}}",
+    "reminder": "Pengingat",
+    "reminderOff": "Jangan ingatkan saya",
+    "reminderDaily": "Ingatkan setiap hari pukul…",
+    "reminderOffHint": "Tanpa pengingat. Tetap tampil di Hari ini, di bagian Kapan saja hari ini.",
+    "reminderTime": "Waktu pengingat",
+    "reminderChip": "Pengingat pukul {{time}}. Ketuk untuk mengubahnya.",
+    "remindAgain": "Ingatkan lagi malam hari jika saya lupa",
+    "remindAgainDetail": "Hanya jika belum ditandai diminum atau dilewati",
+    "remindAgainTime": "Waktu pengingat malam",
+    "remindAgainChip": "Pengingat malam pukul {{time}}. Ketuk untuk mengubahnya."
   },
   "family": {
     "noNameYet": "Belum ada nama",

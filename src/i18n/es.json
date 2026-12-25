@@ -903,7 +903,17 @@
     "dose": "Dosis",
     "dosePlaceholder": "p. ej., 2 pastillas",
     "doseForStep": "Dosis del paso {{n}}",
-    "daysForStep": "Días del paso {{n}}"
+    "daysForStep": "Días del paso {{n}}",
+    "reminder": "Recordatorio",
+    "reminderOff": "No recordarme",
+    "reminderDaily": "Recordarme cada día a las…",
+    "reminderOffHint": "Sin recordatorios. Seguirá en Hoy, en «Hoy, a cualquier hora».",
+    "reminderTime": "Hora del recordatorio",
+    "reminderChip": "Recordatorio a las {{time}}. Toca para cambiarlo.",
+    "remindAgain": "Recordarme otra vez por la tarde si se me olvida",
+    "remindAgainDetail": "Solo si para entonces no está marcado como tomado u omitido",
+    "remindAgainTime": "Hora del recordatorio de la tarde",
+    "remindAgainChip": "Recordatorio de la tarde a las {{time}}. Toca para cambiarlo."
   },
   "family": {
     "noNameYet": "Aún sin nombre",

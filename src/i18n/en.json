@@ -903,7 +903,17 @@
     "dose": "Dose",
     "dosePlaceholder": "e.g. 2 tablets",
     "doseForStep": "Dose for step {{n}}",
-    "daysForStep": "Number of days for step {{n}}"
+    "daysForStep": "Number of days for step {{n}}",
+    "reminder": "Reminder",
+    "reminderOff": "Don't remind me",
+    "reminderDaily": "Remind me every day at…",
+    "reminderOffHint": "No reminders. It still shows on Today under Any time today.",
+    "reminderTime": "Reminder time",
+    "reminderChip": "Reminder at {{time}}. Tap to change it.",
+    "remindAgain": "Remind me again in the evening if I forget",
+    "remindAgainDetail": "Only if it isn't marked taken or skipped by then",
+    "remindAgainTime": "Evening reminder time",
+    "remindAgainChip": "Evening reminder at {{time}}. Tap to change it."
   },
   "family": {
     "noNameYet": "No name yet",

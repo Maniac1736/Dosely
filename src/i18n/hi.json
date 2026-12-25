@@ -903,7 +903,17 @@
     "dose": "खुराक",
     "dosePlaceholder": "जैसे, 2 गोलियाँ",
     "doseForStep": "चरण {{n}} की खुराक",
-    "daysForStep": "चरण {{n}} के दिन"
+    "daysForStep": "चरण {{n}} के दिन",
+    "reminder": "रिमाइंडर",
+    "reminderOff": "याद न दिलाएँ",
+    "reminderDaily": "रोज़ याद दिलाएँ…",
+    "reminderOffHint": "कोई रिमाइंडर नहीं। यह फिर भी आज वाले पेज पर \"आज कभी भी\" में दिखेगी।",
+    "reminderTime": "रिमाइंडर का समय",
+    "reminderChip": "{{time}} बजे रिमाइंडर। बदलने के लिए टैप करें।",
+    "remindAgain": "भूल जाऊँ तो शाम को फिर याद दिलाएँ",
+    "remindAgainDetail": "सिर्फ़ तब, जब तब तक ली या छोड़ी गई न लिखी हो",
+    "remindAgainTime": "शाम के रिमाइंडर का समय",
+    "remindAgainChip": "{{time}} बजे शाम का रिमाइंडर। बदलने के लिए टैप करें।"
   },
   "family": {
     "noNameYet": "अभी कोई नाम नहीं",

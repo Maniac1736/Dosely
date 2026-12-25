@@ -903,7 +903,17 @@
     "dose": "ডোজ",
     "dosePlaceholder": "যেমন, ২টা বড়ি",
     "doseForStep": "ধাপ {{n}}-এর ডোজ",
-    "daysForStep": "ধাপ {{n}}-এর দিন"
+    "daysForStep": "ধাপ {{n}}-এর দিন",
+    "reminder": "রিমাইন্ডার",
+    "reminderOff": "মনে করাবেন না",
+    "reminderDaily": "প্রতিদিন মনে করান…",
+    "reminderOffHint": "কোনো রিমাইন্ডার নেই। তবু এটি আজ পাতায় \"আজ যেকোনো সময়\"-এর নিচে দেখাবে।",
+    "reminderTime": "রিমাইন্ডারের সময়",
+    "reminderChip": "{{time}}-এ রিমাইন্ডার। বদলাতে ট্যাপ করুন।",
+    "remindAgain": "ভুলে গেলে সন্ধ্যায় আবার মনে করান",
+    "remindAgainDetail": "শুধু যদি তখনও নেওয়া বা বাদ দেওয়া চিহ্নিত না হয়",
+    "remindAgainTime": "সন্ধ্যার রিমাইন্ডারের সময়",
+    "remindAgainChip": "{{time}}-এ সন্ধ্যার রিমাইন্ডার। বদলাতে ট্যাপ করুন।"
   },
   "family": {
     "noNameYet": "এখনো নাম নেই",

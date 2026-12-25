@@ -362,6 +362,7 @@ function TimesFields({ draft, onChange }: StepFieldsProps) {
           <ThemedText type="small" themeColor="textSecondary">
             {t('medicineSteps.anyTimeHint')}
           </ThemedText>
+          <AnyTimeReminderFields draft={draft} onChange={onChange} />
         </>
       ) : (
         <>
@@ -392,6 +393,102 @@ function TimesFields({ draft, onChange }: StepFieldsProps) {
         </>
       )}
     </FieldGroup>
+  );
+}
+
+/** A reminder for a medicine taken any time of day starts at 9:00 AM in the picker. */
+const DEFAULT_REMIND_AT = '09:00';
+/** The evening reminder starts at 8:00 PM. */
+const DEFAULT_REMIND_AGAIN_AT = '20:00';
+
+/**
+ * For "Any time of day": no reminder (the dose still shows on Today), or one each day it is
+ * due at a time from the phone's picker, with an optional second one in the evening.
+ * Choosing "Remind me every day at…" opens the picker; it is only chosen once a time is.
+ */
+function AnyTimeReminderFields({ draft, onChange }: StepFieldsProps) {
+  const { t } = useTranslation();
+  const set = (fields: Partial<MedicineDraft>) => onChange(editDraft(draft, fields));
+  const first = useTimePicker({
+    title: t('medicineSteps.reminderTime'),
+    onPick: (remindAt) => set({ remindAt }),
+  });
+  const again = useTimePicker({
+    title: t('medicineSteps.remindAgainTime'),
+    onPick: (remindAgainAt) => set({ remindAgainAt }),
+  });
+  const { remindAt, remindAgainAt } = draft;
+
+  return (
+    <>
+      <ChoiceButtons
+        label={t('medicineSteps.reminder')}
+        options={[
+          { value: 'off' as const, label: t('medicineSteps.reminderOff') },
+          { value: 'daily' as const, label: t('medicineSteps.reminderDaily') },
+        ]}
+        value={remindAt ? 'daily' : 'off'}
+        onChange={(choice) =>
+          choice === 'off'
+            ? set({ remindAt: null, remindAgainAt: null })
+            : first.open(remindAt ?? DEFAULT_REMIND_AT)
+        }
+      />
+      {remindAt ? (
+        <>
+          <ReminderTimeChip
+            time={remindAt}
+            accessibilityLabel={t('medicineSteps.reminderChip', { time: timeLabel(t, remindAt) })}
+            onPress={() => first.open(remindAt)}
+          />
+          <ToggleRow
+            label={t('medicineSteps.remindAgain')}
+            detail={t('medicineSteps.remindAgainDetail')}
+            labelType="defaultBold"
+            value={remindAgainAt !== null}
+            onChange={(on) => set({ remindAgainAt: on ? DEFAULT_REMIND_AGAIN_AT : null })}
+          />
+          {remindAgainAt ? (
+            <ReminderTimeChip
+              time={remindAgainAt}
+              accessibilityLabel={t('medicineSteps.remindAgainChip', {
+                time: timeLabel(t, remindAgainAt),
+              })}
+              onPress={() => again.open(remindAgainAt)}
+            />
+          ) : null}
+        </>
+      ) : (
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('medicineSteps.reminderOffHint')}
+        </ThemedText>
+      )}
+      {first.sheet}
+      {again.sheet}
+    </>
+  );
+}
+
+/** A chosen reminder time, "9:00 AM", as a chip; tapping it opens the picker to change it. */
+function ReminderTimeChip({
+  time,
+  accessibilityLabel,
+  onPress,
+}: {
+  time: string;
+  accessibilityLabel: string;
+  onPress: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.reminderChip}>
+      <Chip
+        label={timeLabel(t, time)}
+        icon="bell"
+        accessibilityLabel={accessibilityLabel}
+        onPress={onPress}
+      />
+    </View>
   );
 }
 
@@ -787,6 +884,10 @@ export function FieldGroup({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
+  reminderChip: {
+    alignSelf: 'flex-start',
+    minWidth: 160,
+  },
   group: {
     gap: Spacing.two,
     padding: Spacing.three,
