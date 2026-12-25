@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
+import { ControlSizes, Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { intervalPhrase } from '@/data/water';
 import { useWater } from '@/data/water-data';
 import { useTheme } from '@/hooks/use-theme';
@@ -89,11 +89,11 @@ function Choice({
   return (
     <Card onPress={onPress} accessibilityLabel={`${title}. ${line}`} style={styles.choice}>
       <View style={[styles.icon, { backgroundColor: theme[iconFill] }]}>
-        <Icon name={icon} size={26} color={theme[iconColor]} />
+        <Icon name={icon} size={22} color={theme[iconColor]} />
       </View>
       <View style={styles.text}>
         <ThemedText type="item">{title}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="detail" themeColor="textSecondary">
           {line}
         </ThemedText>
       </View>
@@ -106,15 +106,18 @@ const styles = StyleSheet.create({
   options: {
     gap: Spacing.two,
   },
+  // Laid out like an option card: 72 tall at least, radius 20, the icon in a 44 circle.
   choice: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.twoHalf,
-    minHeight: 76,
+    minHeight: ControlSizes.optionCard,
+    paddingVertical: Spacing.twoHalf,
+    borderRadius: Radius.option,
   },
   icon: {
-    width: 48,
-    height: 48,
+    width: ControlSizes.optionIcon,
+    height: ControlSizes.optionIcon,
     borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',

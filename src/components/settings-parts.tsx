@@ -5,7 +5,7 @@ import { Card } from '@/components/card';
 import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { ToggleRow } from '@/components/toggle-row';
-import { PersonColors, Radius, Spacing } from '@/constants/theme';
+import { ControlSizes, PersonColors, Radius, Spacing } from '@/constants/theme';
 import { useResolvedScheme, useTheme } from '@/hooks/use-theme';
 
 /** The icon in a marigold circle that starts each settings card. */
@@ -13,14 +13,15 @@ function IconCircle({ icon }: { icon: IconName }) {
   const theme = useTheme();
   return (
     <View style={[styles.iconCircle, { backgroundColor: theme.tintSoft }]}>
-      <Icon name={icon} size={20} color={theme.onTintSoft} />
+      <Icon name={icon} size={22} color={theme.onTintSoft} />
     </View>
   );
 }
 
 /**
- * A rounded square in one of the soft person colours, with the icon in ink (light mode) or
- * the light colour (dark mode). Each settings row has its own, so the list is easy to scan.
+ * A soft circle in one of the person colours, the size of an option card's icon, with the
+ * icon in ink (light mode) or the light colour (dark mode). Each settings row has its own,
+ * so the list is easy to scan.
  */
 export function IconTile({ icon, hue }: { icon: IconName; hue: number }) {
   const palette = PersonColors[useResolvedScheme()];
@@ -211,9 +212,9 @@ export function SwitchRow(props: {
 
 const styles = StyleSheet.create({
   iconTile: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: ControlSizes.optionIcon,
+    height: ControlSizes.optionIcon,
+    borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -230,13 +231,14 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: StyleSheet.hairlineWidth * 2,
-    marginLeft: 40 + Spacing.twoHalf,
+    // Starts under the row's text, past the icon.
+    marginLeft: ControlSizes.optionIcon + Spacing.twoHalf,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.twoHalf,
-    minHeight: 72,
+    minHeight: ControlSizes.optionCard,
     paddingVertical: Spacing.twoHalf,
   },
   rowPressed: {
@@ -272,8 +274,8 @@ const styles = StyleSheet.create({
     gap: Spacing.twoHalf,
   },
   iconCircle: {
-    width: 36,
-    height: 36,
+    width: ControlSizes.optionIcon,
+    height: ControlSizes.optionIcon,
     borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
@@ -285,7 +287,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.twoHalf,
-    minHeight: 72,
+    minHeight: ControlSizes.optionCard,
   },
   text: {
     flex: 1,
