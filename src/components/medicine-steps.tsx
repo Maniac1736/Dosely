@@ -884,7 +884,9 @@ export function FieldGroup({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
+  // A row, so the chip's flexGrow widens it instead of making it tall.
   reminderChip: {
+    flexDirection: 'row',
     alignSelf: 'flex-start',
     minWidth: 160,
   },
