@@ -8,7 +8,7 @@ import { EpisodeCard } from '@/components/episode-card';
 import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { ButtonHeight, fontFor, FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { ControlSizes, fontFor, FontSizes, MinTapTarget, Radius, Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { episodeState, groupIntoEpisodes, type Episode } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
@@ -30,6 +30,7 @@ export default function HistoryScreen() {
   const me = useCurrentUser();
   const { medicines, prescriptions, loaded, error } = useFamilyData();
   const [query, setQuery] = useState('');
+  const [focused, setFocused] = useState(false);
 
   const today = isoDateOf(now);
   const episodes = groupIntoEpisodes(
@@ -80,7 +81,11 @@ export default function HistoryScreen() {
         <View
           style={[
             styles.searchBox,
-            { backgroundColor: theme.backgroundElement },
+            // Like a text field: no outline until it has focus, so it never changes size.
+            {
+              backgroundColor: theme.backgroundElement,
+              borderColor: focused ? theme.tint : theme.backgroundElement,
+            },
           ]}>
           <Icon name="search" size={22} color={theme.textSecondary} />
           <TextInput
@@ -92,6 +97,8 @@ export default function HistoryScreen() {
             accessibilityLabel={t('history.searchLabel')}
             autoCorrect={false}
             returnKeyType="search"
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             style={[
               styles.searchInput,
               {
@@ -146,13 +153,15 @@ const styles = StyleSheet.create({
   section: {
     gap: Spacing.twoHalf,
   },
+  // The text field's box: 56 tall, radius 16.
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    minHeight: ButtonHeight,
-    paddingLeft: Spacing.gutter,
-    borderRadius: Radius.pill,
+    minHeight: ControlSizes.field,
+    paddingLeft: Spacing.three,
+    borderRadius: Radius.input,
+    borderWidth: 2,
   },
   searchInput: {
     flex: 1,
