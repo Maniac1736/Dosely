@@ -13,11 +13,12 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
-import { MinTapTarget, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { photoSource } from '@/data/photos';
-import { useControlFill } from '@/hooks/use-surface';
+import { SurfaceContext, useControlFill } from '@/hooks/use-surface';
 import { useTheme } from '@/hooks/use-theme';
 
+import { Button } from './button';
 import { ThemedText } from './themed-text';
 
 const MAX_ZOOM = 5;
@@ -114,58 +115,56 @@ function PhotoViewer({
   return (
     // Modals render outside the app's root view, so gestures need their own root here.
     <GestureHandlerRootView style={[styles.viewer, dark]}>
-      <SafeAreaView style={[styles.viewer, dark]}>
-        <View style={styles.viewerBar}>
-          <ThemedText type="defaultBold" themeColor="onPhoto">
-            {many ? t('photos.photoOf', { index: index + 1, count: photos.length }) : t('photos.prescription')}
-          </ThemedText>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('photos.closePhoto')}
-            onPress={onClose}
-            style={({ pressed }) => [styles.viewerButton, pressed && styles.pressed]}>
-            <ThemedText type="button" themeColor="onPhoto">
-              ✕ {t('common.close')}
-            </ThemedText>
-          </Pressable>
-        </View>
-
-        {/* key resets the zoom when switching photos */}
-        <ZoomableImage key={index} source={photoSource(photos[index])} />
-
-        <ThemedText type="small" themeColor="onPhoto" style={styles.hint}>
-          {t('photos.zoomHint')}
-        </ThemedText>
-
-        {many ? (
+      {/* Medium secondary buttons on the black: the page's soft fill, whatever opened it. */}
+      <SurfaceContext value="page">
+        <SafeAreaView style={[styles.viewer, dark]}>
           <View style={styles.viewerBar}>
-            <Pressable
-              accessibilityRole="button"
-              disabled={index === 0}
-              onPress={() => onChangeIndex(index - 1)}
-              style={({ pressed }) => [
-                styles.viewerButton,
-                (pressed || index === 0) && styles.pressed,
-              ]}>
-              <ThemedText type="button" themeColor="onPhoto">
-                ‹ {t('photos.previous')}
-              </ThemedText>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              disabled={index === photos.length - 1}
-              onPress={() => onChangeIndex(index + 1)}
-              style={({ pressed }) => [
-                styles.viewerButton,
-                (pressed || index === photos.length - 1) && styles.pressed,
-              ]}>
-              <ThemedText type="button" themeColor="onPhoto">
-                {t('photos.next')} ›
-              </ThemedText>
-            </Pressable>
+            <ThemedText type="defaultBold" themeColor="onPhoto" style={styles.flex}>
+              {many ? t('photos.photoOf', { index: index + 1, count: photos.length }) : t('photos.prescription')}
+            </ThemedText>
+            <Button
+              label={t('common.close')}
+              icon="close"
+              variant="secondary"
+              size="medium"
+              fit
+              accessibilityLabel={t('photos.closePhoto')}
+              onPress={onClose}
+            />
           </View>
-        ) : null}
-      </SafeAreaView>
+
+          {/* key resets the zoom when switching photos */}
+          <ZoomableImage key={index} source={photoSource(photos[index])} />
+
+          <ThemedText type="small" themeColor="onPhoto" style={styles.hint}>
+            {t('photos.zoomHint')}
+          </ThemedText>
+
+          {many ? (
+            <View style={[styles.viewerBar, styles.viewerFooter]}>
+              <Button
+                label={t('photos.previous')}
+                icon="back"
+                variant="secondary"
+                size="medium"
+                fit
+                disabled={index === 0}
+                onPress={() => onChangeIndex(index - 1)}
+              />
+              <Button
+                label={t('photos.next')}
+                icon="chevron"
+                iconAfter
+                variant="secondary"
+                size="medium"
+                fit
+                disabled={index === photos.length - 1}
+                onPress={() => onChangeIndex(index + 1)}
+              />
+            </View>
+          ) : null}
+        </SafeAreaView>
+      </SurfaceContext>
     </GestureHandlerRootView>
   );
 }
@@ -274,12 +273,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: Spacing.three,
+    gap: Spacing.twoHalf,
+    paddingHorizontal: Spacing.gutter,
+    paddingVertical: Spacing.two,
   },
-  viewerButton: {
-    minHeight: MinTapTarget,
-    paddingHorizontal: Spacing.three,
-    justifyContent: 'center',
+  viewerFooter: {
+    paddingBottom: Spacing.three,
+  },
+  flex: {
+    flex: 1,
   },
   hint: {
     textAlign: 'center',

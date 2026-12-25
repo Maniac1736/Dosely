@@ -41,6 +41,8 @@ type ButtonProps = {
   /** Fits its label instead of filling the width. Small buttons always fit. */
   fit?: boolean;
   icon?: IconName;
+  /** Puts the icon after the label, e.g. an arrow on Next. */
+  iconAfter?: boolean;
   /** Shows a spinner and ignores taps while something is saving. */
   loading?: boolean;
   disabled?: boolean;
@@ -83,6 +85,7 @@ export function Button({
   size,
   fit,
   icon,
+  iconAfter = false,
   loading = false,
   disabled = false,
   disabledReason,
@@ -133,10 +136,11 @@ export function Button({
         disabledReason ? null : style,
       ]}>
       {loading ? <ActivityIndicator color={color} /> : null}
-      {icon && !loading ? <Icon name={icon} size={dims.icon} color={color} /> : null}
+      {icon && !loading && !iconAfter ? <Icon name={icon} size={dims.icon} color={color} /> : null}
       <ThemedText type={LABEL_TYPE[chosen]} style={[styles.label, { color }]}>
         {label}
       </ThemedText>
+      {icon && !loading && iconAfter ? <Icon name={icon} size={dims.icon} color={color} /> : null}
     </Pressable>
   );
 
