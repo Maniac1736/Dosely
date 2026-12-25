@@ -29,6 +29,12 @@ import i18n, { type TFunction } from '@/i18n';
 import { addDays, formatTime, withFoodLabel, withFoodPhrase } from './format';
 import { toMedicine } from './firestore-docs';
 import { readReminderPrefs, type ReminderPrefs } from './preferences';
+import {
+  QUICK_FOLLOW_UP_MINUTES,
+  QUICK_SNOOZE_MINUTES,
+  quickTimingsOn,
+  quickTimingsReady,
+} from './quick-timings';
 import { dosesOn, memberDosesOn, stepProgress, type LogIndex } from './schedule';
 import type { Dose, Medicine } from './types';
 
@@ -64,6 +70,14 @@ import type { Dose, Medicine } from './types';
 export const WINDOW_DAYS = 3;
 export const FOLLOW_UP_MINUTES = 30;
 export const SNOOZE_MINUTES = 15;
+
+/** Minutes to the follow-up and to a snoozed reminder: shorter with dev "Quick test timings". */
+export function followUpMinutes(): number {
+  return quickTimingsOn() ? QUICK_FOLLOW_UP_MINUTES : FOLLOW_UP_MINUTES;
+}
+export function snoozeMinutes(): number {
+  return quickTimingsOn() ? QUICK_SNOOZE_MINUTES : SNOOZE_MINUTES;
+}
 
 const MINUTE = 60_000;
 
@@ -223,8 +237,8 @@ function dueReminder(t: TFunction, dose: Dose, uid: string): DueReminder {
 
 /** The follow-up: 30 minutes after the dose, and at least 15 after a snoozed reminder. */
 function followUpAt(data: DoseReminderData, snoozedTo?: number): Date {
-  const late = Number(data.dueAt) + FOLLOW_UP_MINUTES * MINUTE;
-  return new Date(snoozedTo ? Math.max(late, snoozedTo + SNOOZE_MINUTES * MINUTE) : late);
+  const late = Number(data.dueAt) + followUpMinutes() * MINUTE;
+  return new Date(snoozedTo ? Math.max(late, snoozedTo + snoozeMinutes() * MINUTE) : late);
 }
 
 function followUp(data: DoseReminderData, snoozedTo?: number): Reminder {
@@ -328,6 +342,7 @@ export function scheduleDoseReminders(
 ): Promise<number> {
   return inTurn(async () => {
     if (!notificationsSupported) return 0;
+    await quickTimingsReady;
     const list = prefs.enabled ? due : [];
     const snoozes = await readSnoozes();
     const all = list
@@ -377,7 +392,8 @@ export function snoozeDose(dose: Dose, uid: string): Promise<number> {
   const anyTime = !hasDueTime(dose) && dose.medicine.anyTime && dose.medicine.remindAt !== null;
   const reminder = anyTime ? anyTimeReminder(i18n.t, dose, uid) : dueReminder(i18n.t, dose, uid);
   return inTurn(async () => {
-    const at = Date.now() + SNOOZE_MINUTES * MINUTE;
+    await quickTimingsReady;
+    const at = Date.now() + snoozeMinutes() * MINUTE;
     await saveSnooze(dose.id, at);
     // The reminder or follow-up already in the notification list has been seen here.
     dismissReminders('dose', allIds(dose.id));
@@ -507,7 +523,8 @@ export async function handleDoseResponse(
   if (auth.currentUser?.uid !== data.uid) return none('not logged in as this dose\'s person: nothing logged');
 
   if (action === SNOOZE_ACTION) {
-    const at = Date.now() + SNOOZE_MINUTES * MINUTE;
+    await quickTimingsReady;
+    const at = Date.now() + snoozeMinutes() * MINUTE;
     await inTurn(async () => {
       await saveSnooze(data.doseId, at);
       const { title, body } = request.content;

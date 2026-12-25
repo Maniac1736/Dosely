@@ -5,10 +5,17 @@ import { Button } from '@/components/button';
 import { ChoiceButtons } from '@/components/choice-buttons';
 import { FormError } from '@/components/form-error';
 import { Screen } from '@/components/screen';
-import { SettingsSection } from '@/components/settings-parts';
+import { SettingsSection, SwitchRow } from '@/components/settings-parts';
 import { ThemedText } from '@/components/themed-text';
 import { useDoseReminders } from '@/data/dose-reminder-data';
 import { sendTestReminder } from '@/data/dose-reminders';
+import {
+  QUICK_FOLLOW_UP_MINUTES,
+  QUICK_GRACE_MINUTES,
+  QUICK_SNOOZE_MINUTES,
+  setQuickTimings,
+  useQuickTimings,
+} from '@/data/quick-timings';
 import { PARTS_OF_DAY } from '@/data/time-of-day';
 import { useWater } from '@/data/water-data';
 import { sendTestWaterReminder } from '@/data/water-sync';
@@ -25,7 +32,8 @@ const PREVIEW_OPTIONS: { value: TimeOfDayPreview; label: string }[] = [
 
 /**
  * Development builds only: tools for checking the app while building it. A test dose
- * reminder, a test water reminder, and the app as if it were another part of the day.
+ * reminder, a test water reminder, quick reminder timings, and the app as if it were
+ * another part of the day.
  */
 export default function TestingScreen() {
   if (!__DEV__) return <Redirect href="/settings" />;
@@ -34,6 +42,7 @@ export default function TestingScreen() {
     <Screen title="Testing" back={{ label: 'Settings', fallbackHref: '/settings' }}>
       <TestReminderSection />
       <TestWaterReminderSection />
+      <QuickTimingsSection />
       <TimeOfDayPreviewSection />
     </Screen>
   );
@@ -114,6 +123,24 @@ function TestWaterReminderSection() {
         </ThemedText>
       ) : null}
       <FormError message={error} />
+    </SettingsSection>
+  );
+}
+
+/** Short snooze, follow-up and missed times, so reminders can be tested in minutes. */
+function QuickTimingsSection() {
+  const quick = useQuickTimings();
+
+  return (
+    <SettingsSection icon="bell" title="Quick test timings">
+      <SwitchRow
+        label="Quick test timings"
+        detail={`Snooze ${QUICK_SNOOZE_MINUTES} min, follow-up after ${QUICK_FOLLOW_UP_MINUTES} min, missed after ${QUICK_GRACE_MINUTES} min (instead of 15, 30 and your setting). Reminders already set move when the app next schedules them.`}
+        value={quick}
+        onChange={(on) => {
+          setQuickTimings(on).catch(() => {});
+        }}
+      />
     </SettingsSection>
   );
 }

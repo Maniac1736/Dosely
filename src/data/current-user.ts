@@ -1,5 +1,6 @@
 import { useSession } from './session';
 import { DEFAULT_GRACE_MINUTES } from './dose-status';
+import { QUICK_GRACE_MINUTES, useQuickTimings } from './quick-timings';
 import type { FlaggedMedicineNote } from './types';
 
 export type CurrentUser = {
@@ -15,6 +16,8 @@ export type CurrentUser = {
 /** The logged-in user, from Firebase Auth and their users/{uid} document. */
 export function useCurrentUser(): CurrentUser {
   const { user, profile } = useSession();
+  // Dev "Quick test timings": doses count as missed after a few minutes.
+  const quick = useQuickTimings();
 
   // Fields fall back to empty values so screens never crash during the moment of
   // logging out, before the tabs are removed.
@@ -24,6 +27,6 @@ export function useCurrentUser(): CurrentUser {
     email: user?.email ?? '',
     allergies: profile?.allergies ?? [],
     flaggedMedicines: profile?.flaggedMedicines ?? [],
-    graceMinutes: profile?.graceMinutes ?? DEFAULT_GRACE_MINUTES,
+    graceMinutes: quick ? QUICK_GRACE_MINUTES : (profile?.graceMinutes ?? DEFAULT_GRACE_MINUTES),
   };
 }

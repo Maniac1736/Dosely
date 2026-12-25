@@ -30,6 +30,7 @@ import {
 import { useFamilyData } from './family-data';
 import { onTodayTarget } from './notification-responses';
 import { usePreferences } from './preferences';
+import { useQuickTimings } from './quick-timings';
 import { isActive, isoDateOf } from './schedule';
 import { useSession } from './session';
 
@@ -110,6 +111,8 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
     };
   }, [foregrounds, checks]);
 
+  const quick = useQuickTimings();
+
   // The texts are in the chosen language, so a new language reschedules everything.
   const dueKey = useMemo(
     () => (uid && loaded ? JSON.stringify(dueDoseReminders(t, medicines, logs, uid, today)) : null),
@@ -132,8 +135,9 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
     scheduleDoseReminders(revive(dueKey), prefs).catch((e) =>
       console.warn('Could not schedule dose reminders', e)
     );
-    // Also when exact alarms are turned on: reminders already set stay inexact until then.
-  }, [status, dueKey, prefsLoaded, prefs, permission, exactAlarms, foregrounds]);
+    // Also when exact alarms are turned on: reminders already set stay inexact until then,
+    // and when dev "Quick test timings" moves the follow-ups.
+  }, [status, dueKey, prefsLoaded, prefs, permission, exactAlarms, foregrounds, quick]);
 
   // What a tap on a reminder itself opens Today on, including the tap that opened the app
   // before this provider mounted (read at start-up, see data/notification-responses).

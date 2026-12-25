@@ -15,12 +15,12 @@ import { useTranslation } from 'react-i18next';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useDoseReminders } from '@/data/dose-reminder-data';
 import {
-  FOLLOW_UP_MINUTES,
+  followUpMinutes,
   doseReminderLine,
   doseReminderTitle,
   snoozeDose,
   snoozedDoses,
-  SNOOZE_MINUTES,
+  snoozeMinutes,
 } from '@/data/dose-reminders';
 import { canMarkDose, hasDueTime } from '@/data/dose-timing';
 import { useFamilyData } from '@/data/family-data';
@@ -154,9 +154,9 @@ export function DoseReminderPopup() {
   const snooze = (dose: Dose) => {
     if (!uid) return;
     // Away at once; the saved snooze follows.
-    setSnoozes((s) => ({ ...s, [dose.id]: Date.now() + SNOOZE_MINUTES * MINUTE }));
+    setSnoozes((s) => ({ ...s, [dose.id]: Date.now() + snoozeMinutes() * MINUTE }));
     snoozeDose(dose, uid).catch((e) => console.warn('Could not snooze the dose', e));
-    AccessibilityInfo.announceForAccessibility(t('popup.snoozedFor', { count: SNOOZE_MINUTES }));
+    AccessibilityInfo.announceForAccessibility(t('popup.snoozedFor', { count: snoozeMinutes() }));
   };
 
   const take = async (dose: Dose) => {
@@ -248,7 +248,7 @@ function ReminderCard({
     }).start();
   }, [offset, reduceMotion]);
 
-  const late = now - new Date(dose.scheduledAt).getTime() >= FOLLOW_UP_MINUTES * MINUTE;
+  const late = now - new Date(dose.scheduledAt).getTime() >= followUpMinutes() * MINUTE;
   const title = late
     ? t('reminders.followUpTitle', { medicine: dose.medicine.name })
     : doseReminderTitle(t, dose);
@@ -285,7 +285,7 @@ function ReminderCard({
       {...pan.panHandlers}
       accessibilityLiveRegion="assertive"
       // Swiping away is for fingers; screen readers get it as an action (and the button).
-      accessibilityActions={[{ name: 'snooze', label: t('popup.snoozeMinutes', { count: SNOOZE_MINUTES }) }]}
+      accessibilityActions={[{ name: 'snooze', label: t('popup.snoozeMinutes', { count: snoozeMinutes() }) }]}
       onAccessibilityAction={(e) => {
         if (e.nativeEvent.actionName === 'snooze') onSnooze();
       }}
@@ -324,7 +324,7 @@ function ReminderCard({
         <View style={styles.row}>
           <View style={styles.flex}>
             <Button
-              label={t('notifications.snooze', { minutes: SNOOZE_MINUTES })}
+              label={t('notifications.snooze', { minutes: snoozeMinutes() })}
               variant="secondary"
               size="medium"
               disabled={busy}
