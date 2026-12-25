@@ -162,7 +162,7 @@ export function Screen({
         pressed && styles.pressed,
       ]}>
       <Icon name="back" size={20} color={theme.text} />
-      <ThemedText type="button">{back.label}</ThemedText>
+      <ThemedText type="buttonMedium">{back.label}</ThemedText>
     </Pressable>
   ) : null;
 
