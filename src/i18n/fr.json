@@ -991,7 +991,9 @@
     "countWeeks": "Saisissez de 1 à {{max}} semaines, ou choisissez « Sans fin ».",
     "countDays": "Saisissez de 1 à {{max}} jours, ou choisissez « Sans fin ».",
     "checkAgain": "Veuillez vérifier le médicament à nouveau.",
-    "remindAgainLater": "Le rappel du soir doit être après {{time}}."
+    "remindAgainLater": "Le rappel du soir doit être après {{time}}.",
+    "amountZero": "La quantité de {{name}} ne peut pas être 0. Indiquez la quantité ou laissez vide.",
+    "stepAmountZero": "L'étape {{step}} de {{name}} ne peut pas être 0. Indiquez une quantité comme 1 comprimé ou retirez l'étape."
   },
   "prescription": {
     "noMedicinesRead": "Aucun médicament n’a pu être lu sur la photo. Veuillez les saisir.",

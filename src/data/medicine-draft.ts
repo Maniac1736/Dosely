@@ -324,7 +324,14 @@ export function checkBasics(t: TFunction, draft: MedicineDraft): string | null {
   if (amount && draft.unit && draft.unit !== 'other' && !/^\d+([.,]\d+)?$/.test(amount)) {
     return t('medicineCheck.amountNumber', { name });
   }
+  if (isZeroAmount(amount)) return t('medicineCheck.amountZero', { name });
   return null;
+}
+
+/** A number written as 0, like "0", "0 tablets" or "0.0 ml": never a real dose. */
+export function isZeroAmount(text: string): boolean {
+  const match = text.trim().match(/^(\d+(?:[.,]\d+)?)(\s|$)/);
+  return match !== null && Number(match[1].replace(',', '.')) === 0;
 }
 
 /** Step 3: how often, its times and dose steps. A message saying what to fix, or null. */
@@ -353,6 +360,8 @@ export function checkHowOften(t: TFunction, draft: MedicineDraft): string | null
     if (!steps) return t('medicineCheck.stepDays', { name });
     const missing = steps.findIndex((s) => !s.amount);
     if (missing >= 0) return t('medicineCheck.stepAmount', { name, step: missing + 1 });
+    const zero = steps.findIndex((s) => isZeroAmount(s.amount));
+    if (zero >= 0) return t('medicineCheck.stepAmountZero', { name, step: zero + 1 });
     const total = steps.reduce((sum, s) => sum + s.days, 0);
     if (total > MAX_DAYS) return t('medicineCheck.stepsTooLong', { name, max: MAX_DAYS });
   }

@@ -991,7 +991,9 @@
     "countWeeks": "Geben Sie 1 bis {{max}} Wochen ein, oder wählen Sie \"Ohne Ende\".",
     "countDays": "Geben Sie 1 bis {{max}} Tage ein, oder wählen Sie \"Ohne Ende\".",
     "checkAgain": "Bitte prüfen Sie das Medikament noch einmal.",
-    "remindAgainLater": "Die Abend-Erinnerung muss nach {{time}} sein."
+    "remindAgainLater": "Die Abend-Erinnerung muss nach {{time}} sein.",
+    "amountZero": "Die Menge von {{name}} kann nicht 0 sein. Geben Sie die Menge ein oder lassen Sie das Feld leer.",
+    "stepAmountZero": "Schritt {{step}} von {{name}} kann nicht 0 sein. Geben Sie eine Menge wie 1 Tablette ein oder entfernen Sie den Schritt."
   },
   "prescription": {
     "noMedicinesRead": "Auf dem Foto konnten keine Medikamente gelesen werden. Bitte tippen Sie sie ein.",

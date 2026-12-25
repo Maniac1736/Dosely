@@ -991,7 +991,9 @@
     "countWeeks": "Escriba de 1 a {{max}} semanas, o elija \"Sin fin\".",
     "countDays": "Escriba de 1 a {{max}} días, o elija \"Sin fin\".",
     "checkAgain": "Por favor, revise la medicina otra vez.",
-    "remindAgainLater": "El recordatorio de la tarde debe ser después de las {{time}}."
+    "remindAgainLater": "El recordatorio de la tarde debe ser después de las {{time}}.",
+    "amountZero": "La cantidad de {{name}} no puede ser 0. Escriba la cantidad o déjela vacía.",
+    "stepAmountZero": "El paso {{step}} de {{name}} no puede ser 0. Escriba una cantidad como 1 pastilla o quite el paso."
   },
   "prescription": {
     "noMedicinesRead": "No se pudo leer ninguna medicina de la foto. Por favor, escríbalas.",

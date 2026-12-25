@@ -991,7 +991,9 @@
     "countWeeks": "Digite de 1 a {{max}} semanas, ou escolha \"Sem fim\".",
     "countDays": "Digite de 1 a {{max}} dias, ou escolha \"Sem fim\".",
     "checkAgain": "Por favor, confira o remédio de novo.",
-    "remindAgainLater": "O lembrete da noite tem de ser depois das {{time}}."
+    "remindAgainLater": "O lembrete da noite tem de ser depois das {{time}}.",
+    "amountZero": "A quantidade de {{name}} não pode ser 0. Escreva a quantidade ou deixe em branco.",
+    "stepAmountZero": "A etapa {{step}} de {{name}} não pode ser 0. Escreva uma quantidade como 1 comprimido ou remova a etapa."
   },
   "prescription": {
     "noMedicinesRead": "Não foi possível ler nenhum remédio da foto. Por favor, digite-os.",

@@ -991,7 +991,9 @@
     "countWeeks": "Enter 1–{{max}} weeks or choose Ongoing.",
     "countDays": "Enter 1–{{max}} days or choose Ongoing.",
     "checkAgain": "Please check the medicine again.",
-    "remindAgainLater": "The evening reminder must be later than {{time}}."
+    "remindAgainLater": "The evening reminder must be later than {{time}}.",
+    "amountZero": "The amount of {{name}} can't be 0. Enter the amount to take, or leave it empty.",
+    "stepAmountZero": "Step {{step}} of {{name}} can't be 0. Enter an amount like 1 tablet, or remove the step."
   },
   "prescription": {
     "noMedicinesRead": "No medicines could be read from the photo. Please type them in.",

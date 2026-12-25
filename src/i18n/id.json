@@ -991,7 +991,9 @@
     "countWeeks": "Ketik 1 sampai {{max}} minggu, atau pilih \"Terus\".",
     "countDays": "Ketik 1 sampai {{max}} hari, atau pilih \"Terus\".",
     "checkAgain": "Silakan periksa obatnya lagi.",
-    "remindAgainLater": "Pengingat malam harus lebih lambat dari {{time}}."
+    "remindAgainLater": "Pengingat malam harus lebih lambat dari {{time}}.",
+    "amountZero": "Jumlah {{name}} tidak boleh 0. Isi jumlah yang diminum, atau biarkan kosong.",
+    "stepAmountZero": "Tahap {{step}} untuk {{name}} tidak boleh 0. Isi jumlah seperti 1 tablet, atau hapus tahapnya."
   },
   "prescription": {
     "noMedicinesRead": "Tidak ada obat yang terbaca dari foto. Silakan ketik sendiri.",
