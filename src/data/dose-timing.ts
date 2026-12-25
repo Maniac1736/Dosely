@@ -16,13 +16,18 @@ function isEveningTime(time: string): boolean {
 /**
  * A dose can be marked once its day has started. Before 5 AM the night still belongs to
  * yesterday, so this evening's doses can't be marked yet: a tap at 2 AM is always for last
- * night, never for tonight.
+ * night, never for tonight. Any-time doses have no evening to mix up (their 23:59 is only a
+ * placeholder), so today's can be marked from midnight, e.g. from a 12:30 AM reminder.
  */
-export function canMarkDose(dose: Pick<Dose, 'date' | 'time'>, now: number): boolean {
+export function canMarkDose(
+  dose: Pick<Dose, 'date' | 'time'> & { medicine: Pick<Dose['medicine'], 'anyTime'> },
+  now: number
+): boolean {
   const at = new Date(now);
   const today = toLocalIsoDate(at);
   if (dose.date < today) return true;
   if (dose.date > today) return false;
+  if (dose.medicine.anyTime) return true;
   return at.getHours() >= MORNING_START_HOUR || !isEveningTime(dose.time);
 }
 
@@ -69,9 +74,11 @@ function tappedAt(log: DoseLogEntry): number | null {
  * A log saved by an older version of the app for LAST night's evening dose, under today's
  * date: an evening dose of day D, tapped between midnight and 5 AM on D itself. It belongs
  * to the night before, so it never counts for D (see moveMisdatedLogs, which moves it).
+ * Never for an any-time medicine: its 23:59 is a placeholder, so a tap at 12:30 AM on D is
+ * really for D (e.g. from a reminder set for 12:30 AM).
  */
-export function isMisdatedNightLog(log: DoseLogEntry): boolean {
-  if (!isEveningTime(log.time) || log.time.length !== 5) return false;
+export function isMisdatedNightLog(log: DoseLogEntry, anyTime = false): boolean {
+  if (anyTime || !isEveningTime(log.time) || log.time.length !== 5) return false;
   const tap = tappedAt(log);
   if (tap === null) return false;
   const at = new Date(tap);

@@ -215,7 +215,10 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
     () => resolveMedicineForms(medicinesNow?.value ?? [], prescriptionsNow?.value ?? []),
     [medicinesNow, prescriptionsNow]
   );
-  const logs = indexLogs(logsNow?.value ?? []);
+  const logs = indexLogs(
+    logsNow?.value ?? [],
+    new Set(medicines.filter((m) => m.anyTime).map((m) => m.id))
+  );
 
   // Older versions saved an after-midnight tap for last night's evening dose under today's
   // date, so tonight's dose looked taken. Move each of your own such logs back to the night
@@ -226,8 +229,9 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
     if (!uid || !familyId || !logsNow || !medicinesNow) return;
     const byId = new Map(logsNow.value.map((l) => [l.id, l]));
     for (const log of logsNow.value) {
-      if (log.ownerUid !== uid || !isMisdatedNightLog(log) || moving.current.has(log.id)) continue;
+      if (log.ownerUid !== uid || moving.current.has(log.id)) continue;
       const medicine = medicinesNow.value.find((m) => m.id === log.medicineId);
+      if (!isMisdatedNightLog(log, medicine?.anyTime)) continue;
       const night = previousNight(log);
       if (!medicine || medicine.ownerUid !== uid || !isDueOn(medicine, night)) continue;
       moving.current.add(log.id);

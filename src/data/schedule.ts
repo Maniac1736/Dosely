@@ -300,10 +300,10 @@ export type LogIndex = Map<string, DoseLogEntry>;
  * A log only counts for the date it belongs to: one an older version saved for last
  * night's evening dose under today's date is left out, so tonight's dose stays to take.
  */
-export function indexLogs(logs: DoseLogEntry[]): LogIndex {
+export function indexLogs(logs: DoseLogEntry[], anyTimeIds: ReadonlySet<string> = new Set()): LogIndex {
   return new Map(
     logs
-      .filter((log) => !isMisdatedNightLog(log))
+      .filter((log) => !isMisdatedNightLog(log, anyTimeIds.has(log.medicineId)))
       .map((log) => [doseLogId(log.medicineId, log.date, log.time), log])
   );
 }
