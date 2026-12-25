@@ -41,6 +41,7 @@ import { MedicineIcon } from './medicine-icon';
 import { CheckedAgainstPrescription, PleaseCheck } from './please-check';
 import { OptionCard, OptionCardGroup } from './option-card';
 import { RepeatPreview } from './repeat-preview';
+import { StepButton } from './stepper';
 import { TextField } from './text-field';
 import { nextQuarterHour, useTimePicker } from './time-picker';
 import { ThemedText } from './themed-text';
@@ -311,41 +312,14 @@ function NumberStepper({
         accessibilityValue={{ min, max, now: value, text: describe(value) }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => step(e.nativeEvent.actionName === 'increment' ? 1 : -1)}>
-        <StepperButton label="−" disabled={value <= min} fill={fill} onPress={() => step(-1)} />
+        <StepButton label="−" disabled={value <= min} fill={fill} onPress={() => step(-1)} />
         <ThemedText type="title" style={styles.stepperValue}>
           {value}
         </ThemedText>
-        <StepperButton label="+" disabled={value >= max} fill={fill} onPress={() => step(1)} />
+        <StepButton label="+" disabled={value >= max} fill={fill} onPress={() => step(1)} />
       </View>
       <ThemedText themeColor="textSecondary">{describe(value)}</ThemedText>
     </View>
-  );
-}
-
-function StepperButton({
-  label,
-  disabled,
-  fill,
-  onPress,
-}: {
-  label: string;
-  disabled: boolean;
-  fill: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      importantForAccessibility="no"
-      accessibilityElementsHidden
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.stepperButton,
-        { backgroundColor: fill },
-        (pressed || disabled) && styles.dim,
-      ]}>
-      <ThemedText type="title">{label}</ThemedText>
-    </Pressable>
   );
 }
 
@@ -828,13 +802,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
-  },
-  stepperButton: {
-    width: MinTapTarget + 8,
-    height: MinTapTarget + 8,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   stepperValue: {
     minWidth: 48,

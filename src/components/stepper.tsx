@@ -79,7 +79,11 @@ export function Stepper({
   );
 }
 
-function StepButton({
+/**
+ * A round − or + button, 56 across. At the end of the range it is not faded: it keeps its
+ * fill and the sign turns muted, like a disabled button.
+ */
+export function StepButton({
   label,
   disabled,
   fill,
@@ -99,9 +103,11 @@ function StepButton({
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: fill },
-        (pressed || disabled) && styles.dim,
+        pressed && styles.pressed,
       ]}>
-      <ThemedText type="title">{label}</ThemedText>
+      <ThemedText type="title" themeColor={disabled ? 'textSecondary' : 'text'}>
+        {label}
+      </ThemedText>
     </Pressable>
   );
 }
@@ -136,5 +142,8 @@ const styles = StyleSheet.create({
   },
   dim: {
     opacity: 0.5,
+  },
+  pressed: {
+    opacity: 0.75,
   },
 });
