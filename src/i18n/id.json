@@ -184,7 +184,7 @@
     "withSteps": "{{when}}: {{steps}} ({{total}}).",
     "forUntil": "{{when}}, {{duration}} (sampai {{until}}).",
     "reminderAt": "pengingat pukul {{time}}",
-    "remindersAt": "pengingat pukul {{time}} dan {{again}}"
+    "remindersAt": "pengingat pukul {{times}}"
   },
   "units": {
     "minutesShort_one": "{{count}} mnt",
@@ -821,10 +821,6 @@
     "unitDrops": "tetes",
     "unitOther": "Lainnya",
     "atSetTimes": "Pada jam tetap",
-    "once": "Sekali",
-    "twice": "Dua kali",
-    "nTimes_one": "{{count}} kali",
-    "nTimes_other": "{{count}} kali",
     "how": {
       "daily": {
         "title": "Setiap hari",
@@ -870,6 +866,8 @@
     "addATime": "Tambah jam",
     "timesOfDay": "Jam dalam sehari",
     "howManyTimes": "Berapa kali sehari",
+    "timesADay_one": "Sekali sehari",
+    "timesADay_other": "{{count}} kali sehari",
     "anyTimeHint": "Minum kapan pun Anda sempat. Dosis baru dihitung terlewat jika seharian berlalu tanpa diminum.",
     "noTimes": "Belum ada jam yang ditambahkan.",
     "removeTime": "Hapus {{time}}?",
@@ -917,14 +915,12 @@
     "daysForStep": "Hari tahap {{n}}",
     "reminder": "Pengingat",
     "reminderOff": "Jangan ingatkan saya",
-    "reminderDaily": "Ingatkan setiap hari pukul…",
+    "reminderDaily": "Ingatkan saya",
     "reminderOffHint": "Tanpa pengingat. Tetap tampil di Hari ini, di bagian Kapan saja hari ini.",
     "reminderTime": "Waktu pengingat",
-    "reminderChip": "Pengingat pukul {{time}}. Ketuk untuk mengubahnya.",
-    "remindAgain": "Ingatkan lagi malam hari jika saya lupa",
-    "remindAgainDetail": "Hanya jika belum ditandai diminum atau dilewati",
-    "remindAgainTime": "Waktu pengingat malam",
-    "remindAgainChip": "Pengingat malam pukul {{time}}. Ketuk untuk mengubahnya."
+    "reminderTimesHint_one": "Tambahkan paling sedikit {{count}} jam pengingat, satu untuk setiap dosis.",
+    "reminderTimesHint_other": "Tambahkan paling sedikit {{count}} jam pengingat, satu untuk setiap dosis.",
+    "removeReminder": "Hapus pengingat pukul {{time}}?"
   },
   "family": {
     "noNameYet": "Belum ada nama",
@@ -993,7 +989,8 @@
     "countWeeks": "Ketik 1 sampai {{max}} minggu, atau pilih \"Terus\".",
     "countDays": "Ketik 1 sampai {{max}} hari, atau pilih \"Terus\".",
     "checkAgain": "Silakan periksa obatnya lagi.",
-    "remindAgainLater": "Pengingat malam harus lebih lambat dari {{time}}.",
+    "moreReminders_one": "Tambahkan paling sedikit 1 jam pengingat untuk {{name}}.",
+    "moreReminders_other": "{{name}} diminum {{count}} kali sehari, jadi tambahkan paling sedikit {{count}} jam pengingat.",
     "amountZero": "Jumlah {{name}} tidak boleh 0. Isi jumlah yang diminum, atau biarkan kosong.",
     "stepAmountZero": "Tahap {{step}} untuk {{name}} tidak boleh 0. Isi jumlah seperti 1 tablet, atau hapus tahapnya."
   },

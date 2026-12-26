@@ -164,7 +164,7 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
         (m) =>
           m.ownerUid === uid &&
           m.schedule.type !== 'asNeeded' &&
-          (!m.anyTime || m.remindAt !== null) &&
+          (!m.anyTime || m.remindTimes.length > 0) &&
           isActive(m, today)
       ),
     [medicines, uid, today]

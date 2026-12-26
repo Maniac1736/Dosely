@@ -3,7 +3,7 @@ import { getRandomValues } from 'expo-crypto';
 import type { TFunction } from '@/i18n';
 
 
-import { addDays, daysBetween, formatHourMinute, toLocalIsoDate } from './format';
+import { addDays, daysBetween, toLocalIsoDate } from './format';
 import { guessMedicineForm } from './medicine-form';
 import { anyTimeSlots, courseEndDate, isValidIsoDate, lastDueDate } from './schedule';
 import type { DoseStep, Medicine, MedicineForm, MedicineInput, Schedule, WithFood } from './types';
@@ -72,12 +72,12 @@ export type MedicineDraft = {
   timing: 'set' | 'any';
   /** "HH:MM", earliest first. Only used with timing "set". */
   times: string[];
-  /** How many times a day, 1 to 3, with timing "any". */
+  /** How many times a day, 1 to MAX_TIMES, with timing "any". */
   anyCount: number;
-  /** With timing "any": "HH:MM" to be reminded each day it is due, or null for no reminder. */
-  remindAt: string | null;
-  /** A later "HH:MM" to be reminded again in the evening if not marked, or null for none. */
-  remindAgainAt: string | null;
+  /** With timing "any": whether to be reminded on each day it is due. */
+  remind: boolean;
+  /** "HH:MM" reminder times, earliest first: at least `anyCount` of them when `remind` is on. */
+  remindTimes: string[];
   /** "Does the dose change over the days?" With steps, the course is their total length. */
   stepsOn: boolean;
   steps: StepDraft[];
@@ -95,6 +95,42 @@ export type MedicineDraft = {
 };
 
 export const MAX_TIMES = 6;
+
+/**
+ * Reminder times to start from for an any-time medicine taken `count` times a day, spread
+ * over the waking day. The person can change or add to them.
+ */
+const SPREAD_REMINDERS: Record<number, string[]> = {
+  1: ['09:00'],
+  2: ['09:00', '20:00'],
+  3: ['09:00', '14:00', '20:00'],
+  4: ['08:00', '12:00', '16:00', '20:00'],
+  5: ['08:00', '11:00', '14:00', '17:00', '20:00'],
+  6: ['08:00', '10:00', '12:00', '15:00', '18:00', '21:00'],
+};
+
+/**
+ * `times` topped up to at least `count` times (never more than MAX_TIMES), adding the
+ * spread-out times for that count that aren't there yet, earliest first.
+ */
+export function fillReminderTimes(times: string[], count: number): string[] {
+  const n = Math.min(MAX_TIMES, Math.max(1, count));
+  const result = [...new Set(times)];
+  for (const time of SPREAD_REMINDERS[n] ?? SPREAD_REMINDERS[MAX_TIMES]) {
+    if (result.length >= n) break;
+    if (!result.includes(time)) result.push(time);
+  }
+  return result.sort();
+}
+
+/**
+ * How many more reminder times an any-time medicine needs: there must be at least one for
+ * each time a day it is taken. 0 when it has enough, or doesn't use them.
+ */
+export function missingReminders(draft: MedicineDraft): number {
+  if (draft.how === 'asNeeded' || draft.timing !== 'any' || !draft.remind) return 0;
+  return Math.max(0, draft.anyCount - new Set(draft.remindTimes).size);
+}
 const MAX_DAYS = 3650;
 /** The longest gap for "every X days". */
 export const MAX_INTERVAL = 30;
@@ -136,8 +172,8 @@ export function newMedicineDraft(fields: Partial<MedicineDraft> = {}): MedicineD
     weekdays: [],
     timing: 'set',
     anyCount: 1,
-    remindAt: null,
-    remindAgainAt: null,
+    remind: false,
+    remindTimes: [],
     stepsOn: false,
     steps: [newStepDraft(), newStepDraft()],
     length: 'count',
@@ -185,9 +221,9 @@ export function draftFromMedicine(medicine: Medicine): MedicineDraft {
       ? {
           timing: 'any' as const,
           times: [],
-          anyCount: Math.min(3, Math.max(1, medicine.times.length)),
-          remindAt: medicine.remindAt,
-          remindAgainAt: medicine.remindAgainAt,
+          anyCount: Math.min(MAX_TIMES, Math.max(1, medicine.times.length)),
+          remind: medicine.remindTimes.length > 0,
+          remindTimes: medicine.remindTimes,
         }
       : { timing: 'set' as const, times: medicine.times }),
     stepsOn,
@@ -349,9 +385,9 @@ export function checkHowOften(t: TFunction, draft: MedicineDraft): string | null
   if (draft.how !== 'asNeeded' && draft.timing === 'set' && draft.times.length === 0) {
     return t('medicineCheck.time');
   }
-  const { remindAt, remindAgainAt } = draft;
-  if (draft.how !== 'asNeeded' && draft.timing === 'any' && remindAt && remindAgainAt && remindAgainAt <= remindAt) {
-    return t('medicineCheck.remindAgainLater', { time: formatHourMinute(t, remindAt) });
+  const missing = missingReminders(draft);
+  if (missing > 0) {
+    return t('medicineCheck.moreReminders', { name, count: draft.anyCount });
   }
   if (usesSteps(draft)) {
     if (draft.steps.length === 0) return t('medicineCheck.noSteps', { name });
@@ -439,12 +475,11 @@ export function validateMedicineDraft(t: TFunction, draft: MedicineDraft): Medic
     times: asNeeded
       ? []
       : anyTime
-        ? anyTimeSlots(Math.min(3, Math.max(1, draft.anyCount)))
+        ? anyTimeSlots(draft.anyCount)
         : draft.times,
     anyTime,
     // "Only when needed" never has reminders; set times have their own.
-    remindAt: anyTime ? draft.remindAt : null,
-    remindAgainAt: anyTime && draft.remindAt ? draft.remindAgainAt : null,
+    remindTimes: anyTime && draft.remind ? [...new Set(draft.remindTimes)].sort() : [],
     withFood: draft.withFood ?? 'any',
     startDate: draft.startDate.trim(),
     durationDays,

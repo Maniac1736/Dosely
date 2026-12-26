@@ -35,7 +35,7 @@ import {
   quickTimingsOn,
   quickTimingsReady,
 } from './quick-timings';
-import { dosesOn, memberDosesOn, stepProgress, type LogIndex } from './schedule';
+import { ANY_TIME_SLOTS, dosesOn, memberDosesOn, stepProgress, type LogIndex } from './schedule';
 import type { Dose, Medicine } from './types';
 
 /**
@@ -56,14 +56,14 @@ import type { Dose, Medicine } from './types';
  *   to at least SNOOZE_MINUTES after that.
  * A dose marked taken or skipped, from anywhere, drops all three (see the provider).
  *
- * A medicine taken any time of day gets reminders only if its form says so (remindAt):
- * - one on each day it is due at that time: "Remember your Vitamin D3 today", with the same
- *   Taken / Snooze / Skip as any dose
- * - if remindAgainAt is set, one more then, in place of the follow-up: "Haven't had your
- *   Vitamin D3 yet today?"
- * They are for the day's first dose still to take, so marking it drops the rest of that
- * day's reminders the same way. Without remindAt there are none; the dose still shows on
- * Today, and only counts as missed once the day is over.
+ * A medicine taken any time of day gets reminders only if its form says so (remindTimes):
+ * one at each of those times on each day it is due, with the same Taken / Snooze / Skip as
+ * any dose, and no follow-up. The first says "Remember your Vitamin D3 today"; later ones
+ * "Haven't had your Vitamin D3 yet today?" for once a day, or "Time for Vitamin D3" for more.
+ * They keep coming while any of the day's doses is still to take: Taken or Skip on one logs
+ * the day's first dose not marked yet, and the rest of the day's reminders stop once every
+ * dose is marked. Without remindTimes there are none; the dose still shows on Today, and
+ * only counts as missed once the day is over.
  */
 
 /** Days ahead to schedule, today included. Topped up when the app opens or comes back. */
@@ -94,20 +94,30 @@ export type DoseReminderData = {
   dueAt: string;
   /** "9:00 PM". */
   dueLabel: string;
-  /** "1" for a medicine taken any time of day, which has an evening reminder, not a follow-up. */
+  /** "1" for a medicine taken any time of day: its own reminder times, no follow-up. */
   anyTime?: string;
-  /** Any time of day: when the evening reminder comes, in ms as a string, or "" for none. */
-  againAt?: string;
 };
 
 /** The reminder for a dose when it is due. Its id is the dose's (see baseId). */
 export type DueReminder = Reminder & { data: DoseReminderData };
 
-/** The ids of a dose's three reminders. Dose ids have ":" in the time; ids don't need it. */
+/**
+ * The ids of a dose's reminders: when due, its follow-up and its snoozed copy, and for a
+ * medicine taken any time of day one more for each later reminder time. Dose ids have ":"
+ * in the time; ids don't need it.
+ */
 const baseId = (doseId: string) => doseId.replace(/:/g, '');
 const lateId = (doseId: string) => `${baseId(doseId)}~late`;
 const snoozeId = (doseId: string) => `${baseId(doseId)}~snooze`;
-const allIds = (doseId: string) => [baseId(doseId), lateId(doseId), snoozeId(doseId)];
+/** The any-time reminder at the `index`th reminder time; the first is the dose's own id. */
+const timeId = (doseId: string, index: number) =>
+  index === 0 ? baseId(doseId) : `${baseId(doseId)}~r${index}`;
+const allIds = (doseId: string) => [
+  baseId(doseId),
+  lateId(doseId),
+  snoozeId(doseId),
+  ...ANY_TIME_SLOTS.slice(1).map((_, i) => timeId(doseId, i + 1)),
+];
 
 /** "Time for Paracetamol 650 mg". A changing dose's amount goes in the body instead. */
 export function doseReminderTitle(t: TFunction, dose: Pick<Dose, 'medicine'>): string {
@@ -172,31 +182,49 @@ export function dueDoseReminders(
       if (dose.status !== 'pending') continue;
       if (hasDueTime(dose)) {
         reminders.push(dueReminder(t, dose, uid));
-      } else if (dose.medicine.anyTime && dose.medicine.remindAt) {
+      } else if (dose.medicine.anyTime && dose.medicine.remindTimes.length > 0) {
         const first = anyTime.get(dose.medicine.id);
         if (!first || dose.time < first.time) anyTime.set(dose.medicine.id, dose);
       }
     }
-    for (const dose of anyTime.values()) reminders.push(anyTimeReminder(t, dose, uid));
+    for (const dose of anyTime.values()) reminders.push(...anyTimeReminders(t, dose, uid));
   }
   return reminders;
 }
 
 /**
- * The day's reminder for a medicine taken any time of day, at its remindAt, carrying when
- * its evening reminder comes (if any). Its dose is the day's first still to take.
+ * The day's reminders for a medicine taken any time of day, one at each of its reminder
+ * times. They all carry the day's first dose still to take.
  */
-function anyTimeReminder(t: TFunction, dose: Dose, uid: string): DueReminder {
+function anyTimeReminders(t: TFunction, dose: Dose, uid: string): DueReminder[] {
   const { medicine } = dose;
-  const remindAt = `${dose.date}T${medicine.remindAt}:00`;
+  const once = medicine.times.length <= 1;
+  return medicine.remindTimes.map((time, index) => {
+    const title =
+      index === 0
+        ? t('reminders.anyTimeTitle', { medicine: medicine.name })
+        : once
+          ? t('reminders.anyTimeAgainTitle', { medicine: medicine.name })
+          : doseReminderTitle(t, dose);
+    return anyTimeReminder(t, dose, uid, time, timeId(dose.id, index), title);
+  });
+}
+
+function anyTimeReminder(
+  t: TFunction,
+  dose: Dose,
+  uid: string,
+  time: string,
+  id: string,
+  title: string
+): DueReminder {
+  const { medicine } = dose;
+  const remindAt = `${dose.date}T${time}:00`;
   const at = new Date(remindAt);
-  const again = medicine.remindAgainAt
-    ? new Date(`${dose.date}T${medicine.remindAgainAt}:00`)
-    : null;
   return {
-    id: baseId(dose.id),
+    id,
     at,
-    title: t('reminders.anyTimeTitle', { medicine: medicine.name }),
+    title,
     body: doseReminderBody(t, dose),
     categoryIdentifier: DOSE_CATEGORY,
     data: {
@@ -209,7 +237,6 @@ function anyTimeReminder(t: TFunction, dose: Dose, uid: string): DueReminder {
       dueAt: String(at.getTime()),
       dueLabel: formatTime(t, remindAt),
       anyTime: '1',
-      againAt: again ? String(again.getTime()) : '',
     },
   };
 }
@@ -265,34 +292,15 @@ function snoozed(reminder: Pick<Reminder, 'title' | 'body'>, data: DoseReminderD
 }
 
 /**
- * Any time of day: the evening reminder, if the medicine has one. It takes the follow-up's
- * place (and id), so marking the dose cancels it the same way.
- */
-function evening(reminder: Pick<Reminder, 'body'>, data: DoseReminderData): Reminder | null {
-  if (!data.againAt) return null;
-  return {
-    id: lateId(data.doseId),
-    at: new Date(Number(data.againAt)),
-    title: i18n.t('reminders.anyTimeAgainTitle', { medicine: data.name }),
-    body: reminder.body,
-    categoryIdentifier: DOSE_LATE_CATEGORY,
-    data: { ...data, type: 'evening' },
-  };
-}
-
-/**
  * A dose's reminder with its snoozed copy and follow-up, as the settings say. Any time of
- * day has its own evening reminder instead of the follow-up.
+ * day has its own later reminder times instead of the follow-up, and only its first
+ * reminder (the dose's own id) carries the snoozed copy, so there is one.
  */
 function withExtras(reminder: DueReminder, followUpOn: boolean, snoozedTo?: number): Reminder[] {
   const list: Reminder[] = [{ ...reminder, data: { ...reminder.data, type: 'due' } }];
-  if (snoozedTo) list.push(snoozed(reminder, reminder.data, snoozedTo));
-  if (reminder.data.anyTime) {
-    const later = evening(reminder, reminder.data);
-    if (later) list.push(later);
-  } else if (followUpOn) {
-    list.push(followUp(reminder.data, snoozedTo));
-  }
+  const first = reminder.id === baseId(reminder.data.doseId);
+  if (snoozedTo && first) list.push(snoozed(reminder, reminder.data, snoozedTo));
+  if (!reminder.data.anyTime && followUpOn) list.push(followUp(reminder.data, snoozedTo));
   return list;
 }
 
@@ -389,8 +397,11 @@ function clearDose(doseId: string): Promise<void> {
  * Unlike the notification's button, it can be snoozed again. Returns when it comes back.
  */
 export function snoozeDose(dose: Dose, uid: string): Promise<number> {
-  const anyTime = !hasDueTime(dose) && dose.medicine.anyTime && dose.medicine.remindAt !== null;
-  const reminder = anyTime ? anyTimeReminder(i18n.t, dose, uid) : dueReminder(i18n.t, dose, uid);
+  const anyTime = !hasDueTime(dose) && dose.medicine.anyTime && dose.medicine.remindTimes.length > 0;
+  // Any time of day: the reminder that came last, so the copy says the same.
+  const reminder = anyTime
+    ? latestReminder(anyTimeReminders(i18n.t, dose, uid))
+    : dueReminder(i18n.t, dose, uid);
   return inTurn(async () => {
     await quickTimingsReady;
     const at = Date.now() + snoozeMinutes() * MINUTE;
@@ -398,7 +409,7 @@ export function snoozeDose(dose: Dose, uid: string): Promise<number> {
     // The reminder or follow-up already in the notification list has been seen here.
     dismissReminders('dose', allIds(dose.id));
     await scheduleOne('dose', snoozed(reminder, reminder.data, at));
-    // Any time of day keeps its evening reminder where it is.
+    // Any time of day keeps its later reminder times where they are.
     if (anyTime) return at;
     await cancelScheduled('dose', [lateId(dose.id)]);
     const prefs = await readReminderPrefs();
@@ -461,7 +472,7 @@ async function firstTime(key: string): Promise<boolean> {
 function toReminderData(data: Record<string, unknown>): DoseReminderData | null {
   const fields = ['doseId', 'medicineId', 'date', 'time', 'uid', 'name', 'dueAt', 'dueLabel'] as const;
   if (!fields.every((f) => typeof data[f] === 'string')) return null;
-  const optional = (['anyTime', 'againAt'] as const).filter((f) => typeof data[f] === 'string');
+  const optional = (['anyTime'] as const).filter((f) => typeof data[f] === 'string');
   return Object.fromEntries([...fields, ...optional].map((f) => [f, data[f]])) as DoseReminderData;
 }
 
@@ -529,7 +540,7 @@ export async function handleDoseResponse(
       await saveSnooze(data.doseId, at);
       const { title, body } = request.content;
       await scheduleOne('dose', snoozed({ title: title ?? '', body: body ?? '' }, data, at));
-      // Any time of day keeps its evening reminder; it has no follow-up.
+      // Any time of day keeps its later reminder times; it has no follow-up.
       const prefs = await readReminderPrefs();
       if (prefs.followUp && !data.anyTime) await scheduleOne('dose', followUp(data, at));
     });
@@ -543,41 +554,69 @@ export async function handleDoseResponse(
 
 /**
  * Taken or Skip from a reminder: checks the dose is still due and not marked yet, then
- * logs it (a skip with no reason). Either way its reminders, follow-up included, are
- * cancelled and taken off the screen. Says what it did, for the notification debug list.
- * Reads and writes through Firestore Lite, which also works with the app in the
- * background (see lib/firebase).
+ * logs it (a skip with no reason). Then its reminders, follow-up included, are cancelled
+ * and taken off the screen. A medicine taken any time of day logs the day's first dose
+ * not marked yet, and keeps its later reminder times while another dose that day is still
+ * to take. Says what it did, for the notification debug list. Reads and writes through
+ * Firestore Lite, which also works with the app in the background (see lib/firebase).
  */
 async function markDose(
   data: DoseReminderData,
   status: 'taken' | 'skipped'
 ): Promise<{ logged: boolean; outcome: string }> {
-  const result = await logDose(data, status);
-  await clearDose(data.doseId);
+  const { clear, ...result } = await logDose(data, status);
+  if (clear.length === 0) {
+    dismissReminders('dose', [snoozeId(data.doseId)]);
+    await cancelScheduled('dose', [snoozeId(data.doseId)]);
+  } else {
+    for (const doseId of new Set([data.doseId, ...clear])) await clearDose(doseId);
+  }
   return result;
 }
 
-async function logDose(
-  data: DoseReminderData,
-  status: 'taken' | 'skipped'
-): Promise<{ logged: boolean; outcome: string }> {
+/** The reminder at or before now that came last, or the first if none has come yet. */
+function latestReminder(list: DueReminder[]): DueReminder {
+  const now = Date.now();
+  return list.filter((r) => r.at.getTime() <= now).pop() ?? list[0];
+}
+
+/** What logDose did, and the doses whose reminders to cancel (none to keep them). */
+type LogResult = { logged: boolean; outcome: string; clear: string[] };
+
+async function logDose(data: DoseReminderData, status: 'taken' | 'skipped'): Promise<LogResult> {
+  const done = (logged: boolean, outcome: string): LogResult => ({ logged, outcome, clear: [data.doseId] });
   const familyId = (await getDoc(doc(liteDb, 'users', data.uid))).data()?.familyId;
-  if (typeof familyId !== 'string' || !familyId) return { logged: false, outcome: 'no family: nothing logged' };
+  if (typeof familyId !== 'string' || !familyId) return done(false, 'no family: nothing logged');
   const snap = await getDoc(doc(liteDb, 'families', familyId, 'medicines', data.medicineId));
   // toMedicine only reads id and data(), which a Lite snapshot has too.
   const medicine = snap.exists() ? toMedicine(snap as unknown as QueryDocumentSnapshot) : null;
+  const day = medicine && medicine.ownerUid === data.uid ? dosesOn([medicine], new Map(), data.date) : [];
+  const isLogged = async (doseId: string) =>
+    (await getDoc(doc(liteDb, 'families', familyId, 'doseLogs', doseId))).exists();
+  const write = async (dose: Dose) => {
+    const { id, fields } = doseLogFields(data.uid, dose, status);
+    await setDoc(doc(liteDb, 'families', familyId, 'doseLogs', id), {
+      ...fields,
+      confirmedAt: serverTimestamp(),
+    });
+  };
+
+  // Any time of day: its doses are alike, so log the day's first one not marked yet.
+  if (medicine?.anyTime && day.length > 0) {
+    const sorted = [...day].sort((a, b) => a.time.localeCompare(b.time));
+    const logged = await Promise.all(sorted.map((d) => isLogged(d.id)));
+    const open = sorted.filter((_, i) => !logged[i]);
+    const all = sorted.map((d) => d.id);
+    if (open.length === 0) return { logged: false, outcome: `every ${data.medicineId} dose on ${data.date} was already logged`, clear: all };
+    await write(open[0]);
+    const outcome = `logged ${open[0].id} as ${status}, ${open.length - 1} left that day`;
+    return { logged: true, outcome, clear: open.length === 1 ? all : [] };
+  }
+
   // Deleted, stopped or changed since: nothing to log, and nothing left to remind.
-  const dose =
-    medicine && medicine.ownerUid === data.uid
-      ? dosesOn([medicine], new Map(), data.date).find((d) => d.time === data.time)
-      : undefined;
-  if (!dose) return { logged: false, outcome: `${data.doseId} is no longer due: nothing logged` };
-  const log = await getDoc(doc(liteDb, 'families', familyId, 'doseLogs', dose.id));
-  if (log.exists()) return { logged: false, outcome: `${dose.id} was already logged` };
-  const { id, fields } = doseLogFields(data.uid, dose, status);
-  await setDoc(doc(liteDb, 'families', familyId, 'doseLogs', id), {
-    ...fields,
-    confirmedAt: serverTimestamp(),
-  });
-  return { logged: true, outcome: `logged ${dose.id} as ${status}` };
+  const dose = day.find((d) => d.time === data.time);
+  if (!dose) return done(false, `${data.doseId} is no longer due: nothing logged`);
+  if (await isLogged(dose.id)) return done(false, `${dose.id} was already logged`);
+  await write(dose);
+  return done(true, `logged ${dose.id} as ${status}`);
 }

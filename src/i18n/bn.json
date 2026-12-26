@@ -184,7 +184,7 @@
     "withSteps": "{{when}}: {{steps}} ({{total}})।",
     "forUntil": "{{when}}, {{duration}} ({{until}} পর্যন্ত)।",
     "reminderAt": "{{time}}-এ মনে করানো হবে",
-    "remindersAt": "{{time}} ও {{again}}-এ মনে করানো হবে"
+    "remindersAt": "{{times}}-এ মনে করানো হবে"
   },
   "units": {
     "minutesShort_one": "{{count}} মিনিট",
@@ -821,10 +821,6 @@
     "unitDrops": "ফোঁটা",
     "unitOther": "অন্য",
     "atSetTimes": "নির্দিষ্ট সময়ে",
-    "once": "একবার",
-    "twice": "দুবার",
-    "nTimes_one": "{{count}} বার",
-    "nTimes_other": "{{count}} বার",
     "how": {
       "daily": {
         "title": "প্রতিদিন",
@@ -870,6 +866,8 @@
     "addATime": "সময় যোগ করুন",
     "timesOfDay": "দিনের সময়",
     "howManyTimes": "দিনে কত বার",
+    "timesADay_one": "দিনে একবার",
+    "timesADay_other": "দিনে {{count}} বার",
     "anyTimeHint": "যখন সুবিধা তখন খান। পুরো দিন না খেয়ে কাটলে তবেই ডোজ বাদ পড়া ধরা হবে।",
     "noTimes": "এখনো কোনো সময় যোগ করা হয়নি।",
     "removeTime": "{{time}} সরাবেন?",
@@ -917,14 +915,12 @@
     "daysForStep": "ধাপ {{n}}-এর দিন",
     "reminder": "রিমাইন্ডার",
     "reminderOff": "মনে করাবেন না",
-    "reminderDaily": "প্রতিদিন মনে করান…",
+    "reminderDaily": "মনে করান",
     "reminderOffHint": "কোনো রিমাইন্ডার নেই। তবু এটি আজ পাতায় \"আজ যেকোনো সময়\"-এর নিচে দেখাবে।",
     "reminderTime": "রিমাইন্ডারের সময়",
-    "reminderChip": "{{time}}-এ রিমাইন্ডার। বদলাতে ট্যাপ করুন।",
-    "remindAgain": "ভুলে গেলে সন্ধ্যায় আবার মনে করান",
-    "remindAgainDetail": "শুধু যদি তখনও নেওয়া বা বাদ দেওয়া চিহ্নিত না হয়",
-    "remindAgainTime": "সন্ধ্যার রিমাইন্ডারের সময়",
-    "remindAgainChip": "{{time}}-এ সন্ধ্যার রিমাইন্ডার। বদলাতে ট্যাপ করুন।"
+    "reminderTimesHint_one": "অন্তত {{count}}টি রিমাইন্ডারের সময় যোগ করুন, প্রতিটি ডোজের জন্য একটি।",
+    "reminderTimesHint_other": "অন্তত {{count}}টি রিমাইন্ডারের সময় যোগ করুন, প্রতিটি ডোজের জন্য একটি।",
+    "removeReminder": "{{time}}-এর রিমাইন্ডার সরাবেন?"
   },
   "family": {
     "noNameYet": "এখনো নাম নেই",
@@ -993,7 +989,8 @@
     "countWeeks": "১ থেকে {{max}} সপ্তাহ লিখুন, অথবা \"চলতে থাকবে\" বাছুন।",
     "countDays": "১ থেকে {{max}} দিন লিখুন, অথবা \"চলতে থাকবে\" বাছুন।",
     "checkAgain": "দয়া করে ওষুধটা আবার দেখে নিন।",
-    "remindAgainLater": "সন্ধ্যার রিমাইন্ডার {{time}}-এর পরে হতে হবে।",
+    "moreReminders_one": "{{name}}-এর জন্য অন্তত 1টি রিমাইন্ডারের সময় যোগ করুন।",
+    "moreReminders_other": "{{name}} দিনে {{count}} বার নেওয়া হয়, তাই অন্তত {{count}}টি রিমাইন্ডারের সময় যোগ করুন।",
     "amountZero": "{{name}}-এর পরিমাণ 0 হতে পারে না। কতটা নিতে হবে লিখুন, বা খালি রাখুন।",
     "stepAmountZero": "{{name}}-এর ধাপ {{step}} 0 হতে পারে না। 1টি ট্যাবলেটের মতো পরিমাণ লিখুন, বা ধাপটি সরান।"
   },

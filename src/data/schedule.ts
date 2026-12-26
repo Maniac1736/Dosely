@@ -36,11 +36,12 @@ export function courseEndDate(medicine: Pick<Medicine, 'startDate' | 'durationDa
  * Times saved for a medicine taken "any time of day": the last minutes of the day, one per
  * dose, so its doses stay "to take" all day and only count as missed once the day is over.
  */
-export const ANY_TIME_SLOTS = ['23:57', '23:58', '23:59'];
+export const ANY_TIME_SLOTS = ['23:54', '23:55', '23:56', '23:57', '23:58', '23:59'];
 
-/** The placeholder times for taking it any time of day, `count` times (1 to 3). */
+/** The placeholder times for taking it any time of day, `count` times (1 to 6). */
 export function anyTimeSlots(count: number): string[] {
-  return ANY_TIME_SLOTS.slice(ANY_TIME_SLOTS.length - count);
+  const n = Math.min(ANY_TIME_SLOTS.length, Math.max(1, Math.round(count)));
+  return ANY_TIME_SLOTS.slice(ANY_TIME_SLOTS.length - n);
 }
 
 /** A dose's time for people: "9:00 PM", or "Any time" for an any-time medicine. */

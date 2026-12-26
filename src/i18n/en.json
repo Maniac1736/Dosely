@@ -184,7 +184,7 @@
     "withSteps": "{{when}}: {{steps}} ({{total}}).",
     "forUntil": "{{when}}, {{duration}} (until {{until}}).",
     "reminderAt": "reminder at {{time}}",
-    "remindersAt": "reminders at {{time}} and {{again}}"
+    "remindersAt": "reminders at {{times}}"
   },
   "units": {
     "minutesShort_one": "{{count}} min",
@@ -821,10 +821,6 @@
     "unitDrops": "drops",
     "unitOther": "Other",
     "atSetTimes": "At set times",
-    "once": "Once",
-    "twice": "Twice",
-    "nTimes_one": "{{count}} time",
-    "nTimes_other": "{{count}} times",
     "how": {
       "daily": {
         "title": "Every day",
@@ -870,6 +866,8 @@
     "addATime": "Add a time",
     "timesOfDay": "Times of day",
     "howManyTimes": "How many times a day",
+    "timesADay_one": "Once a day",
+    "timesADay_other": "{{count}} times a day",
     "anyTimeHint": "Take it whenever suits you. A dose only counts as missed if the day ends without it.",
     "noTimes": "No times added yet.",
     "removeTime": "Remove {{time}}?",
@@ -917,14 +915,12 @@
     "daysForStep": "Number of days for step {{n}}",
     "reminder": "Reminder",
     "reminderOff": "Don't remind me",
-    "reminderDaily": "Remind me every day at…",
+    "reminderDaily": "Remind me",
     "reminderOffHint": "No reminders. It still shows on Today under Any time today.",
     "reminderTime": "Reminder time",
-    "reminderChip": "Reminder at {{time}}. Tap to change it.",
-    "remindAgain": "Remind me again in the evening if I forget",
-    "remindAgainDetail": "Only if it isn't marked taken or skipped by then",
-    "remindAgainTime": "Evening reminder time",
-    "remindAgainChip": "Evening reminder at {{time}}. Tap to change it."
+    "reminderTimesHint_one": "Add at least {{count}} reminder time, one for each dose.",
+    "reminderTimesHint_other": "Add at least {{count}} reminder times, one for each dose.",
+    "removeReminder": "Remove the {{time}} reminder?"
   },
   "family": {
     "noNameYet": "No name yet",
@@ -993,7 +989,8 @@
     "countWeeks": "Enter 1–{{max}} weeks or choose Ongoing.",
     "countDays": "Enter 1–{{max}} days or choose Ongoing.",
     "checkAgain": "Please check the medicine again.",
-    "remindAgainLater": "The evening reminder must be later than {{time}}.",
+    "moreReminders_one": "Add at least 1 reminder time for {{name}}.",
+    "moreReminders_other": "{{name}} is taken {{count}} times a day, so add at least {{count}} reminder times.",
     "amountZero": "The amount of {{name}} can't be 0. Enter the amount to take, or leave it empty.",
     "stepAmountZero": "Step {{step}} of {{name}} can't be 0. Enter an amount like 1 tablet, or remove the step."
   },

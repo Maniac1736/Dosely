@@ -3,7 +3,7 @@ import type { DocumentSnapshot, QueryDocumentSnapshot, Timestamp } from 'firebas
 import { isLanguageCode } from '@/i18n/languages';
 
 import { DEFAULT_GRACE_MINUTES, isGraceMinutes } from './dose-status';
-import { DATE_PATTERN, TIME_PATTERN } from './schedule';
+import { ANY_TIME_SLOTS, DATE_PATTERN, TIME_PATTERN } from './schedule';
 import { isSkipReason } from './skip-reasons';
 import { MEDICINE_FORMS } from './types';
 import type {
@@ -148,10 +148,17 @@ export function toMedicine(snap: QueryDocumentSnapshot): Medicine | null {
   const durationDays =
     typeof days === 'number' && Number.isInteger(days) && days > 0 ? days : null;
   const anyTime = data.anyTime === true && schedule.type !== 'asNeeded';
-  // Reminder times only mean something for a medicine taken any time of day.
-  const time = (value: unknown) => (anyTime && TIME_PATTERN.test(str(value)) ? str(value) : null);
-  const remindAt = time(data.remindAt);
-  const remindAgain = time(data.remindAgainAt) ?? '';
+  // Reminder times only mean something for a medicine taken any time of day. Medicines
+  // saved before the list existed have remindAt and an optional later remindAgainAt.
+  const remindAt = str(data.remindAt);
+  const remindAgain = str(data.remindAgainAt);
+  const legacy = remindAt ? [remindAt, ...(remindAgain > remindAt ? [remindAgain] : [])] : [];
+  const remindTimes = anyTime
+    ? [...new Set(Array.isArray(data.remindTimes) ? strings(data.remindTimes) : legacy)]
+        .filter((t) => TIME_PATTERN.test(t))
+        .sort()
+        .slice(0, ANY_TIME_SLOTS.length)
+    : [];
   return {
     id: snap.id,
     ownerUid: str(data.ownerUid),
@@ -162,8 +169,7 @@ export function toMedicine(snap: QueryDocumentSnapshot): Medicine | null {
     formGuessed: typeof data.formGuessed === 'boolean' ? data.formGuessed : data.form == null ? true : undefined,
     times: schedule.type === 'asNeeded' ? [] : times,
     anyTime,
-    remindAt,
-    remindAgainAt: remindAt && remindAgain > remindAt ? remindAgain : null,
+    remindTimes,
     withFood: WITH_FOOD.find((w) => w === data.withFood) ?? 'any',
     startDate,
     // With steps, the course is exactly as long as they are.

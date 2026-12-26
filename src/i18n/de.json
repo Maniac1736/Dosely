@@ -184,7 +184,7 @@
     "withSteps": "{{when}}: {{steps}} ({{total}}).",
     "forUntil": "{{when}}, {{duration}} (bis {{until}}).",
     "reminderAt": "Erinnerung um {{time}}",
-    "remindersAt": "Erinnerungen um {{time}} und {{again}}"
+    "remindersAt": "Erinnerungen um {{times}}"
   },
   "units": {
     "minutesShort_one": "{{count}} Min.",
@@ -821,10 +821,6 @@
     "unitDrops": "Tropfen",
     "unitOther": "Andere",
     "atSetTimes": "Zu festen Zeiten",
-    "once": "Einmal",
-    "twice": "Zweimal",
-    "nTimes_one": "{{count}}-mal",
-    "nTimes_other": "{{count}}-mal",
     "how": {
       "daily": {
         "title": "Jeden Tag",
@@ -870,6 +866,8 @@
     "addATime": "Uhrzeit hinzufügen",
     "timesOfDay": "Uhrzeiten",
     "howManyTimes": "Wie oft am Tag",
+    "timesADay_one": "Einmal am Tag",
+    "timesADay_other": "{{count}}-mal am Tag",
     "anyTimeHint": "Nehmen Sie es, wann es Ihnen passt. Eine Einnahme gilt nur als vergessen, wenn der ganze Tag ohne sie vergeht.",
     "noTimes": "Noch keine Uhrzeiten eingetragen.",
     "removeTime": "{{time}} entfernen?",
@@ -917,14 +915,12 @@
     "daysForStep": "Tage für Stufe {{n}}",
     "reminder": "Erinnerung",
     "reminderOff": "Nicht erinnern",
-    "reminderDaily": "Täglich erinnern um…",
+    "reminderDaily": "Erinnern",
     "reminderOffHint": "Keine Erinnerungen. Es steht trotzdem unter Heute bei „Heute jederzeit“.",
     "reminderTime": "Uhrzeit der Erinnerung",
-    "reminderChip": "Erinnerung um {{time}}. Zum Ändern tippen.",
-    "remindAgain": "Abends noch einmal erinnern, falls ich es vergesse",
-    "remindAgainDetail": "Nur wenn es bis dahin nicht als genommen oder ausgelassen markiert ist",
-    "remindAgainTime": "Uhrzeit der Abend-Erinnerung",
-    "remindAgainChip": "Abend-Erinnerung um {{time}}. Zum Ändern tippen."
+    "reminderTimesHint_one": "Fügen Sie mindestens {{count}} Erinnerungszeit hinzu, eine für jede Einnahme.",
+    "reminderTimesHint_other": "Fügen Sie mindestens {{count}} Erinnerungszeiten hinzu, eine für jede Einnahme.",
+    "removeReminder": "Erinnerung um {{time}} entfernen?"
   },
   "family": {
     "noNameYet": "Noch kein Name",
@@ -993,7 +989,8 @@
     "countWeeks": "Geben Sie 1 bis {{max}} Wochen ein, oder wählen Sie \"Ohne Ende\".",
     "countDays": "Geben Sie 1 bis {{max}} Tage ein, oder wählen Sie \"Ohne Ende\".",
     "checkAgain": "Bitte prüfen Sie das Medikament noch einmal.",
-    "remindAgainLater": "Die Abend-Erinnerung muss nach {{time}} sein.",
+    "moreReminders_one": "Fügen Sie für {{name}} mindestens 1 Erinnerungszeit hinzu.",
+    "moreReminders_other": "{{name}} wird {{count}}-mal am Tag eingenommen, also fügen Sie mindestens {{count}} Erinnerungszeiten hinzu.",
     "amountZero": "Die Menge von {{name}} kann nicht 0 sein. Geben Sie die Menge ein oder lassen Sie das Feld leer.",
     "stepAmountZero": "Schritt {{step}} von {{name}} kann nicht 0 sein. Geben Sie eine Menge wie 1 Tablette ein oder entfernen Sie den Schritt."
   },

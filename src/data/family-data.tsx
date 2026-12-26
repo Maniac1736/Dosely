@@ -109,7 +109,7 @@ const FamilyDataContext = createContext<FamilyData | null>(null);
  * reminder times, which only an any-time medicine has.
  */
 function medicineFields(
-  { schedule, doseSteps, anyTime, remindAt, remindAgainAt, ...rest }: MedicineInput,
+  { schedule, doseSteps, anyTime, remindTimes, ...rest }: MedicineInput,
   update: boolean
 ) {
   const fields: Record<string, unknown> = {
@@ -126,8 +126,10 @@ function medicineFields(
   const optional: Record<string, unknown> = {
     doseSteps: doseSteps.length > 0 ? doseSteps.map(({ days, amount }) => ({ days, amount })) : null,
     anyTime: anyTime ? true : null,
-    remindAt: anyTime && remindAt ? remindAt : null,
-    remindAgainAt: anyTime && remindAt && remindAgainAt ? remindAgainAt : null,
+    remindTimes: anyTime && remindTimes.length > 0 ? remindTimes : null,
+    // Replaced by remindTimes: taken off medicines saved before it.
+    remindAt: null,
+    remindAgainAt: null,
     everyDays: null,
     weekdays: null,
   };

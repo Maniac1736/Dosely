@@ -12,6 +12,8 @@ import {
   draftSchedule,
   draftStrength,
   editDraft,
+  fillReminderTimes,
+  missingReminders,
   newStepDraft,
   stepTotal,
   usesSteps,
@@ -41,7 +43,7 @@ import { MedicineIcon } from './medicine-icon';
 import { CheckedAgainstPrescription, PleaseCheck } from './please-check';
 import { OptionCard, OptionCardGroup } from './option-card';
 import { RepeatPreview } from './repeat-preview';
-import { StepButton } from './stepper';
+import { StepButton, Stepper } from './stepper';
 import { TextField } from './text-field';
 import { nextQuarterHour, useTimePicker } from './time-picker';
 import { ThemedText } from './themed-text';
@@ -65,12 +67,6 @@ const unitOptions = (t: TFunction): { value: AmountUnit; label: string }[] => [
 const timingOptions = (t: TFunction): { value: MedicineDraft['timing']; label: string }[] => [
   { value: 'set', label: t('medicineSteps.atSetTimes') },
   { value: 'any', label: t('schedule.anyTimeOfDay') },
-];
-
-const anyCountOptions = (t: TFunction): { value: '1' | '2' | '3'; label: string }[] => [
-  { value: '1', label: t('medicineSteps.once') },
-  { value: '2', label: t('medicineSteps.twice') },
-  { value: '3', label: t('medicineSteps.nTimes', { count: 3 }) },
 ];
 
 const HOW_OPTIONS: { value: HowOften; icon: IconName }[] = [
@@ -353,11 +349,20 @@ function TimesFields({ draft, onChange }: StepFieldsProps) {
       />
       {draft.timing === 'any' ? (
         <>
-          <ChoiceButtons
+          <Stepper
             label={t('medicineSteps.howManyTimes')}
-            options={anyCountOptions(t)}
-            value={String(draft.anyCount) as '1' | '2' | '3'}
-            onChange={(count) => set({ anyCount: Number(count) })}
+            valueText={String(draft.anyCount)}
+            describe={t('medicineSteps.timesADay', { count: draft.anyCount })}
+            canDecrease={draft.anyCount > 1}
+            canIncrease={draft.anyCount < MAX_TIMES}
+            onStep={(by) => {
+              const anyCount = Math.min(MAX_TIMES, Math.max(1, draft.anyCount + by));
+              // With reminders on, there stays at least one reminder time for each dose.
+              const remindTimes = draft.remind
+                ? fillReminderTimes(draft.remindTimes, anyCount)
+                : draft.remindTimes;
+              set({ anyCount, remindTimes });
+            }}
           />
           <ThemedText type="small" themeColor="textSecondary">
             {t('medicineSteps.anyTimeHint')}
@@ -396,28 +401,32 @@ function TimesFields({ draft, onChange }: StepFieldsProps) {
   );
 }
 
-/** A reminder for a medicine taken any time of day starts at 9:00 AM in the picker. */
-const DEFAULT_REMIND_AT = '09:00';
-/** The evening reminder starts at 8:00 PM. */
-const DEFAULT_REMIND_AGAIN_AT = '20:00';
-
 /**
- * For "Any time of day": no reminder (the dose still shows on Today), or one each day it is
- * due at a time from the phone's picker, with an optional second one in the evening.
- * Choosing "Remind me every day at…" opens the picker; it is only chosen once a time is.
+ * For "Any time of day": no reminders (the dose still shows on Today), or reminders at set
+ * times each day it is due, at least one for each time a day it is taken. Turning them on
+ * starts from times spread over the day; any can be removed, and more added from quick
+ * picks or the phone's clock, up to MAX_TIMES.
  */
 function AnyTimeReminderFields({ draft, onChange }: StepFieldsProps) {
   const { t } = useTranslation();
+  const [timeError, setTimeError] = useState<string | null>(null);
   const set = (fields: Partial<MedicineDraft>) => onChange(editDraft(draft, fields));
-  const first = useTimePicker({
-    title: t('medicineSteps.reminderTime'),
-    onPick: (remindAt) => set({ remindAt }),
-  });
-  const again = useTimePicker({
-    title: t('medicineSteps.remindAgainTime'),
-    onPick: (remindAgainAt) => set({ remindAgainAt }),
-  });
-  const { remindAt, remindAgainAt } = draft;
+  const { remind, remindTimes, anyCount } = draft;
+  const missing = missingReminders(draft);
+
+  const addTime = (time: string) => {
+    if (remindTimes.includes(time)) {
+      setTimeError(t('medicineSteps.timeAlreadyAdded', { time: timeLabel(t, time) }));
+      return;
+    }
+    if (remindTimes.length >= MAX_TIMES) {
+      setTimeError(t('medicineSteps.maxTimes', { count: MAX_TIMES }));
+      return;
+    }
+    set({ remindTimes: [...remindTimes, time].sort() });
+    setTimeError(null);
+  };
+  const picker = useTimePicker({ title: t('medicineSteps.reminderTime'), onPick: addTime });
 
   return (
     <>
@@ -425,70 +434,56 @@ function AnyTimeReminderFields({ draft, onChange }: StepFieldsProps) {
         label={t('medicineSteps.reminder')}
         options={[
           { value: 'off' as const, label: t('medicineSteps.reminderOff') },
-          { value: 'daily' as const, label: t('medicineSteps.reminderDaily') },
+          { value: 'on' as const, label: t('medicineSteps.reminderDaily') },
         ]}
-        value={remindAt ? 'daily' : 'off'}
-        onChange={(choice) =>
-          choice === 'off'
-            ? set({ remindAt: null, remindAgainAt: null })
-            : first.open(remindAt ?? DEFAULT_REMIND_AT)
-        }
+        value={remind ? 'on' : 'off'}
+        onChange={(choice) => {
+          setTimeError(null);
+          set(
+            choice === 'off'
+              ? { remind: false }
+              : { remind: true, remindTimes: fillReminderTimes(remindTimes, anyCount) }
+          );
+        }}
       />
-      {remindAt ? (
+      {remind ? (
         <>
-          <ReminderTimeChip
-            time={remindAt}
-            accessibilityLabel={t('medicineSteps.reminderChip', { time: timeLabel(t, remindAt) })}
-            onPress={() => first.open(remindAt)}
+          <TimeChips
+            times={remindTimes}
+            suggestions={COMMON_TIMES.filter((common) => !remindTimes.includes(common))}
+            label={(time) => timeLabel(t, time)}
+            onAdd={addTime}
+            onRemove={(time) => {
+              setTimeError(null);
+              set({ remindTimes: remindTimes.filter((other) => other !== time) });
+            }}
+            otherDisabled={remindTimes.length >= MAX_TIMES}
+            onOther={() => {
+              setTimeError(null);
+              picker.open(nextQuarterHour());
+            }}
+            removal={(time) => ({
+              question: t('medicineSteps.removeReminder', { time: timeLabel(t, time) }),
+            })}
           />
-          <ToggleRow
-            label={t('medicineSteps.remindAgain')}
-            detail={t('medicineSteps.remindAgainDetail')}
-            labelType="defaultBold"
-            value={remindAgainAt !== null}
-            onChange={(on) => set({ remindAgainAt: on ? DEFAULT_REMIND_AGAIN_AT : null })}
-          />
-          {remindAgainAt ? (
-            <ReminderTimeChip
-              time={remindAgainAt}
-              accessibilityLabel={t('medicineSteps.remindAgainChip', {
-                time: timeLabel(t, remindAgainAt),
-              })}
-              onPress={() => again.open(remindAgainAt)}
+          {picker.sheet}
+          {missing > 0 ? (
+            <FormError
+              message={t('medicineSteps.reminderTimesHint', { count: anyCount })}
             />
-          ) : null}
+          ) : (
+            <ThemedText type="small" themeColor="textSecondary">
+              {t('medicineSteps.reminderTimesHint', { count: anyCount })}
+            </ThemedText>
+          )}
+          <FormError message={timeError} />
         </>
       ) : (
         <ThemedText type="small" themeColor="textSecondary">
           {t('medicineSteps.reminderOffHint')}
         </ThemedText>
       )}
-      {first.sheet}
-      {again.sheet}
     </>
-  );
-}
-
-/** A chosen reminder time, "9:00 AM", as a chip; tapping it opens the picker to change it. */
-function ReminderTimeChip({
-  time,
-  accessibilityLabel,
-  onPress,
-}: {
-  time: string;
-  accessibilityLabel: string;
-  onPress: () => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <View style={styles.reminderChip}>
-      <Chip
-        label={timeLabel(t, time)}
-        icon="bell"
-        accessibilityLabel={accessibilityLabel}
-        onPress={onPress}
-      />
-    </View>
   );
 }
 
@@ -884,12 +879,6 @@ export function FieldGroup({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  // A row, so the chip's flexGrow widens it instead of making it tall.
-  reminderChip: {
-    flexDirection: 'row',
-    alignSelf: 'flex-start',
-    minWidth: 160,
-  },
   group: {
     gap: Spacing.two,
     padding: Spacing.three,

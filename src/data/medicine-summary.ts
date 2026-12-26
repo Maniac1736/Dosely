@@ -16,13 +16,17 @@ function timesPhrase(t: TFunction, input: MedicineInput): string {
   });
 }
 
-/** "reminder at 7:00 PM" or "reminders at 7:00 PM and 8:00 PM" for an any-time medicine. */
+/**
+ * "reminder at 7:00 PM" or "reminders at 9:00 AM, 2:00 PM and 8:00 PM" for an any-time
+ * medicine.
+ */
 function reminderPhrase(t: TFunction, input: MedicineInput): string {
-  if (!input.anyTime || !input.remindAt) return '';
-  const time = formatHourMinute(t, input.remindAt);
-  return input.remindAgainAt
-    ? t('summary.remindersAt', { time, again: formatHourMinute(t, input.remindAgainAt) })
-    : t('summary.reminderAt', { time });
+  if (!input.anyTime || input.remindTimes.length === 0) return '';
+  const [first, ...rest] = input.remindTimes;
+  if (rest.length === 0) return t('summary.reminderAt', { time: formatHourMinute(t, first) });
+  return t('summary.remindersAt', {
+    times: joinWords(t, input.remindTimes.map((time) => formatHourMinute(t, time))),
+  });
 }
 
 type Meal = 'breakfast' | 'lunch' | 'dinner';

@@ -184,7 +184,7 @@
     "withSteps": "{{when}}: {{steps}} ({{total}}).",
     "forUntil": "{{when}}, {{duration}} (até {{until}}).",
     "reminderAt": "lembrete às {{time}}",
-    "remindersAt": "lembretes às {{time}} e às {{again}}"
+    "remindersAt": "lembretes às {{times}}"
   },
   "units": {
     "minutesShort_one": "{{count}} min",
@@ -821,10 +821,6 @@
     "unitDrops": "gotas",
     "unitOther": "Outro",
     "atSetTimes": "Em horários fixos",
-    "once": "Uma vez",
-    "twice": "Duas vezes",
-    "nTimes_one": "{{count}} vez",
-    "nTimes_other": "{{count}} vezes",
     "how": {
       "daily": {
         "title": "Todo dia",
@@ -870,6 +866,8 @@
     "addATime": "Adicionar um horário",
     "timesOfDay": "Horários do dia",
     "howManyTimes": "Quantas vezes por dia",
+    "timesADay_one": "Uma vez por dia",
+    "timesADay_other": "{{count}} vezes por dia",
     "anyTimeHint": "Tome quando for melhor para você. A dose só conta como esquecida se o dia todo passar sem ela.",
     "noTimes": "Nenhum horário adicionado ainda.",
     "removeTime": "Remover {{time}}?",
@@ -917,14 +915,12 @@
     "daysForStep": "Dias da etapa {{n}}",
     "reminder": "Lembrete",
     "reminderOff": "Não me lembrar",
-    "reminderDaily": "Lembrar todos os dias às…",
+    "reminderDaily": "Lembrar-me",
     "reminderOffHint": "Sem lembretes. Continua a aparecer em Hoje, em «Qualquer hora hoje».",
     "reminderTime": "Hora do lembrete",
-    "reminderChip": "Lembrete às {{time}}. Toque para alterar.",
-    "remindAgain": "Lembrar outra vez à noite se me esquecer",
-    "remindAgainDetail": "Só se até lá não estiver marcado como tomado ou saltado",
-    "remindAgainTime": "Hora do lembrete da noite",
-    "remindAgainChip": "Lembrete da noite às {{time}}. Toque para alterar."
+    "reminderTimesHint_one": "Adicione pelo menos {{count}} horário de lembrete, um para cada dose.",
+    "reminderTimesHint_other": "Adicione pelo menos {{count}} horários de lembrete, um para cada dose.",
+    "removeReminder": "Remover o lembrete das {{time}}?"
   },
   "family": {
     "noNameYet": "Ainda sem nome",
@@ -993,7 +989,8 @@
     "countWeeks": "Digite de 1 a {{max}} semanas, ou escolha \"Sem fim\".",
     "countDays": "Digite de 1 a {{max}} dias, ou escolha \"Sem fim\".",
     "checkAgain": "Por favor, confira o remédio de novo.",
-    "remindAgainLater": "O lembrete da noite tem de ser depois das {{time}}.",
+    "moreReminders_one": "Adicione pelo menos 1 horário de lembrete para {{name}}.",
+    "moreReminders_other": "{{name}} é tomado {{count}} vezes por dia, por isso adicione pelo menos {{count}} horários de lembrete.",
     "amountZero": "A quantidade de {{name}} não pode ser 0. Escreva a quantidade ou deixe em branco.",
     "stepAmountZero": "A etapa {{step}} de {{name}} não pode ser 0. Escreva uma quantidade como 1 comprimido ou remova a etapa."
   },

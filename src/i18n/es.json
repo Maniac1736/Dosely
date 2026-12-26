@@ -184,7 +184,7 @@
     "withSteps": "{{when}}: {{steps}} ({{total}}).",
     "forUntil": "{{when}}, {{duration}} (hasta el {{until}}).",
     "reminderAt": "recordatorio a las {{time}}",
-    "remindersAt": "recordatorios a las {{time}} y a las {{again}}"
+    "remindersAt": "recordatorios a las {{times}}"
   },
   "units": {
     "minutesShort_one": "{{count}} min",
@@ -821,10 +821,6 @@
     "unitDrops": "gotas",
     "unitOther": "Otro",
     "atSetTimes": "A horas fijas",
-    "once": "Una vez",
-    "twice": "Dos veces",
-    "nTimes_one": "{{count}} vez",
-    "nTimes_other": "{{count}} veces",
     "how": {
       "daily": {
         "title": "Todos los días",
@@ -870,6 +866,8 @@
     "addATime": "Añadir una hora",
     "timesOfDay": "Horas del día",
     "howManyTimes": "Cuántas veces al día",
+    "timesADay_one": "Una vez al día",
+    "timesADay_other": "{{count}} veces al día",
     "anyTimeHint": "Tómela cuando le venga bien. Una dosis solo cuenta como olvidada si pasa el día entero sin tomarla.",
     "noTimes": "Aún no se ha añadido ninguna hora.",
     "removeTime": "¿Quitar las {{time}}?",
@@ -917,14 +915,12 @@
     "daysForStep": "Días del paso {{n}}",
     "reminder": "Recordatorio",
     "reminderOff": "No recordarme",
-    "reminderDaily": "Recordarme cada día a las…",
+    "reminderDaily": "Recordarme",
     "reminderOffHint": "Sin recordatorios. Seguirá en Hoy, en «Hoy, a cualquier hora».",
     "reminderTime": "Hora del recordatorio",
-    "reminderChip": "Recordatorio a las {{time}}. Toque para cambiarlo.",
-    "remindAgain": "Recordarme otra vez por la tarde si se me olvida",
-    "remindAgainDetail": "Solo si para entonces no está marcado como tomado u omitido",
-    "remindAgainTime": "Hora del recordatorio de la tarde",
-    "remindAgainChip": "Recordatorio de la tarde a las {{time}}. Toque para cambiarlo."
+    "reminderTimesHint_one": "Añada al menos {{count}} hora de recordatorio, una por cada dosis.",
+    "reminderTimesHint_other": "Añada al menos {{count}} horas de recordatorio, una por cada dosis.",
+    "removeReminder": "¿Quitar el recordatorio de las {{time}}?"
   },
   "family": {
     "noNameYet": "Aún sin nombre",
@@ -993,7 +989,8 @@
     "countWeeks": "Escriba de 1 a {{max}} semanas, o elija \"Sin fin\".",
     "countDays": "Escriba de 1 a {{max}} días, o elija \"Sin fin\".",
     "checkAgain": "Por favor, revise la medicina otra vez.",
-    "remindAgainLater": "El recordatorio de la tarde debe ser después de las {{time}}.",
+    "moreReminders_one": "Añada al menos 1 hora de recordatorio para {{name}}.",
+    "moreReminders_other": "{{name}} se toma {{count}} veces al día, así que añada al menos {{count}} horas de recordatorio.",
     "amountZero": "La cantidad de {{name}} no puede ser 0. Escriba la cantidad o déjela vacía.",
     "stepAmountZero": "El paso {{step}} de {{name}} no puede ser 0. Escriba una cantidad como 1 pastilla o quite el paso."
   },

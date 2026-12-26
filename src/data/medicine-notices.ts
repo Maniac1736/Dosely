@@ -75,7 +75,7 @@ export function draftNotices(
   }
 
   // A reminder in the middle of the night.
-  const night = [...times, ...(anyTime && draft.remindAt ? [draft.remindAt] : [])].filter(isNight);
+  const night = [...times, ...(anyTime && draft.remind ? draft.remindTimes : [])].filter(isNight);
   if (night.length > 0) {
     notes.push(t('medicineNotice.nightTime', { time: formatHourMinute(t, night[0]) }));
   }
