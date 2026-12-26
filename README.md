@@ -4,6 +4,18 @@ Dosely is a medicine tracker for families. Everyone in a family logs their own d
 
 It is built with Expo and React Native and runs on Android and iOS. Data syncs live through Firebase.
 
+- **App:** this repository
+- **AI server:** [Maniac1736/dosely-server](https://github.com/Maniac1736/dosely-server), live at https://dosely-server.deployxa.online
+
+## Try it
+
+Dosely has been tested on Android. To install build 5 (version 1.0.4):
+
+1. On your Android phone, open the [build page on expo.dev](https://expo.dev/accounts/maniac0357/projects/dosely/builds/db978be8-97e8-44b5-adeb-43e0edfd5373) and tap **Install**. You don't need an Expo account.
+2. When Android asks, allow your browser to **install unknown apps**, then install the APK.
+3. Open Dosely and **allow notifications**, so reminders can show.
+4. For reminders on the exact minute, allow **Alarms & reminders** when Dosely asks, or later in Android Settings > Apps > Dosely.
+
 ## Screenshots
 
 <table>
@@ -47,7 +59,9 @@ It is built with Expo and React Native and runs on Android and iOS. Data syncs l
 **Reminders**
 - Local notifications with **Taken**, **Snooze** and **Skip** buttons, plus follow-ups for doses not yet marked.
 - Reminders arrive on the exact minute on Android once *Alarms & reminders* is allowed.
-- An in-app reminder pops up at the top while Dosely is open.
+- An in-app reminder pops up at the top while Dosely is open, one dose at a time. Answer it and the next one shows. A dose you mark on Today leaves it.
+- Taken, Snooze and Skip are saved on the phone first, so they work without internet and sync to your family when you're back online.
+- A snoozed dose shows *Snoozed until…* on Today and Family.
 - A help page for when reminders don't arrive, covering notification and battery settings.
 
 **Accessibility and language**
@@ -131,7 +145,7 @@ The `ios/` and `android/` folders are generated (Continuous Native Generation), 
 
 ## Reading prescriptions with AI
 
-*Read from photo* sends the photo to a separate **Dosely AI server**. This repository contains only the app, not the server. The server holds the Gemini API key, so the key never ships in the app. The app sends:
+*Read from photo* sends the photo to a separate **Dosely AI server**. This repository contains only the app. The server's code is in [dosely-server](https://github.com/Maniac1736/dosely-server), and it runs at https://dosely-server.deployxa.online. The server holds the Gemini API key, so the key never ships in the app. The app sends:
 
 ```
 POST {EXPO_PUBLIC_AI_SERVER_URL}/v1/read-prescription
