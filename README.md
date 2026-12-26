@@ -4,6 +4,21 @@ Dosely is a medicine tracker for families. Everyone in a family logs their own d
 
 It is built with Expo and React Native and runs on Android and iOS. Data syncs live through Firebase.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/today.jpeg" width="200" alt="Today screen: greeting, 0 of 1 taken, morning, afternoon and night tiles, and tonight's 7:00 PM dose"><br><b>Today</b></td>
+    <td align="center"><img src="docs/family.jpeg" width="200" alt="Family screen: a missed-dose alert, a tile for each person and the This week card"><br><b>Family</b></td>
+    <td align="center"><img src="docs/history.jpeg" width="200" alt="History screen: treatments split into Taking now and Finished, with search"><br><b>History</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/add-prescription.jpeg" width="200" alt="Add prescription, step 1 of 4: take a photo or choose one from the gallery"><br><b>Add prescription</b></td>
+    <td align="center"><img src="docs/profile.jpeg" width="200" alt="Profile screen: allergies, flagged medicines and my medicines"><br><b>Profile</b></td>
+    <td></td>
+  </tr>
+</table>
+
 ## Features
 
 **Today**
@@ -156,6 +171,7 @@ src/
   i18n/         Translation files (one JSON per language) and i18next setup
   lib/          Firebase, the AI client and notification setup
 assets/images/  App icon, splash, notification icon and bundled sample prescriptions
+docs/           Screenshots used in this README
 firestore.rules Firestore security rules (paste into the Firebase console)
 ```
 
