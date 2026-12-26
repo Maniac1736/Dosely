@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 import { logNotificationReceived, logNotificationResponse, runtimeDescription } from '@/lib/notification-debug';
 import { notificationsSupported, shortReason } from '@/lib/notifications';
 
-import { handleDoseResponse, type TodayTarget } from './dose-reminders';
+import { handleDoseResponse, tappedDoseTarget, type TodayTarget } from './dose-reminders';
 import { handleWaterResponse } from './water-sync';
 
 /**
@@ -46,7 +46,16 @@ export function onTodayTarget(listener: (target: TodayTarget) => void): () => vo
   };
 }
 
-function openTarget(target: TodayTarget): void {
+/** Taps that have opened Today already, so the start-up path and the handler open it once. */
+const opened = new Set<string>();
+
+const responseKey = (response: Notifications.NotificationResponse) =>
+  `${response.notification.request.identifier}/${response.actionIdentifier}`;
+
+function openTarget(target: TodayTarget, response: Notifications.NotificationResponse): void {
+  const key = responseKey(response);
+  if (opened.has(key)) return;
+  opened.add(key);
   if (targetListener) targetListener(target);
   else pendingTarget = target;
 }
@@ -81,7 +90,7 @@ export async function handleNotificationResponse(
   try {
     const { target, outcome } = await handleWaterResponse(response, source === 'task');
     if (outcome) results.push(outcome);
-    if (target) openTarget(target);
+    if (target) openTarget(target, response);
   } catch (e) {
     console.warn('Could not add the glass from the notification', e);
     results.push(`water error: ${shortReason(e)}`);
@@ -89,7 +98,7 @@ export async function handleNotificationResponse(
   try {
     const { target, skipped, outcome } = await handleDoseResponse(response, source === 'task');
     if (outcome) results.push(outcome);
-    if (target) openTarget(target);
+    if (target) openTarget(target, response);
     if (skipped && AppState.currentState === 'active') skippedListener?.(skipped);
   } catch (e) {
     console.warn('Could not handle the dose reminder', e);
@@ -110,7 +119,20 @@ export function listenForNotificationResponses(): void {
   });
   try {
     const last = Notifications.getLastNotificationResponse();
-    if (last) void handleNotificationResponse(last, 'launch');
+    if (last) {
+      // A tap on a dose reminder that started the app: Today's target is that dose from the
+      // very start, before the handler's checks (which wait on storage), so Today highlights
+      // it and the in-app reminder starts with it rather than with the oldest dose.
+      const target = tappedDoseTarget(last);
+      if (target) openTarget(target, last);
+      void handleNotificationResponse(last, 'launch');
+      // Read once: a later start (or reload) doesn't open Today on it again.
+      try {
+        Notifications.clearLastNotificationResponse();
+      } catch {
+        // Older native module without it: the handler still counts the tap only once.
+      }
+    }
   } catch (e) {
     console.warn('Could not read the notification that opened the app', e);
   }

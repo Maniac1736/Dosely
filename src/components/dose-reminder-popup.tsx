@@ -58,15 +58,16 @@ const SWIPE_AWAY = 80;
  *
  * "I took it" marks it taken (the same as on Today); "Snooze 15 min" brings it back in 15
  * minutes, as a notification too; "Skip" asks why in a sheet. It stays until one of those,
- * or until swiped away, which snoozes it. Several at once are stacked, earliest first, with
- * "+1 more". With Reduce Motion it appears without sliding.
+ * or until swiped away, which snoozes it. Several at once are stacked with "+1 more": the
+ * dose whose notification was tapped first (it opened the app), then earliest first. With
+ * Reduce Motion it appears without sliding.
  */
 export function DoseReminderPopup() {
   const { t } = useTranslation();
   const { status, user } = useSession();
   const { medicines, logs, loaded } = useFamilyData();
   const { doseReminders: prefs } = usePreferences();
-  const { target } = useDoseReminders();
+  const { tappedDoseId } = useDoseReminders();
   const toast = useToast();
 
   // A reminder's Skip, tapped in the notification while the app is open.
@@ -137,13 +138,13 @@ export function DoseReminderPopup() {
           at <= now &&
           at > since &&
           canMarkDose(dose, now) &&
-          (snoozes[dose.id] ?? 0) <= now &&
-          // Tapping its notification already opened Today on it.
-          !(target?.kind === 'dose' && target.doseId === dose.id)
+          (snoozes[dose.id] ?? 0) <= now
         );
       })
-      .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
-  }, [active, uid, medicines, logs, now, snoozes, target]);
+      .sort((a, b) =>
+        a.id === tappedDoseId ? -1 : b.id === tappedDoseId ? 1 : a.scheduledAt.localeCompare(b.scheduledAt)
+      );
+  }, [active, uid, medicines, logs, now, snoozes, tappedDoseId]);
 
   const { changeStatus, error } = useDoseAction();
   const [busy, setBusy] = useState(false);

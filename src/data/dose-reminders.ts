@@ -469,6 +469,18 @@ async function firstTime(key: string): Promise<boolean> {
   return true;
 }
 
+/**
+ * The dose a tap on a dose reminder itself opens Today on, read straight from the response
+ * without waiting for anything: the start-up path uses it so Today and the in-app reminder
+ * begin on the tapped dose. Null for a button, or anything but a dose reminder.
+ */
+export function tappedDoseTarget(response: Notifications.NotificationResponse): TodayTarget | null {
+  if (response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return null;
+  const data = (response.notification.request.content.data ?? {}) as Record<string, unknown>;
+  if (data.kind !== 'dose' || typeof data.doseId !== 'string') return null;
+  return { kind: 'dose', doseId: data.doseId };
+}
+
 function toReminderData(data: Record<string, unknown>): DoseReminderData | null {
   const fields = ['doseId', 'medicineId', 'date', 'time', 'uid', 'name', 'dueAt', 'dueLabel'] as const;
   if (!fields.every((f) => typeof data[f] === 'string')) return null;

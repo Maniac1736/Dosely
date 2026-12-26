@@ -51,6 +51,11 @@ type DoseReminders = {
    */
   target: TodayTarget | null;
   clearTarget: () => void;
+  /**
+   * The dose of the reminder tapped last, kept after Today clears the target, so the in-app
+   * reminder shows it first.
+   */
+  tappedDoseId: string | null;
 };
 
 const DoseRemindersContext = createContext<DoseReminders | null>(null);
@@ -143,7 +148,15 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
   // What a tap on a reminder itself opens Today on, including the tap that opened the app
   // before this provider mounted (read at start-up, see data/notification-responses).
   const [target, setTarget] = useState<TodayTarget | null>(null);
-  useEffect(() => onTodayTarget(setTarget), []);
+  const [tappedDoseId, setTappedDoseId] = useState<string | null>(null);
+  useEffect(
+    () =>
+      onTodayTarget((next) => {
+        setTarget(next);
+        if (next.kind === 'dose') setTappedDoseId(next.doseId);
+      }),
+    []
+  );
 
   // Open Today for it once the app is ready (the tabs only exist once logged in). Only once
   // per tap: after that the person can go anywhere, even before Today clears the target.
@@ -187,6 +200,7 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
     refreshPermission,
     target,
     clearTarget: () => setTarget(null),
+    tappedDoseId,
   };
 
   return <DoseRemindersContext value={value}>{children}</DoseRemindersContext>;
