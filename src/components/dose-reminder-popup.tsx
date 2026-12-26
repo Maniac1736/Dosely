@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { usePathname } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
@@ -49,6 +50,20 @@ const MINUTE = 60_000;
 const LOOK_BACK_HOURS = 12;
 /** A swipe this far (or a quick flick) puts the reminder away. */
 const SWIPE_AWAY = 80;
+/**
+ * Screens opened over the app (see the root layout's modals). The reminder steps aside while
+ * one is open, so it never sits on top of Water, Add prescription or a form, and comes back
+ * when it closes.
+ */
+const OVER_APP_ROUTES = [
+  '/water',
+  '/prescription-new',
+  '/prescription-edit',
+  '/medicine-form',
+  '/profile-edit',
+  '/reminders-intro',
+  '/episode/',
+];
 
 /**
  * Dosely's own reminder at the top of the screen, on every screen, while the app is open.
@@ -60,7 +75,8 @@ const SWIPE_AWAY = 80;
  * minutes, as a notification too; "Skip" asks why in a sheet. It stays until one of those,
  * or until swiped away, which snoozes it. Several at once are stacked with "+1 more": the
  * dose whose notification was tapped first (it opened the app), then earliest first. With
- * Reduce Motion it appears without sliding.
+ * Reduce Motion it appears without sliding. It waits while a screen opened over the app is
+ * open (OVER_APP_ROUTES); the system banner shows meanwhile.
  */
 export function DoseReminderPopup() {
   const { t } = useTranslation();
@@ -77,6 +93,8 @@ export function DoseReminderPopup() {
   );
   const uid = status === 'ready' && loaded ? (user?.uid ?? null) : null;
   const active = notificationsSupported && uid !== null && prefs.enabled;
+  const pathname = usePathname();
+  const covered = OVER_APP_ROUTES.some((route) => pathname.startsWith(route));
 
   // The minute clock, nudged forward when a reminder arrives so it shows straight away.
   const minute = useNow();
@@ -100,10 +118,16 @@ export function DoseReminderPopup() {
   }, [active, minute]);
 
   // While it can show them, dose reminders don't also come as a banner. It only shows doses
-  // with a set time, so a reminder for a medicine taken any time of day still comes as one.
+  // with a set time, so a reminder for a medicine taken any time of day still comes as one,
+  // and so does every reminder while it has stepped aside for a screen over the app.
+  useEffect(() => {
+    if (!active || covered) return;
+    showInAppWhileOpen((data) => data.kind === 'dose' && data.uid === uid && data.anyTime !== '1');
+    return () => showInAppWhileOpen(null);
+  }, [active, covered, uid]);
+
   useEffect(() => {
     if (!active) return;
-    showInAppWhileOpen((data) => data.kind === 'dose' && data.uid === uid && data.anyTime !== '1');
     const subscription = Notifications.addNotificationReceivedListener((notification) => {
       const data = (notification.request.content.data ?? {}) as Record<string, unknown>;
       if (data.kind !== 'dose') return;
@@ -118,11 +142,8 @@ export function DoseReminderPopup() {
       }
       setNudged(Date.now());
     });
-    return () => {
-      showInAppWhileOpen(null);
-      subscription.remove();
-    };
-  }, [active, uid]);
+    return () => subscription.remove();
+  }, [active]);
 
   const due = useMemo(() => {
     if (!active || !uid) return [];
@@ -177,7 +198,7 @@ export function DoseReminderPopup() {
 
   return (
     <>
-      {first && !skipping ? (
+      {first && !skipping && !covered ? (
         <Overlay>
           <ReminderCard
             key={first.id}
