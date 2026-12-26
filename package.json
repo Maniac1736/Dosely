@@ -1,7 +1,7 @@
 {
   "name": "dosely",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "dependencies": {
     "@expo-google-fonts/noto-sans-bengali": "^0.4.4",
     "@expo-google-fonts/noto-sans-devanagari": "^0.4.2",

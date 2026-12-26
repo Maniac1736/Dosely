@@ -1,6 +1,3 @@
-// First, so the notification task is defined before anything else (see the file).
-import '@/lib/notification-task';
-
 import {
   NotoSansBengali_600SemiBold,
   NotoSansBengali_700Bold,

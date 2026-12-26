@@ -14,7 +14,7 @@ import { handleWaterResponse } from './water-sync';
  * notification carries a link (no url or dosely:// scheme): taps go only through here.
  *
  * The listener is added when the app's code first runs (see lib/notification-task, imported
- * first in the root layout), not inside a screen or provider: those only mount once the
+ * first in the entry file, index.ts), not inside a screen or provider: those only mount once the
  * fonts and settings are loaded, and a response that arrives before then (iOS delivers
  * a button tap as soon as it starts the app for it) would have no listener. The response
  * that started the app is read then too. Each one is only counted once, however many

@@ -10,8 +10,9 @@ import { inExpoGo, notificationsSupported, setUpNotifications } from './notifica
 /**
  * Runs when a notification's button is tapped while the app is in the background or
  * closed: "Drank a glass", and a dose reminder's Taken, Snooze and Skip. Expo only does this on
- * Android. Imported first thing in the root layout, so the task is defined before anything
- * else, as expo-task-manager requires. On iOS, and while the app runs, the response
+ * Android. Imported first thing in the entry file (index.ts), so the task is defined in
+ * module scope before anything else, as expo-task-manager requires: with the app closed,
+ * Android runs only the entry file, never the root layout. On iOS, and while the app runs, the response
  * listener added here (see data/notification-responses) handles the same taps; each one
  * is only counted once. A tap on the reminder itself opens the app and is left to it.
  *
