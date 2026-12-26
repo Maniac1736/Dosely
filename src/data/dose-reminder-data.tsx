@@ -33,7 +33,7 @@ import { useFamilyData } from './family-data';
 import { onTodayTarget } from './notification-responses';
 import { usePreferences } from './preferences';
 import { useQuickTimings } from './quick-timings';
-import { isActive, isoDateOf } from './schedule';
+import { isoDateOf } from './schedule';
 import { useSession } from './session';
 
 type DoseReminders = {
@@ -77,7 +77,8 @@ function revive(key: string): DueReminder[] {
  * or leaving the family, cancels them all.
  *
  * Also opens Today on a reminder's dose when the reminder itself or its Skip is tapped
- * (the taps are handled in data/notification-responses, from the moment the app starts). Offers the "Dosely will remind you" screen once there is a medicine to remind.
+ * (the taps are handled in data/notification-responses, from the moment the app starts).
+ * Offers the "Dosely will remind you" screen the first time Today opens, e.g. after sign-up.
  */
 export function DoseRemindersProvider({ children }: PropsWithChildren) {
   const { t } = useTranslation();
@@ -180,26 +181,17 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
     }
   }, [target, ready, pathname]);
 
-  // Once there is a medicine to remind about (set times, or any time of day with a
-  // reminder time), explain reminders before the phone asks, once per device. Only on
-  // Today, so it never lands on top of Add prescription.
-  const hasTimedMedicine = useMemo(
-    () =>
-      medicines.some(
-        (m) =>
-          m.ownerUid === uid &&
-          m.schedule.type !== 'asNeeded' &&
-          (!m.anyTime || m.remindTimes.length > 0) &&
-          isActive(m, today)
-      ),
-    [medicines, uid, today]
-  );
+  // The first time Today opens while the phone can still ask (right after sign-up, or on a
+  // new phone), explain reminders before it does, once per device; its "Turn on reminders"
+  // asks the phone (Android 13+ and iOS). Only on Today, so it never lands on top of Add
+  // prescription. A first medicine saved later lands back on Today, so it shows then if the
+  // phone could not ask before.
   useEffect(() => {
     if (!ready || !prefsLoaded || prefs.asked || !prefs.enabled) return;
-    if (!hasTimedMedicine || permission !== 'undecided' || pathname !== '/' || target) return;
+    if (permission !== 'undecided' || pathname !== '/' || target) return;
     setDoseReminders({ asked: true });
     router.push('/reminders-intro');
-  }, [ready, prefsLoaded, prefs, hasTimedMedicine, permission, pathname, target, setDoseReminders]);
+  }, [ready, prefsLoaded, prefs, permission, pathname, target, setDoseReminders]);
 
   const value: DoseReminders = {
     permission,

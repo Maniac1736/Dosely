@@ -26,8 +26,9 @@ const POINTS: { key: 'due' | 'buttons' | 'followUp'; icon: IconName }[] = [
 ];
 
 /**
- * Shown once, after the first medicine with set times is added, before the phone asks for
- * notification permission, so the question makes sense. "Not now" leaves the phone's
+ * Shown once, the first time Today opens while the phone can still ask (right after sign-up,
+ * for instance), before the phone asks for notification permission (Android 13+ and iOS), so
+ * the question makes sense. "Not now" leaves the phone's
  * question for later (Settings → Reminders can ask again).
  *
  * On Android 12+, once notifications are allowed, a second step asks for exact times

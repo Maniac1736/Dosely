@@ -249,6 +249,11 @@ export async function notificationsAllowed(): Promise<boolean> {
  * - undecided: never asked, so the phone can still ask
  * - denied: said no (or turned off), so only the phone's settings can turn it back on
  * - unsupported: the web app
+ *
+ * On Android 13+ a permission never asked for comes back as status "denied" with
+ * canAskAgain (notifications are off until it is granted), so there only canAskAgain counts:
+ * it turns false once the phone won't ask any more. Below Android 13 there is nothing to ask
+ * (canAskAgain is false whenever notifications are off).
  */
 export type NotificationPermission = 'allowed' | 'undecided' | 'denied' | 'unsupported';
 
@@ -256,7 +261,8 @@ export async function notificationPermission(): Promise<NotificationPermission> 
   if (!notificationsSupported) return 'unsupported';
   if (await notificationsAllowed()) return 'allowed';
   const current = await Notifications.getPermissionsAsync();
-  return current.canAskAgain && current.status !== 'denied' ? 'undecided' : 'denied';
+  const canAsk = current.canAskAgain && (Platform.OS === 'android' || current.status !== 'denied');
+  return canAsk ? 'undecided' : 'denied';
 }
 
 /**
