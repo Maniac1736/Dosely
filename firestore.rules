@@ -1,7 +1,8 @@
 rules_version = '2';
 
 // Dosely Firestore security rules.
-// Version: 2026-12-21d (language on users/{uid}, the language chosen in the app;
+// Version: 2026-12-26a (any-time medicines up to 6 times a day, with remindTimes: a list
+// of reminder times, at least one per dose; language on users/{uid}, the language chosen in the app;
 // minutesOffset for taken doses, formGuessed for automatic icons.
 // Prescriptions say how their medicines were entered: source "ai"
 // when read from the photo, "manual" when typed in; private water reminder under
@@ -10,7 +11,8 @@ rules_version = '2';
 // in the same minute; "weekly" still accepted for medicines saved by older versions). If
 // the console does not show this line, it is running older rules, and saving a prescription,
 // the water reminder, "Stop taking", saving a medicine with a form, tapping "Took one
-// now" twice in a minute or choosing a language fail with a permission error.
+// now" twice in a minute, choosing a language or saving an any-time medicine with its
+// reminder times fail with a permission error.
 // Paste this whole file into Firebase console → Firestore Database → Rules, then Publish.
 // Anything not matched below (including the old temporary "test" collection) is denied.
 
@@ -176,16 +178,19 @@ service cloud.firestore {
     // together with a schedule (saving a medicine again replaces them with one).
     // doseSteps is only saved for a changing dose, with a schedule and a set number of days.
     // anyTime is only saved (as true) for a medicine taken any time of day; its times are
-    // then placeholders at the end of the day, 23:57 to 23:59.
+    // then placeholders at the end of the day, 23:54 to 23:59 (one to six a day).
     // "Only when needed" medicines have no times at all, and cannot be "any time of day".
     // stoppedAt is set by "Stop taking", which also ends the course that day (durationDays).
-    // remindAt ("HH:MM") is only for an any-time medicine: a reminder on each day it is due.
-    // remindAgainAt is a later evening reminder, only with remindAt.
+    // remindTimes ("HH:MM" each) is only for an any-time medicine: its reminder times on each
+    // day it is due, at least one for each of its doses a day (its times).
+    // remindAt and a later remindAgainAt were the reminders before remindTimes; still
+    // accepted from older versions of the app, never together with remindTimes.
     function validMedicine(familyId, d) {
       let fields = ['ownerUid', 'name', 'strength', 'times', 'withFood', 'startDate',
                     'durationDays', 'problem', 'notes', 'createdAt'];
       let optional = ['prescriptionId', 'everyDays', 'weekdays', 'anyTime', 'schedule', 'doseSteps',
-                      'form', 'formGuessed', 'stoppedAt', 'remindAt', 'remindAgainAt'];
+                      'form', 'formGuessed', 'stoppedAt', 'remindAt', 'remindAgainAt',
+                      'remindTimes'];
       let prescriptionId = d.get('prescriptionId', '');
       let asNeeded = scheduleType(d) == 'asNeeded';
       return d.keys().hasAll(fields) && d.keys().hasOnly(fields.concat(optional))
@@ -198,7 +203,12 @@ service cloud.firestore {
         && (!('doseSteps' in d)
             || ('schedule' in d && d.durationDays is int && validDoseSteps(d.doseSteps)))
         && (!('anyTime' in d)
-            || (!asNeeded && d.anyTime == true && d.times.hasOnly(['23:57', '23:58', '23:59'])))
+            || (!asNeeded && d.anyTime == true
+                && d.times.hasOnly(['23:54', '23:55', '23:56', '23:57', '23:58', '23:59'])))
+        && (!('remindTimes' in d)
+            || (d.get('anyTime', false) == true && validTimes(d.remindTimes)
+                && d.remindTimes.size() >= d.times.size()
+                && !d.keys().hasAny(['remindAt', 'remindAgainAt'])))
         && (!('remindAt' in d) || (d.get('anyTime', false) == true && validTime(d.remindAt)))
         && (!('remindAgainAt' in d)
             || ('remindAt' in d && validTime(d.remindAgainAt) && d.remindAgainAt > d.remindAt))
