@@ -3,14 +3,14 @@
     "name": "Dosely",
     "slug": "dosely",
     "owner": "maniac0357",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "dosely",
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "com.dosely.app",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
         "backgroundColor": "#FFC42E",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
