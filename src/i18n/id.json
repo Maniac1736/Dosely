@@ -661,6 +661,7 @@
     "taken": "Diminum",
     "missed": "Terlewat",
     "due": "Waktunya",
+    "snoozedUntil": "Ditunda sampai {{time}}",
     "skipped": "Dilewati",
     "pending": "Belum"
   },

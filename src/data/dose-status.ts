@@ -1,6 +1,6 @@
 import type { TFunction } from '@/i18n';
 
-import { formatTime } from './format';
+import { formatHourMinute, formatTime } from './format';
 import { skipReasonText } from './skip-reasons';
 import { snoozedUntil } from './snoozes';
 import type { Dose } from './types';
@@ -38,6 +38,18 @@ function deadline(dose: Dose, graceMinutes: number): number {
   // scheduledAt has no time zone, so it is read as local time.
   const due = new Date(dose.scheduledAt).getTime();
   return Math.max(due, snoozedUntil(dose.id) ?? 0) + graceMinutes * 60_000;
+}
+
+/**
+ * "Snoozed until 9:15 PM" for a dose still to take whose snooze (on this phone) is still to
+ * come back, or null.
+ */
+export function snoozedLabel(t: TFunction, dose: Dose, now: number): string | null {
+  if (dose.status !== 'pending') return null;
+  const until = snoozedUntil(dose.id);
+  if (!until || until <= now) return null;
+  const at = new Date(until);
+  return t('status.snoozedUntil', { time: formatHourMinute(t, `${at.getHours()}:${at.getMinutes()}`) });
 }
 
 export function isPastDeadline(dose: Dose, now: number, graceMinutes: number): boolean {

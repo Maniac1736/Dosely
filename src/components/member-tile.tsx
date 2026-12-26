@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
-import type { MemberDaySummary } from '@/data/dose-status';
+import { snoozedLabel, type MemberDaySummary } from '@/data/dose-status';
 import { formatTime } from '@/data/format';
 import type { Dose } from '@/data/types';
 import type { TFunction } from '@/i18n';
@@ -41,6 +41,8 @@ export function memberTileLine(
     const time = formatTime(t, next.scheduledAt);
     const due = new Date(next.scheduledAt).getTime() <= now;
     if (next.medicine.anyTime) return { text: t('timeline.anyTimeToday'), color: 'text' };
+    const snoozed = due ? snoozedLabel(t, next, now) : null;
+    if (snoozed) return { text: snoozed, color: 'text' };
     return { text: t(due ? 'memberTile.dueNow' : 'memberTile.nextAt', { time }), color: 'text' };
   }
   if (summary.taken === summary.total) return { text: t('memberTile.allTaken'), color: 'successText' };

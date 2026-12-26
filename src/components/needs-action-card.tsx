@@ -4,10 +4,12 @@ import { useTranslation } from 'react-i18next';
 
 import { PersonColors, Radius, Spacing } from '@/constants/theme';
 import { doseTitle, formatTime, periodPhrase, periodTitle, timeOfDay, type TimeOfDay } from '@/data/format';
+import { snoozedLabel } from '@/data/dose-status';
 import { medicineWarnings } from '@/data/health-warnings';
 import { useSession } from '@/data/session';
 import type { SkipDetails } from '@/data/skip-reasons';
 import type { Dose, DoseStatus } from '@/data/types';
+import { useNow } from '@/hooks/use-now';
 import { useResolvedScheme, useTheme } from '@/hooks/use-theme';
 
 import { Button } from './button';
@@ -44,6 +46,7 @@ export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: Need
   const { members } = useSession();
   const actions = useMedicineActions();
   const [choosingReason, setChoosingReason] = useState(false);
+  const now = useNow();
   const { medicine } = dose;
   const title = doseTitle(medicine.name, dose.amount);
   const time = formatTime(t, dose.scheduledAt);
@@ -54,7 +57,7 @@ export function NeedsActionCard({ dose, kind, more, from, onChangeStatus }: Need
       : t('needsAction.dueAnyTime')
     : kind === 'missed'
       ? t('needsAction.missedAt', { time })
-      : t('memberTile.dueNow', { time });
+      : (snoozedLabel(t, dose, now) ?? t('memberTile.dueNow', { time }));
 
   return (
     <View accessibilityLiveRegion="polite">

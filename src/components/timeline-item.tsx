@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { MinTapTarget, PersonColors, Radius, Spacing } from '@/constants/theme';
-import { doseDisplayStatus } from '@/data/dose-status';
+import { doseDisplayStatus, snoozedLabel } from '@/data/dose-status';
 import { medicineSeed } from '@/data/medicine-seed';
 import { canMarkDose, needsEarlyConfirmation, takenTiming } from '@/data/dose-timing';
 import { doseTitle, withFoodLabel } from '@/data/format';
@@ -140,7 +140,7 @@ export function TimelineItem({
       : status === 'missed'
         ? t('status.missed')
         : status === 'due'
-          ? t('status.due')
+          ? (snoozedLabel(t, dose, now) ?? t('status.due'))
           : timing?.label;
   // The time has its own block, so the line under the name only says how to take it.
   const timed = !medicine.anyTime;

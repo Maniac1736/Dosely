@@ -661,6 +661,7 @@
     "taken": "Tomada",
     "missed": "Olvidada",
     "due": "Toca ahora",
+    "snoozedUntil": "Pospuesto hasta {{time}}",
     "skipped": "Saltada",
     "pending": "Pendiente"
   },

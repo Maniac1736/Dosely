@@ -661,6 +661,7 @@
     "taken": "ले ली",
     "missed": "छूट गई",
     "due": "अभी लेनी है",
+    "snoozedUntil": "{{time}} तक टाला",
     "skipped": "छोड़ी गई",
     "pending": "बाकी है"
   },

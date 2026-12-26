@@ -661,6 +661,7 @@
     "taken": "Pris",
     "missed": "Oublié",
     "due": "À prendre",
+    "snoozedUntil": "Reporté à {{time}}",
     "skipped": "Sauté",
     "pending": "En attente"
   },
