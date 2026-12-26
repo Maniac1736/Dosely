@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type PropsWithChildren,
 } from 'react';
@@ -46,7 +47,7 @@ type DoseReminders = {
   refreshPermission: () => void;
   /**
    * What a tap on a reminder itself opened Today for (a dose, or the water card), until
-   * Today is done with it.
+   * Today has shown it (it then clears it). Each tap is a new object, even for the same dose.
    */
   target: TodayTarget | null;
   clearTarget: () => void;
@@ -144,10 +145,14 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
   const [target, setTarget] = useState<TodayTarget | null>(null);
   useEffect(() => onTodayTarget(setTarget), []);
 
-  // Open Today for it once the app is ready (the tabs only exist once logged in).
+  // Open Today for it once the app is ready (the tabs only exist once logged in). Only once
+  // per tap: after that the person can go anywhere, even before Today clears the target.
   const ready = status === 'ready' && loaded;
+  const openedFor = useRef<TodayTarget | null>(null);
   useEffect(() => {
-    if (!target || !ready || pathname === '/') return;
+    if (!target || !ready || openedFor.current === target) return;
+    openedFor.current = target;
+    if (pathname === '/') return;
     try {
       router.navigate('/');
     } catch (e) {

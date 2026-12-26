@@ -24,6 +24,8 @@ type AnytimeStripProps = {
   logs: LogIndex;
   now: number;
   graceMinutes: number;
+  /** The dose a reminder opened Today for, shown highlighted. */
+  highlightId?: string;
 };
 
 /**
@@ -31,7 +33,15 @@ type AnytimeStripProps = {
  * Morning / Afternoon / Night tiles. Any-time doses (tap for I took it / Skip) come first,
  * then "only when needed" medicines with "Took one now". Nothing when there are none.
  */
-export function AnytimeStrip({ doses, lines, whenNeeded, logs, now, graceMinutes }: AnytimeStripProps) {
+export function AnytimeStrip({
+  doses,
+  lines,
+  whenNeeded,
+  logs,
+  now,
+  graceMinutes,
+  highlightId,
+}: AnytimeStripProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { changeStatus, error } = useDoseAction();
@@ -47,6 +57,7 @@ export function AnytimeStrip({ doses, lines, whenNeeded, logs, now, graceMinutes
         now={now}
         graceMinutes={graceMinutes}
         canEdit
+        highlighted={dose.id === highlightId}
         onChangeStatus={(status, skip) => changeStatus(dose, status, skip)}
       />
     )),

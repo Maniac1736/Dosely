@@ -23,6 +23,7 @@ import { WaterCard } from '@/components/water-card';
 import { Spacing } from '@/constants/theme';
 import { useCurrentUser } from '@/data/current-user';
 import { useDoseReminders } from '@/data/dose-reminder-data';
+import type { TodayTarget } from '@/data/dose-reminders';
 import { hasDueTime } from '@/data/dose-timing';
 import { groupIntoEpisodes } from '@/data/episodes';
 import { useFamilyData } from '@/data/family-data';
@@ -88,23 +89,27 @@ export default function TodayScreen() {
   );
   const lines = useMemo(() => todayMedicineLines(t, myDoses, logs), [t, myDoses, logs]);
   const nightLines = useMemo(() => todayMedicineLines(t, lastNight, logs), [t, lastNight, logs]);
-  // The dose a reminder opened Today for, while it is still to take.
+  // The dose a reminder opened Today for: kept here, so the target can be cleared once
+  // Today has it (see below), and highlighted while it is still to take, until another tile
+  // is chosen. A new tap, even on the same dose, replaces it.
   const { target, clearTarget } = reminders;
-  const targetDose =
-    target?.kind === 'dose'
-      ? ([...myDoses, ...lastNight].find((d) => d.id === target.doseId && d.status === 'pending') ?? null)
-      : null;
+  const [shown, setShown] = useState<{ from: TodayTarget; doseId: string } | null>(null);
+  if (target?.kind === 'dose' && shown?.from !== target) setShown({ from: target, doseId: target.doseId });
+  const targetDose = shown
+    ? ([...myDoses, ...lastNight].find((d) => d.id === shown.doseId && d.status === 'pending') ?? null)
+    : null;
   const targetTile =
     targetDose && !targetDose.medicine.anyTime && timed.includes(targetDose)
       ? timeOfDay(targetDose.scheduledAt)
       : null;
   const selected = targetTile ?? pickedTile;
-  // Once it is marked (or isn't there), Today is done with it. A water reminder's tap
-  // scrolls to the water card (see WaterCard), unless the water reminder is off now.
+  // Once Today has the dose (highlighted and scrolled to by its row, see TimelineItem), the
+  // target is done with. A water reminder's tap scrolls to the water card (see WaterCard),
+  // unless the water reminder is off now.
   useEffect(() => {
-    if (target?.kind === 'dose' && loaded && !targetDose) clearTarget();
+    if (target?.kind === 'dose' && shown?.from === target && loaded) clearTarget();
     if (target?.kind === 'water' && waterLoaded && !waterOn) clearTarget();
-  }, [target, loaded, targetDose, waterLoaded, waterOn, clearTarget]);
+  }, [target, shown, loaded, waterLoaded, waterOn, clearTarget]);
   const viewingLastNight = beforeMorning && selected === 'Night';
   // Active medicines: still being taken (ongoing and "when needed" ones included) or not
   // started yet. Finished ones are in History; the list itself is on Profile.
@@ -248,6 +253,7 @@ export default function TodayScreen() {
           selected={selected}
           onSelect={(tile) => {
             clearTarget();
+            setShown(null);
             setPicked({ tile, when: currentTile });
           }}
         />
@@ -306,6 +312,7 @@ export default function TodayScreen() {
 
       <AnytimeStrip
         doses={anyTimeListed}
+        highlightId={targetDose?.id}
         lines={lines}
         whenNeeded={whenNeeded}
         logs={logs}

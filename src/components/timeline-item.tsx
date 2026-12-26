@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { MinTapTarget, PersonColors, Radius, Spacing } from '@/constants/theme';
@@ -22,6 +22,7 @@ import { ConfirmDialog } from './confirm-dialog';
 import { MedicineWarningBadge } from './health-warning';
 import { MedicineIcon } from './medicine-icon';
 import { MedicineMoreButton, useMedicineActions } from './medicine-actions';
+import { useScrollIntoView } from './screen';
 import { SkipReasonChoices } from './skip-reason-choices';
 import { STATUS_UI, StatusBadge, statusLabel, type BadgeStatus } from './status-badge';
 import { TaperNote } from './taper-note';
@@ -151,6 +152,20 @@ export function TimelineItem({
   const pending = dose.status === 'pending';
   const lit = highlighted && pending;
 
+  // A dose a reminder opened Today for scrolls into view once the page has laid out
+  // (Today may only just have opened), as the water card does.
+  const ref = useRef<ViewInstance>(null);
+  const scrollIntoView = useScrollIntoView();
+  const latestScroll = useRef(scrollIntoView);
+  useEffect(() => {
+    latestScroll.current = scrollIntoView;
+  });
+  useEffect(() => {
+    if (!lit) return;
+    const timer = setTimeout(() => latestScroll.current?.(ref.current), 400);
+    return () => clearTimeout(timer);
+  }, [lit]);
+
   const change = (next: DoseStatus, skip?: SkipDetails | null) => {
     setOpen(false);
     setChoosingReason(false);
@@ -215,6 +230,7 @@ export function TimelineItem({
 
   return (
     <View
+      ref={ref}
       style={[
         styles.wrap,
         { backgroundColor: theme[cardFill] },
