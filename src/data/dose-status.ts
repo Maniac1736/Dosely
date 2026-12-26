@@ -2,6 +2,7 @@ import type { TFunction } from '@/i18n';
 
 import { formatTime } from './format';
 import { skipReasonText } from './skip-reasons';
+import { snoozedUntil } from './snoozes';
 import type { Dose } from './types';
 
 /**
@@ -28,9 +29,15 @@ export type DoseDisplayStatus = 'taken' | 'skipped' | 'missed' | 'pending';
  */
 export type MemberDoseStatus = 'missed' | 'done' | 'none';
 
+/**
+ * When the grace period runs out: after the scheduled time, or after the snooze time while
+ * the dose is snoozed on this phone, so a snoozed dose isn't missed before its reminder
+ * comes back.
+ */
 function deadline(dose: Dose, graceMinutes: number): number {
   // scheduledAt has no time zone, so it is read as local time.
-  return new Date(dose.scheduledAt).getTime() + graceMinutes * 60_000;
+  const due = new Date(dose.scheduledAt).getTime();
+  return Math.max(due, snoozedUntil(dose.id) ?? 0) + graceMinutes * 60_000;
 }
 
 export function isPastDeadline(dose: Dose, now: number, graceMinutes: number): boolean {

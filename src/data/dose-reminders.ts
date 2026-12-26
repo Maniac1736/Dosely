@@ -36,6 +36,7 @@ import {
   quickTimingsReady,
 } from './quick-timings';
 import { ANY_TIME_SLOTS, dosesOn, memberDosesOn, stepProgress, type LogIndex } from './schedule';
+import { forgetSnoozes, readSnoozes, saveSnooze } from './snoozes';
 import type { Dose, Medicine } from './types';
 
 /**
@@ -318,31 +319,11 @@ function withExtras(reminder: DueReminder, followUpOn: boolean, snoozedTo?: numb
   return list;
 }
 
-// Snoozes are remembered on the device, so rescheduling never drops one.
-const SNOOZES_KEY = 'dosely.doseSnoozes';
-
-async function readSnoozes(): Promise<Record<string, number>> {
-  try {
-    const value: unknown = JSON.parse((await AsyncStorage.getItem(SNOOZES_KEY)) ?? '{}');
-    if (!value || typeof value !== 'object') return {};
-    // A day later a snooze no longer matters.
-    const since = Date.now() - 24 * 60 * MINUTE;
-    return Object.fromEntries(
-      Object.entries(value).filter((e): e is [string, number] => typeof e[1] === 'number' && e[1] > since)
-    );
-  } catch {
-    return {};
-  }
-}
+// Snoozes are remembered on the device, so rescheduling never drops one (see data/snoozes).
 
 /** Doses snoozed on this phone, and until when (ms), e.g. for the in-app reminder. */
 export function snoozedDoses(): Promise<Record<string, number>> {
   return readSnoozes();
-}
-
-async function saveSnooze(doseId: string, at: number): Promise<void> {
-  const snoozes = await readSnoozes();
-  await AsyncStorage.setItem(SNOOZES_KEY, JSON.stringify({ ...snoozes, [doseId]: at }));
 }
 
 /** Every change goes through here one at a time, so two never cancel each other's reminders. */
@@ -382,7 +363,7 @@ export function scheduleDoseReminders(
 export function cancelDoseReminders(): Promise<number> {
   return inTurn(async () => {
     if (!notificationsSupported) return 0;
-    await AsyncStorage.removeItem(SNOOZES_KEY).catch(() => {});
+    await forgetSnoozes();
     await replaceScheduled('dose', []);
     await dismissAnswered('all');
     return 0;
