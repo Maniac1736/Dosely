@@ -22,6 +22,7 @@ import {
 } from '@/lib/notifications';
 
 import {
+  answeredDoseIds,
   cancelDoseReminders,
   dueDoseReminders,
   scheduleDoseReminders,
@@ -125,6 +126,12 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
     [t, uid, loaded, medicines, logs, today]
   );
 
+  // Answered doses, whose notifications come off the screen (and no others).
+  const answeredKey = useMemo(
+    () => (uid && loaded ? JSON.stringify(answeredDoseIds(medicines, logs, uid, today)) : '[]'),
+    [uid, loaded, medicines, logs, today]
+  );
+
   // The channel names and the I took it / Snooze / Skip buttons follow the language too.
   useEffect(() => {
     applyNotificationTexts().catch(() => {});
@@ -138,12 +145,12 @@ export function DoseRemindersProvider({ children }: PropsWithChildren) {
       return;
     }
     if (dueKey === null) return;
-    scheduleDoseReminders(revive(dueKey), prefs).catch((e) =>
+    scheduleDoseReminders(revive(dueKey), prefs, JSON.parse(answeredKey) as string[]).catch((e) =>
       console.warn('Could not schedule dose reminders', e)
     );
     // Also when exact alarms are turned on: reminders already set stay inexact until then,
     // and when dev "Quick test timings" moves the follow-ups.
-  }, [status, dueKey, prefsLoaded, prefs, permission, exactAlarms, foregrounds, quick]);
+  }, [status, dueKey, answeredKey, prefsLoaded, prefs, permission, exactAlarms, foregrounds, quick]);
 
   // What a tap on a reminder itself opens Today on, including the tap that opened the app
   // before this provider mounted (read at start-up, see data/notification-responses).

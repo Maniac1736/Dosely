@@ -193,6 +193,20 @@ export function dueDoseReminders(
 }
 
 /**
+ * My doses from yesterday to WINDOW_DAYS ahead that are marked (taken or skipped): the only
+ * ones whose notifications are taken off the screen when rescheduling.
+ */
+export function answeredDoseIds(medicines: Medicine[], logs: LogIndex, uid: string, today: string): string[] {
+  const ids: string[] = [];
+  for (let i = -1; i < WINDOW_DAYS; i++) {
+    for (const dose of memberDosesOn(medicines, logs, uid, addDays(today, i))) {
+      if (dose.status !== 'pending') ids.push(dose.id);
+    }
+  }
+  return ids;
+}
+
+/**
  * The day's reminders for a medicine taken any time of day, one at each of its reminder
  * times. They all carry the day's first dose still to take.
  */
@@ -341,12 +355,14 @@ function inTurn<T>(task: () => Promise<T>): Promise<T> {
 
 /**
  * Replaces the dose reminders with these (and their snoozes and follow-ups), or with none
- * when reminders are off. Also takes reminders for doses that are no longer to take (marked,
- * deleted, stopped) off the screen. Returns how many are scheduled.
+ * when reminders are off. Also takes the notifications of answered doses (marked here, on
+ * Today or by someone else's phone) off the screen, and only those: every other reminder on
+ * the screen stays until its own dose is answered. Returns how many are scheduled.
  */
 export function scheduleDoseReminders(
   due: DueReminder[],
-  prefs: Pick<ReminderPrefs, 'enabled' | 'followUp'>
+  prefs: Pick<ReminderPrefs, 'enabled' | 'followUp'>,
+  answered: string[] = []
 ): Promise<number> {
   return inTurn(async () => {
     if (!notificationsSupported) return 0;
@@ -357,7 +373,7 @@ export function scheduleDoseReminders(
       .flatMap((r) => withExtras(r, prefs.followUp, snoozes[r.data.doseId]))
       .sort((a, b) => a.at.getTime() - b.at.getTime());
     const count = await replaceScheduled('dose', all);
-    await dismissSettled(new Set(list.map((r) => r.data.doseId)));
+    await dismissAnswered(new Set(answered));
     return count;
   });
 }
@@ -368,18 +384,19 @@ export function cancelDoseReminders(): Promise<number> {
     if (!notificationsSupported) return 0;
     await AsyncStorage.removeItem(SNOOZES_KEY).catch(() => {});
     await replaceScheduled('dose', []);
-    await dismissSettled(new Set());
+    await dismissAnswered('all');
     return 0;
   });
 }
 
-/** Takes dose reminders on screen off it unless their dose is still to take. */
-async function dismissSettled(stillDue: Set<string>): Promise<void> {
+/** Takes the dose reminders of these answered doses off the screen ('all' on log out). */
+async function dismissAnswered(answered: Set<string> | 'all'): Promise<void> {
+  if (answered !== 'all' && answered.size === 0) return;
   const shown = await Notifications.getPresentedNotificationsAsync().catch(() => []);
   for (const n of shown) {
     const data = (n.request.content.data ?? {}) as Record<string, unknown>;
     if (data.kind !== 'dose') continue;
-    if (typeof data.doseId === 'string' && !stillDue.has(data.doseId)) {
+    if (answered === 'all' || (typeof data.doseId === 'string' && answered.has(data.doseId))) {
       dismissNotification(n.request.identifier);
     }
   }
