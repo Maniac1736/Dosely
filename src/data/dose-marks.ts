@@ -303,6 +303,7 @@ export function sendMarks(uid: string): Promise<SendOutcome[]> {
     const todo = Object.entries(cache).filter(([, m]) => m.ownerUid === uid && !m.sentAt);
     if (todo.length === 0) return [];
     if (auth.currentUser?.uid !== uid) {
+      console.log(`[Dosely] ${todo.length} dose mark(s) wait: not logged in yet`);
       return todo.map(([key, m]) => ({ result: 'later', key, id: m.id, why: 'not logged in yet' }) as const);
     }
     const outcomes: SendOutcome[] = [];
@@ -319,6 +320,9 @@ export function sendMarks(uid: string): Promise<SendOutcome[]> {
         console.warn(`Dose ${mark.id} not sent (${outcome.result}): ${why}`);
       }
       outcomes.push(outcome);
+      // One line per send in every build (adb logcat, tag ReactNativeJS), to check the
+      // core feature on a real phone.
+      console.log(`[Dosely] dose ${mark.status} ${outcome.id}: ${outcome.result}${'why' in outcome ? ` (${outcome.why})` : ''}`);
       if (outcome.result === 'later') continue;
       const done = outcome;
       await update((current) => {
