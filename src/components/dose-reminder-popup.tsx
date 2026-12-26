@@ -1,9 +1,10 @@
 import * as Notifications from 'expo-notifications';
 import { usePathname } from 'expo-router';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
   Animated,
+  AppState,
   PanResponder,
   Platform,
   StyleSheet,
@@ -16,6 +17,8 @@ import { useTranslation } from 'react-i18next';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useDoseReminders } from '@/data/dose-reminder-data';
 import {
+  clearLoggedDose,
+  doseLoggedOnServer,
   followUpMinutes,
   doseReminderLine,
   doseReminderTitle,
@@ -80,7 +83,7 @@ const OVER_APP_ROUTES = [
  */
 export function DoseReminderPopup() {
   const { t } = useTranslation();
-  const { status, user } = useSession();
+  const { status, user, family } = useSession();
   const { medicines, logs, loaded } = useFamilyData();
   const { doseReminders: prefs } = usePreferences();
   const { tappedDoseId } = useDoseReminders();
@@ -167,11 +170,54 @@ export function DoseReminderPopup() {
       );
   }, [active, uid, medicines, logs, now, snoozes, tappedDoseId]);
 
+  // A dose that came due while the app was away (closed or in the background) has its log
+  // looked up on the server before it shows: the listener can be behind just then, and the
+  // dose may have been marked meanwhile on another phone. (One marked from a reminder on
+  // this phone already shows as marked; see data/dose-marks.) Looked up again each time the
+  // app comes back. A dose found logged never shows, and its reminders, follow-up included,
+  // are cancelled. If the server can't be reached, the listener's word stands. A dose that
+  // comes due while the app is open shows straight away.
+  const familyId = family?.id ?? null;
+  const [activeSince, setActiveSince] = useState(() => Date.now());
+  const [checked, setChecked] = useState<Record<string, 'open' | 'logged'>>({});
+  // Lookups asked for, and which time back they belong to (answers from before don't count).
+  const asked = useRef(new Set<string>());
+  const round = useRef(0);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      round.current += 1;
+      asked.current = new Set();
+      setChecked({});
+      setActiveSince(Date.now());
+    });
+    return () => subscription.remove();
+  }, []);
+  const cameDueAway = (dose: Dose) => new Date(dose.scheduledAt).getTime() < activeSince;
+  useEffect(() => {
+    if (!familyId) return;
+    for (const dose of due) {
+      if (!cameDueAway(dose) || checked[dose.id] || asked.current.has(dose.id)) continue;
+      asked.current.add(dose.id);
+      const doseId = dose.id;
+      const thisRound = round.current;
+      doseLoggedOnServer(familyId, doseId).then((logged) => {
+        if (thisRound !== round.current) return;
+        if (logged) clearLoggedDose(doseId).catch((e) => console.warn('Could not clear the dose', e));
+        setChecked((c) => ({ ...c, [doseId]: logged ? 'logged' : 'open' }));
+      });
+    }
+    // cameDueAway only reads activeSince.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [familyId, due, checked, activeSince]);
+  const ready = (dose: Dose) => !familyId || !cameDueAway(dose) || checked[dose.id] === 'open';
+  const shown = due.filter((d) => checked[d.id] !== 'logged');
+  // The first waits until its log has been looked up, so nothing flashes up and away.
+  const first = shown[0] && ready(shown[0]) ? shown[0] : undefined;
+
   const { changeStatus, error } = useDoseAction();
   const [busy, setBusy] = useState(false);
   const [skipping, setSkipping] = useState<Dose | null>(null);
-
-  const first = due[0];
 
   const snooze = (dose: Dose) => {
     if (!uid) return;
@@ -204,7 +250,7 @@ export function DoseReminderPopup() {
             key={first.id}
             dose={first}
             now={now}
-            more={due.length - 1}
+            more={shown.length - 1}
             busy={busy}
             error={error}
             onTake={() => take(first)}
