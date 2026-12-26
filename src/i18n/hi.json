@@ -377,11 +377,7 @@
   },
   "popup": {
     "snoozedFor_one": "{{count}} मिनट के लिए टाला",
-    "snoozedFor_other": "{{count}} मिनट के लिए टाला",
-    "snoozeMinutes_one": "{{count}} मिनट बाद",
-    "snoozeMinutes_other": "{{count}} मिनट बाद",
-    "more_one": "+{{count}} और",
-    "more_other": "+{{count}} और"
+    "snoozedFor_other": "{{count}} मिनट के लिए टाला"
   },
   "dose": {
     "iTookIt": "मैंने ले ली",

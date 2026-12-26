@@ -377,11 +377,7 @@
   },
   "popup": {
     "snoozedFor_one": "Snoozed for {{count}} minute",
-    "snoozedFor_other": "Snoozed for {{count}} minutes",
-    "snoozeMinutes_one": "Snooze {{count}} minute",
-    "snoozeMinutes_other": "Snooze {{count}} minutes",
-    "more_one": "+{{count}} more",
-    "more_other": "+{{count}} more"
+    "snoozedFor_other": "Snoozed for {{count}} minutes"
   },
   "dose": {
     "iTookIt": "I took it",

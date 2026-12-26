@@ -5,7 +5,6 @@ import {
   AccessibilityInfo,
   Animated,
   AppState,
-  PanResponder,
   Platform,
   StyleSheet,
   View,
@@ -51,8 +50,6 @@ import { useToast } from './toast';
 const MINUTE = 60_000;
 /** How far back a dose not marked yet still gets the in-app reminder. */
 const LOOK_BACK_HOURS = 12;
-/** A swipe this far (or a quick flick) puts the reminder away. */
-const SWIPE_AWAY = 80;
 /**
  * Screens opened over the app (see the root layout's modals). The reminder steps aside while
  * one is open, so it never sits on top of Water, Add prescription or a form, and comes back
@@ -75,10 +72,12 @@ const OVER_APP_ROUTES = [
  * isn't marked yet (up to LOOK_BACK_HOURS back).
  *
  * "I took it" marks it taken (the same as on Today); "Snooze 15 min" brings it back in 15
- * minutes, as a notification too; "Skip" asks why in a sheet. It stays until one of those,
- * or until swiped away, which snoozes it. Several at once are stacked with "+1 more": the
- * dose whose notification was tapped first (it opened the app), then earliest first. With
- * Reduce Motion it appears without sliding. It waits while a screen opened over the app is
+ * minutes, as a notification too; "Skip" asks why in a sheet. It stays until one of those
+ * (it can't be swiped away). One dose at a time: once it is answered, the next one comes
+ * up. The dose whose notification was tapped comes first (it opened the app), then the one
+ * that came due last, so a dose coming due while the app is open shows on time. A dose
+ * marked anywhere else (on Today, say) goes at once. With Reduce Motion it appears without
+ * sliding. It waits while a screen opened over the app is
  * open (OVER_APP_ROUTES); the system banner shows meanwhile.
  */
 export function DoseReminderPopup() {
@@ -166,7 +165,7 @@ export function DoseReminderPopup() {
         );
       })
       .sort((a, b) =>
-        a.id === tappedDoseId ? -1 : b.id === tappedDoseId ? 1 : a.scheduledAt.localeCompare(b.scheduledAt)
+        a.id === tappedDoseId ? -1 : b.id === tappedDoseId ? 1 : b.scheduledAt.localeCompare(a.scheduledAt)
       );
   }, [active, uid, medicines, logs, now, snoozes, tappedDoseId]);
 
@@ -250,7 +249,6 @@ export function DoseReminderPopup() {
             key={first.id}
             dose={first}
             now={now}
-            more={shown.length - 1}
             busy={busy}
             error={error}
             onTake={() => take(first)}
@@ -280,7 +278,6 @@ function Overlay({ children }: { children: ReactNode }) {
 function ReminderCard({
   dose,
   now,
-  more,
   busy,
   error,
   onTake,
@@ -289,7 +286,6 @@ function ReminderCard({
 }: {
   dose: Dose;
   now: number;
-  more: number;
   busy: boolean;
   error: string | null;
   onTake: () => void;
@@ -302,7 +298,7 @@ function ReminderCard({
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
 
-  // Slides down from above the screen; swiping moves it, and far enough puts it away.
+  // Slides down from above the screen.
   const [offset] = useState(() => new Animated.ValueXY({ x: 0, y: reduceMotion ? 0 : -240 }));
   useEffect(() => {
     if (reduceMotion) {
@@ -326,49 +322,16 @@ function ReminderCard({
     AccessibilityInfo.announceForAccessibility(`${title}. ${line}`);
   }, [title, line]);
 
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        // Only a clear drag sideways or up, so the buttons still get their taps.
-        onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 12 || g.dy < -12,
-        onPanResponderMove: (_, g) => offset.setValue({ x: g.dx, y: Math.min(0, g.dy) }),
-        onPanResponderRelease: (_, g) => {
-          const sideways = Math.abs(g.dx) > SWIPE_AWAY || Math.abs(g.vx) > 0.8;
-          const up = g.dy < -SWIPE_AWAY / 2 || g.vy < -0.8;
-          if (sideways || up) {
-            const to = sideways ? { x: Math.sign(g.dx || 1) * 500, y: 0 } : { x: 0, y: -300 };
-            Animated.timing(offset, { toValue: to, duration: 160, useNativeDriver: true }).start(
-              () => onSnooze()
-            );
-          } else {
-            Animated.spring(offset, { toValue: { x: 0, y: 0 }, useNativeDriver: true }).start();
-          }
-        },
-      }),
-    [offset, onSnooze]
-  );
-
   return (
     <Animated.View
-      {...pan.panHandlers}
       accessibilityLiveRegion="assertive"
-      // Swiping away is for fingers; screen readers get it as an action (and the button).
-      accessibilityActions={[{ name: 'snooze', label: t('popup.snoozeMinutes', { count: snoozeMinutes() }) }]}
-      onAccessibilityAction={(e) => {
-        if (e.nativeEvent.actionName === 'snooze') onSnooze();
-      }}
       style={[
         styles.wrap,
         { top: insets.top + Spacing.two },
         { transform: offset.getTranslateTransform() },
       ]}>
-      {more > 0 ? (
-        // The edge of the next one, peeking out underneath.
-        <View style={[styles.peek, { backgroundColor: theme.backgroundSelected }]} />
-      ) : null}
       <View style={[styles.card, { backgroundColor: theme.surface, boxShadow: shadows.object }]}>
-        {/* The icon beside the words, both centred on each other; "+1 more" under them, so
-            the title keeps the full width. */}
+        {/* The icon beside the words, both centred on each other. */}
         <View style={styles.head}>
           <MedicineIcon id={dose.medicine.id} />
           <View style={styles.text}>
@@ -378,13 +341,6 @@ function ReminderCard({
             <ThemedText type="small" themeColor="textSecondary">
               {line}
             </ThemedText>
-            {more > 0 ? (
-              <View style={[styles.more, { backgroundColor: theme.tintSoft }]}>
-                <ThemedText type="smallBold" themeColor="onTintSoft">
-                  {t('popup.more', { count: more })}
-                </ThemedText>
-              </View>
-            ) : null}
           </View>
         </View>
         <Button label={t('dose.iTookIt')} icon="check" loading={busy} onPress={onTake} />
@@ -428,15 +384,6 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     gap: Spacing.twoHalf,
   },
-  peek: {
-    position: 'absolute',
-    left: Spacing.four,
-    right: Spacing.four,
-    bottom: -Spacing.two,
-    height: 40,
-    borderBottomLeftRadius: Radius.card,
-    borderBottomRightRadius: Radius.card,
-  },
   head: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -445,13 +392,6 @@ const styles = StyleSheet.create({
   text: {
     flex: 1,
     gap: Spacing.half,
-  },
-  more: {
-    alignSelf: 'flex-start',
-    marginTop: Spacing.half,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.half,
-    borderRadius: Radius.pill,
   },
   row: {
     flexDirection: 'row',

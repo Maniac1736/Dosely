@@ -377,11 +377,7 @@
   },
   "popup": {
     "snoozedFor_one": "{{count}} মিনিট পিছানো হয়েছে",
-    "snoozedFor_other": "{{count}} মিনিট পিছানো হয়েছে",
-    "snoozeMinutes_one": "{{count}} মিনিট পরে",
-    "snoozeMinutes_other": "{{count}} মিনিট পরে",
-    "more_one": "+আরও {{count}}",
-    "more_other": "+আরও {{count}}"
+    "snoozedFor_other": "{{count}} মিনিট পিছানো হয়েছে"
   },
   "dose": {
     "iTookIt": "খেয়েছি",

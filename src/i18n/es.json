@@ -377,11 +377,7 @@
   },
   "popup": {
     "snoozedFor_one": "Pospuesto {{count}} minuto",
-    "snoozedFor_other": "Pospuesto {{count}} minutos",
-    "snoozeMinutes_one": "{{count}} min",
-    "snoozeMinutes_other": "{{count}} min",
-    "more_one": "+{{count}} más",
-    "more_other": "+{{count}} más"
+    "snoozedFor_other": "Pospuesto {{count}} minutos"
   },
   "dose": {
     "iTookIt": "Ya la tomé",

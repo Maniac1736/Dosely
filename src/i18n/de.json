@@ -377,11 +377,7 @@
   },
   "popup": {
     "snoozedFor_one": "Um {{count}} Minute verschoben",
-    "snoozedFor_other": "Um {{count}} Minuten verschoben",
-    "snoozeMinutes_one": "{{count}} Min.",
-    "snoozeMinutes_other": "{{count}} Min.",
-    "more_one": "+{{count}} weitere",
-    "more_other": "+{{count}} weitere"
+    "snoozedFor_other": "Um {{count}} Minuten verschoben"
   },
   "dose": {
     "iTookIt": "Genommen",

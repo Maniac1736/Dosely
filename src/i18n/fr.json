@@ -377,11 +377,7 @@
   },
   "popup": {
     "snoozedFor_one": "Reporté de {{count}} minute",
-    "snoozedFor_other": "Reporté de {{count}} minutes",
-    "snoozeMinutes_one": "{{count}} min",
-    "snoozeMinutes_other": "{{count}} min",
-    "more_one": "+{{count}} autre",
-    "more_other": "+{{count}} autres"
+    "snoozedFor_other": "Reporté de {{count}} minutes"
   },
   "dose": {
     "iTookIt": "Je l’ai pris",

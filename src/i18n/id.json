@@ -377,11 +377,7 @@
   },
   "popup": {
     "snoozedFor_one": "Ditunda {{count}} menit",
-    "snoozedFor_other": "Ditunda {{count}} menit",
-    "snoozeMinutes_one": "{{count}} mnt",
-    "snoozeMinutes_other": "{{count}} mnt",
-    "more_one": "+{{count}} lagi",
-    "more_other": "+{{count}} lagi"
+    "snoozedFor_other": "Ditunda {{count}} menit"
   },
   "dose": {
     "iTookIt": "Sudah saya minum",
