@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
-import type { QueryDocumentSnapshot } from 'firebase/firestore';
-import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore/lite';
+import { doc, getDoc } from 'firebase/firestore/lite';
 
 import { auth } from '@/lib/firebase-auth';
 import { liteDb } from '@/lib/firebase';
@@ -22,12 +21,11 @@ import {
   type Reminder,
 } from '@/lib/notifications';
 
-import { doseLogFields } from './dose-log';
+import { dropAllMarks, saveMark, sendMarks, type DoseMark, type SendOutcome } from './dose-marks';
 import { hasDueTime } from './dose-timing';
 import i18n, { type TFunction } from '@/i18n';
 
 import { addDays, formatTime, withFoodLabel, withFoodPhrase } from './format';
-import { toMedicine } from './firestore-docs';
 import { readReminderPrefs, type ReminderPrefs } from './preferences';
 import {
   QUICK_FOLLOW_UP_MINUTES,
@@ -35,7 +33,7 @@ import {
   quickTimingsOn,
   quickTimingsReady,
 } from './quick-timings';
-import { ANY_TIME_SLOTS, dosesOn, memberDosesOn, stepProgress, type LogIndex } from './schedule';
+import { ANY_TIME_SLOTS, memberDosesOn, stepProgress, type LogIndex } from './schedule';
 import { forgetSnoozes, readSnoozes, saveSnooze } from './snoozes';
 import type { Dose, Medicine } from './types';
 
@@ -364,6 +362,7 @@ export function cancelDoseReminders(): Promise<number> {
   return inTurn(async () => {
     if (!notificationsSupported) return 0;
     await forgetSnoozes();
+    await dropAllMarks();
     await replaceScheduled('dose', []);
     await dismissAnswered('all');
     return 0;
@@ -400,20 +399,88 @@ export function snoozeDose(dose: Dose, uid: string): Promise<number> {
   const reminder = anyTime
     ? latestReminder(anyTimeReminders(i18n.t, dose, uid))
     : dueReminder(i18n.t, dose, uid);
+  return snoozeReminder(reminder, reminder.data);
+}
+
+/**
+ * Snooze, from the in-app reminder or a reminder's button: saved on the phone (Today then
+ * says "Snoozed until 9:15 PM"), the reminder again in SNOOZE_MINUTES as a notification
+ * with only Taken and Skip, and the follow-up moved after it. Any time of day keeps its
+ * later reminder times where they are. Returns when it comes back.
+ */
+function snoozeReminder(reminder: Pick<Reminder, 'title' | 'body'>, data: DoseReminderData): Promise<number> {
   return inTurn(async () => {
     await quickTimingsReady;
     const at = Date.now() + snoozeMinutes() * MINUTE;
-    await saveSnooze(dose.id, at);
+    await saveSnooze(data.doseId, at);
     // The reminder or follow-up already in the notification list has been seen here.
-    dismissReminders('dose', allIds(dose.id));
-    await scheduleOne('dose', snoozed(reminder, reminder.data, at));
-    // Any time of day keeps its later reminder times where they are.
-    if (anyTime) return at;
-    await cancelScheduled('dose', [lateId(dose.id)]);
+    dismissReminders('dose', allIds(data.doseId));
+    await scheduleOne('dose', snoozed(reminder, data, at));
+    if (data.anyTime) return at;
+    await cancelScheduled('dose', [lateId(data.doseId)]);
     const prefs = await readReminderPrefs();
-    if (prefs.followUp) await scheduleOne('dose', followUp(reminder.data, at));
+    if (prefs.followUp) await scheduleOne('dose', followUp(data, at));
     return at;
   });
+}
+
+/**
+ * Marks a dose taken or skipped. The one way it is done: Today's buttons, the in-app
+ * reminder, and a reminder's Taken and Skip (also with the app in the background or closed).
+ * 1. Saved on the phone first (data/dose-marks): Today, Family and History show it at once,
+ *    and it is never lost if the write can't happen now.
+ * 2. Its reminders, follow-up and snoozed copy included, are cancelled and taken off the
+ *    screen (an any-time medicine keeps its later reminder times while a dose that day is
+ *    still to take).
+ * 3. Sent to Firestore. If it can't be (no network, or the login not read yet with the app
+ *    closed), it is sent again when the app opens or comes back.
+ * `wait` waits for the send too (a reminder's button: Android's task must not end before
+ * it); otherwise it goes on in the background and this returns once 1 and 2 are done.
+ */
+export async function logDoseAction(mark: DoseMark, wait = false): Promise<SendOutcome | null> {
+  await saveMark(mark);
+  await inTurn(() =>
+    mark.anyTime ? cancelDoseIds([snoozeId(mark.id)]) : clearDose(mark.id)
+  );
+  const send = sendMarks(mark.ownerUid).then(async (outcomes) => {
+    // An any-time medicine whose doses that day are now all marked: no more reminders.
+    const dayDone = outcomes.flatMap((o) => (o.result === 'later' ? [] : o.dayDone));
+    if (dayDone.length > 0) {
+      await inTurn(async () => {
+        for (const doseId of new Set(dayDone)) await clearDose(doseId);
+      });
+    }
+    return outcomes.find((o) => o.key === mark.id || o.key === `${mark.id}@${mark.at}`) ?? null;
+  });
+  if (!wait) {
+    send.catch((e) => console.warn('Could not send the dose', e));
+    return null;
+  }
+  return send;
+}
+
+function cancelDoseIds(ids: string[]): Promise<void> {
+  dismissReminders('dose', ids);
+  return cancelScheduled('dose', ids);
+}
+
+const LOG_CHECK_MS = 5000;
+
+/**
+ * Whether the dose has a log in Firestore, read from the server (through Firestore Lite)
+ * rather than the app's listener, which can be behind when the app has just come back (a
+ * dose marked on another phone meanwhile). Gives up after LOG_CHECK_MS (offline, say) and
+ * says null: unknown.
+ */
+export async function doseLoggedOnServer(familyId: string, doseId: string): Promise<boolean | null> {
+  const read = getDoc(doc(liteDb, 'families', familyId, 'doseLogs', doseId)).then((snap) => snap.exists());
+  const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), LOG_CHECK_MS));
+  return Promise.race([read.catch(() => null), timeout]);
+}
+
+/** A dose found logged already: its reminders, follow-up included, cancelled and taken away. */
+export function clearLoggedDose(doseId: string): Promise<void> {
+  return inTurn(() => clearDose(doseId));
 }
 
 /**
@@ -454,18 +521,26 @@ export async function sendTestReminder(): Promise<TestResult> {
 export type TodayTarget = { kind: 'dose'; doseId: string } | { kind: 'water' };
 
 const HANDLED_KEY = 'dosely.dose.handledActions';
-/** Taps claimed in this run, checked before any wait, so two handlers at once can't both claim one. */
-const claimed = new Set<string>();
 
-/** Remembers handled taps, so one seen twice (listener, task, last response) counts once. */
-async function firstTime(key: string): Promise<boolean> {
-  if (claimed.has(key)) return false;
-  claimed.add(key);
+async function handledBefore(key: string): Promise<boolean> {
   const saved = JSON.parse((await AsyncStorage.getItem(HANDLED_KEY)) ?? '[]') as string[];
-  if (saved.includes(key)) return false;
-  await AsyncStorage.setItem(HANDLED_KEY, JSON.stringify([...saved, key].slice(-60)));
-  return true;
+  return saved.includes(key);
 }
+
+/** Remembers a handled tap, so one seen again later (the last response, say) counts once. */
+async function rememberHandled(key: string): Promise<void> {
+  const saved = JSON.parse((await AsyncStorage.getItem(HANDLED_KEY)) ?? '[]') as string[];
+  if (saved.includes(key)) return;
+  await AsyncStorage.setItem(HANDLED_KEY, JSON.stringify([...saved, key].slice(-60)));
+}
+
+/**
+ * Taps being handled in this run. A tap is often seen twice at once: with the app in the
+ * background, Android hands it to the listener and to the background task. Both wait for
+ * the same work, so the task (which keeps the app awake while it runs) never ends before
+ * the dose is logged.
+ */
+const running = new Map<string, Promise<DoseResponseResult>>();
 
 /**
  * The dose a tap on a dose reminder itself opens Today on, read straight from the response
@@ -526,10 +601,34 @@ export async function handleDoseResponse(
   if (action !== TAKEN_ACTION && action !== SNOOZE_ACTION && action !== SKIP_ACTION && !opensApp) {
     return none(`unknown action "${action}": ignored`);
   }
+  const tappedAt = Date.now();
   dismissNotification(request.identifier);
-  if (!(await firstTime(`${request.identifier}/${action}`))) return none('already handled');
-  const data = toReminderData(raw);
+  const key = `${request.identifier}/${action}`;
+  const current = running.get(key);
+  if (current) {
+    const { outcome } = await current;
+    return none(`handled with the other handler: ${outcome}`);
+  }
+  const work = (async () => {
+    if (await handledBefore(key)) return none('already handled');
+    const result = await respond(response, action, tappedAt);
+    await rememberHandled(key);
+    return result;
+  })();
+  running.set(key, work);
+  return work;
+}
+
+async function respond(
+  response: Notifications.NotificationResponse,
+  action: string,
+  tappedAt: number
+): Promise<DoseResponseResult> {
+  const none = (outcome: string | null): DoseResponseResult => ({ target: null, skipped: null, outcome });
+  const { request } = response.notification;
+  const data = toReminderData((request.content.data ?? {}) as Record<string, unknown>);
   if (!data) return none('dose data missing from the notification: ignored');
+  const opensApp = action === Notifications.DEFAULT_ACTION_IDENTIFIER;
 
   if (opensApp) {
     return {
@@ -539,94 +638,51 @@ export async function handleDoseResponse(
     };
   }
 
-  // With the app closed, the saved login is still being read.
+  // With the app closed, the saved login is still being read. Nobody logged in yet: the
+  // mark waits on the phone for them (see data/dose-marks). Someone else: nothing to do.
   await auth.authStateReady();
-  if (auth.currentUser?.uid !== data.uid) return none('not logged in as this dose\'s person: nothing logged');
+  const who = auth.currentUser?.uid;
+  if (who && who !== data.uid) return none('logged in as someone else: nothing logged');
 
   if (action === SNOOZE_ACTION) {
-    await quickTimingsReady;
-    const at = Date.now() + snoozeMinutes() * MINUTE;
-    await inTurn(async () => {
-      await saveSnooze(data.doseId, at);
-      const { title, body } = request.content;
-      await scheduleOne('dose', snoozed({ title: title ?? '', body: body ?? '' }, data, at));
-      // Any time of day keeps its later reminder times; it has no follow-up.
-      const prefs = await readReminderPrefs();
-      if (prefs.followUp && !data.anyTime) await scheduleOne('dose', followUp(data, at));
-    });
+    const { title, body } = request.content;
+    const at = await snoozeReminder({ title: title ?? '', body: body ?? '' }, data);
     return none(`snoozed ${data.doseId} until ${new Date(at).toLocaleTimeString()}`);
   }
 
   const status = action === SKIP_ACTION ? 'skipped' : 'taken';
-  const { logged, outcome } = await inTurn(() => markDose(data, status));
-  return { target: null, skipped: logged && status === 'skipped' ? data.name : null, outcome };
+  const outcome = await logDoseAction(markFromReminder(data, status, tappedAt), true);
+  const what = outcome ? `${outcome.result} ${outcome.id}${'why' in outcome ? ` (${outcome.why})` : ''}` : 'saved';
+  return {
+    target: null,
+    skipped: status === 'skipped' && outcome?.result !== 'gone' ? data.name : null,
+    outcome: `${status}: ${what}`,
+  };
 }
 
 /**
- * Taken or Skip from a reminder: checks the dose is still due and not marked yet, then
- * logs it (a skip with no reason). Then its reminders, follow-up included, are cancelled
- * and taken off the screen. A medicine taken any time of day logs the day's first dose
- * not marked yet, and keeps its later reminder times while another dose that day is still
- * to take. Says what it did, for the notification debug list. Reads and writes through
- * Firestore Lite, which also works with the app in the background (see lib/firebase).
+ * Taken or Skip on a reminder, as a mark (a skip with no reason, which can be added later
+ * from Today or History). A taken dose keeps how early or late the button was tapped.
  */
-async function markDose(
-  data: DoseReminderData,
-  status: 'taken' | 'skipped'
-): Promise<{ logged: boolean; outcome: string }> {
-  const { clear, ...result } = await logDose(data, status);
-  if (clear.length === 0) {
-    dismissReminders('dose', [snoozeId(data.doseId)]);
-    await cancelScheduled('dose', [snoozeId(data.doseId)]);
-  } else {
-    for (const doseId of new Set([data.doseId, ...clear])) await clearDose(doseId);
-  }
-  return result;
+function markFromReminder(data: DoseReminderData, status: 'taken' | 'skipped', at: number): DoseMark {
+  const anyTime = data.anyTime === '1';
+  const due = new Date(`${data.date}T${data.time}:00`).getTime();
+  return {
+    id: data.doseId,
+    ownerUid: data.uid,
+    medicineId: data.medicineId,
+    date: data.date,
+    time: data.time,
+    status,
+    at,
+    ...(status === 'taken' && !anyTime ? { minutesOffset: Math.round((at - due) / MINUTE) } : {}),
+    fromReminder: true,
+    ...(anyTime ? { anyTime: true } : {}),
+  };
 }
 
 /** The reminder at or before now that came last, or the first if none has come yet. */
 function latestReminder(list: DueReminder[]): DueReminder {
   const now = Date.now();
   return list.filter((r) => r.at.getTime() <= now).pop() ?? list[0];
-}
-
-/** What logDose did, and the doses whose reminders to cancel (none to keep them). */
-type LogResult = { logged: boolean; outcome: string; clear: string[] };
-
-async function logDose(data: DoseReminderData, status: 'taken' | 'skipped'): Promise<LogResult> {
-  const done = (logged: boolean, outcome: string): LogResult => ({ logged, outcome, clear: [data.doseId] });
-  const familyId = (await getDoc(doc(liteDb, 'users', data.uid))).data()?.familyId;
-  if (typeof familyId !== 'string' || !familyId) return done(false, 'no family: nothing logged');
-  const snap = await getDoc(doc(liteDb, 'families', familyId, 'medicines', data.medicineId));
-  // toMedicine only reads id and data(), which a Lite snapshot has too.
-  const medicine = snap.exists() ? toMedicine(snap as unknown as QueryDocumentSnapshot) : null;
-  const day = medicine && medicine.ownerUid === data.uid ? dosesOn([medicine], new Map(), data.date) : [];
-  const isLogged = async (doseId: string) =>
-    (await getDoc(doc(liteDb, 'families', familyId, 'doseLogs', doseId))).exists();
-  const write = async (dose: Dose) => {
-    const { id, fields } = doseLogFields(data.uid, dose, status);
-    await setDoc(doc(liteDb, 'families', familyId, 'doseLogs', id), {
-      ...fields,
-      confirmedAt: serverTimestamp(),
-    });
-  };
-
-  // Any time of day: its doses are alike, so log the day's first one not marked yet.
-  if (medicine?.anyTime && day.length > 0) {
-    const sorted = [...day].sort((a, b) => a.time.localeCompare(b.time));
-    const logged = await Promise.all(sorted.map((d) => isLogged(d.id)));
-    const open = sorted.filter((_, i) => !logged[i]);
-    const all = sorted.map((d) => d.id);
-    if (open.length === 0) return { logged: false, outcome: `every ${data.medicineId} dose on ${data.date} was already logged`, clear: all };
-    await write(open[0]);
-    const outcome = `logged ${open[0].id} as ${status}, ${open.length - 1} left that day`;
-    return { logged: true, outcome, clear: open.length === 1 ? all : [] };
-  }
-
-  // Deleted, stopped or changed since: nothing to log, and nothing left to remind.
-  const dose = day.find((d) => d.time === data.time);
-  if (!dose) return done(false, `${data.doseId} is no longer due: nothing logged`);
-  if (await isLogged(dose.id)) return done(false, `${dose.id} was already logged`);
-  await write(dose);
-  return done(true, `logged ${dose.id} as ${status}`);
 }

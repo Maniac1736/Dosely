@@ -30,8 +30,9 @@ export const db = getFirestore(app);
 
 /**
  * The same database through Firestore Lite: one request per read or write over plain
- * fetch. For a reminder's Taken button only: with the app in the background, Android
- * pauses JS timers, and the full SDK's connection waits on them, so its reads hang until
- * the app is opened again. Lite needs no timers.
+ * fetch. For marking doses (see data/dose-marks), which also happens from a reminder's
+ * Taken and Skip with the app in the background: Android pauses JS timers there, and the
+ * full SDK's connection waits on them, so its reads hang until the app is opened again.
+ * Lite needs no timers.
  */
 export const liteDb = getLiteFirestore(app);
