@@ -71,9 +71,12 @@ export function onSnoozesChanged(listener: () => void): () => void {
   };
 }
 
-// Loaded at start-up, and again when the app comes back (a notification's Snooze may have
-// been tapped meanwhile).
-void readSnoozes();
+// Loaded at start-up (Today waits for it), and again when the app comes back (a
+// notification's Snooze may have been tapped meanwhile).
+const loaded = readSnoozes().then(() => {});
+export function snoozesReady(): Promise<void> {
+  return loaded;
+}
 AppState.addEventListener('change', (state) => {
   if (state === 'active') void readSnoozes();
 });

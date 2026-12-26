@@ -3,7 +3,9 @@ import {
   collection,
   deleteDoc,
   deleteField,
+  disableNetwork,
   doc,
+  enableNetwork,
   onSnapshot,
   serverTimestamp,
   setDoc,
@@ -11,12 +13,25 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { createContext, use, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
+import { AppState } from 'react-native';
 
 import i18n from '@/i18n';
 import { db } from '@/lib/firebase';
 
 import { useOneTimeCleanup } from './cleanup';
 import { writeDoseLog } from './dose-log';
+import {
+  doseMarks,
+  dropMarks,
+  hasUnsentMarks,
+  markFromDose,
+  marksReady,
+  onMarksChanged,
+  sendMarks,
+  settleMarks,
+  withMarks,
+} from './dose-marks';
+import { logDoseAction } from './dose-reminders';
 import { hasDueTime, isMisdatedNightLog, offsetForPreviousNight, previousNight } from './dose-timing';
 import { dataErrorMessage } from './firebase-errors';
 import { toDoseLogEntry, toMedicine, toNickname, toPrescription } from './firestore-docs';
@@ -25,6 +40,7 @@ import { MAX_OUTCOME_NOTE } from './outcomes';
 import { courseEndDate, doseLogId, indexLogs, isDueOn, stoppedOn, type LogIndex } from './schedule';
 import type { SkipDetails } from './skip-reasons';
 import { useSession } from './session';
+import { snoozesReady } from './snoozes';
 import type {
   Dose,
   DoseLogEntry,
@@ -164,12 +180,12 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
     );
     const stopLogs = onSnapshot(
       collection(db, 'families', familyId, 'doseLogs'),
-      (snap) =>
-        setLogsSnap({
-          key: familyId,
-          value: snap.docs.map(toDoseLogEntry).filter((l) => l !== null),
-          error: null,
-        }),
+      (snap) => {
+        const value = snap.docs.map(toDoseLogEntry).filter((l) => l !== null);
+        // Straight from the server: marks it has now (or no longer needs) can go.
+        if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) settleMarks(value);
+        setLogsSnap({ key: familyId, value, error: null });
+      },
       (err) => setLogsSnap({ key: familyId, value: [], error: dataErrorMessage(err) })
     );
     // Photos are in their own collection, so this never downloads images.
@@ -206,6 +222,61 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
     );
   }, [nicknameKey]);
 
+  // Doses marked on this phone (see data/dose-marks), laid over the logs until the listener
+  // has them, so a dose marked from a reminder, with the app in the background or closed,
+  // shows as marked the moment the app opens. Read before anything shows (with the snoozes,
+  // for "Snoozed until").
+  const [marks, setMarks] = useState(doseMarks);
+  const [marksLoaded, setMarksLoaded] = useState(false);
+  useEffect(() => {
+    const stop = onMarksChanged(() => setMarks(doseMarks()));
+    Promise.all([marksReady(), snoozesReady()])
+      .catch(() => {})
+      .then(() => {
+        setMarks(doseMarks());
+        setMarksLoaded(true);
+      });
+    return stop;
+  }, []);
+
+  // Marks still to send go when the app opens, when it comes back, and every minute while
+  // one waits (no network, say).
+  const unsent = uid !== null && hasUnsentMarks(uid);
+  useEffect(() => {
+    if (!uid || !familyId) return;
+    const send = () => {
+      if (hasUnsentMarks(uid)) void sendMarks(uid);
+    };
+    send();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') send();
+    });
+    const timer = unsent ? setInterval(send, 60_000) : undefined;
+    return () => {
+      subscription.remove();
+      clearInterval(timer);
+    };
+  }, [uid, familyId, unsent]);
+
+  // Back from the background, the listeners' connection may have gone quiet without
+  // noticing: connect again at once, so changes made meanwhile (on another phone, say) show.
+  useEffect(() => {
+    let awaySince: number | null = null;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') {
+        awaySince ??= Date.now();
+        return;
+      }
+      const away = awaySince === null ? 0 : Date.now() - awaySince;
+      awaySince = null;
+      if (away < 20_000) return;
+      disableNetwork(db)
+        .then(() => enableNetwork(db))
+        .catch((e) => console.warn('Could not reconnect to Firestore', e));
+    });
+    return () => subscription.remove();
+  }, []);
+
   const medicinesNow = familyId !== null && medicinesSnap?.key === familyId ? medicinesSnap : null;
   const logsNow = familyId !== null && logsSnap?.key === familyId ? logsSnap : null;
   const prescriptionsNow =
@@ -218,7 +289,7 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
     [medicinesNow, prescriptionsNow]
   );
   const logs = indexLogs(
-    logsNow?.value ?? [],
+    withMarks(logsNow?.value ?? [], uid, marks),
     new Set(medicines.filter((m) => m.anyTime).map((m) => m.id))
   );
 
@@ -374,7 +445,14 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
 
   const setDoseStatus = async (dose: Dose, status: DoseStatus, skip?: SkipDetails | null) => {
     const { uid, familyId } = requireFamily();
-    await writeDoseLog(familyId, uid, dose, status, skip);
+    if (status === 'pending') {
+      // Undo: open again at once, even if a mark was still on its way.
+      await dropMarks([dose.id]);
+      await writeDoseLog(familyId, uid, dose, status);
+      return;
+    }
+    // Shows at once, cancels the dose's follow-up, and is sent (again later if need be).
+    await logDoseAction(markFromDose(uid, dose, status, skip));
   };
 
   const setNickname = async (memberUid: string, nickname: string) => {
@@ -387,6 +465,7 @@ export function FamilyDataProvider({ children }: PropsWithChildren) {
 
   const value: FamilyData = {
     loaded:
+      marksLoaded &&
       medicinesNow !== null &&
       logsNow !== null &&
       prescriptionsNow !== null &&
